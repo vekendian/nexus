@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/link/LinkDialog;->addPrompt(Landroid/widget/LinearLayout;)Landroid/widget/TextView;
+    value = Lorg/vekendian/nexus/link/LinkDialog;->addToken(Landroid/widget/LinearLayout;)Landroid/widget/TextView;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 282
+    .line 269
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     iput-object p2, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->val$value:Landroid/widget/TextView;
@@ -45,9 +45,9 @@
 
 # virtual methods
 .method public run()V
-    .registers 5
+    .registers 3
 
-    .line 284
+    .line 271
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     iget-object v1, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->val$value:Landroid/widget/TextView;
@@ -60,11 +60,7 @@
 
     move-result-object v1
 
-    const-string v2, "nexus_str_link_prompt_copied"
-
-    const-string v3, "Prompt copied"
-
-    invoke-static {v0, v1, v2, v3}, Lorg/vekendian/nexus/link/LinkDialog;->access$500(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v0, v1}, Lorg/vekendian/nexus/link/LinkDialog;->access$700(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/String;)V
 
     return-void
 .end method

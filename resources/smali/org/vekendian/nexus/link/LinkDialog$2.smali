@@ -3,7 +3,7 @@
 .source "LinkDialog.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
@@ -25,7 +25,7 @@
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;)V
     .registers 2
 
-    .line 132
+    .line 134
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -35,26 +35,13 @@
 
 
 # virtual methods
-.method public run()V
+.method public onClick(Landroid/view/View;)V
     .registers 2
 
-    .line 134
-    iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
+    .line 136
+    iget-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-    invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$100(Lorg/vekendian/nexus/link/LinkDialog;)Landroid/content/Context;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
-
-    move-result-object v0
-
-    invoke-static {v0}, Lorg/vekendian/nexus/link/LinkHost;->newPort(Landroid/content/Context;)Z
-
-    .line 135
-    iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
-
-    invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$200(Lorg/vekendian/nexus/link/LinkDialog;)V
+    invoke-static {p1}, Lorg/vekendian/nexus/link/LinkDialog;->access$100(Lorg/vekendian/nexus/link/LinkDialog;)V
 
     return-void
 .end method

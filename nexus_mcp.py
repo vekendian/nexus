@@ -45,7 +45,7 @@ import urllib.request
 from pathlib import Path
 
 SERVER_NAME = "nexus"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.0.0"
 
 # The revisions this server speaks. A client asking for one of them gets it
 # echoed back; anything else gets the oldest, which every client understands.

@@ -55,21 +55,13 @@ public final class LinkServer {
             + "GameGuardian, then retry.";
 
     private final String token;
-    /** The in-app Lua reference, appended to /v1/help so an agent starts
-     *  informed instead of probing pairs(gg) for what exists. */
-    private final String luaHelp;
     private final LinkLua lua = new LinkLua();
 
     private volatile ServerSocket socket;
     private volatile boolean running;
 
     public LinkServer(String token) {
-        this(token, null);
-    }
-
-    public LinkServer(String token, String luaHelp) {
         this.token = token;
-        this.luaHelp = luaHelp;
     }
 
     /** Bind and start accepting. Port 0 lets the OS choose. */
@@ -237,7 +229,7 @@ public final class LinkServer {
                 return;
             }
             String text = "/v1/help".equals(path)
-                    ? LinkHelp.render(port(), luaHelp) : LinkRules.render();
+                    ? LinkHelp.render(port()) : LinkRules.render();
             send(out, 200, text, null, "text/plain; charset=utf-8");
             return;
         }

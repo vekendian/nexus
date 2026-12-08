@@ -70,6 +70,13 @@ def transform_manifest_identity(manifest: str, old_pkg: str) -> str:
     if f'package="{old_pkg}"' not in manifest:
         raise PatchError(
             f'manifest package is not "{old_pkg}" (already rebranded?)')
+    # Android 13+ prompts the user with "Allow <app> to access all device
+    # logs?" for any app declaring READ_LOGS. Nexus has no reason to read
+    # other apps' logs, so the declaration is dropped rather than shipped as
+    # a scary system prompt. app-private logs still work without it.
+    manifest = re.sub(
+        r'\n?[ \t]*<uses-permission android:name="android\.permission\.READ_LOGS"[^>]*/>',
+        "", manifest)
     manifest = manifest.replace(old_pkg, PKG_NEW)
     manifest, cnt = re.subn(
         r'(<application\b[^>]*?android:label=")[^"]*(")',

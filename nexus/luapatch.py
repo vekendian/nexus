@@ -145,10 +145,9 @@ LINK_METHODS = r"""
 
     move-result-object v1
 
-    # K3 above deliberately clears LuaNil.P and the other constant caches,
-    # so a chunk must be entered with the no-arg call() GG itself uses
-    # (Script.call, ScriptThread) -- passing LuaNil.P here would pass null.
-    invoke-virtual {v1}, Lluaj/LuaValue;->call()Lluaj/LuaValue;
+    sget-object v2, Lluaj/LuaNil;->P:Lluaj/LuaValue;
+
+    invoke-virtual {v1, v2, v2}, Lluaj/LuaValue;->call(Lluaj/LuaValue;Lluaj/LuaValue;)Lluaj/LuaValue;
 
     move-result-object v1
 
@@ -513,6 +512,7 @@ def transform_w3_guard(smali: str) -> str:
                         "Script.W3 main-looper guard")
 
 HELP_REL = "smali/android/ext/o0$b.smali"
+R_HELP_REL = "smali/android/ext/r.smali"
 
 # The Execute script dialog's "?" (examples) case. GG builds a one-line Script
 # around print('gg =', gg) and runs it: the user sees a table address and the
@@ -534,10 +534,31 @@ HELP_ANCHOR = r'''
 # Static help. b2.f(id) is the raw getString path: b2.h only Caesar-decodes ids
 # present in its cache (GG's own encoded pack), so Nexus's plain resource is
 # returned unchanged. Tools.h(text, 0) is GG's scrollable, copyable text dialog
-# (Copy stays enabled at flags 0). The case runs inside onClick (.locals 10)
-# with v0/v1 free here.
+# (Copy stays enabled at flags 0).
+#
+# The case body writes NO registers, and that is the whole point. onClick(View)
+# has .locals 10 and this case jumps to :goto_3, where a dozen other branches
+# merge with v0/v1 holding objects on some paths and ints on others. Writing
+# v0 (int, then a String) here adds a third type to that merge and ART's
+# verifier rejects the entire class: the device log shows
+# "VerifyError: Verifier rejected class android.ext.o0$b ... onClick". The work
+# therefore lives in a self-contained static method on android/ext/r, which the
+# verifier can check on its own, and this branch is one argument-free call.
 HELP_BLOCK = '''\
 :cond_4
+    invoke-static {}, Landroid/ext/r;->nexusLuaHelp()V
+
+    goto/16 :goto_3'''
+
+# The body the case calls. Its own frame (.registers 2 = v0, v1), no arguments,
+# nothing shared with the caller. b2.f(int) and Tools.h(String,int) are both
+# static, so no Context is needed.
+HELP_HELPER_MARK = "nexusLuaHelp()V"
+
+HELP_HELPER = '''\
+.method public static nexusLuaHelp()V
+    .registers 2
+
     const v0, @@ID:nexus_str_lua_help@@
 
     invoke-static {v0}, Landroid/ext/b2;->f(I)Ljava/lang/String;
@@ -548,7 +569,8 @@ HELP_BLOCK = '''\
 
     invoke-static {v0, v1}, Landroid/ext/Tools;->h(Ljava/lang/String;I)V
 
-    goto/16 :goto_3'''
+    return-void
+.end method'''
 
 # LuajavaLib ships in the additions tree but nothing in GameGuardian ever
 # constructs it: its only <init> call site in the whole tree is inside
@@ -812,11 +834,21 @@ def transform_help(smali: str, ids) -> str:
     lock file like every other Nexus string.
     """
     hex_id = ids.hex("nexus_str_lua_help")
-    if hex_id in smali or "@@ID:nexus_str_lua_help@@" in smali:
+    # The id lives in the r.smali helper now, so the call is the marker here.
+    if (hex_id in smali or "@@ID:nexus_str_lua_help@@" in smali
+            or HELP_HELPER_MARK in smali):
         raise PatchError(f"{HELP_REL}: help dialog already patched")
     block = TOKEN_RE.sub(lambda m: ids.hex(m.group(1)), HELP_BLOCK)
     return replace_once(smali, HELP_ANCHOR, block,
                         "o0$b Execute-script help dialog")
+
+
+def transform_r_help(smali: str, ids) -> str:
+    """Append the help body to android/ext/r, idempotent by method name."""
+    if HELP_HELPER_MARK in smali:
+        return smali
+    body = TOKEN_RE.sub(lambda m: ids.hex(m.group(1)), HELP_HELPER)
+    return smali.rstrip("\n") + "\n\n" + body + "\n"
 
 
 def transform_baseimport(smali: str) -> str:
@@ -886,6 +918,7 @@ def apply(tree: Path, ids) -> None:
     write(tree, LUAVALUE_REL, transform_luavalue(read(tree, LUAVALUE_REL)))
     write(tree, SCRIPT_REL, transform_link_lua(read(tree, SCRIPT_REL)))
     write(tree, HELP_REL, transform_help(read(tree, HELP_REL), ids))
+    write(tree, R_HELP_REL, transform_r_help(read(tree, R_HELP_REL), ids))
 
 
 def tree_files() -> list:

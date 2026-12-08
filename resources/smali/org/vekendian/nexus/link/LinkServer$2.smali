@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 136
+    .line 128
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$2;->this$0:Lorg/vekendian/nexus/link/LinkServer;
 
     iput-object p2, p0, Lorg/vekendian/nexus/link/LinkServer$2;->val$client:Ljava/net/Socket;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 3
 
-    .line 138
+    .line 130
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$2;->this$0:Lorg/vekendian/nexus/link/LinkServer;
 
     iget-object v1, p0, Lorg/vekendian/nexus/link/LinkServer$2;->val$client:Ljava/net/Socket;

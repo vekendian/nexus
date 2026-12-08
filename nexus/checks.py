@@ -58,7 +58,6 @@ MARKER = "nexus_tab_home"  # smali const added by the patch => idempotency
 ENGINE_ASSET = "res/raw/ydw_nexus_dexexec"
 ENGINE_SMALI = (
     "smali/org/vekendian/nexus/ModulePicker.smali",
-    "smali/org/vekendian/nexus/ScriptPicker.smali",
     "smali/org/vekendian/nexus/api/ModuleApi.smali",
     "smali/org/vekendian/nexus/api/NexusExecutor.smali",
     "smali/org/vekendian/nexus/api/ModuleManifest.smali",
@@ -83,10 +82,6 @@ ENGINE_SMALI = (
     "smali/org/vekendian/nexus/link/LinkRules.smali",
     "smali/org/vekendian/nexus/link/LinkServer.smali",
     "smali/org/vekendian/nexus/link/LinkStore.smali",
-    # The execute dialog's SAF picker: the listener in o0$b and the reader that
-    # turns the chosen document into a Lua run.
-    "smali/org/vekendian/nexus/saf/SafMode.smali",
-    "smali/org/vekendian/nexus/saf/ScriptPick.smali",
 )
 
 # 15 ids that must exist (main.xml contract, y(true) findViewById loop + z()).
@@ -1011,12 +1006,28 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append(f"o0$b.smali missing: {LUA_HELP_REL}")
     else:
         _help = _help_p.read_text(encoding="utf-8")
-        if f"const v0, {ids.hex('nexus_str_lua_help')}" not in _help:
-            errors.append("o0$b.smali: pinned help string id not loaded")
-        if "Landroid/ext/Tools;->h(Ljava/lang/String;I)V" not in _help:
-            errors.append("o0$b.smali: help dialog call missing")
+        if "Landroid/ext/r;->nexusLuaHelp()V" not in _help:
+            errors.append("o0$b.smali: help case does not call r->nexusLuaHelp")
+        # The case must not write a register: onClick(View) merges a dozen
+        # branches at :goto_3 and any new v0/v1 type there fails ART's verifier
+        # for the whole class (the device showed VerifyError on o0$b.onClick).
+        _case = _help.split(":cond_4")[-1].split(":goto_3")[0]
+        for _op in ("const", "move", "new-instance"):
+            if _op in _case:
+                errors.append(
+                    f"o0$b.smali: help case writes a register ({_op}): "
+                    "that is the VerifyError")
         if r"print(\'gg =\', gg)" in _help:
             errors.append("o0$b.smali: print(gg) example still present")
+
+    _r_help = read(tree, "smali/android/ext/r.smali")
+    if "nexusLuaHelp()V" not in _r_help:
+        errors.append("r.smali: nexusLuaHelp body missing")
+    else:
+        if f"const v0, {ids.hex('nexus_str_lua_help')}" not in _r_help:
+            errors.append("r.smali: pinned help string id not loaded")
+        if "Landroid/ext/Tools;->h(Ljava/lang/String;I)V" not in _r_help:
+            errors.append("r.smali: help dialog call missing")
     if f"{ENGINE_HOST}->permissions(" not in smali:
         errors.append("r.smali: nothing calls NexusHost->permissions")
     _dialogs = tree / "smali/android/ext/f.smali"

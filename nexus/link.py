@@ -72,6 +72,9 @@ LINK_STRINGS = (
     "nexus_str_link_token",
     "nexus_str_link_bind_failed",
     "nexus_str_link_hint",
+    "nexus_str_link_on",
+    "nexus_str_link_off",
+    "nexus_str_link_port_changed",
 )
 
 R_REL = "smali/android/ext/r.smali"

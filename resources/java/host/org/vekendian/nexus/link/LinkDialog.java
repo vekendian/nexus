@@ -49,7 +49,17 @@ final class LinkDialog {
     private TextView promptValue;
     private LinearLayout promptBlock;
     private TextView hint;
+    private TextView feedback;
     private Button action;
+    private final android.os.Handler ui = new android.os.Handler(
+            android.os.Looper.getMainLooper());
+    private final Runnable hideFeedback = new Runnable() {
+        public void run() {
+            if (feedback != null) {
+                feedback.setVisibility(View.GONE);
+            }
+        }
+    };
 
     LinkDialog(Context activity) {
         this.activity = activity;
@@ -133,11 +143,28 @@ final class LinkDialog {
                     public void run() {
                         LinkHost.newPort(activity.getApplicationContext());
                         refresh();
+                        int now = LinkHost.port();
+                        flash(now > 0
+                                ? String.format(text("nexus_str_link_port_changed",
+                                        "New port: %1$s"), String.valueOf(now))
+                                : text("nexus_str_link_not_listening", "Not listening"));
                     }
                 });
         tokenValue = addToken(root);
 
         promptValue = addPrompt(root);
+
+        // Copy confirmations land here, not in a Toast: Nexus draws its own
+        // window above the app, and a Toast is painted underneath it, so the
+        // "copied" was invisible exactly where the user was looking.
+        feedback = new TextView(ui);
+        feedback.setTextSize(12f);
+        feedback.setTextColor(colorValue("nexus_orange", 0xffff7a1a));
+        feedback.setVisibility(View.GONE);
+        LinearLayout.LayoutParams feedbackParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        feedbackParams.topMargin = dp(10);
+        root.addView(feedback, feedbackParams);
 
         hint = new TextView(ui);
         hint.setTextSize(12f);
@@ -298,8 +325,9 @@ final class LinkDialog {
         button.setAllCaps(false);
         button.setTextSize(12f);
         button.setTextColor(colorValue("nexus_orange", 0xffff7a1a));
-        Drawable surface = drawable("nexus_bg_button");
-        button.setBackground(surface != null ? surface : quietPill());
+        // Outline pill, not the theme's filled button: this is a secondary
+        // action and it must not read as the primary one.
+        button.setBackground(actionPill());
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         button.setMinHeight(0);
@@ -320,10 +348,17 @@ final class LinkDialog {
         boolean on = LinkHost.running();
         if (on) {
             LinkHost.disable(context);
+            refresh();
+            flash(text("nexus_str_link_off", "Link is off"));
         } else {
             LinkHost.enable(context);
+            refresh();
+            String problem = LinkHost.problem();
+            flash(problem == null
+                    ? text("nexus_str_link_on", "Link is on")
+                    : text("nexus_str_link_bind_failed", "Could not start")
+                            + ": " + problem);
         }
-        refresh();
     }
 
     private void refresh() {
@@ -382,21 +417,44 @@ final class LinkDialog {
 
     // ------------------------------------------------------------ helpers ---
 
+    /**
+     * A pill with a pressed state, so a tap is acknowledged on the control
+     * itself. The theme's default background has one; a shape built here does
+     * not, which is why the first version felt like tapping a picture.
+     */
+    private Drawable stateful(int fill, int stroke, int pressed) {
+        android.graphics.drawable.StateListDrawable states =
+                new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},
+                shape(pressed, stroke));
+        states.addState(new int[]{}, shape(fill, stroke));
+        return states;
+    }
+
+    private Drawable shape(int fill, int stroke) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(10));
+        if (fill != 0) {
+            g.setColor(fill);
+        }
+        if (stroke != 0) {
+            g.setStroke(dp(1), stroke);
+        }
+        return g;
+    }
+
     private Drawable primaryPill() {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setShape(GradientDrawable.RECTANGLE);
-        shape.setCornerRadius(dp(10));
-        shape.setColor(0xffff7a1a);
-        return shape;
+        return stateful(0xffff7a1a, 0, 0xffffa04d);
     }
 
     private Drawable quietPill() {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setShape(GradientDrawable.RECTANGLE);
-        shape.setCornerRadius(dp(10));
-        shape.setColor(0x00000000);
-        shape.setStroke(dp(1), 0x4dffffff);
-        return shape;
+        return stateful(0x00000000, 0x4dffffff, 0x1fffffff);
+    }
+
+    /** The small action button next to a value. */
+    private Drawable actionPill() {
+        return stateful(0x00000000, 0x66ff7a1a, 0x33ff7a1a);
     }
 
     private void copy(String value) {
@@ -411,11 +469,22 @@ final class LinkDialog {
             ClipboardManager clipboard = (ClipboardManager)
                     activity.getSystemService(Context.CLIPBOARD_SERVICE);
             clipboard.setPrimaryClip(ClipData.newPlainText("Nexus Link", value));
-            toast(text(toastKey, toastFallback));
+            flash(text(toastKey, toastFallback));
         } catch (Throwable t) {
             // The value is on screen and selectable, so this is not fatal.
-            toast("Could not copy: " + t);
+            flash("Could not copy: " + t);
         }
+    }
+
+    /** Show a confirmation inside the dialog, where the user can see it. */
+    private void flash(String message) {
+        if (feedback == null) {
+            return;
+        }
+        feedback.setText(message);
+        feedback.setVisibility(View.VISIBLE);
+        ui.removeCallbacks(hideFeedback);
+        ui.postDelayed(hideFeedback, 2600);
     }
 
     private void toast(String text) {

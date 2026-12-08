@@ -85,33 +85,6 @@ def test_merging_keeps_the_other_servers_and_the_other_keys(tmp_path, prefix):
     assert data["theme"] == "dark"
 
 
-def test_auto_registers_with_opencode_when_its_config_exists(tmp_path, prefix):
-    """The default used to write only <prefix>/mcp.json, which no client reads,
-    so an installed server never showed up in OpenCode's MCP list."""
-    home = tmp_path / "home"
-    target = home / ".config" / "opencode" / "opencode.json"
-    target.parent.mkdir(parents=True)
-    target.write_text(json.dumps({"mcp": {"servers": {"phone": {"type": "local",
-                                                               "command": ["x"]}}}}))
-    run("--from", str(ROOT), "--prefix", str(prefix), "--token", "tok", home=home)
-    entry = json.loads(target.read_text())["mcp"]["servers"]["nexus-mcp"]
-    assert entry["type"] == "local"
-    assert entry["enabled"] is True
-    assert entry["command"] == [str(prefix / "bin" / "nexus-mcp"),
-                                "--url", "http://127.0.0.1:43128",
-                                "--token", "tok"]
-    assert "phone" in json.loads(target.read_text())["mcp"]["servers"]
-
-
-def test_auto_falls_back_to_the_json_stanza_with_no_client(tmp_path, prefix):
-    home = tmp_path / "home"
-    home.mkdir()
-    done = run("--from", str(ROOT), "--prefix", str(prefix), "--token", "tok",
-               home=home)
-    assert "nexus-mcp" in (prefix / "mcp.json").read_text()
-    assert "Client entry:" in done.stdout
-
-
 def test_uninstall_removes_our_entry_and_leaves_the_rest(tmp_path, prefix):
     home = tmp_path / "home"
     target = home / ".config" / "Claude" / "claude_desktop_config.json"

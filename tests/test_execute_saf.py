@@ -66,6 +66,10 @@ SMALI = """\
     invoke-virtual {v0, p0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     const v0, 0x7f05006f
+
+    iget-object v6, p0, Landroid/ext/o0$b;->b:Landroid/widget/EditText;
+
+    invoke-static {p1, v6}, Landroid/ext/f;->n(Landroid/app/AlertDialog;Landroid/widget/EditText;)V
 .end method
 """
 
@@ -148,6 +152,19 @@ def test_the_install_call_restores_registers_the_rest_of_the_method_uses():
     assert "const/4 v4, 0x0" in after
     assert "const/4 v5, 0x0" in after
     assert "const/4 v7, 0x4" in after
+
+
+def test_the_install_call_restores_the_file_field_in_v6():
+    # The stock method ends in f;->n(AlertDialog, EditText) with v6, so the
+    # verifier rejects a View left in v6 by the six-view install call.
+    out = transform_execute_dialog(SMALI)
+    call = out.index("SafMode;->install")
+    after = out[call:]
+    restore = after.index(
+        "iget-object v6, p0, Landroid/ext/o0$b;->b:Landroid/widget/EditText;")
+    final_use = after.index("Landroid/ext/f;->n(Landroid/app/AlertDialog;"
+                            "Landroid/widget/EditText;)V")
+    assert restore < final_use
 
 
 def test_the_run_button_validates_saf_mode_first_and_falls_through():

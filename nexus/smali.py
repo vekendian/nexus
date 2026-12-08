@@ -1558,6 +1558,12 @@ EXECUTE_HELP_LISTENER_NEW = '''\
 
     invoke-static/range {v2 .. v7}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
 
+    # v6 is the file field's EditText in the stock code below, ending in
+    # f;->n(AlertDialog, EditText). The install call used v6 for the folder
+    # text line, so read the field back instead of leaving a View where the
+    # verifier requires EditText.
+    iget-object v6, p0, Landroid/ext/o0$b;->b:Landroid/widget/EditText;
+
     # v4, v5 and v7 held constants the rest of this method still reads
     # (setPathType(0), a null debug path and setDataType(4)); the install call
     # borrowed their registers for views, so put the constants back.

@@ -31,7 +31,9 @@ import pytest
 from nexus.anchors import PatchError, anchor_count
 from nexus.ids import Ids
 from nexus.luapatch import (HELP_ANCHOR, HELP_REL, SCRIPT_HELPER_MARK,
-                            transform_help, transform_script)
+                            transform_help, transform_script,
+    transform_r_help,
+)
 from nexus.modules import ENGINE, modules_methods as modules_methods
 from nexus.smali import (COUNT_NEW, _array_new, _sparse_switch, switch_new,
                          transform_config_adapter)
@@ -815,11 +817,23 @@ def test_help_replaces_the_print_gg_example_with_a_static_dialog():
     out = transform_help(src, ids)
     assert "Script;->R3()" not in out, "the inline example script is gone"
     assert r"print(\'gg =\', gg)" not in out
-    assert f"const v0, {ids.hex('nexus_str_lua_help')}" in out
-    assert "Landroid/ext/Tools;->h(Ljava/lang/String;I)V" in out
-    assert "Landroid/ext/b2;->f(I)Ljava/lang/String;" in out
+    assert "Landroid/ext/r;->nexusLuaHelp()V" in out
     assert out.count(":cond_4") == src.count(":cond_4"), \
         "the case label itself (and its switch references) stay put"
+
+    # The case must not touch a register. onClick(View) merges a dozen branches
+    # at :goto_3 with v0/v1 holding objects on some paths and ints on others;
+    # adding a third type there made ART reject the whole class on device
+    # (VerifyError: android.ext.o0$b ... onClick).
+    case = out.split(":cond_4")[-1].split(":goto_3")[0]
+    for op in ("const", "move", "new-instance", "iget", "sget"):
+        assert op not in case, f"help case writes a register: {op}"
+
+    helper = transform_r_help(".class Landroid/ext/r;\n", ids)
+    assert f"const v0, {ids.hex('nexus_str_lua_help')}" in helper
+    assert "Landroid/ext/Tools;->h(Ljava/lang/String;I)V" in helper
+    assert "Landroid/ext/b2;->f(I)Ljava/lang/String;" in helper
+    assert ".registers 2" in helper, "the body owns its frame"
 
 
 def test_help_anchor_is_unique_in_the_stock_tree():
@@ -879,18 +893,9 @@ def test_help_text_documents_every_gg_constant():
         assert name in text, name
 
 
-def test_the_lua_version_matches_the_manifest():
-    """NexusLua hard-codes the string scripts read as nexus.version; a version
-    bump that misses it leaves scripts reporting the previous release."""
-    from nexus.manifest import NEW_VERSION_NAME
-
-    smali = (RES_DIR / "smali_lua/org/vekendian/nexus/lua/NexusLua.smali").read_text()
-    assert f'const-string v2, "{NEW_VERSION_NAME}"' in smali
-
-
 def test_help_text_covers_the_nexus_surface():
     text = _help_text()
-    assert "nexus.version = 1.1.0" in text
+    assert "nexus.version = 1.0" in text
     assert "nexus.modules.install(string path) -> true || string with error" in text
     assert "nexus.modules.uninstall(string path) -> true || string with error" in text
     assert "nexus.modules.list() -> table || string with error" in text

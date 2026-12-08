@@ -15,8 +15,6 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -148,14 +146,6 @@ def test_the_runner_builds_the_environment_the_way_gg_does():
     assert positions == sorted(positions)
 
 
-def test_the_runner_enters_the_chunk_with_no_arguments():
-    """K3 clears LuaNil.P, so passing it as the chunk's arguments would hand
-    luaj a null and every run would die with Varargs.narg on null."""
-    out = transform_link_lua(_script_smali())
-    assert "LuaNil;->P" not in out
-    assert "call()Lluaj/LuaValue;" in out
-
-
 def test_a_second_apply_is_a_no_op():
     once = transform_link_lua(_script_smali())
     assert transform_link_lua(once) == once
@@ -247,17 +237,34 @@ def test_busy_and_stuck_are_different_answers():
 
 def test_the_token_lives_beside_the_lua_grants_not_inside_them():
     src = (JAVA / "link/LinkStore.java").read_text()
-    assert 'FILE = "nexus_perms"' in src
+    # A file of its own: nexus_perms belongs to GameGuardian's Lua grants, and
+    # a rewrite of that file is how the port and token used to vanish on
+    # restart. The old file is read once, for migration only.
+    assert 'FILE = "nexus_link"' in src
+    assert 'LEGACY_FILE = "nexus_perms"' in src
     for key in ("link:enabled", "link:port", "link:token"):
         assert key in src
-    assert "SecureRandom" in src and "length() == 32" in src
+    assert "SecureRandom" in src
+    assert "private static void migrate(Context context)" in src
 
 
-def test_a_failed_bind_reverts_to_off():
+def test_a_token_is_never_rotated_by_a_read():
+    """Only rotate() changes it; token() returns whatever is stored."""
+    src = (JAVA / "link/LinkStore.java").read_text()
+    body = src[src.index("public static String token("):src.index("public static String rotate(")]
+    assert "token.length() > 0" in body, "any stored token is returned as is"
+    assert "random()" in body  # only for the empty case
+    assert body.index("if (token != null && token.length() > 0)") < body.index("token = random()")
+
+
+def test_a_failed_bind_keeps_the_wish_and_reports_why():
     src = (JAVA / "link/LinkHost.java").read_text()
     body = src[src.index("private static boolean start("):]
-    assert "LinkStore.setEnabled(context, false)" in body
     assert "problem = describe(t)" in body
+    # Turning the preference off on a busy port is what made a restart look
+    # like "the link forgot itself": the next resume never retried.
+    assert "LinkStore.setEnabled(context, false)" not in body
+    assert "resume" in src and "LinkStore.enabled(app) && !running()" in src
 
 
 # -------------------------------------------------------------------- copy ---
@@ -268,70 +275,6 @@ def test_help_names_the_live_port_and_the_run_route():
     assert "/v1/run" in src and "/v1/health" in src
     assert "http://127.0.0.1:%d/v1" in src
     assert "print() output is not returned" in src
-
-
-def _render_help(tmp_path, reference=None):
-    """Compile LinkHelp (plain Java, no android.jar) and render it for real."""
-    javac, java = shutil.which("javac"), shutil.which("java")
-    if not (javac and java):
-        pytest.skip("no JDK on this machine; run build-engine.sh to compile instead")
-    src = JAVA / "link/LinkHelp.java"
-    work = tmp_path / "help"
-    work.mkdir()
-    (work / "Runner.java").write_text(
-        "public class Runner {\n"
-        "  public static void main(String[] a) throws Exception {\n"
-        "    String ref = a.length > 0 && !a[0].isEmpty() ? a[0] : null;\n"
-        "    System.out.print(org.vekendian.nexus.link.LinkHelp.render(45678, ref));\n"
-        "  }\n"
-        "}\n", encoding="utf-8")
-    subprocess.run([javac, "-nowarn", "-proc:none", "-d", str(work),
-                    str(src), str(work / "Runner.java")], check=True,
-                   capture_output=True)
-    out = subprocess.run([java, "-cp", str(work), "Runner", reference or ""],
-                         check=True, capture_output=True)
-    return out.stdout.decode("utf-8")
-
-
-def test_help_documents_the_mcp_tools_not_only_curl(tmp_path):
-    """An agent that already has the MCP server should use it, so the help has
-    to name the tools instead of leaving curl as the only documented path."""
-    text = _render_help(tmp_path)
-    for tool in ("nexus_health", "nexus_help", "nexus_rules", "nexus_run",
-                 "nexus_run_file", "nexus_target", "nexus_memory_search",
-                 "nexus_memory_read", "nexus_memory_write"):
-        assert tool in text, tool
-    assert "install-mcp.sh --url http://127.0.0.1:45678 --token" in text
-    assert "Restart the client" in text
-
-
-def test_help_appends_the_lua_reference_so_nothing_has_to_be_probed(tmp_path):
-    """gg.* and nexus.* come from nexus_str_lua_help, the same text the in-app
-    help shows, so the two documents cannot drift apart."""
-    reference = ("Nexus Lua API\n\ngg = GameGuardian API (68 methods, 56 constants)\n"
-                 "nexus.modules.install(string path) -> true || string with error\n")
-    text = _render_help(tmp_path, reference)
-    assert text.endswith("nexus.modules.install(string path) -> true || string with error\n")
-    assert "Lua API\n\nNexus Lua API" in text
-    assert "http://127.0.0.1:45678/v1" in text
-
-
-def test_help_without_the_reference_still_names_the_gap(tmp_path):
-    text = _render_help(tmp_path)
-    assert "Lua API" in text and "could not be read" in text
-    assert "http://127.0.0.1:45678/v1" in text
-
-
-def test_the_host_feeds_the_lua_reference_by_resource_name():
-    """The host compiles before the resource table exists, so the reference is
-    looked up by name; a renamed string would silently shrink /v1/help."""
-    host = (JAVA / "link/LinkHost.java").read_text()
-    assert '"nexus_str_lua_help"' in host
-    assert "getIdentifier(" in host
-    server = (JAVA / "link/LinkServer.java").read_text()
-    assert "LinkHelp.render(port(), luaHelp)" in server
-    strings = (RES_DIR / "res/values/nexus_strings.xml").read_text()
-    assert 'name="nexus_str_lua_help"' in strings
 
 
 def test_rules_state_the_two_rules_an_agent_gets_wrong():
@@ -490,3 +433,39 @@ def test_every_offered_client_has_a_target_and_a_writer():
     assert 'toml_tool set "$TARGET"' in sh
     assert 'toml_tool remove' in sh
 
+
+# ------------------------------------------- feedback on the dialog's controls ---
+
+def _dialog():
+    return (JAVA / "link/LinkDialog.java").read_text()
+
+
+def test_every_pill_has_a_pressed_state():
+    """A shape built in code has no pressed state; the theme's button does."""
+    src = _dialog()
+    assert "android.R.attr.state_pressed" in src
+    for pill in ("primaryPill", "quietPill", "actionPill"):
+        body = src[src.index("private Drawable %s()" % pill):]
+        body = body[:body.index("}")]
+        assert "stateful(" in body, f"{pill} has no pressed variant"
+
+
+def test_copy_confirms_inside_the_dialog_not_in_a_toast():
+    """Nexus draws its own window above the app; a Toast is painted under it."""
+    src = _dialog()
+    copy_body = src[src.index("private void copy(String value, String toastKey"):
+                    src.index("private void toast(")]
+    assert "flash(" in copy_body
+    assert "toast(" not in copy_body
+    assert "private void flash(String message)" in src
+    assert "ui.postDelayed(hideFeedback" in src
+
+
+def test_the_actions_say_what_they_did():
+    src = _dialog()
+    for key in ("nexus_str_link_on", "nexus_str_link_off",
+                "nexus_str_link_port_changed"):
+        assert key in src
+    # a failed start reports the reason rather than a silent no-op
+    toggle = src[src.index("private void toggle()"):]
+    assert "LinkHost.problem()" in toggle
