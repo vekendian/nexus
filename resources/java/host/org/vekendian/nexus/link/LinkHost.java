@@ -105,6 +105,21 @@ public final class LinkHost {
         return problem;
     }
 
+    /**
+     * The in-app Lua reference, by name: the host is compiled before the
+     * resource table exists, so {@code R.string} is not available here. A
+     * missing string is not fatal -- /v1/help still renders the protocol.
+     */
+    private static String luaHelp(Context context) {
+        try {
+            int id = context.getResources().getIdentifier(
+                    "nexus_str_lua_help", "string", context.getPackageName());
+            return id == 0 ? null : context.getString(id);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private static boolean start(Context context) {
         problem = null;
         if (context == null) {
@@ -113,7 +128,8 @@ public final class LinkHost {
         }
         int wanted = LinkStore.port(context);
         try {
-            LinkServer next = new LinkServer(LinkStore.token(context));
+            LinkServer next = new LinkServer(LinkStore.token(context),
+                    luaHelp(context));
             next.start(wanted);
             server = next;
             if (wanted == 0) {

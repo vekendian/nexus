@@ -25,7 +25,7 @@
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkServer;)V
     .registers 2
 
-    .line 77
+    .line 85
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$1;->this$0:Lorg/vekendian/nexus/link/LinkServer;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public run()V
     .registers 2
 
-    .line 79
+    .line 87
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$1;->this$0:Lorg/vekendian/nexus/link/LinkServer;
 
     invoke-static {v0}, Lorg/vekendian/nexus/link/LinkServer;->access$000(Lorg/vekendian/nexus/link/LinkServer;)V

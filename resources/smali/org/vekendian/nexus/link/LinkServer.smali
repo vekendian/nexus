@@ -26,6 +26,8 @@
 # instance fields
 .field private final lua:Lorg/vekendian/nexus/link/LinkLua;
 
+.field private final luaHelp:Ljava/lang/String;
+
 .field private volatile running:Z
 
 .field private volatile socket:Ljava/net/ServerSocket;
@@ -37,18 +39,32 @@
 .method public constructor <init>(Ljava/lang/String;)V
     .registers 3
 
-    .line 63
+    const/4 v0, 0x0
+
+    .line 67
+    invoke-direct {p0, p1, v0}, Lorg/vekendian/nexus/link/LinkServer;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+
+    .line 70
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 58
+    .line 61
     new-instance v0, Lorg/vekendian/nexus/link/LinkLua;
 
     invoke-direct {v0}, Lorg/vekendian/nexus/link/LinkLua;-><init>()V
 
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->lua:Lorg/vekendian/nexus/link/LinkLua;
 
-    .line 64
+    .line 71
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer;->token:Ljava/lang/String;
+
+    .line 72
+    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkServer;->luaHelp:Ljava/lang/String;
 
     return-void
 .end method
@@ -56,28 +72,28 @@
 .method private accept()V
     .registers 4
 
-    .line 121
+    .line 129
     :cond_0
     :goto_0
     iget-boolean v0, p0, Lorg/vekendian/nexus/link/LinkServer;->running:Z
 
     if-eqz v0, :cond_26
 
-    .line 122
+    .line 130
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->socket:Ljava/net/ServerSocket;
 
     if-nez v0, :cond_9
 
     return-void
 
-    .line 127
+    .line 135
     :cond_9
     :try_start_9
     invoke-virtual {v0}, Ljava/net/ServerSocket;->accept()Ljava/net/Socket;
 
     move-result-object v0
 
-    .line 128
+    .line 136
     new-instance v1, Ljava/lang/Thread;
 
     new-instance v2, Lorg/vekendian/nexus/link/LinkServer$2;
@@ -90,10 +106,10 @@
 
     const/4 v0, 0x1
 
-    .line 133
+    .line 141
     invoke-virtual {v1, v0}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 134
+    .line 142
     invoke-virtual {v1}, Ljava/lang/Thread;->start()V
     :try_end_20
     .catch Ljava/io/IOException; {:try_start_9 .. :try_end_20} :catch_21
@@ -103,7 +119,7 @@
     :catch_21
     nop
 
-    .line 136
+    .line 144
     iget-boolean v0, p0, Lorg/vekendian/nexus/link/LinkServer;->running:Z
 
     if-nez v0, :cond_0
@@ -142,7 +158,7 @@
         }
     .end annotation
 
-    .line 295
+    .line 303
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->token:Ljava/lang/String;
 
     const/4 v1, 0x0
@@ -160,7 +176,7 @@
     :cond_c
     const-string v0, "authorization"
 
-    .line 298
+    .line 306
     invoke-interface {p1, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
@@ -184,7 +200,7 @@
 
     move-object v2, p1
 
-    .line 303
+    .line 311
     invoke-virtual/range {v2 .. v7}, Ljava/lang/String;->regionMatches(ZILjava/lang/String;II)Z
 
     move-result v0
@@ -193,7 +209,7 @@
 
     return v1
 
-    .line 306
+    .line 314
     :cond_25
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->token:Ljava/lang/String;
 
@@ -221,7 +237,7 @@
 .method private static constantTimeEquals(Ljava/lang/String;Ljava/lang/String;)Z
     .registers 7
 
-    .line 311
+    .line 319
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -241,7 +257,7 @@
 
     const/4 v1, 0x0
 
-    .line 315
+    .line 323
     :goto_e
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
@@ -249,7 +265,7 @@
 
     if-ge v0, v3, :cond_21
 
-    .line 316
+    .line 324
     invoke-virtual {p0, v0}, Ljava/lang/String;->charAt(I)C
 
     move-result v3
@@ -278,14 +294,14 @@
 .method private static message(Ljava/lang/Throwable;)Ljava/lang/String;
     .registers 3
 
-    .line 322
+    .line 330
     invoke-virtual {p0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
     move-result-object v0
 
     if-eqz v0, :cond_c
 
-    .line 323
+    .line 331
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
@@ -314,7 +330,7 @@
 
     return-object p0
 
-    .line 340
+    .line 348
     :cond_5
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -328,12 +344,12 @@
 
     const/16 v1, 0x22
 
-    .line 341
+    .line 349
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
     const/4 v2, 0x0
 
-    .line 342
+    .line 350
     :goto_16
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
@@ -341,7 +357,7 @@
 
     if-ge v2, v3, :cond_76
 
-    .line 343
+    .line 351
     invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
 
     move-result v3
@@ -368,17 +384,17 @@
 
     if-ge v3, v4, :cond_52
 
-    .line 362
+    .line 370
     invoke-static {v3}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
 
     move-result-object v3
 
     const-string v4, "\\u"
 
-    .line 363
+    .line 371
     invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 364
+    .line 372
     invoke-virtual {v3}, Ljava/lang/String;->length()I
 
     move-result v4
@@ -390,20 +406,20 @@
 
     const/16 v5, 0x30
 
-    .line 365
+    .line 373
     invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_43
 
-    .line 367
+    .line 375
     :cond_4e
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     goto :goto_73
 
-    .line 369
+    .line 377
     :cond_52
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
@@ -412,7 +428,7 @@
     :cond_56
     const-string v3, "\\\\"
 
-    .line 349
+    .line 357
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     goto :goto_73
@@ -420,7 +436,7 @@
     :cond_5c
     const-string v3, "\\\""
 
-    .line 346
+    .line 354
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     goto :goto_73
@@ -428,7 +444,7 @@
     :cond_62
     const-string v3, "\\r"
 
-    .line 355
+    .line 363
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     goto :goto_73
@@ -436,7 +452,7 @@
     :cond_68
     const-string v3, "\\n"
 
-    .line 352
+    .line 360
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     goto :goto_73
@@ -444,7 +460,7 @@
     :cond_6e
     const-string v3, "\\t"
 
-    .line 358
+    .line 366
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     :goto_73
@@ -452,11 +468,11 @@
 
     goto :goto_16
 
-    .line 373
+    .line 381
     :cond_76
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 374
+    .line 382
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
@@ -472,7 +488,7 @@
         }
     .end annotation
 
-    .line 449
+    .line 457
     new-array v0, p1, [B
 
     const/4 v1, 0x0
@@ -482,7 +498,7 @@
 
     sub-int v2, p1, v1
 
-    .line 452
+    .line 460
     invoke-virtual {p0, v0, v1, v2}, Ljava/io/InputStream;->read([BII)I
 
     move-result v2
@@ -510,14 +526,14 @@
         }
     .end annotation
 
-    .line 429
+    .line 437
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
     const/16 v1, 0x50
 
     invoke-direct {v0, v1}, Ljava/io/ByteArrayOutputStream;-><init>(I)V
 
-    .line 431
+    .line 439
     :goto_7
     invoke-virtual {p0}, Ljava/io/InputStream;->read()I
 
@@ -535,19 +551,19 @@
 
     if-ne v1, v4, :cond_2d
 
-    .line 433
+    .line 441
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 
     move-result-object p0
 
-    .line 434
+    .line 442
     array-length p1, p0
 
     if-lez p1, :cond_26
 
     add-int/lit8 v0, p1, -0x1
 
-    .line 435
+    .line 443
     aget-byte v0, p0, v0
 
     const/16 v1, 0xd
@@ -556,7 +572,7 @@
 
     add-int/lit8 p1, p1, -0x1
 
-    .line 438
+    .line 446
     :cond_26
     new-instance v0, Ljava/lang/String;
 
@@ -566,7 +582,7 @@
 
     return-object v0
 
-    .line 440
+    .line 448
     :cond_2d
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->size()I
 
@@ -576,13 +592,13 @@
 
     return-object v2
 
-    .line 443
+    .line 451
     :cond_34
     invoke-virtual {v0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
 
     goto :goto_7
 
-    .line 445
+    .line 453
     :cond_38
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->size()I
 
@@ -699,12 +715,12 @@
 
     const-string v0, " "
 
-    .line 192
+    .line 200
     invoke-virtual {p1, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p1
 
-    .line 193
+    .line 201
     array-length v0, p1
 
     const/16 v1, 0x190
@@ -717,7 +733,7 @@
 
     const-string p1, "{\"ok\":false,\"error\":\"malformed-request\"}"
 
-    .line 194
+    .line 202
     invoke-direct {p0, p4, v1, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -725,7 +741,7 @@
     :cond_13
     const/4 v0, 0x0
 
-    .line 197
+    .line 205
     aget-object v3, p1, v0
 
     sget-object v4, Ljava/util/Locale;->US:Ljava/util/Locale;
@@ -736,19 +752,19 @@
 
     const/4 v4, 0x1
 
-    .line 198
+    .line 206
     aget-object p1, p1, v4
 
     const/16 v4, 0x3f
 
-    .line 199
+    .line 207
     invoke-virtual {p1, v4}, Ljava/lang/String;->indexOf(I)I
 
     move-result v4
 
     if-ltz v4, :cond_2b
 
-    .line 201
+    .line 209
     invoke-virtual {p1, v0, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object p1
@@ -756,7 +772,7 @@
     :cond_2b
     const-string v0, "origin"
 
-    .line 203
+    .line 211
     invoke-interface {p2, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
     move-result v0
@@ -767,7 +783,7 @@
 
     const-string p2, "{\"ok\":false,\"error\":\"origin-not-allowed\"}"
 
-    .line 204
+    .line 212
     invoke-direct {p0, p4, p1, p2, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -775,7 +791,7 @@
     :cond_3b
     const-string v0, "transfer-encoding"
 
-    .line 207
+    .line 215
     invoke-interface {p2, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
     move-result v0
@@ -784,7 +800,7 @@
 
     const-string p1, "{\"ok\":false,\"error\":\"content-length-required\"}"
 
-    .line 208
+    .line 216
     invoke-direct {p0, p4, v1, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -792,7 +808,7 @@
     :cond_49
     const-string v0, "/v1/health"
 
-    .line 211
+    .line 219
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -805,14 +821,14 @@
 
     if-eqz v0, :cond_69
 
-    .line 212
+    .line 220
     invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
     if-nez p1, :cond_61
 
-    .line 213
+    .line 221
     invoke-direct {p0, p4, v5, v4, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -822,12 +838,12 @@
 
     const-string p2, "{\"ok\":true,\"link\":\"nexus\",\"version\":1,\"help\":\"/v1/help\",\"rules\":\"/v1/rules\",\"auth\":\"bearer\"}"
 
-    .line 216
+    .line 224
     invoke-direct {p0, p4, p1, p2, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 221
+    .line 229
     :cond_69
     invoke-direct {p0, p2}, Lorg/vekendian/nexus/link/LinkServer;->authorised(Ljava/util/Map;)Z
 
@@ -841,7 +857,7 @@
 
     const-string p3, "Bearer"
 
-    .line 222
+    .line 230
     invoke-direct {p0, p4, p1, p2, p3}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -849,7 +865,7 @@
     :cond_79
     const-string v0, "/v1/help"
 
-    .line 226
+    .line 234
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v6
@@ -869,7 +885,7 @@
     :cond_8a
     const-string v0, "/v1/run"
 
-    .line 236
+    .line 244
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
@@ -878,19 +894,19 @@
 
     const-string p1, "POST"
 
-    .line 237
+    .line 245
     invoke-virtual {p1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
     if-nez p1, :cond_9e
 
-    .line 238
+    .line 246
     invoke-direct {p0, p4, v5, v4, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 241
+    .line 249
     :cond_9e
     invoke-direct {p0, p2, p3, p4}, Lorg/vekendian/nexus/link/LinkServer;->run(Ljava/util/Map;Ljava/io/InputStream;Ljava/io/OutputStream;)V
 
@@ -901,12 +917,12 @@
 
     const-string p2, "{\"ok\":false,\"error\":\"not-found\"}"
 
-    .line 244
+    .line 252
     invoke-direct {p0, p4, p1, p2, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 227
+    .line 235
     :cond_aa
     :goto_aa
     invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -915,36 +931,38 @@
 
     if-nez p2, :cond_b4
 
-    .line 228
+    .line 236
     invoke-direct {p0, p4, v5, v4, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 231
+    .line 239
     :cond_b4
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
-    if-eqz p1, :cond_c3
+    if-eqz p1, :cond_c5
 
-    .line 232
+    .line 240
     invoke-virtual {p0}, Lorg/vekendian/nexus/link/LinkServer;->port()I
 
     move-result p1
 
-    invoke-static {p1}, Lorg/vekendian/nexus/link/LinkHelp;->render(I)Ljava/lang/String;
+    iget-object p2, p0, Lorg/vekendian/nexus/link/LinkServer;->luaHelp:Ljava/lang/String;
+
+    invoke-static {p1, p2}, Lorg/vekendian/nexus/link/LinkHelp;->render(ILjava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    goto :goto_c7
+    goto :goto_c9
 
-    :cond_c3
+    :cond_c5
     invoke-static {}, Lorg/vekendian/nexus/link/LinkRules;->render()Ljava/lang/String;
 
     move-result-object p1
 
-    :goto_c7
+    :goto_c9
     move-object v3, p1
 
     const/16 v2, 0xc8
@@ -957,7 +975,7 @@
 
     move-object v1, p4
 
-    .line 233
+    .line 241
     invoke-direct/range {v0 .. v5}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -988,7 +1006,7 @@
 
     const-string v1, "content-length"
 
-    .line 249
+    .line 257
     invoke-interface {p1, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
@@ -1003,12 +1021,12 @@
 
     const-string p1, "{\"ok\":false,\"error\":\"content-length-required\"}"
 
-    .line 251
+    .line 259
     invoke-direct {p0, p3, v1, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 256
+    .line 264
     :cond_15
     :try_start_15
     invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
@@ -1029,7 +1047,7 @@
 
     goto/16 :goto_d3
 
-    .line 266
+    .line 274
     :cond_25
     invoke-static {p2, p1}, Lorg/vekendian/nexus/link/LinkServer;->readBody(Ljava/io/InputStream;I)[B
 
@@ -1039,12 +1057,12 @@
 
     const-string p1, "{\"ok\":false,\"error\":\"body-truncated\"}"
 
-    .line 268
+    .line 276
     invoke-direct {p0, p3, v1, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 273
+    .line 281
     :cond_31
     :try_start_31
     new-instance p2, Ljava/lang/String;
@@ -1057,19 +1075,19 @@
 
     goto :goto_3e
 
-    .line 275
+    .line 283
     :catch_39
     new-instance p2, Ljava/lang/String;
 
     invoke-direct {p2, p1}, Ljava/lang/String;-><init>([B)V
 
-    .line 277
+    .line 285
     :goto_3e
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v3
 
-    .line 279
+    .line 287
     :try_start_42
     iget-object p1, p0, Lorg/vekendian/nexus/link/LinkServer;->lua:Lorg/vekendian/nexus/link/LinkLua;
 
@@ -1079,7 +1097,7 @@
 
     const/16 p2, 0xc8
 
-    .line 280
+    .line 288
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1098,7 +1116,7 @@
 
     invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 281
+    .line 289
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v5
@@ -1113,7 +1131,7 @@
 
     move-result-object p1
 
-    .line 280
+    .line 288
     invoke-direct {p0, p3, p2, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
     :try_end_72
     .catch Lorg/vekendian/nexus/link/LinkBusy; {:try_start_42 .. :try_end_72} :catch_96
@@ -1126,7 +1144,7 @@
 
     const/16 p2, 0x1f4
 
-    .line 290
+    .line 298
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1158,7 +1176,7 @@
     :catch_96
     move-exception p1
 
-    .line 283
+    .line 291
     iget-object p2, p1, Lorg/vekendian/nexus/link/LinkBusy;->kind:Ljava/lang/String;
 
     const-string v0, "stuck"
@@ -1173,12 +1191,12 @@
 
     const-string p1, "{\"error\":\"stuck\",\"hint\":\"The previous agent run ignored the interrupt. Stop it from GameGuardian, then retry.\"}"
 
-    .line 284
+    .line 292
     invoke-direct {p0, p3, v0, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     goto :goto_d2
 
-    .line 286
+    .line 294
     :cond_a9
     new-instance p2, Ljava/lang/StringBuilder;
 
@@ -1221,7 +1239,7 @@
     :goto_d3
     const-string p1, "{\"ok\":false,\"error\":\"body-too-large\",\"limit\":65536}"
 
-    .line 262
+    .line 270
     invoke-direct {p0, p3, v1, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -1229,7 +1247,7 @@
     :catch_d9
     const-string p1, "{\"ok\":false,\"error\":\"content-length-invalid\"}"
 
-    .line 258
+    .line 266
     invoke-direct {p0, p3, v1, p1, v2}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -1255,7 +1273,7 @@
 
     move-object v4, p4
 
-    .line 379
+    .line 387
     invoke-direct/range {v0 .. v5}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -1271,12 +1289,12 @@
 
     const-string v0, "UTF-8"
 
-    .line 384
+    .line 392
     invoke-virtual {p3, v0}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
 
     move-result-object p3
 
-    .line 385
+    .line 393
     new-instance v1, Ljava/lang/StringBuilder;
 
     const/16 v2, 0xa0
@@ -1285,7 +1303,7 @@
 
     const-string v2, "HTTP/1.1 "
 
-    .line 386
+    .line 394
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
@@ -1306,7 +1324,7 @@
 
     const-string v2, "Content-Type: "
 
-    .line 387
+    .line 395
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, p5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -1315,7 +1333,7 @@
 
     const-string p5, "Content-Length: "
 
-    .line 388
+    .line 396
     invoke-virtual {v1, p5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     array-length p5, p3
@@ -1326,30 +1344,30 @@
 
     const-string p5, "Connection: close\r\n"
 
-    .line 389
+    .line 397
     invoke-virtual {v1, p5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string p5, "Cache-Control: no-store\r\n"
 
-    .line 390
+    .line 398
     invoke-virtual {v1, p5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     if-eqz p4, :cond_54
 
     const-string p5, "WWW-Authenticate: "
 
-    .line 392
+    .line 400
     invoke-virtual {v1, p5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, p4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 394
+    .line 402
     :cond_54
     invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 395
+    .line 403
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p2
@@ -1360,10 +1378,10 @@
 
     invoke-virtual {p1, p2}, Ljava/io/OutputStream;->write([B)V
 
-    .line 396
+    .line 404
     invoke-virtual {p1, p3}, Ljava/io/OutputStream;->write([B)V
 
-    .line 397
+    .line 405
     invoke-virtual {p1}, Ljava/io/OutputStream;->flush()V
 
     return-void
@@ -1374,23 +1392,23 @@
 
     const/16 v0, 0x3a98
 
-    .line 149
+    .line 157
     :try_start_2
     invoke-virtual {p1, v0}, Ljava/net/Socket;->setSoTimeout(I)V
 
-    .line 150
+    .line 158
     invoke-virtual {p1}, Ljava/net/Socket;->getInputStream()Ljava/io/InputStream;
 
     move-result-object v0
 
-    .line 151
+    .line 159
     invoke-virtual {p1}, Ljava/net/Socket;->getOutputStream()Ljava/io/OutputStream;
 
     move-result-object v1
 
     const/16 v2, 0x2000
 
-    .line 152
+    .line 160
     invoke-static {v0, v2}, Lorg/vekendian/nexus/link/LinkServer;->readLine(Ljava/io/InputStream;I)Ljava/lang/String;
 
     move-result-object v3
@@ -1399,7 +1417,7 @@
 
     if-nez v3, :cond_19
 
-    .line 183
+    .line 191
     :try_start_15
     invoke-virtual {p1}, Ljava/net/Socket;->close()V
     :try_end_18
@@ -1408,19 +1426,19 @@
     :catch_18
     return-void
 
-    .line 156
+    .line 164
     :cond_19
     :try_start_19
     new-instance v4, Ljava/util/HashMap;
 
     invoke-direct {v4}, Ljava/util/HashMap;-><init>()V
 
-    .line 157
+    .line 165
     invoke-virtual {v3}, Ljava/lang/String;->length()I
 
     move-result v5
 
-    .line 159
+    .line 167
     :cond_22
     :goto_22
     invoke-static {v0, v2}, Lorg/vekendian/nexus/link/LinkServer;->readLine(Ljava/io/InputStream;I)Ljava/lang/String;
@@ -1431,7 +1449,7 @@
 
     if-nez v6, :cond_2c
 
-    .line 183
+    .line 191
     :try_start_28
     invoke-virtual {p1}, Ljava/net/Socket;->close()V
     :try_end_2b
@@ -1440,7 +1458,7 @@
     :catch_2b
     return-void
 
-    .line 163
+    .line 171
     :cond_2c
     :try_start_2c
     invoke-virtual {v6}, Ljava/lang/String;->length()I
@@ -1457,12 +1475,12 @@
 
     const/4 v3, 0x0
 
-    .line 165
+    .line 173
     invoke-direct {p0, v1, v0, v2, v3}, Lorg/vekendian/nexus/link/LinkServer;->send(Ljava/io/OutputStream;ILjava/lang/String;Ljava/lang/String;)V
     :try_end_3b
     .catchall {:try_start_2c .. :try_end_3b} :catchall_48
 
-    .line 183
+    .line 191
     :try_start_3b
     invoke-virtual {p1}, Ljava/net/Socket;->close()V
     :try_end_3e
@@ -1471,7 +1489,7 @@
     :catch_3e
     return-void
 
-    .line 168
+    .line 176
     :cond_3f
     :try_start_3f
     invoke-virtual {v6}, Ljava/lang/String;->length()I
@@ -1480,12 +1498,12 @@
 
     if-nez v7, :cond_4c
 
-    .line 177
+    .line 185
     invoke-direct {p0, v3, v4, v0, v1}, Lorg/vekendian/nexus/link/LinkServer;->route(Ljava/lang/String;Ljava/util/Map;Ljava/io/InputStream;Ljava/io/OutputStream;)V
     :try_end_48
     .catchall {:try_start_3f .. :try_end_48} :catchall_48
 
-    .line 183
+    .line 191
     :catchall_48
     :try_start_48
     invoke-virtual {p1}, Ljava/net/Socket;->close()V
@@ -1497,7 +1515,7 @@
     :cond_4c
     const/16 v7, 0x3a
 
-    .line 171
+    .line 179
     :try_start_4e
     invoke-virtual {v6, v7}, Ljava/lang/String;->indexOf(I)I
 
@@ -1507,7 +1525,7 @@
 
     const/4 v8, 0x0
 
-    .line 173
+    .line 181
     invoke-virtual {v6, v8, v7}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v8
@@ -1524,7 +1542,7 @@
 
     add-int/lit8 v7, v7, 0x1
 
-    .line 174
+    .line 182
     invoke-virtual {v6, v7}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v6
@@ -1533,7 +1551,7 @@
 
     move-result-object v6
 
-    .line 173
+    .line 181
     invoke-interface {v4, v8, v6}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
     :try_end_70
     .catchall {:try_start_4e .. :try_end_70} :catchall_48
@@ -1550,7 +1568,7 @@
 .method public address()Ljava/lang/String;
     .registers 3
 
-    .line 93
+    .line 101
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->socket:Ljava/net/ServerSocket;
 
     const-string v1, "127.0.0.1"
@@ -1559,7 +1577,7 @@
 
     return-object v1
 
-    .line 97
+    .line 105
     :cond_7
     invoke-virtual {v0}, Ljava/net/ServerSocket;->getInetAddress()Ljava/net/InetAddress;
 
@@ -1569,7 +1587,7 @@
 
     goto :goto_12
 
-    .line 98
+    .line 106
     :cond_e
     invoke-virtual {v0}, Ljava/net/InetAddress;->getHostAddress()Ljava/lang/String;
 
@@ -1582,7 +1600,7 @@
 .method public port()I
     .registers 2
 
-    .line 87
+    .line 95
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->socket:Ljava/net/ServerSocket;
 
     if-nez v0, :cond_6
@@ -1591,7 +1609,7 @@
 
     goto :goto_a
 
-    .line 88
+    .line 96
     :cond_6
     invoke-virtual {v0}, Ljava/net/ServerSocket;->getLocalPort()I
 
@@ -1604,7 +1622,7 @@
 .method public running()Z
     .registers 2
 
-    .line 102
+    .line 110
     iget-boolean v0, p0, Lorg/vekendian/nexus/link/LinkServer;->running:Z
 
     return v0
@@ -1618,17 +1636,17 @@
         }
     .end annotation
 
-    .line 69
+    .line 77
     new-instance v0, Ljava/net/ServerSocket;
 
     invoke-direct {v0}, Ljava/net/ServerSocket;-><init>()V
 
     const/4 v1, 0x1
 
-    .line 70
+    .line 78
     invoke-virtual {v0, v1}, Ljava/net/ServerSocket;->setReuseAddress(Z)V
 
-    .line 74
+    .line 82
     new-instance v2, Ljava/net/InetSocketAddress;
 
     const-string v3, "127.0.0.1"
@@ -1643,13 +1661,13 @@
 
     invoke-virtual {v0, v2, p1}, Ljava/net/ServerSocket;->bind(Ljava/net/SocketAddress;I)V
 
-    .line 75
+    .line 83
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->socket:Ljava/net/ServerSocket;
 
-    .line 76
+    .line 84
     iput-boolean v1, p0, Lorg/vekendian/nexus/link/LinkServer;->running:Z
 
-    .line 77
+    .line 85
     new-instance p1, Ljava/lang/Thread;
 
     new-instance v0, Lorg/vekendian/nexus/link/LinkServer$1;
@@ -1660,10 +1678,10 @@
 
     invoke-direct {p1, v0, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    .line 82
+    .line 90
     invoke-virtual {p1, v1}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 83
+    .line 91
     invoke-virtual {p1}, Ljava/lang/Thread;->start()V
 
     return-void
@@ -1674,26 +1692,26 @@
 
     const/4 v0, 0x0
 
-    .line 106
+    .line 114
     iput-boolean v0, p0, Lorg/vekendian/nexus/link/LinkServer;->running:Z
 
-    .line 107
+    .line 115
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->socket:Ljava/net/ServerSocket;
 
     const/4 v1, 0x0
 
-    .line 108
+    .line 116
     iput-object v1, p0, Lorg/vekendian/nexus/link/LinkServer;->socket:Ljava/net/ServerSocket;
 
     if-eqz v0, :cond_d
 
-    .line 111
+    .line 119
     :try_start_a
     invoke-virtual {v0}, Ljava/net/ServerSocket;->close()V
     :try_end_d
     .catch Ljava/io/IOException; {:try_start_a .. :try_end_d} :catch_d
 
-    .line 117
+    .line 125
     :catch_d
     :cond_d
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer;->lua:Lorg/vekendian/nexus/link/LinkLua;

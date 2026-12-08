@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -266,6 +268,70 @@ def test_help_names_the_live_port_and_the_run_route():
     assert "/v1/run" in src and "/v1/health" in src
     assert "http://127.0.0.1:%d/v1" in src
     assert "print() output is not returned" in src
+
+
+def _render_help(tmp_path, reference=None):
+    """Compile LinkHelp (plain Java, no android.jar) and render it for real."""
+    javac, java = shutil.which("javac"), shutil.which("java")
+    if not (javac and java):
+        pytest.skip("no JDK on this machine; run build-engine.sh to compile instead")
+    src = JAVA / "link/LinkHelp.java"
+    work = tmp_path / "help"
+    work.mkdir()
+    (work / "Runner.java").write_text(
+        "public class Runner {\n"
+        "  public static void main(String[] a) throws Exception {\n"
+        "    String ref = a.length > 0 && !a[0].isEmpty() ? a[0] : null;\n"
+        "    System.out.print(org.vekendian.nexus.link.LinkHelp.render(45678, ref));\n"
+        "  }\n"
+        "}\n", encoding="utf-8")
+    subprocess.run([javac, "-nowarn", "-proc:none", "-d", str(work),
+                    str(src), str(work / "Runner.java")], check=True,
+                   capture_output=True)
+    out = subprocess.run([java, "-cp", str(work), "Runner", reference or ""],
+                         check=True, capture_output=True)
+    return out.stdout.decode("utf-8")
+
+
+def test_help_documents_the_mcp_tools_not_only_curl(tmp_path):
+    """An agent that already has the MCP server should use it, so the help has
+    to name the tools instead of leaving curl as the only documented path."""
+    text = _render_help(tmp_path)
+    for tool in ("nexus_health", "nexus_help", "nexus_rules", "nexus_run",
+                 "nexus_run_file", "nexus_target", "nexus_memory_search",
+                 "nexus_memory_read", "nexus_memory_write"):
+        assert tool in text, tool
+    assert "install-mcp.sh --url http://127.0.0.1:45678 --token" in text
+    assert "Restart the client" in text
+
+
+def test_help_appends_the_lua_reference_so_nothing_has_to_be_probed(tmp_path):
+    """gg.* and nexus.* come from nexus_str_lua_help, the same text the in-app
+    help shows, so the two documents cannot drift apart."""
+    reference = ("Nexus Lua API\n\ngg = GameGuardian API (68 methods, 56 constants)\n"
+                 "nexus.modules.install(string path) -> true || string with error\n")
+    text = _render_help(tmp_path, reference)
+    assert text.endswith("nexus.modules.install(string path) -> true || string with error\n")
+    assert "Lua API\n\nNexus Lua API" in text
+    assert "http://127.0.0.1:45678/v1" in text
+
+
+def test_help_without_the_reference_still_names_the_gap(tmp_path):
+    text = _render_help(tmp_path)
+    assert "Lua API" in text and "could not be read" in text
+    assert "http://127.0.0.1:45678/v1" in text
+
+
+def test_the_host_feeds_the_lua_reference_by_resource_name():
+    """The host compiles before the resource table exists, so the reference is
+    looked up by name; a renamed string would silently shrink /v1/help."""
+    host = (JAVA / "link/LinkHost.java").read_text()
+    assert '"nexus_str_lua_help"' in host
+    assert "getIdentifier(" in host
+    server = (JAVA / "link/LinkServer.java").read_text()
+    assert "LinkHelp.render(port(), luaHelp)" in server
+    strings = (RES_DIR / "res/values/nexus_strings.xml").read_text()
+    assert 'name="nexus_str_lua_help"' in strings
 
 
 def test_rules_state_the_two_rules_an_agent_gets_wrong():

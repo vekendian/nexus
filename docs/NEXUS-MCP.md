@@ -46,6 +46,12 @@ Nexus Link is up at http://127.0.0.1:43128 (version 1).
 Docs: /v1/help and /v1/rules.
 ```
 
+`/v1/help` is more than protocol text: it names the MCP tools above so an agent
+that already has the server uses them instead of shelling out to `curl`, and it
+appends the same Lua reference the in-app help shows (`gg.*` methods and
+constants, `nexus.*`, `luajava.*`), so a first call does not need a
+`for k in pairs(gg)` probe.
+
 `--print-config` prints a client stanza with this file's absolute path filled
 in, so there is nothing to hand-assemble:
 
