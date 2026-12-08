@@ -1513,11 +1513,12 @@ def transform_settings_highlight(smali: str) -> str:
 # setOnClickListener is part of the anchor because install() wires the listener
 # itself, so leaving the stock call behind would overwrite it.
 #
-# install() also gets the path field's selector button (id/file_selector,
-# 0x7f05008c) because SAF Mode repurposes it as a folder picker. It is looked
-# up here rather than inside the host code so the id stays in one place and a
-# release that renumbers it fails the anchor instead of silently binding the
-# wrong button.
+# install() also gets the File row's label, its field, the "Select folder"
+# button SAF Mode shows in place of that field, and the two text lines under
+# the row. They are looked up here rather than inside the host code so the
+# ids stay in one place and a release that renumbers one fails the anchor
+# instead of silently binding the wrong view. The six views go in contiguous
+# registers because invoke-static (35c) only encodes five arguments.
 EXECUTE_HELP_LISTENER_OLD = '''\
     new-instance v3, Landroid/ext/r$n;
 
@@ -1528,18 +1529,40 @@ EXECUTE_HELP_LISTENER_OLD = '''\
     invoke-virtual {v2, v3}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V'''
 
 EXECUTE_HELP_LISTENER_NEW = '''\
-const v3, 0x7f05008c
+# v2 is the mode switch; v4 is the file field, still in v6 from above.
+    move-object v4, v6
+
+    const v3, 0x7f050187
 
     invoke-virtual {p1, v3}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object v3
 
-    invoke-static {v2, v3}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;Landroid/view/View;)V'''
+    const v5, 0x7f050188
 
-# The Run button's handler. In SAF Mode it must not read the path field at all:
-# the picker supplies the script. This guard is the first instruction so the
-# mode is decided before any checkbox or text is touched, and it returns rather
-# than falling through to the normal path.
+    invoke-virtual {p1, v5}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v5
+
+    const v6, 0x7f050189
+
+    invoke-virtual {p1, v6}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v6
+
+    const v7, 0x7f05018a
+
+    invoke-virtual {p1, v7}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v7
+
+    invoke-static/range {v2 .. v7}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V'''
+
+# The Run button's handler. In SAF Mode Run executes the script picked with
+# the "..." button, so the guard only validates that the field holds a real
+# file; when it does, execution falls through to the normal handler untouched.
+# This is the first instruction so the mode is decided before any checkbox or
+# text is touched.
 EXECUTE_RUN_ANCHOR = '''\
 .method public onClick(Landroid/content/DialogInterface;I)V
     .locals 4'''
@@ -1548,14 +1571,12 @@ EXECUTE_RUN_NEW = '''\
 .method public onClick(Landroid/content/DialogInterface;I)V
     .locals 4
 
-    # nexus_saf_mode: in SAF Mode the positive button picks a document.
-    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->isOn()Z
+    # nexus_saf_mode: SAF Mode runs the script picked with "...".
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->beforeRun()Z
 
     move-result v0
 
-    if-eqz v0, :nexus_saf_normal
-
-    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->pick()V
+    if-nez v0, :nexus_saf_normal
 
     return-void
 

@@ -44,8 +44,9 @@
 
     if-eqz v0, :sp_file
 
-    # Folder mode: the chosen tree is mapped to a real directory, and its
-    # main.lua runs so gg.getFile() and relative loads keep working.
+    # Folder mode: the chosen tree is mapped to a real directory and shown in
+    # the dialog. The main script is picked separately with the stock "..."
+    # browser; Run executes it from that real path.
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.intent.action.OPEN_DOCUMENT_TREE"
@@ -126,8 +127,8 @@
 
     if-eqz v0, :sp_finish
 
-    # Maps the tree to a real directory and starts its main.lua through
-    # GameGuardian, so the script has a file path to load modules from.
+    # Maps the tree to a real directory and hands the path back to the dialog
+    # for display. Nothing is executed here.
     invoke-static {p0, v0}, Lorg/vekendian/nexus/saf/ScriptPick;->folder(Landroid/app/Activity;Landroid/net/Uri;)V
 
     :sp_finish

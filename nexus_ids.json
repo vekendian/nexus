@@ -61,7 +61,11 @@
       "nexus_extension_desc": "0x7f050183",
       "nexus_extension_remove": "0x7f050184",
       "nexus_row_permissions": "0x7f050185",
-      "nexus_row_link_server": "0x7f050186"
+      "nexus_row_link_server": "0x7f050186",
+      "nexus_saf_file_label": "0x7f050187",
+      "nexus_saf_folder": "0x7f050188",
+      "nexus_saf_folder_text": "0x7f050189",
+      "nexus_saf_script_text": "0x7f05018a"
     },
     "drawable": {
       "nexus_bg_pill": "0x7f040070",

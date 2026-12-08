@@ -17,7 +17,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Method;
 
 /**
  * Reads and runs the Lua document chosen through the Storage Access Framework.
@@ -35,11 +34,11 @@ import java.lang.reflect.Method;
  * GameGuardian's globals and search tables are process-wide, so two chunks at
  * once corrupt both.
  *
- * <p>A folder is different in kind. Its {@code main.lua} is a loose source
- * file that loads siblings through {@code gg.getFile()} and {@code io.open},
- * which only works when the script is started from a real path. So folders are
- * handed to GameGuardian's own executor ({@code MainService.x}), the same
- * entry the dialog uses, instead of being inlined as text.
+ * <p>A folder is different in kind. It is only the place the main script
+ * lives: the dialog's own "..." browser picks that script, so this result just
+ * resolves the tree to a real directory and shows it under the File row. The
+ * script itself is started by the Run button through GameGuardian, which keeps
+ * {@code gg.getFile()} and relative loads working.
  */
 public final class ScriptPick {
 
@@ -81,61 +80,26 @@ public final class ScriptPick {
     /**
      * Called by {@code ScriptPicker} for a folder result.
      *
-     * <p>Resolves the picked tree to a real directory and runs its
-     * {@code main.lua}. A script that loads modules relative to itself needs
-     * the path, not the text, so this deliberately goes through GameGuardian's
-     * own executor: {@code MainService.x} builds the {@code Script} from a
-     * {@code File}, which is what makes {@code gg.getFile()} answer with the
-     * script's path.
+     * <p>Resolves the picked tree to a real directory and hands it to the
+     * dialog, which shows it under the File row. It deliberately does not
+     * start anything: the main script is picked separately with the "..."
+     * browser, and Run executes that.
      */
     public static void folder(Activity act, Uri tree) {
         if (act == null || tree == null) {
             return;
         }
-        final Context app = act.getApplicationContext();
-        final String path;
-        try {
-            path = mainScript(tree);
-        } catch (Throwable t) {
-            toast(app, "Cannot use folder: " + message(t), true);
-            return;
-        }
-        if (path == null) {
-            toast(app, "No main.lua (or single .lua) in that folder", true);
-            return;
-        }
-        run(app, path);
-    }
-
-    /**
-     * The script a folder stands for: {@code main.lua}, or the only .lua file
-     * directly inside it. Anything else is ambiguous, so it is refused rather
-     * than guessed.
-     */
-    static String mainScript(Uri tree) throws IOException {
+        Context app = act.getApplicationContext();
         File dir = directoryOf(tree);
         if (dir == null) {
-            throw new IOException("pick a folder on local storage");
+            toast(app, "Pick a folder on local storage", true);
+            return;
         }
         if (!dir.isDirectory()) {
-            throw new IOException("not a directory: " + dir.getAbsolutePath());
+            toast(app, "Not a directory: " + dir.getAbsolutePath(), true);
+            return;
         }
-        File main = new File(dir, "main.lua");
-        if (main.isFile()) {
-            return main.getAbsolutePath();
-        }
-        File only = null;
-        int count = 0;
-        File[] files = dir.listFiles();
-        if (files != null) {
-            for (File file : files) {
-                if (file.isFile() && file.getName().endsWith(".lua")) {
-                    only = file;
-                    count++;
-                }
-            }
-        }
-        return count == 1 ? only.getAbsolutePath() : null;
+        SafMode.folderPicked(dir.getAbsolutePath());
     }
 
     /**
@@ -176,29 +140,6 @@ public final class ScriptPick {
             return null;
         }
         return relative.length() == 0 ? new File(root) : new File(root, relative);
-    }
-
-    /**
-     * Start a script from a real path through GameGuardian's executor.
-     *
-     * <p>Reflection, not a direct reference: the host code is compiled without
-     * GameGuardian's tree. This is the same entry the execute dialog calls,
-     * with its optional flags all off.
-     */
-    private static void run(Context app, String path) {
-        try {
-            Class<?> service = Class.forName("android.ext.MainService");
-            Object instance = service.getField("instance").get(null);
-            if (instance == null) {
-                toast(app, "GameGuardian service is not running", true);
-                return;
-            }
-            Method x = service.getMethod("x", String.class, int.class, String.class);
-            x.invoke(instance, path, 0, "");
-            toast(app, "Running " + new File(path).getName(), false);
-        } catch (Throwable t) {
-            toast(app, "Cannot run script: " + message(t), true);
-        }
     }
 
     private static String read(ContentResolver resolver, Uri uri) throws IOException {

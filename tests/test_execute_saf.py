@@ -25,10 +25,17 @@ from nexus.smali import transform_execute_dialog
 from nexus.tree import RES_DIR
 
 LAYOUT = """\
-<android.fix.WrapLayout xmlns:android="http://schemas.android.com/apk/res/android">
-    <android.fix.Button android:id="@id/help_extract" android:text="@string/help_extract" />
-    <android.fix.Button android:id="@id/help" android:text="@string/help" />
-</android.fix.WrapLayout>
+<android.fix.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical">
+    <android.fix.LinearLayout android:orientation="horizontal">
+        <android.fix.TextView android:textAppearance="@style/MediumText" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/file" />
+        <android.ext.EditTextPath android:layout_gravity="center_vertical" android:id="@id/file" android:layout_width="0.0dip" android:layout_height="wrap_content" android:hint="@string/sdcard_file" android:maxLength="120" android:layout_weight="1.0" android:inputType="text" android:imeOptions="actionDone" />
+        <android.ext.PathSelector android:textSize="@dimen/button_text_size" android:layout_gravity="center" android:id="@id/file_selector" android:layout_width="48.0dip" android:layout_height="48.0dip" android:textAllCaps="false" />
+    </android.fix.LinearLayout>
+    <android.fix.WrapLayout>
+        <android.fix.Button android:id="@id/help_extract" android:text="@string/help_extract" />
+        <android.fix.Button android:id="@id/help" android:text="@string/help" />
+    </android.fix.WrapLayout>
+</android.fix.LinearLayout>
 """
 
 SMALI = """\
@@ -71,7 +78,27 @@ def test_extract_is_gone_and_help_is_the_mode_switch():
     assert 'android:text="@string/help_extract"' not in out
     assert 'android:id="@id/help"' in out
     assert 'android:text="Normal Mode"' in out
-    assert out.count("<android.fix.Button") == 1
+    assert out.count('android:id="@id/help"') == 1
+
+
+def test_saf_mode_gets_a_folder_button_and_two_text_lines():
+    out = transform_execute_saf(LAYOUT)
+    # The File label is addressable so the listener can retitle it.
+    assert 'android:id="@id/nexus_saf_file_label"' in out
+    # A folder button takes the path field's place; the field itself stays so
+    # the stock "..." browser still has somewhere to write the script path.
+    assert 'android:id="@id/nexus_saf_folder"' in out
+    assert "Select folder" in out
+    assert 'android:id="@id/nexus_saf_folder_text"' in out
+    assert 'android:id="@id/nexus_saf_script_text"' in out
+    # The new controls start hidden: the dialog opens in Normal Mode.
+    for new_id in ("nexus_saf_folder", "nexus_saf_folder_text",
+                   "nexus_saf_script_text"):
+        line = next(l for l in out.splitlines() if new_id in l)
+        assert 'android:visibility="gone"' in line
+    # The "..." button is untouched -- in SAF Mode it is the script browser.
+    assert 'android:id="@id/file_selector"' in out
+    assert 'android:id="@id/file"' in out
 
 
 def test_the_execute_layout_is_reached_through_the_surface_transform():
@@ -97,31 +124,36 @@ def test_a_missing_help_button_is_an_error():
 def test_help_installs_the_mode_switch_and_the_online_url_is_gone():
     out = transform_execute_dialog(SMALI)
     assert ("Lorg/vekendian/nexus/saf/SafMode;->install"
-            "(Landroid/view/View;Landroid/view/View;)V") in out
-    # The path selector is handed over too: SAF Mode repurposes it.
-    assert "const v3, 0x7f05008c" in out
+            "(Landroid/view/View;Landroid/view/View;Landroid/view/View;"
+            "Landroid/view/View;Landroid/view/View;Landroid/view/View;)V") in out
+    # invoke-static (35c) holds five arguments; six views need /range.
+    assert "invoke-static/range {v2 .. v7}" in out
+    for new_id in ("0x7f050187", "0x7f050188", "0x7f050189", "0x7f05018a"):
+        assert new_id in out
+    # The "..." selector is NOT hijacked: it stays GameGuardian's own.
+    assert "0x7f05008c" not in out
     assert "kwws=22jdphjxdugldq1qhw2khos2" not in out
     # install() wires the listener; no r$n URL listener survives.
     assert "Landroid/ext/r$n;" not in out
     assert out.count("setOnClickListener(Landroid/view/View$OnClickListener;)V") == 0
 
 
-def test_the_run_button_checks_saf_mode_first_and_returns():
+def test_the_run_button_validates_saf_mode_first_and_falls_through():
     out = transform_execute_dialog(SMALI)
     method = out.split(".method public onClick(Landroid/content/DialogInterface;I)V", 1)[1]
     method = method.split(".end method", 1)[0]
-    guard = method.index("SafMode;->isOn()Z")
-    pick = method.index("SafMode;->pick()V")
+    guard = method.index("SafMode;->beforeRun()Z")
     normal = method.index("\n    :nexus_saf_normal\n")
-    assert guard < pick < normal
-    assert "return-void" in method[pick:normal]
+    # false stops the stock handler; true falls through to it unchanged.
+    assert "if-nez v0, :nexus_saf_normal" in method
+    assert "return-void" in method[guard:normal]
+    assert "SafMode;->pick()V" not in method
 
 
 def test_extract_listener_is_removed_with_its_dead_view():
     out = transform_execute_dialog(SMALI)
     # The fragment only carried the extract listener; its findViewById and the
-    # call on its would-be null result are gone with it. (The mode switch adds
-    # its own selector lookup, so check the extract id instead.)
+    # call on its would-be null result are gone with it.
     assert "0x7f0500a6" not in out
     assert "const v0, 0x7f05006f" in out
 
@@ -171,10 +203,11 @@ def test_the_switch_starts_the_proxy_by_name_and_defaults_off():
     # Every dialog opens in Normal Mode: install() clears the flag.
     assert "on = false;" in src
     assert "Normal Mode" in src and "SAF Mode" in src
-    # The selector button becomes a folder picker only in SAF Mode, and the
-    # stock listener is restored when the mode goes back to Normal.
+    # SAF Mode swaps the File input for the folder button, and shows the
+    # folder/script lines below the row.
     assert "pickFolder()" in src
-    assert "selectorOriginal" in src
+    assert "folderPicked(" in src
+    assert "folderButton" in src and "scriptText" in src
 
 
 def test_the_switch_asks_the_proxy_for_a_folder_by_extra():
@@ -193,14 +226,20 @@ def test_the_proxy_has_a_folder_branch_with_its_own_request_code():
     assert "Lorg/vekendian/nexus/saf/ScriptPick;->folder(Landroid/app/Activity;Landroid/net/Uri;)V" in src
 
 
-def test_a_folder_runs_its_main_lua_through_the_real_path():
+def test_a_folder_is_mapped_and_shown_but_not_executed():
     src = (RES_DIR / "java/host/org/vekendian/nexus/saf/ScriptPick.java").read_text()
-    # main.lua first, else the only .lua file -- never a guess.
-    assert '"main.lua"' in src
-    assert "count == 1" in src
     # Only local external storage can be mapped back to a path.
     assert "com.android.externalstorage.documents" in src
     assert "getTreeDocumentId" in src
-    # Started from a File so gg.getFile() reports the script's path.
-    assert 'getMethod("x", String.class, int.class, String.class)' in src
-    assert "MainService" in src
+    # The resolved directory goes back to the dialog; nothing runs here.
+    assert "SafMode.folderPicked(dir.getAbsolutePath())" in src
+    assert "MainService" not in src
+    assert "mainScript" not in src
+
+
+def test_run_requires_a_real_file_in_saf_mode():
+    src = (RES_DIR / "java/host/org/vekendian/nexus/saf/SafMode.java").read_text()
+    assert "public static boolean beforeRun()" in src
+    assert "new File(path).isFile()" in src
+    # Normal Mode is never blocked.
+    assert "if (!on) {" in src

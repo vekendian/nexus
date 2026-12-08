@@ -622,12 +622,46 @@ EXECUTE_HELP_RE = re.compile(
     r'\bandroid:text=)"[^"]*"')
 
 
+# The File row's label, field and selector. SAF Mode hides the field and shows
+# a "Select folder" button in its place; the label is retitled "Folder:" and
+# the chosen folder and picked script are shown on two lines below the row.
+# The file selector ("...") is deliberately untouched: in SAF Mode it is the
+# stock file browser used to pick the main script inside the chosen folder.
+#
+# Element-wise regexes rather than literals because this transform runs after
+# the generic restyle has already added attributes to the field and selector.
+EXECUTE_FILE_LABEL_RE = re.compile(
+    r'(<android\.fix\.TextView\b[^>]*\bandroid:text="@string/file"[^>]*?)(\s*/>)')
+EXECUTE_FILE_FIELD_RE = re.compile(
+    r'(<android\.ext\.EditTextPath\b[^>]*\bandroid:id="@id/file"[^>]*/>)')
+EXECUTE_FILE_SELECTOR_RE = re.compile(
+    r'(<android\.ext\.PathSelector\b[^>]*\bandroid:id="@id/file_selector"[^>]*/>)'
+    r'(\s*</android\.fix\.LinearLayout>)')
+
+EXECUTE_SAF_FOLDER = (
+    '\n            <android.fix.Button android:textAppearance="@style/MediumText" '
+    'android:layout_gravity="center_vertical" android:id="@id/nexus_saf_folder" '
+    'android:layout_width="0.0dip" android:layout_height="wrap_content" '
+    'android:layout_weight="1.0" android:minWidth="48.0dip" '
+    'android:text="Select folder" android:visibility="gone" />')
+
+EXECUTE_SAF_LINES = (
+    '\n        <android.fix.TextView android:textAppearance="@style/SmallText" '
+    'android:id="@id/nexus_saf_folder_text" android:layout_width="fill_parent" '
+    'android:layout_height="wrap_content" android:text="No folder selected" '
+    'android:visibility="gone" />'
+    '\n        <android.fix.TextView android:textAppearance="@style/SmallText" '
+    'android:id="@id/nexus_saf_script_text" android:layout_width="fill_parent" '
+    'android:layout_height="wrap_content" android:text="No script selected" '
+    'android:visibility="gone" />')
+
+
 def transform_execute_saf(xml: str) -> str:
     """Turn Help into the Normal/SAF mode switch and drop the extract button.
 
-    Structural on purpose: the two wired buttons are what the smali transform
-    in {@code transform_execute_dialog} mirrors, so a release that loses either
-    one must fail here rather than leave a button wired to nothing.
+    Structural on purpose: the wired views are what the smali transform in
+    {@code transform_execute_dialog} mirrors, so a release that loses one must
+    fail here rather than leave a button wired to nothing.
 
     The label is Normal Mode, matching the default the switch installs. SAF
     Mode is the opt-in state, written by the listener in smali at tap time.
@@ -640,6 +674,24 @@ def transform_execute_saf(xml: str) -> str:
     if retitled != 1:
         raise PatchError(
             f"execute.xml: help button found {retitled}x (expected 1x)")
+
+    xml, labelled = EXECUTE_FILE_LABEL_RE.subn(
+        r'\1 android:id="@id/nexus_saf_file_label"\2', xml)
+    if labelled != 1:
+        raise PatchError(
+            f"execute.xml: File label found {labelled}x (expected 1x)")
+
+    xml, fields = EXECUTE_FILE_FIELD_RE.subn(
+        lambda m: m.group(1) + EXECUTE_SAF_FOLDER, xml)
+    if fields != 1:
+        raise PatchError(
+            f"execute.xml: File field found {fields}x (expected 1x)")
+
+    xml, rows = EXECUTE_FILE_SELECTOR_RE.subn(
+        lambda m: m.group(1) + m.group(2) + EXECUTE_SAF_LINES, xml)
+    if rows != 1:
+        raise PatchError(
+            f"execute.xml: File selector row found {rows}x (expected 1x)")
     return xml
 
 
@@ -655,6 +707,10 @@ def transform_gg_surface(xml: str, rel: str) -> str:
     execute dialog's SAF mode switch is a feature, not a restyle, so that one
     layout carries a structural edit of its own.
     """
+    # Structural edit first: the views the SAF switch adds must then receive
+    # the same restyle every other button in this dialog gets.
+    if rel == "execute.xml":
+        xml = transform_execute_saf(xml)
     for old, new in GG_BACKGROUND_REPLACEMENTS:
         xml = xml.replace(old, new)
     xml = _patch_tags(xml, GG_FIELD_RE, GG_FIELD_ATTRS)
@@ -662,8 +718,6 @@ def transform_gg_surface(xml: str, rel: str) -> str:
     xml = _patch_tags(xml, GG_BTN_RE, GG_BTN_ATTRS)
     if rel in GG_ROW_LAYOUTS:
         xml = _patch_root(xml, rel, ['android:background="@drawable/nexus_bg_row"'])
-    if rel == "execute.xml":
-        xml = transform_execute_saf(xml)
     return xml
 
 
