@@ -1504,6 +1504,57 @@ def transform_settings_highlight(smali: str) -> str:
                         SETTINGS_HIGHLIGHT_NEW, "settings highlight")
 
 
+# ===== o0$b.smali: the execute dialog's action row =====
+
+# "Help" opened GG's online help through an r$n URL listener. That job is now
+# the "?" icon in the same row, so the button becomes SAF and carries a listener
+# that starts the picker proxy. The anchor is the encoded help URL, not the
+# button id: it is the one literal in this file that can only belong to that
+# listener.
+EXECUTE_HELP_LISTENER_OLD = '''\
+    new-instance v3, Landroid/ext/r$n;
+
+    const-string v8, "kwws=22jdphjxdugldq1qhw2khos2"
+
+    invoke-direct {v3, v8}, Landroid/ext/r$n;-><init>(Ljava/lang/String;)V'''
+
+EXECUTE_HELP_LISTENER_NEW = '''\
+new-instance v3, Lorg/vekendian/nexus/saf/SafButton;
+
+    invoke-direct {v3}, Lorg/vekendian/nexus/saf/SafButton;-><init>()V'''
+
+# "Extract the help" is gone from res/layout/execute.xml (transform_execute_saf),
+# so its findViewById would return null and setOnClickListener would throw
+# NullPointerException on the first dialog open. Drop the wiring with it. The
+# trailing const is part of the anchor because v0 is reused immediately after
+# it, and that makes the three lines unique in onClick(View).
+EXECUTE_EXTRACT_OLD = '''\
+    invoke-virtual {p1, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    const v0, 0x7f05006f'''
+
+# No leading indent: replace_once keeps the indentation before the first
+# matched token, so adding it here would double it.
+EXECUTE_EXTRACT_NEW = "const v0, 0x7f05006f"
+
+
+def transform_execute_dialog(smali: str) -> str:
+    """Re-wire the execute dialog: Help -> SAF, and no extract button.
+
+    Both halves are structural because the layout half removed a view and
+    repurposed another. A release that reshuffles either method fails here
+    instead of opening a dialog with a dead or missing button.
+    """
+    smali = replace_once(smali, EXECUTE_HELP_LISTENER_OLD,
+                         EXECUTE_HELP_LISTENER_NEW, "execute dialog SAF button")
+    return replace_once(smali, EXECUTE_EXTRACT_OLD, EXECUTE_EXTRACT_NEW,
+                        "execute dialog extract removal")
+
+
 # "NX". GG's own startActivityForResult codes are computed from fields rather
 # than literals, so a collision cannot be ruled out by reading the tree. This
 # code is checked FIRST and any mismatch falls through untouched to GG's own

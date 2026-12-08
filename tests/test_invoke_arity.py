@@ -56,6 +56,7 @@ AUDITED = [
     "smali/android/ext/f.smali",
     "smali/android/ext/ConfigListAdapter.smali",
     "smali/org/vekendian/nexus/ModulePicker.smali",
+    "smali/org/vekendian/nexus/ScriptPicker.smali",
     "smali/org/vekendian/nexus/api/ModuleApi.smali",
     "smali/org/vekendian/nexus/api/ModuleType.smali",
     "smali/org/vekendian/nexus/api/ModuleInfo.smali",
@@ -85,11 +86,18 @@ AUDITED = [
     "smali/org/vekendian/nexus/link/LinkRules.smali",
     "smali/org/vekendian/nexus/link/LinkServer.smali",
     "smali/org/vekendian/nexus/link/LinkStore.smali",
+    # The execute dialog's SAF path: a hand-written proxy and the generated
+    # listener/reader it calls.
+    "smali/org/vekendian/nexus/saf/SafButton.smali",
+    "smali/org/vekendian/nexus/saf/ScriptPick.smali",
+    "smali/org/vekendian/nexus/saf/ScriptPick$1.smali",
+    "smali/org/vekendian/nexus/saf/ScriptPick$2.smali",
 ]
 
 PICKER = "smali/org/vekendian/nexus/ModulePicker.smali"
 ENGINE_SHIPPED = [
     "smali/org/vekendian/nexus/ModulePicker.smali",
+    "smali/org/vekendian/nexus/ScriptPicker.smali",
     "smali/org/vekendian/nexus/modules/NexusHost.smali",
     "smali/org/vekendian/nexus/modules/ModuleLoader.smali",
 ]

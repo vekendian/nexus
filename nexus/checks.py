@@ -58,6 +58,7 @@ MARKER = "nexus_tab_home"  # smali const added by the patch => idempotency
 ENGINE_ASSET = "res/raw/ydw_nexus_dexexec"
 ENGINE_SMALI = (
     "smali/org/vekendian/nexus/ModulePicker.smali",
+    "smali/org/vekendian/nexus/ScriptPicker.smali",
     "smali/org/vekendian/nexus/api/ModuleApi.smali",
     "smali/org/vekendian/nexus/api/NexusExecutor.smali",
     "smali/org/vekendian/nexus/api/ModuleManifest.smali",
@@ -82,6 +83,10 @@ ENGINE_SMALI = (
     "smali/org/vekendian/nexus/link/LinkRules.smali",
     "smali/org/vekendian/nexus/link/LinkServer.smali",
     "smali/org/vekendian/nexus/link/LinkStore.smali",
+    # The execute dialog's SAF picker: the listener in o0$b and the reader that
+    # turns the chosen document into a Lua run.
+    "smali/org/vekendian/nexus/saf/SafButton.smali",
+    "smali/org/vekendian/nexus/saf/ScriptPick.smali",
 )
 
 # 15 ids that must exist (main.xml contract, y(true) findViewById loop + z()).

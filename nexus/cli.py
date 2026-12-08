@@ -32,8 +32,9 @@ from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, ROW_TINT_FILES,
                     transform_config_adapter, transform_dialogs,
                     transform_dialog_builder, transform_empty_views,
-                    transform_fk_onDismiss, transform_row_tints,
-                    transform_settings_highlight, transform_smali)
+                    transform_execute_dialog, transform_fk_onDismiss,
+                    transform_row_tints, transform_settings_highlight,
+                    transform_smali)
 from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
                    ensure_apktool_yml, make_output, read, resolve_tree, write)
 
@@ -171,6 +172,11 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     config_adapter = transform_settings_highlight(read(tree, profile.file("config_adapter")))
     config_adapter = transform_config_adapter(config_adapter, ids)
     write(tree, profile.file("config_adapter"), config_adapter)
+    # Execute script dialog: the Help button becomes the SAF picker and the
+    # "Extract the help" action goes away. The layout half lives in
+    # transform_gg_surface; this is the smali that listens to it.
+    write(tree, profile.file("execute_dialog"),
+          transform_execute_dialog(read(tree, profile.file("execute_dialog"))))
     # The same "this row is marked" tint, in the two places that mark rows
     # outside the settings list.
     for rel in profile.files_list("row_tints"):

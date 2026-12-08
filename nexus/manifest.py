@@ -117,8 +117,16 @@ def transform_manifest_identity(manifest: str, old_pkg: str) -> str:
 # parked Uri is drained) ran ~400ms BEFORE the picker returned, saw a null Uri,
 # and no further resume ever came. Making the proxy opaque forces the host to
 # resume strictly after the proxy has parked the Uri and called finish().
+# ScriptPicker is the same proxy for the execute dialog's SAF button: it opens
+# the picker itself and reads the chosen document before it finishes. Same
+# launch-mode and opaque-window rules as ModulePicker.
 PICKER_ACTIVITY = '''    <activity
         android:name="org.vekendian.nexus.ModulePicker"
+        android:excludeFromRecents="true"
+        android:exported="false"
+        android:theme="@style/FixTheme" />
+    <activity
+        android:name="org.vekendian.nexus.ScriptPicker"
         android:excludeFromRecents="true"
         android:exported="false"
         android:theme="@style/FixTheme" />
@@ -126,8 +134,9 @@ PICKER_ACTIVITY = '''    <activity
 
 
 def _add_picker_activity(manifest: str) -> str:
-    if "ModulePicker" in manifest:
-        raise PatchError("manifest already declares ModulePicker (already patched?)")
+    for name in ("ModulePicker", "ScriptPicker"):
+        if name in manifest:
+            raise PatchError(f"manifest already declares {name} (already patched?)")
     close = manifest.rindex("</application>")
     return manifest[:close] + PICKER_ACTIVITY + manifest[close:]
 

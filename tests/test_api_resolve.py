@@ -41,6 +41,7 @@ APPLIED = [
     "smali/android/ext/f.smali",
     "smali/android/ext/ConfigListAdapter.smali",
     "smali/org/vekendian/nexus/ModulePicker.smali",
+    "smali/org/vekendian/nexus/ScriptPicker.smali",
     "smali/org/vekendian/nexus/api/ModuleApi.smali",
     "smali/org/vekendian/nexus/api/ModuleManifest.smali",
     "smali/org/vekendian/nexus/api/ModuleInfo.smali",
@@ -50,9 +51,12 @@ APPLIED = [
     "smali/org/vekendian/nexus/modules/ModuleApiImpl.smali",
     "smali/org/vekendian/nexus/modules/ModuleCards.smali",
     "smali/org/vekendian/nexus/modules/ModuleLoader.smali",
+    "smali/org/vekendian/nexus/saf/SafButton.smali",
+    "smali/org/vekendian/nexus/saf/ScriptPick.smali",
 ]
 SHIPPED = [
     "smali/org/vekendian/nexus/ModulePicker.smali",
+    "smali/org/vekendian/nexus/ScriptPicker.smali",
     "smali/org/vekendian/nexus/modules/NexusHost.smali",
     "smali/org/vekendian/nexus/modules/ModuleLoader.smali",
 ]
