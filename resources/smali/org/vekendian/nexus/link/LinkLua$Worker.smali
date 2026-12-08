@@ -43,7 +43,6 @@
 .method public run()V
     .registers 6
 
-    .line 170
     :try_start_0
     const-string v0, "lua"
 
@@ -51,6 +50,7 @@
 
     new-array v2, v1, [Ljava/lang/Class;
 
+    .line 170
     const-class v3, Ljava/lang/String;
 
     const/4 v4, 0x0
@@ -61,13 +61,13 @@
 
     move-result-object v0
 
+    const/4 v2, 0x0
+
     new-array v1, v1, [Ljava/lang/Object;
 
-    iget-object v2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->source:Ljava/lang/String;
+    iget-object v3, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->source:Ljava/lang/String;
 
-    aput-object v2, v1, v4
-
-    const/4 v2, 0x0
+    aput-object v3, v1, v4
 
     invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 

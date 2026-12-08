@@ -24,7 +24,6 @@
 
     if-nez p1, :cond_5
 
-    .line 148
     const-string p0, "unknown function"
 
     return-object p0
@@ -37,14 +36,16 @@
 
     move-result v0
 
-    if-gtz v0, :cond_1c
+    if-gtz v0, :cond_1f
 
     .line 152
     new-instance p0, Ljava/lang/StringBuilder;
 
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p2, "unknown function: nexus."
 
-    invoke-direct {p0, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -54,7 +55,7 @@
 
     return-object p0
 
-    :cond_1c
+    :cond_1f
     const/4 v1, 0x0
 
     .line 154
@@ -72,9 +73,9 @@
 .method static callCategory(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
     .registers 5
 
-    .line 48
     const-string v0, "modules"
 
+    .line 48
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
@@ -92,9 +93,11 @@
     :cond_d
     new-instance p0, Ljava/lang/StringBuilder;
 
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p1, "unknown function: nexus."
 
-    invoke-direct {p0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -106,183 +109,183 @@
 .end method
 
 .method static callModules(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
-    .registers 9
-
-    const-string p0, "unknown function: nexus."
-
-    const-string v0, "no module at "
+    .registers 7
 
     .line 55
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
-    move-result-object v1
+    move-result-object p0
 
     .line 56
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->executor()Lorg/vekendian/nexus/api/NexusExecutor;
 
-    move-result-object v2
+    move-result-object v0
 
-    if-eqz v1, :cond_bb
+    if-eqz p0, :cond_c1
 
-    if-nez v2, :cond_12
+    if-nez v0, :cond_e
 
-    goto/16 :goto_bb
+    goto/16 :goto_c1
 
-    :cond_12
-    const/16 v3, 0x8
+    :cond_e
+    const/16 v1, 0x8
 
     .line 61
-    :try_start_14
-    invoke-virtual {p1, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+    :try_start_10
+    invoke-virtual {p1, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
-    move-result-object v3
+    move-result-object v1
+
+    const-string v2, "list"
 
     .line 62
-    const-string v4, "list"
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
 
-    move-result v4
-
-    if-eqz v4, :cond_25
+    if-eqz v2, :cond_21
 
     .line 63
-    invoke-static {v2}, Lorg/vekendian/nexus/modules/LuaModules;->list(Lorg/vekendian/nexus/api/NexusExecutor;)[Ljava/lang/String;
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/LuaModules;->list(Lorg/vekendian/nexus/api/NexusExecutor;)[Ljava/lang/String;
 
     move-result-object p0
 
     return-object p0
 
-    :cond_25
-    if-nez p2, :cond_2a
+    :cond_21
+    if-nez p2, :cond_26
+
+    const-string v2, ""
+
+    goto :goto_2a
 
     .line 65
-    const-string v4, ""
-
-    goto :goto_2e
-
-    :cond_2a
+    :cond_26
     invoke-virtual {p2}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    move-result-object v4
+    move-result-object v2
 
     .line 66
-    :goto_2e
-    invoke-virtual {v4}, Ljava/lang/String;->length()I
+    :goto_2a
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
 
-    move-result v5
+    move-result v3
 
-    if-eqz v5, :cond_b2
+    if-eqz v3, :cond_b8
 
-    const-string v5, "nil"
+    const-string v3, "nil"
 
-    invoke-virtual {v5, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v5
+    move-result v3
 
-    if-eqz v5, :cond_3e
+    if-eqz v3, :cond_3a
 
-    goto/16 :goto_b2
+    goto/16 :goto_b8
+
+    :cond_3a
+    const-string v3, "install"
 
     .line 69
-    :cond_3e
-    const-string v5, "install"
+    invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v5, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
 
-    move-result v5
-
-    if-eqz v5, :cond_4b
+    if-eqz v3, :cond_47
 
     .line 70
-    invoke-static {v1, v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->install(Landroid/content/Context;Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {p0, v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->install(Landroid/content/Context;Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
+
+    :cond_47
+    const-string p0, "spec"
 
     .line 74
-    :cond_4b
-    const-string v1, "spec"
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p0
 
-    move-result v1
-
-    if-eqz v1, :cond_58
+    if-eqz p0, :cond_54
 
     .line 75
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->spec(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->spec(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
+
+    :cond_54
+    const-string p0, "loader"
 
     .line 77
-    :cond_58
-    const-string v1, "loader"
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p0
 
-    move-result v1
-
-    if-eqz v1, :cond_65
+    if-eqz p0, :cond_61
 
     .line 80
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->loader(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->loader(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
+
+    :cond_61
+    const-string p0, "invoke"
 
     .line 82
-    :cond_65
-    const-string v1, "invoke"
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p0
 
-    move-result v1
-
-    if-eqz v1, :cond_72
+    if-eqz p0, :cond_6e
 
     .line 85
-    invoke-static {v2, p2}, Lorg/vekendian/nexus/modules/LuaModules;->invoke(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v0, p2}, Lorg/vekendian/nexus/modules/LuaModules;->invoke(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
+    :cond_6e
+    const-string p0, "source"
+
     .line 87
-    :cond_72
-    const-string p2, "source"
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {p2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p0
 
-    move-result p2
-
-    if-eqz p2, :cond_7f
+    if-eqz p0, :cond_7b
 
     .line 88
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->source(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->source(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
     .line 90
-    :cond_7f
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->find(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo;
+    :cond_7b
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->find(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo;
 
-    move-result-object p2
+    move-result-object p0
 
-    if-nez p2, :cond_92
+    if-nez p0, :cond_93
 
     .line 92
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {p0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p1, "no module at "
+
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -290,58 +293,60 @@
 
     return-object p0
 
+    :cond_93
+    const-string p2, "uninstall"
+
     .line 94
-    :cond_92
-    const-string v0, "uninstall"
+    invoke-virtual {p2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v0, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p2
 
-    move-result v0
-
-    if-eqz v0, :cond_a5
+    if-eqz p2, :cond_a6
 
     .line 95
-    invoke-static {v2, p2}, Lorg/vekendian/nexus/modules/LuaModules;->uninstall(Lorg/vekendian/nexus/api/NexusExecutor;Lorg/vekendian/nexus/api/ModuleInfo;)Z
+    invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/LuaModules;->uninstall(Lorg/vekendian/nexus/api/NexusExecutor;Lorg/vekendian/nexus/api/ModuleInfo;)Z
 
     move-result p0
 
-    if-eqz p0, :cond_a2
+    if-eqz p0, :cond_a3
 
     const/4 p0, 0x0
 
-    goto :goto_a4
+    goto :goto_a5
 
-    .line 96
-    :cond_a2
+    :cond_a3
     const-string p0, "module could not be removed"
 
-    :goto_a4
+    :goto_a5
     return-object p0
 
     .line 98
-    :cond_a5
-    new-instance p2, Ljava/lang/StringBuilder;
+    :cond_a6
+    new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p2, p0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p2, "unknown function: nexus."
 
-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
 
     return-object p0
 
-    .line 67
-    :cond_b2
-    :goto_b2
+    :cond_b8
+    :goto_b8
     const-string p0, "missing module path"
-    :try_end_b4
-    .catchall {:try_start_14 .. :try_end_b4} :catchall_b5
+    :try_end_ba
+    .catchall {:try_start_10 .. :try_end_ba} :catchall_bb
 
     return-object p0
 
-    :catchall_b5
+    :catchall_bb
     move-exception p0
 
     .line 100
@@ -351,9 +356,8 @@
 
     return-object p0
 
-    .line 58
-    :cond_bb
-    :goto_bb
+    :cond_c1
+    :goto_c1
     const-string p0, "module system is not running"
 
     return-object p0
@@ -456,7 +460,6 @@
 
     return-object p0
 
-    .line 128
     :cond_17
     :goto_17
     const-string p0, "module system is not running"
@@ -501,7 +504,6 @@
 
     return-object p0
 
-    .line 115
     :cond_17
     :goto_17
     const-string p0, "module system is not running"
@@ -602,9 +604,9 @@
 .method public static policy(Ljava/lang/String;Ljava/lang/String;)I
     .registers 3
 
-    .line 166
     const-string v0, "agent"
 
+    .line 166
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0

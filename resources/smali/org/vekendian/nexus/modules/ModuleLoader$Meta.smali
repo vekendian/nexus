@@ -31,9 +31,9 @@
     .line 55
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 56
     const-string v0, ""
 
+    .line 56
     iput-object v0, p0, Lorg/vekendian/nexus/modules/ModuleLoader$Meta;->name:Ljava/lang/String;
 
     .line 57

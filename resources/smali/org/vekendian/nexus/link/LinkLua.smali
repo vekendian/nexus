@@ -106,10 +106,10 @@
 
     monitor-enter v0
 
-    .line 55
     :try_start_3
     const-string v1, "lua"
 
+    .line 55
     invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
@@ -121,9 +121,9 @@
 
     if-nez p0, :cond_1d
 
-    .line 57
     const-string p0, "android.ext.Script"
 
+    .line 57
     invoke-static {p0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object p0
@@ -153,9 +153,9 @@
 
     if-nez p0, :cond_36
 
-    .line 62
     const-string p0, "android.ext.Script"
 
+    .line 62
     invoke-static {p0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object p0
@@ -249,7 +249,6 @@
 .method public busyLabel()Ljava/lang/String;
     .registers 4
 
-    .line 76
     :try_start_0
     const-string v0, "luaBusyLabel"
 
@@ -257,13 +256,14 @@
 
     new-array v2, v1, [Ljava/lang/Class;
 
+    .line 76
     invoke-static {v0, v2}, Lorg/vekendian/nexus/link/LinkLua;->method(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v0
 
-    new-array v1, v1, [Ljava/lang/Object;
-
     const/4 v2, 0x0
+
+    new-array v1, v1, [Ljava/lang/Object;
 
     invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
@@ -275,7 +275,6 @@
 
     return-object v0
 
-    .line 79
     :catchall_13
     const-string v0, "unknown"
 

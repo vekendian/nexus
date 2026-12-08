@@ -37,7 +37,6 @@
 
     move-result-object v0
 
-    .line 64
     const-string v1, "?"
 
     if-nez v0, :cond_9
@@ -141,12 +140,12 @@
 
     if-nez p1, :cond_4
 
-    .line 37
     const-string p1, "(null)"
 
     :cond_4
     const-string v0, "NexusMod"
 
+    .line 37
     invoke-static {v0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void

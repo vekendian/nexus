@@ -109,7 +109,6 @@
 
     const/16 v0, 0x10
 
-    .line 75
     new-array v1, v0, [B
 
     .line 76
@@ -221,19 +220,19 @@
 
     move-result-object p0
 
-    const/4 v0, 0x0
+    const-string v0, "link:token"
+
+    const/4 v1, 0x0
 
     .line 65
-    const-string v1, "link:token"
+    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    invoke-interface {p0, v1, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
 
-    move-result-object v0
-
-    if-eqz v0, :cond_16
+    if-eqz v1, :cond_16
 
     .line 66
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v2
 
@@ -241,24 +240,24 @@
 
     if-ne v2, v3, :cond_16
 
-    return-object v0
+    return-object v1
 
     .line 69
     :cond_16
     invoke-static {}, Lorg/vekendian/nexus/link/LinkStore;->random()Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object v1
 
     .line 70
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    invoke-interface {p0, v1, v0}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    return-object v0
+    return-object v1
 .end method

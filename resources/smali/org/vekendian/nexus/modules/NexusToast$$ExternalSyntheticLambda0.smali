@@ -16,7 +16,6 @@
 .method public synthetic constructor <init>(Landroid/view/WindowManager;Landroid/view/View;)V
     .registers 3
 
-    .line 0
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusToast$$ExternalSyntheticLambda0;->f$0:Landroid/view/WindowManager;
@@ -31,7 +30,6 @@
 .method public final run()V
     .registers 3
 
-    .line 0
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusToast$$ExternalSyntheticLambda0;->f$0:Landroid/view/WindowManager;
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusToast$$ExternalSyntheticLambda0;->f$1:Landroid/view/View;

@@ -122,20 +122,20 @@
     .line 299
     invoke-virtual {v1, p2}, Landroid/widget/Button;->setTextSize(F)V
 
-    .line 300
     const-string p2, "nexus_orange"
 
     const v0, -0x85e6
 
+    .line 300
     invoke-direct {p0, p2, v0}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result p2
 
     invoke-virtual {v1, p2}, Landroid/widget/Button;->setTextColor(I)V
 
-    .line 301
     const-string p2, "nexus_bg_button"
 
+    .line 301
     invoke-direct {p0, p2}, Lorg/vekendian/nexus/link/LinkDialog;->drawable(Ljava/lang/String;)Landroid/graphics/drawable/Drawable;
 
     move-result-object p2
@@ -230,11 +230,11 @@
 
     invoke-direct {v3, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 264
     const-string v5, "nexus_str_link_prompt"
 
     const-string v6, "Agent prompt"
 
+    .line 264
     invoke-direct {p0, v5, v6}, Lorg/vekendian/nexus/link/LinkDialog;->text(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
@@ -246,11 +246,11 @@
     .line 265
     invoke-virtual {v3, v5}, Landroid/widget/TextView;->setTextSize(F)V
 
-    .line 266
     const-string v5, "nexus_text2"
 
     const v6, -0x575750
 
+    .line 266
     invoke-direct {p0, v5, v6}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result v5
@@ -297,11 +297,11 @@
 
     invoke-virtual {v5, v0}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 277
     const-string v0, "nexus_text"
 
     const v6, -0x171714
 
+    .line 277
     invoke-direct {p0, v0, v6}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result v0
@@ -396,11 +396,11 @@
     .line 188
     invoke-virtual {v3, p2}, Landroid/widget/TextView;->setTextSize(F)V
 
-    .line 189
     const-string p3, "nexus_text2"
 
     const v4, -0x575750
 
+    .line 189
     invoke-direct {p0, p3, v4}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result p3
@@ -435,11 +435,11 @@
 
     invoke-virtual {p3, p2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 196
     const-string p2, "nexus_text"
 
     const v0, -0x171714
 
+    .line 196
     invoke-direct {p0, p2, v0}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result p2
@@ -508,11 +508,11 @@
 
     invoke-direct {v3, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 224
     const-string v5, "nexus_str_link_token"
 
     const-string v6, "Token"
 
+    .line 224
     invoke-direct {p0, v5, v6}, Lorg/vekendian/nexus/link/LinkDialog;->text(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
@@ -524,11 +524,11 @@
     .line 225
     invoke-virtual {v3, v5}, Landroid/widget/TextView;->setTextSize(F)V
 
-    .line 226
     const-string v6, "nexus_text2"
 
     const v7, -0x575750
 
+    .line 226
     invoke-direct {p0, v6, v7}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result v6
@@ -573,11 +573,11 @@
 
     invoke-virtual {v6, v0}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 237
     const-string v0, "nexus_text"
 
     const v5, -0x171714
 
+    .line 237
     invoke-direct {p0, v0, v5}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result v0
@@ -682,9 +682,9 @@
 
     iput-object v2, p0, Lorg/vekendian/nexus/link/LinkDialog;->dot:Landroid/widget/TextView;
 
-    .line 104
     const-string v4, "\u25cf"
 
+    .line 104
     invoke-virtual {v2, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
     .line 105
@@ -738,9 +738,9 @@
 
     new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
 
-    const/high16 v5, 0x3f800000    # 1.0f
-
     const/4 v11, -0x2
+
+    const/high16 v5, 0x3f800000    # 1.0f
 
     invoke-direct {v4, v10, v11, v5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
@@ -803,21 +803,21 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    const/4 v6, 0x0
-
-    const/4 v7, 0x0
-
-    .line 130
     const-string v3, "nexus_str_link_address"
 
     const-string v4, "Address"
 
     const/4 v5, 0x0
 
+    const/4 v6, 0x0
+
+    const/4 v7, 0x0
+
     move-object v1, p0
 
     move-object v2, v8
 
+    .line 130
     invoke-direct/range {v1 .. v7}, Lorg/vekendian/nexus/link/LinkDialog;->addRow(Landroid/widget/LinearLayout;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)Landroid/widget/TextView;
 
     move-result-object v1
@@ -947,11 +947,11 @@
 
     invoke-direct {v4, v0}, Landroid/widget/Button;-><init>(Landroid/content/Context;)V
 
-    .line 161
     const-string v0, "nexus_str_perm_close"
 
     const-string v5, "Close"
 
+    .line 161
     invoke-direct {p0, v0, v5}, Lorg/vekendian/nexus/link/LinkDialog;->text(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -1004,9 +1004,9 @@
 .method private colorValue(Ljava/lang/String;I)I
     .registers 4
 
-    .line 456
     const-string v0, "color"
 
+    .line 456
     invoke-direct {p0, p1, v0}, Lorg/vekendian/nexus/link/LinkDialog;->resourceId(Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p1
@@ -1039,11 +1039,11 @@
 .method private copy(Ljava/lang/String;)V
     .registers 4
 
-    .line 403
     const-string v0, "nexus_str_link_copied"
 
     const-string v1, "Token copied"
 
+    .line 403
     invoke-direct {p0, p1, v0, v1}, Lorg/vekendian/nexus/link/LinkDialog;->copy(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -1052,14 +1052,14 @@
 .method private copy(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     .registers 6
 
-    if-eqz p1, :cond_3e
+    if-eqz p1, :cond_41
 
     .line 407
     invoke-virtual {p1}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-eqz v0, :cond_3e
+    if-eqz v0, :cond_41
 
     const-string v0, "-"
 
@@ -1069,7 +1069,7 @@
 
     if-eqz v0, :cond_11
 
-    goto :goto_3e
+    goto :goto_41
 
     .line 411
     :cond_11
@@ -1085,9 +1085,9 @@
 
     check-cast v0, Landroid/content/ClipboardManager;
 
-    .line 413
     const-string v1, "Nexus Link"
 
+    .line 413
     invoke-static {v1, p1}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;
 
     move-result-object p1
@@ -1103,7 +1103,7 @@
     :try_end_2b
     .catchall {:try_start_11 .. :try_end_2b} :catchall_2c
 
-    goto :goto_3e
+    goto :goto_41
 
     :catchall_2c
     move-exception p1
@@ -1111,9 +1111,11 @@
     .line 417
     new-instance p2, Ljava/lang/StringBuilder;
 
+    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p3, "Could not copy: "
 
-    invoke-direct {p2, p3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p2, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -1123,8 +1125,8 @@
 
     invoke-direct {p0, p1}, Lorg/vekendian/nexus/link/LinkDialog;->toast(Ljava/lang/String;)V
 
-    :cond_3e
-    :goto_3e
+    :cond_41
+    :goto_41
     return-void
 .end method
 
@@ -1160,9 +1162,9 @@
 .method private drawable(Ljava/lang/String;)Landroid/graphics/drawable/Drawable;
     .registers 4
 
-    .line 468
     const-string v0, "drawable"
 
+    .line 468
     invoke-direct {p0, p1, v0}, Lorg/vekendian/nexus/link/LinkDialog;->resourceId(Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p1
@@ -1302,10 +1304,9 @@
 
     move-result-object v5
 
-    const/4 v6, 0x0
+    const-string v6, ":"
 
-    .line 337
-    const-string v7, ":"
+    const/4 v7, 0x0
 
     if-eqz v1, :cond_62
 
@@ -1327,27 +1328,27 @@
 
     move-result-object v8
 
-    new-instance v9, Ljava/lang/StringBuilder;
+    const/4 v9, 0x1
 
-    invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
+    new-array v9, v9, [Ljava/lang/Object;
 
-    invoke-virtual {v9, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    new-instance v10, Ljava/lang/StringBuilder;
 
-    invoke-virtual {v9, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v10}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {v9, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v10, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v9}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v10, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v9
+    invoke-virtual {v10, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const/4 v10, 0x1
+    invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    new-array v10, v10, [Ljava/lang/Object;
+    move-result-object v10
 
-    aput-object v9, v10, v6
+    aput-object v10, v9, v7
 
-    invoke-static {v8, v10}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    invoke-static {v8, v9}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v8
 
@@ -1373,7 +1374,6 @@
 
     goto :goto_c3
 
-    .line 343
     :cond_62
     const-string v8, "Turn on"
 
@@ -1482,7 +1482,7 @@
 
     invoke-virtual {v9, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v9, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v9, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v9, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -1534,10 +1534,10 @@
     goto :goto_fe
 
     :cond_fc
-    const/16 v6, 0x8
+    const/16 v7, 0x8
 
     :goto_fe
-    invoke-virtual {v0, v6}, Landroid/widget/LinearLayout;->setVisibility(I)V
+    invoke-virtual {v0, v7}, Landroid/widget/LinearLayout;->setVisibility(I)V
 
     .line 366
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog;->promptValue:Landroid/widget/TextView;
@@ -1591,9 +1591,9 @@
 .method private stylePrimary(Landroid/widget/Button;)V
     .registers 5
 
-    .line 370
     const-string v0, "nexus_bg_primary"
 
+    .line 370
     invoke-direct {p0, v0}, Lorg/vekendian/nexus/link/LinkDialog;->drawable(Ljava/lang/String;)Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
@@ -1637,9 +1637,9 @@
 .method private styleQuiet(Landroid/widget/Button;)V
     .registers 5
 
-    .line 377
     const-string v0, "nexus_bg_button"
 
+    .line 377
     invoke-direct {p0, v0}, Lorg/vekendian/nexus/link/LinkDialog;->drawable(Ljava/lang/String;)Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
@@ -1657,12 +1657,12 @@
     :goto_d
     invoke-virtual {p1, v0}, Landroid/widget/Button;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
+    const v0, -0x171714
+
+    const-string v1, "nexus_text"
+
     .line 379
-    const-string v0, "nexus_text"
-
-    const v1, -0x171714
-
-    invoke-direct {p0, v0, v1}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
+    invoke-direct {p0, v1, v0}, Lorg/vekendian/nexus/link/LinkDialog;->colorValue(Ljava/lang/String;I)I
 
     move-result v0
 
@@ -1689,9 +1689,9 @@
 .method private text(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 4
 
-    .line 443
     const-string v0, "string"
 
+    .line 443
     invoke-direct {p0, p1, v0}, Lorg/vekendian/nexus/link/LinkDialog;->resourceId(Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p1
@@ -1833,11 +1833,11 @@
 
     if-eqz v0, :cond_4e
 
-    .line 69
     const-string v1, "nexus_bg_dialog"
 
     const-string v2, "drawable"
 
+    .line 69
     invoke-direct {p0, v1, v2}, Lorg/vekendian/nexus/link/LinkDialog;->resourceId(Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v1
@@ -1884,7 +1884,7 @@
     :try_end_53
     .catchall {:try_start_4e .. :try_end_53} :catchall_54
 
-    goto :goto_66
+    goto :goto_69
 
     :catchall_54
     move-exception v0
@@ -1892,9 +1892,11 @@
     .line 86
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Could not open the server dialog: "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -1904,6 +1906,6 @@
 
     invoke-direct {p0, v0}, Lorg/vekendian/nexus/link/LinkDialog;->toast(Ljava/lang/String;)V
 
-    :goto_66
+    :goto_69
     return-void
 .end method

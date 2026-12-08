@@ -18,7 +18,6 @@
 
     if-nez p0, :cond_5
 
-    .line 266
     const-string p0, ""
 
     return-object p0
@@ -91,7 +90,6 @@
 
     if-nez p0, :cond_5
 
-    .line 248
     const-string p0, ""
 
     return-object p0
@@ -113,10 +111,10 @@
 
     move-result-object p0
 
-    .line 252
     :cond_13
     const-string v0, ".lua"
 
+    .line 252
     invoke-virtual {p0, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v0
@@ -145,18 +143,18 @@
     :cond_2c
     return-object p0
 
-    .line 254
     :cond_2d
     :goto_2d
+    const/4 v0, 0x0
+
+    .line 254
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
-    move-result v0
+    move-result v1
 
-    add-int/lit8 v0, v0, -0x4
+    add-int/lit8 v1, v1, -0x4
 
-    const/4 v1, 0x0
-
-    invoke-virtual {p0, v1, v0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object p0
 
@@ -166,13 +164,13 @@
 .method static install(Landroid/content/Context;Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
     .registers 10
 
-    const/4 v5, 0x0
-
-    const/4 v6, 0x0
-
     const/4 v3, 0x0
 
     const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
 
     move-object v0, p0
 
@@ -242,7 +240,6 @@
 
     if-nez p0, :cond_28
 
-    .line 66
     const-string p0, "module could not be imported (expected .lua, .jar or .dex)"
     :try_end_27
     .catchall {:try_start_16 .. :try_end_27} :catchall_2a
@@ -265,7 +262,6 @@
 
     return-object p0
 
-    .line 60
     :catch_30
     const-string p0, "version must be an integer"
 
@@ -276,9 +272,11 @@
     :goto_33
     new-instance p0, Ljava/lang/StringBuilder;
 
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p1, "cannot read "
 
-    invoke-direct {p0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -330,7 +328,6 @@
 
     if-nez p0, :cond_19
 
-    .line 89
     const-string p0, "module could not be imported"
     :try_end_18
     .catchall {:try_start_10 .. :try_end_18} :catchall_1b
@@ -353,13 +350,11 @@
 
     return-object p0
 
-    .line 84
     :catch_21
     const-string p0, "version must be an integer"
 
     return-object p0
 
-    .line 78
     :cond_24
     :goto_24
     const-string p0, "empty module content"
@@ -407,13 +402,13 @@
     move-result v2
 
     :goto_1a
-    if-ltz v1, :cond_56
+    if-ltz v1, :cond_59
 
-    if-ltz v3, :cond_56
+    if-ltz v3, :cond_59
 
     if-gez v2, :cond_21
 
-    goto :goto_56
+    goto :goto_59
 
     :cond_21
     const/4 v0, 0x0
@@ -446,14 +441,16 @@
 
     move-result v2
 
-    if-nez v2, :cond_4b
+    if-nez v2, :cond_4e
 
     .line 164
     new-instance p0, Ljava/lang/StringBuilder;
 
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p1, "no module at "
 
-    invoke-direct {p0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -464,17 +461,17 @@
     return-object p0
 
     .line 167
-    :cond_4b
-    :try_start_4b
+    :cond_4e
+    :try_start_4e
     invoke-interface {p0, v0, v1, p1}, Lorg/vekendian/nexus/api/NexusExecutor;->jarInvoke(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p0
-    :try_end_4f
-    .catchall {:try_start_4b .. :try_end_4f} :catchall_50
+    :try_end_52
+    .catchall {:try_start_4e .. :try_end_52} :catchall_53
 
     return-object p0
 
-    :catchall_50
+    :catchall_53
     move-exception p0
 
     .line 169
@@ -484,9 +481,8 @@
 
     return-object p0
 
-    .line 158
-    :cond_56
-    :goto_56
+    :cond_59
+    :goto_59
     const-string p0, "malformed invoke record"
 
     return-object p0
@@ -843,14 +839,16 @@
 
     move-result v0
 
-    if-nez v0, :cond_15
+    if-nez v0, :cond_18
 
     .line 181
     new-instance p0, Ljava/lang/StringBuilder;
 
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v0, "no module at "
 
-    invoke-direct {p0, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -861,17 +859,17 @@
     return-object p0
 
     .line 184
-    :cond_15
-    :try_start_15
+    :cond_18
+    :try_start_18
     invoke-interface {p0, p1}, Lorg/vekendian/nexus/api/NexusExecutor;->luaSource(Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p0
-    :try_end_19
-    .catchall {:try_start_15 .. :try_end_19} :catchall_1a
+    :try_end_1c
+    .catchall {:try_start_18 .. :try_end_1c} :catchall_1d
 
     return-object p0
 
-    :catchall_1a
+    :catchall_1d
     move-exception p0
 
     .line 186
@@ -890,14 +888,16 @@
 
     move-result v0
 
-    if-nez v0, :cond_15
+    if-nez v0, :cond_18
 
     .line 115
     new-instance p0, Ljava/lang/StringBuilder;
 
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v0, "no module at "
 
-    invoke-direct {p0, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -908,17 +908,17 @@
     return-object p0
 
     .line 118
-    :cond_15
-    :try_start_15
+    :cond_18
+    :try_start_18
     invoke-interface {p0, p1}, Lorg/vekendian/nexus/api/NexusExecutor;->jarSpec(Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p0
-    :try_end_19
-    .catchall {:try_start_15 .. :try_end_19} :catchall_1a
+    :try_end_1c
+    .catchall {:try_start_18 .. :try_end_1c} :catchall_1d
 
     return-object p0
 
-    :catchall_1a
+    :catchall_1d
     move-exception p0
 
     .line 120
@@ -948,30 +948,25 @@
 
     if-eq p0, v0, :cond_f
 
-    .line 241
     const-string p0, "idle"
 
     return-object p0
 
-    .line 238
     :cond_f
     const-string p0, "error"
 
     return-object p0
 
-    .line 236
     :cond_12
     const-string p0, "stopped"
 
     return-object p0
 
-    .line 234
     :cond_15
     const-string p0, "finished"
 
     return-object p0
 
-    .line 232
     :cond_18
     const-string p0, "running"
 
@@ -983,11 +978,11 @@
 
     if-nez p0, :cond_5
 
-    .line 260
     const-string p0, "lua"
 
     goto :goto_d
 
+    .line 260
     :cond_5
     invoke-virtual {p0}, Lorg/vekendian/nexus/api/ModuleInfo$Type;->name()Ljava/lang/String;
 

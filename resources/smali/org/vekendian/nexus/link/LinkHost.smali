@@ -27,11 +27,11 @@
 
     if-nez v0, :cond_7
 
-    .line 86
     const-string v0, "127.0.0.1"
 
     goto :goto_b
 
+    .line 86
     :cond_7
     invoke-virtual {v0}, Lorg/vekendian/nexus/link/LinkServer;->address()Ljava/lang/String;
 
@@ -123,10 +123,10 @@
 
     if-eqz v1, :cond_c
 
+    const/4 p0, 0x1
+
     .line 52
     monitor-exit v0
-
-    const/4 p0, 0x1
 
     return p0
 
@@ -384,9 +384,9 @@
 
     if-nez p0, :cond_b
 
-    .line 111
     const-string p0, "no context"
 
+    .line 111
     sput-object p0, Lorg/vekendian/nexus/link/LinkHost;->problem:Ljava/lang/String;
 
     return v1
@@ -476,11 +476,11 @@
 
     if-nez p0, :cond_5
 
-    .line 100
     const-string p0, ""
 
     goto :goto_9
 
+    .line 100
     :cond_5
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkStore;->token(Landroid/content/Context;)Ljava/lang/String;
 
