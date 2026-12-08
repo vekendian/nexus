@@ -268,11 +268,65 @@
 .end method
 
 .method invokeMethod(Ljava/lang/Object;Lluaj/Varargs;)Lluaj/LuaValue;
-    .locals 4
+    .locals 7
 
     invoke-virtual {p0, p2}, Lluaj/lib/jse/JavaMethod;->convertArgs(Lluaj/Varargs;)[Ljava/lang/Object;
 
     move-result-object v0
+
+    # Track Java-side GUI created through luajava: record every
+    # addView(receiver, view) so Nexus can removeView() it when the script
+    # stops (the Lua VM tears down but WindowManager/ViewGroup keep showing
+    # the view). Inserted before Method.invoke so the references are captured
+    # even if the underlying call later throws. Outside every try range, so it
+    # can never be skipped by a catch block and never alters normal behaviour.
+    iget-object v3, p0, Lluaj/lib/jse/JavaMethod;->method:Ljava/lang/reflect/Method;
+
+    invoke-virtual {v3}, Ljava/lang/reflect/Method;->getName()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "addView"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :nexus_jm_skip_track
+
+    if-eqz v0, :nexus_jm_skip_track
+
+    const/4 v4, 0x0
+
+    aget-object v4, v0, v4                  # arg0 = the view being added
+
+    sget-object v3, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
+
+    if-nez v3, :nexus_jm_track_list
+
+    new-instance v3, Ljava/util/ArrayList;
+
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+
+    sput-object v3, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
+
+    :nexus_jm_track_list
+
+    const/4 v5, 0x2
+
+    new-array v6, v5, [Ljava/lang/Object;
+
+    const/4 v5, 0x0
+
+    aput-object p1, v6, v5                  # [0] = receiver (wm / parent)
+
+    const/4 v5, 0x1
+
+    aput-object v4, v6, v5                  # [1] = view
+
+    invoke-interface {v3, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    :nexus_jm_skip_track
 
     :try_start_0
     iget-object v1, p0, Lluaj/lib/jse/JavaMethod;->returnType:Ljava/lang/Class;

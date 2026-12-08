@@ -72,6 +72,30 @@ Use `--out <dir>` to write somewhere else.
 | `apply --src T [--out D] [--force]` | Preflight, then clone `T` to `T_nexus_output` (or `D`) and patch the clone. `T` is never modified. | 0 ok · 1 abort · 2 bad input |
 | `ids --src T` | Prints the ID lock file, resolves every GameGuardian binding against the tree, and reports drift. | 0 ok · 1 collision or missing binding |
 
+## Agent access (MCP)
+
+`nexus_mcp.py` is an MCP server that drives **Nexus Link**, the loopback
+listener this patch adds (Settings > Nexus Link > Server), so an agent can read
+and write game memory without writing Lua by hand. Its main tool is `nexus_run`: one Lua chunk with
+the full `gg.*` environment, its return value back. The memory tools
+(`nexus_memory_read`, `nexus_memory_write`, `nexus_memory_search`) are thin
+generators over `gg.getValues` / `gg.setValues` / `gg.searchNumber`.
+
+```bash
+# Nexus > Settings > Nexus Link > Server > Turn on, then:
+python3 nexus_mcp.py --url http://127.0.0.1:43128 --token <token> --check
+python3 nexus_mcp.py --url http://127.0.0.1:43128 --print-config   # client stanza
+```
+
+Loopback only, no dependencies, and no token in the config it prints. An agent
+with no filesystem runs Lua by passing the chunk as text; `--no-files` drops the
+one tool that reads a path. Setup for
+Claude Code, JSON-configured clients and a Superagent workspace, plus the full
+tool table and the failure messages an agent will meet, are in
+[docs/NEXUS-MCP.md](docs/NEXUS-MCP.md).
+
+---
+
 ## Why it fails loudly
 
 Every edit targets an **exact literal block** copied from a known GG release. If
@@ -140,9 +164,11 @@ nexus/
 profiles/             one JSON per GG release; gg-101.4.json is the current one
 nexus_ids.json        pinned IDs + observed GG bindings
 docs/NEXUS-API-DOCS.md  the nexus.* Lua API reference
+nexus_mcp.py          MCP server for Nexus Link (stdio; see docs/NEXUS-MCP.md)
 resources/res/        static drawables, values, icons
 tests/                pytest suite + fixtures
   make_fixture.py     regenerates the mini r.smali fixture from live anchors
+  test_mcp.py         the MCP server against a fake loopback link
 build.sh              apktool b -> zipalign -> apksigner -> verify
 ```
 

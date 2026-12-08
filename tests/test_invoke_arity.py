@@ -73,6 +73,18 @@ AUDITED = [
     "smali/org/vekendian/nexus/lua/NexusLua$Modules$Fn.smali",
     "smali/org/vekendian/nexus/lua/NexusLua$Perm.smali",
     "smali/org/vekendian/nexus/lua/NexusLua$Perm$Ask.smali",
+    # Nexus Link's host classes. Generated from Java, so the frames are d8's
+    # business; what is audited here is the call arity, which is what a
+    # descriptor edit would break.
+    "smali/org/vekendian/nexus/link/LinkBusy.smali",
+    "smali/org/vekendian/nexus/link/LinkDialog.smali",
+    "smali/org/vekendian/nexus/link/LinkHelp.smali",
+    "smali/org/vekendian/nexus/link/LinkHost.smali",
+    "smali/org/vekendian/nexus/link/LinkLua.smali",
+    "smali/org/vekendian/nexus/link/LinkLua$Worker.smali",
+    "smali/org/vekendian/nexus/link/LinkRules.smali",
+    "smali/org/vekendian/nexus/link/LinkServer.smali",
+    "smali/org/vekendian/nexus/link/LinkStore.smali",
 ]
 
 PICKER = "smali/org/vekendian/nexus/ModulePicker.smali"
@@ -171,6 +183,17 @@ def arity_problems(src: str):
     return out
 
 
+def _code(line: str) -> str:
+    """The instruction with its string literals blanked.
+
+    A register name never appears inside a literal, but the text of one can:
+    Nexus Link's rules document starts "Nexus Link v1 - operating rules", and a
+    regex over the raw line reads that as a use of v1. Blanking the literals
+    keeps both register audits honest without a whitelist.
+    """
+    return re.sub(r'"(?:[^"\\]|\\.)*"', '""', line)
+
+
 def zero_local_problems(src: str):
     """v-registers touched in a frame that declares no locals.
 
@@ -196,7 +219,7 @@ def zero_local_problems(src: str):
         for line in (l.strip() for l in body.splitlines()):
             if not line or line.startswith("."):
                 continue
-            for m in re.finditer(r"\bv\d+\b", line):
+            for m in re.finditer(r"\bv\d+\b", _code(line)):
                 out.append((name, line,
                             f".registers {regs} == ins {ins}, so {m.group(0)} "
                             f"is a parameter register, not a local"))
@@ -259,7 +282,7 @@ def budget_problems(src: str):
                     out.append((name, line,
                                 f"range reaches v{hi} but .registers is {regs}"))
                 continue
-            for kind, num in REG_TOKEN_RE.findall(line):
+            for kind, num in REG_TOKEN_RE.findall(_code(line)):
                 idx = int(num) + (p_base if kind == "p" else 0)
                 if idx >= regs:
                     out.append((name, line,

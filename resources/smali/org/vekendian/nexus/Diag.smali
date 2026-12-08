@@ -28,6 +28,7 @@
 
     if-nez p0, :cond_5
 
+    .line 180
     const-string p0, "null"
 
     return-object p0
@@ -47,6 +48,7 @@
 
     return-object p0
 
+    .line 185
     :catchall_e
     const-string p0, "<describe failed>"
 
@@ -60,6 +62,7 @@
 
     const/4 v1, 0x0
 
+    .line 133
     :try_start_4
     const-string v2, "android.ext.a$d"
 
@@ -118,11 +121,9 @@
     .line 138
     new-instance v3, Ljava/lang/StringBuilder;
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v4, "  La/d.f unavailable ("
 
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {v2}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -155,9 +156,9 @@
 .method private static log(Ljava/lang/String;)V
     .registers 2
 
+    .line 190
     const-string v0, "NexusDiag"
 
-    .line 190
     invoke-static {v0, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
@@ -168,17 +169,17 @@
 
     const/4 v0, 0x0
 
+    .line 119
     :try_start_1
     const-string v1, "android.ext.MainService"
 
-    .line 119
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v1
 
+    .line 120
     const-string v2, "context"
 
-    .line 120
     invoke-virtual {v1, v2}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 
     move-result-object v1
@@ -199,11 +200,9 @@
     .line 122
     new-instance v2, Ljava/lang/StringBuilder;
 
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v3, "  could not read MainService.context: "
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {v1}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -233,314 +232,296 @@
 .end method
 
 .method public static probe()V
-    .registers 4
-
-    :try_start_0
-    const-string v0, "===== MainService init probe ====="
+    .registers 11
 
     .line 62
-    invoke-static {v0}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+    const-string v0, "  (for contrast) findViewById(0x7f050008 addr_item_type) on the same tree = "
+
+    const-string v1, "  >>> findViewById(0x7f05000a addr_list) = "
+
+    const-string v2, "  inflate(0x7f06001d service_dialog) = "
+
+    const-string v3, "  ZipFile entries = "
+
+    const-string v4, "  getPackageResourcePath() = "
+
+    const-string v5, "  getSystemService(\"window\") = "
+
+    const-string v6, "  is GG\'s android.ext.a$d = "
+
+    const-string v7, "  LayoutInflater.from(ctx) = "
+
+    const-string v8, "  MainService.context = "
+
+    :try_start_12
+    const-string v9, "===== MainService init probe ====="
+
+    invoke-static {v9}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
     .line 63
     invoke-static {}, Lorg/vekendian/nexus/Diag;->mainServiceContext()Landroid/content/Context;
 
-    move-result-object v0
+    move-result-object v9
 
     .line 64
-    new-instance v1, Ljava/lang/StringBuilder;
+    new-instance v10, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v10, v8}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v2, "  MainService.context = "
+    invoke-static {v9}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v8
 
-    invoke-static {v0}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
+    invoke-virtual {v10, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v2
+    invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v8
 
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-static {v8}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
-    move-result-object v1
-
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
-
-    if-nez v0, :cond_29
-
-    const-string v0, "  (null -- Z() could not even inflate; this is not the crash we know)"
+    if-nez v9, :cond_36
 
     .line 67
+    const-string v0, "  (null -- Z() could not even inflate; this is not the crash we know)"
+
     invoke-static {v0}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
     return-void
 
     .line 71
-    :cond_29
-    invoke-static {v0}, Landroid/view/LayoutInflater;->from(Landroid/content/Context;)Landroid/view/LayoutInflater;
+    :cond_36
+    invoke-static {v9}, Landroid/view/LayoutInflater;->from(Landroid/content/Context;)Landroid/view/LayoutInflater;
 
-    move-result-object v1
+    move-result-object v8
 
     .line 72
-    new-instance v2, Ljava/lang/StringBuilder;
+    new-instance v10, Ljava/lang/StringBuilder;
 
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v10, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v3, "  LayoutInflater.from(ctx) = "
+    invoke-static {v8}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v7
 
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
+    invoke-virtual {v10, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v3
+    invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v7
 
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v2}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+    invoke-static {v7}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
     .line 73
-    new-instance v2, Ljava/lang/StringBuilder;
+    new-instance v7, Ljava/lang/StringBuilder;
 
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v7, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v3, "  is GG\'s android.ext.a$d = "
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    if-eqz v1, :cond_63
+    if-eqz v8, :cond_66
 
     .line 74
-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-virtual {v8}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
-    move-result-object v1
+    move-result-object v6
 
-    invoke-virtual {v1}, Ljava/lang/Class;->getName()Ljava/lang/String;
+    invoke-virtual {v6}, Ljava/lang/Class;->getName()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v6
 
-    const-string v3, "android.ext.a$d"
+    const-string v8, "android.ext.a$d"
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v6, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v1
+    move-result v6
 
-    if-eqz v1, :cond_63
+    if-eqz v6, :cond_66
 
-    const/4 v1, 0x1
+    const/4 v6, 0x1
 
-    goto :goto_64
+    goto :goto_67
 
-    :cond_63
-    const/4 v1, 0x0
+    :cond_66
+    const/4 v6, 0x0
 
-    :goto_64
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    :goto_67
+    invoke-virtual {v7, v6}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v6
 
     .line 73
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
-
-    const-string v1, "window"
+    invoke-static {v6}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
     .line 76
-    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    const-string v6, "window"
 
-    move-result-object v1
+    invoke-virtual {v9, v6}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v6
 
     .line 77
-    new-instance v2, Ljava/lang/StringBuilder;
+    new-instance v7, Ljava/lang/StringBuilder;
 
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v7, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v3, "  getSystemService(\"window\") = "
+    invoke-static {v6}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v5
 
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
+    invoke-virtual {v7, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v5, "   <- Z():4343 check-casts this to WindowManager; a CCE or NPE here is swallowed by :catchall_1"
+
+    invoke-virtual {v7, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v5}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+
+    if-eqz v6, :cond_9a
+
+    .line 80
+    instance-of v5, v6, Landroid/view/WindowManager;
+
+    if-nez v5, :cond_9a
+
+    .line 81
+    const-string v5, "  !!! not a WindowManager -- this IS the ClassCastException"
+
+    invoke-static {v5}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+
+    .line 84
+    :cond_9a
+    new-instance v5, Ljava/lang/StringBuilder;
+
+    invoke-direct {v5, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-static {v9}, Lorg/vekendian/nexus/Diag;->safePackagePath(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v5, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v4}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+
+    .line 85
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-static {v9}, Lorg/vekendian/nexus/Diag;->safeZipEntries(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v3
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v3, "   <- Z():4343 check-casts this to WindowManager; a CCE or NPE here is swallowed by :catchall_1"
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v3
 
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-static {v3}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+
+    .line 87
+    invoke-static {v9}, Lorg/vekendian/nexus/Diag;->inflate(Landroid/content/Context;)Landroid/view/View;
+
+    move-result-object v3
+
+    .line 88
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-static {v3}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v2
 
     invoke-static {v2}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
-    if-eqz v1, :cond_9c
-
-    .line 80
-    instance-of v1, v1, Landroid/view/WindowManager;
-
-    if-nez v1, :cond_9c
-
-    const-string v1, "  !!! not a WindowManager -- this IS the ClassCastException"
-
-    .line 81
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
-
-    .line 84
-    :cond_9c
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "  getPackageResourcePath() = "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-static {v0}, Lorg/vekendian/nexus/Diag;->safePackagePath(Landroid/content/Context;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
-
-    .line 85
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "  ZipFile entries = "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-static {v0}, Lorg/vekendian/nexus/Diag;->safeZipEntries(Landroid/content/Context;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
-
-    .line 87
-    invoke-static {v0}, Lorg/vekendian/nexus/Diag;->inflate(Landroid/content/Context;)Landroid/view/View;
-
-    move-result-object v0
-
-    .line 88
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "  inflate(0x7f06001d service_dialog) = "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-static {v0}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
-
-    if-nez v0, :cond_f0
-
-    const-string v0, "  !!! inflate returned null"
+    if-nez v3, :cond_df
 
     .line 90
+    const-string v0, "  !!! inflate returned null"
+
     invoke-static {v0}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
     return-void
 
-    :cond_f0
-    const v1, 0x7f05000a
+    :cond_df
+    const v2, 0x7f05000a
 
     .line 94
-    invoke-virtual {v0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object v1
-
-    .line 95
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v3, "  >>> findViewById(0x7f05000a addr_list) = "
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v3, v2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object v2
 
-    invoke-static {v2}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+    .line 95
+    new-instance v4, Ljava/lang/StringBuilder;
 
-    if-nez v1, :cond_117
+    invoke-direct {v4, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v1, "  !!! THE ANSWER: the inflated layout does NOT contain addr_list. G will be null and Z0 will NPE."
+    invoke-static {v2}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
+
+    if-nez v2, :cond_101
 
     .line 97
+    const-string v1, "  !!! THE ANSWER: the inflated layout does NOT contain addr_list. G will be null and Z0 will NPE."
+
     invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
-    goto :goto_126
+    goto :goto_110
 
     .line 99
-    :cond_117
-    instance-of v1, v1, Landroid/widget/ListView;
+    :cond_101
+    instance-of v1, v2, Landroid/widget/ListView;
 
-    if-nez v1, :cond_121
-
-    const-string v1, "  !!! addr_list is not a ListView: Z()\'s check-cast throws"
+    if-nez v1, :cond_10b
 
     .line 100
+    const-string v1, "  !!! addr_list is not a ListView: Z()\'s check-cast throws"
+
     invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
-    goto :goto_126
-
-    :cond_121
-    const-string v1, "  addr_list is a live ListView -- inflate is fine, so Z() lost G AFTER this point; look at the paths between 4430 and 5160"
+    goto :goto_110
 
     .line 102
+    :cond_10b
+    const-string v1, "  addr_list is a live ListView -- inflate is fine, so Z() lost G AFTER this point; look at the paths between 4430 and 5160"
+
     invoke-static {v1}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
     .line 106
-    :goto_126
+    :goto_110
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v2, "  (for contrast) findViewById(0x7f050008 addr_item_type) on the same tree = "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    const v2, 0x7f050008
+    const v0, 0x7f050008
 
     .line 107
-    invoke-virtual {v0, v2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    invoke-virtual {v3, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object v0
 
@@ -561,26 +542,24 @@
     .line 106
     invoke-static {v0}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
+    .line 109
     const-string v0, "===== end probe ====="
 
-    .line 109
     invoke-static {v0}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
-    :try_end_14f
-    .catchall {:try_start_0 .. :try_end_14f} :catchall_150
+    :try_end_134
+    .catchall {:try_start_12 .. :try_end_134} :catchall_135
 
-    goto :goto_175
+    goto :goto_157
 
-    :catchall_150
+    :catchall_135
     move-exception v0
 
     .line 111
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v2, "  probe itself threw: "
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {v0}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -604,7 +583,7 @@
 
     invoke-static {v0}, Lorg/vekendian/nexus/Diag;->log(Ljava/lang/String;)V
 
-    :goto_175
+    :goto_157
     return-void
 .end method
 
@@ -627,11 +606,9 @@
     .line 147
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "THREW "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {p0}, Lorg/vekendian/nexus/Diag;->describe(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -673,36 +650,36 @@
     :try_end_a
     .catchall {:try_start_1 .. :try_end_a} :catchall_26
 
-    const/4 p0, 0x0
-
     .line 159
-    :try_start_b
+    :try_start_a
     invoke-virtual {v1}, Ljava/util/zip/ZipFile;->entries()Ljava/util/Enumeration;
 
-    move-result-object v0
+    move-result-object p0
+
+    const/4 v0, 0x0
 
     .line 160
     :goto_f
-    invoke-interface {v0}, Ljava/util/Enumeration;->hasMoreElements()Z
+    invoke-interface {p0}, Ljava/util/Enumeration;->hasMoreElements()Z
 
     move-result v2
 
     if-eqz v2, :cond_1b
 
     .line 161
-    invoke-interface {v0}, Ljava/util/Enumeration;->nextElement()Ljava/lang/Object;
+    invoke-interface {p0}, Ljava/util/Enumeration;->nextElement()Ljava/lang/Object;
 
-    add-int/lit8 p0, p0, 0x1
+    add-int/lit8 v0, v0, 0x1
 
     goto :goto_f
 
     .line 164
     :cond_1b
-    invoke-static {p0}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
+    invoke-static {v0}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
 
     move-result-object p0
     :try_end_1f
-    .catchall {:try_start_b .. :try_end_1f} :catchall_23
+    .catchall {:try_start_a .. :try_end_1f} :catchall_23
 
     .line 170
     :try_start_1f

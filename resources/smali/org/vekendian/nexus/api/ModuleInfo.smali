@@ -127,9 +127,9 @@
     :cond_1d
     const/4 p1, 0x0
 
+    .line 50
     new-array p11, p1, [Ljava/lang/String;
 
-    .line 50
     :goto_20
     iput-object p11, p0, Lorg/vekendian/nexus/api/ModuleInfo;->dependsOn:[Ljava/lang/String;
 

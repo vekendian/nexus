@@ -655,9 +655,12 @@ GG_SURFACE_LAYOUTS = (
 SERVICE_SEPARATOR_BG = 'android:background="#ff422654"'
 SERVICE_SEPARATOR_NEW = 'android:background="@color/nexus_orange"'
 SERVICE_SEPARATOR_COUNT = 5
-# The Permissions section adds one more orange band. Keep the stock count above
-# for the recolour assertion; this is what the finished screen contains.
-SERVICE_SEPARATOR_TOTAL = SERVICE_SEPARATOR_COUNT + 1
+# The Nexus sections add two more orange bands. This transform adds the
+# Permissions one; Nexus Link adds its own band in nexus/link.py, right under
+# it. Both constants are kept because the tests below assert this function's
+# output alone, and the finished screen has one more than that.
+SERVICE_SEPARATOR_TRANSFORMED = SERVICE_SEPARATOR_COUNT + 1
+SERVICE_SEPARATOR_TOTAL = SERVICE_SEPARATOR_COUNT + 2
 
 # Painted onto the same five rows. GG's Separator style is #AAAAAA grey, which
 # sits at 1.12:1 against Nexus orange — unreadable — so each band carries its own

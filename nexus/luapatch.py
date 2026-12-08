@@ -65,6 +65,326 @@ SCRIPT_CALL_RE = re.compile(
 
 SCRIPT_HELPER_MARK = ".method private static nexusInstall(Landroid/ext/Script;Lluaj/LuaValue;)V"
 
+# ------------------------------------------------------------------- link ---
+# Nexus Link runs an agent's chunk through the same environment a script gets,
+# and the only way to get that is Script itself: its constructor builds the
+# LuaJ globals, u3/v3 install the libraries and call() is the sole place gg is
+# registered. So two methods are added to GG's class, and this is the module
+# that owns edits to it.
+#
+# Both are marker-guarded appends. A GG release that reshapes the constructor,
+# K3 or call() fails the anchor check in preflight rather than producing a
+# runner that throws NoSuchMethod on the first request.
+LINK_LUA_MARK = "nexus_link_lua"
+LINK_BUSY_MARK = "nexus_link_busy"
+LINK_LUA_SIG = ".method public static lua(Ljava/lang/String;)Ljava/lang/String;"
+LINK_BUSY_SIG = ".method public static luaBusyLabel()Ljava/lang/String;"
+
+# What Script.lua() depends on, checked before the append so the failure names
+# the member rather than arriving as a runtime NoSuchMethodError.
+LINK_SCRIPT_ANCHORS = (
+    ".method public constructor <init>(Ljava/lang/String;ILjava/lang/String;)V",
+    ".method public static K3(Lluaj/Globals;)V",
+    ".field final T:Lluaj/Globals;",
+    ".field final U:Ljava/lang/Object;",
+    ".field final V:Ljava/lang/Thread;",
+    ".field final Y:Ljava/lang/String;",
+)
+
+# The runner also calls out of Script: Globals compiles the chunk and LuaValue
+# renders the result. They are separate files, so they are checked separately
+# rather than pretending Script owns them.
+LINK_LUAJ_ANCHORS = (
+    ("smali/luaj/Globals.smali",
+     ".method public O3(Ljava/io/InputStream;Ljava/lang/String;Ljava/lang/String;"
+     "Lluaj/LuaValue;)Lluaj/LuaValue;"),
+    ("smali/luaj/LuaValue.smali", ".method public g0()Ljava/lang/String;"),
+)
+
+# The principal is "agent", not the chunk text: nexusInstall derives a script
+# key from U, and a key made of the whole source would change on every request,
+# so the permission answer could never be remembered.
+LINK_METHODS = r"""
+# nexus_link_lua - runs one agent chunk with the full script environment.
+# Built here, not in resources/smali: it reaches GG's own constructor, T, K3,
+# call and g0, so it is an edit to a class this project does not own.
+.method public static lua(Ljava/lang/String;)Ljava/lang/String;
+    .locals 5
+
+    new-instance v0, Landroid/ext/Script;
+
+    const-string v1, "agent"
+
+    const/4 v2, 0x0
+
+    const-string v3, "agent"
+
+    invoke-direct {v0, v1, v2, v3}, Landroid/ext/Script;-><init>(Ljava/lang/String;ILjava/lang/String;)V
+
+    iget-object v1, v0, Landroid/ext/Script;->T:Lluaj/Globals;
+
+    invoke-static {v1}, Landroid/ext/Script;->K3(Lluaj/Globals;)V
+
+    new-instance v1, Ljava/io/ByteArrayInputStream;
+
+    const-string v2, "UTF-8"
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+
+    iget-object v2, v0, Landroid/ext/Script;->T:Lluaj/Globals;
+
+    const-string v3, "@nexus-link"
+
+    const-string v4, "t"
+
+    invoke-virtual {v2, v1, v3, v4, v2}, Lluaj/Globals;->O3(Ljava/io/InputStream;Ljava/lang/String;Ljava/lang/String;Lluaj/LuaValue;)Lluaj/LuaValue;
+
+    move-result-object v1
+
+    sget-object v2, Lluaj/LuaNil;->P:Lluaj/LuaValue;
+
+    invoke-virtual {v1, v2, v2}, Lluaj/LuaValue;->call(Lluaj/LuaValue;Lluaj/LuaValue;)Lluaj/LuaValue;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Lluaj/LuaValue;->g0()Ljava/lang/String;
+
+    move-result-object v1
+
+    return-object v1
+.end method
+
+# nexus_link_busy - the label of the script the user is running, or null.
+# Null means free; "" means a running script with no name, which is still busy
+# and must not read as free.
+.method public static luaBusyLabel()Ljava/lang/String;
+    .locals 3
+
+    sget-object v0, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+
+    if-eqz v0, :nexus_lbl_free
+
+    iget-object v0, v0, Landroid/ext/MainService;->b:Landroid/ext/Script;
+
+    if-eqz v0, :nexus_lbl_free
+
+    iget-object v1, v0, Landroid/ext/Script;->V:Ljava/lang/Thread;
+
+    if-eqz v1, :nexus_lbl_free
+
+    invoke-virtual {v1}, Ljava/lang/Thread;->isAlive()Z
+
+    move-result v1
+
+    if-nez v1, :nexus_lbl_free
+
+    iget-object v1, v0, Landroid/ext/Script;->U:Ljava/lang/Object;
+
+    instance-of v2, v1, Ljava/io/File;
+
+    if-eqz v2, :nexus_lbl_string
+
+    check-cast v1, Ljava/io/File;
+
+    invoke-virtual {v1}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
+
+    move-result-object v1
+
+    return-object v1
+
+    :nexus_lbl_string
+    instance-of v2, v1, Ljava/lang/String;
+
+    if-eqz v2, :nexus_lbl_other
+
+    check-cast v1, Ljava/lang/String;
+
+    return-object v1
+
+    :nexus_lbl_other
+    iget-object v1, v0, Landroid/ext/Script;->Y:Ljava/lang/String;
+
+    if-eqz v1, :nexus_lbl_empty
+
+    return-object v1
+
+    :nexus_lbl_empty
+    const-string v1, ""
+
+    return-object v1
+
+    :nexus_lbl_free
+    const/4 v1, 0x0
+
+    return-object v1
+.end method
+"""
+
+
+def transform_link_lua(smali: str) -> str:
+    """Append lua() and luaBusyLabel() to Script.smali, once.
+
+    Both anchors and the absence of a prior append are checked here rather than
+    at the call site, so a GG update that moves the class is a PatchError with
+    the missing member named.
+    """
+    if LINK_LUA_MARK in smali or LINK_BUSY_MARK in smali:
+        return smali
+    for anchor in LINK_SCRIPT_ANCHORS:
+        if anchor not in smali:
+            raise PatchError(
+                f"Script.smali is missing {anchor!r}: Nexus Link's runner needs it")
+    if LINK_LUA_SIG in smali or LINK_BUSY_SIG in smali:
+        raise PatchError(
+            "Script.smali already declares lua() or luaBusyLabel(): refusing to add a second")
+    return smali.rstrip("\n") + "\n\n" + LINK_METHODS
+
+
+# ------------------------------------------------------------------ Java GUI ---
+# When a Lua script stops (thread interrupted, os.exit, exception, or the target
+# process dies) GameGuardian tears down the Lua VM but leaves the Java side
+# running: floating overlay windows (gg.showUiButton, kept in MainService.d on
+# MainService.l WindowManager), dialogs a script showed
+# (gg.alert/prompt/choice/multiChoice, funnelled through f.smali t()), and any
+# raw Java views a script added through luajava (WindowManager.addView /
+# ViewGroup.addView). Those Java views outlive the script because WindowManager
+# holds a strong reference to them.
+#
+# Script.s1 (java.util.ArrayList) tracks the dialogs a script shows so they
+# can be dropped when the script terminates (dismiss() is intentionally NOT
+# called: GG's f$k OnDismissListener wrapper can ClassCastException on a
+# corrupted listener entry, crashing the main looper asynchronously).
+# Script.s2 (java.util.ArrayList) tracks (windowManager-or-parent, view) pairs
+# added through luajava so they can be removeView()'d when the script
+# terminates. Both are lazily initialised because we do not touch Script.<clinit>.
+SCRIPT_FIELD_ANCHOR = '.field static w0:Landroid/ext/Script$DebugLog;'
+SCRIPT_FIELD_NEW = (SCRIPT_FIELD_ANCHOR
+                    + '\n.field static volatile s1:Ljava/util/ArrayList;'
+                    + '\n.field static volatile s2:Ljava/util/ArrayList;')
+
+SCRIPT_THREAD_REL = "smali/android/ext/Script$ScriptThread.smali"
+# :goto_e is the convergence point every ScriptThread.run() exit path reaches
+# (normal completion, interrupt, os.exit, Lua error), and it sits outside every
+# try range, so code inserted here cannot be skipped by a catch block.
+SCRIPT_THREAD_ANCHOR = '''\
+:goto_e
+    iget-object v0, p0, Landroid/ext/Script$ScriptThread;->a:Landroid/ext/Script;
+
+    invoke-virtual {v0}, Landroid/ext/Script;->k3()V
+
+    goto :goto_10'''
+
+SCRIPT_THREAD_NEW = '''\
+:goto_e
+    invoke-static {}, Landroid/ext/Script;->nexusJavaCleanup()V
+
+    iget-object v0, p0, Landroid/ext/Script$ScriptThread;->a:Landroid/ext/Script;
+
+    invoke-virtual {v0}, Landroid/ext/Script;->k3()V
+
+    goto :goto_10'''
+
+# nexusJavaCleanup() runs on every script termination. It must never throw -- a
+# failure here would abort script teardown -- so every step is null-guarded and
+# the whole body is wrapped in a Throwable catch that simply gives up.
+NEXUS_JAVA_CLEANUP = '''\
+
+.method public static nexusJavaCleanup()V
+    .locals 8
+
+    :nexus_jc_try
+    # 1) Remove the floating overlay window (gg.showUiButton) from the
+    #    WindowManager so it does not outlive the script.
+    sget-object v0, Landroid/ext/MainService;->l:Landroid/view/WindowManager;
+
+    if-eqz v0, :nexus_jc_dialogs
+
+    sget-object v1, Landroid/ext/MainService;->d:Landroid/view/View;
+
+    if-eqz v1, :nexus_jc_dialogs
+
+    invoke-virtual {v0, v1}, Landroid/view/WindowManager;->removeView(Landroid/view/View;)V
+
+    const/4 v0, 0x0
+
+    sput-object v0, Landroid/ext/MainService;->d:Landroid/view/View;
+
+    :nexus_jc_dialogs
+    # 2) Clear the tracked-dialog list. We deliberately do NOT call
+    #    Dialog.dismiss() here: GG's f$k OnDismissListener wrapper iterates its
+    #    listener list and can ClassCastException on a corrupted entry
+    #    (ArrayList instead of OnDismissListener), crashing the main looper
+    #    asynchronously after dismiss() returns. Dropping the references lets
+    #    the dialogs be GC'd with the script's Lua state instead.
+    const/4 v0, 0x0
+
+    sput-object v0, Landroid/ext/Script;->s1:Ljava/util/ArrayList;
+
+    :nexus_jc_java_gui
+    # 3) Remove every raw Java view this script added through luajava
+    #    (WindowManager.addView / ViewGroup.addView). WindowManager holds a
+    #    strong reference to views, so they outlive the Lua VM unless we remove
+    #    them. Each s2 entry is an Object[]{receiver-or-wm, view}.
+    sget-object v0, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
+
+    if-eqz v0, :nexus_jc_done
+
+    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
+
+    move-result v1
+
+    const/4 v2, 0x0
+
+    :nexus_jc_jloop
+
+    if-ge v2, v1, :nexus_jc_jclear
+
+    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, [Ljava/lang/Object;
+
+    const/4 v4, 0x0
+
+    aget-object v4, v3, v4                # receiver = window manager or parent
+
+    const/4 v5, 0x1
+
+    aget-object v5, v3, v5                # view
+
+    if-eqz v4, :nexus_jc_jnext
+
+    if-eqz v5, :nexus_jc_jnext
+
+    # WindowManager.removeView(View) — a ViewGroup receiver raises
+    # ClassCastException here, which the outer Throwable catch swallows; the
+    # primary leak (floating overlay via WindowManager) is still removed.
+    invoke-virtual {v4, v5}, Landroid/view/WindowManager;->removeView(Landroid/view/View;)V
+
+    :nexus_jc_jnext
+    add-int/lit8 v2, v2, 0x1
+
+    goto :nexus_jc_jloop
+
+    :nexus_jc_jclear
+    const/4 v0, 0x0
+
+    sput-object v0, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
+
+    :nexus_jc_done
+    return-void
+
+    .catch Ljava/lang/Throwable; {:nexus_jc_try .. :nexus_jc_done} :nexus_jc_catch
+
+    :nexus_jc_catch
+    return-void
+.end method'''
+
 # Appended as one method. Two properties matter and both are deliberate:
 #
 #   * the call site passes the Script instance, and the helper reads U (the
@@ -437,7 +757,24 @@ def transform_script(smali: str) -> str:
                              '(Landroid/ext/Script;Lluaj/LuaValue;)V\n\n'
                              '    const-string v0, "package"'),
                          "Script.call nexus registration")
-    return smali.rstrip("\n") + "\n\n" + SCRIPT_HELPER
+    smali = replace_once(smali, SCRIPT_FIELD_ANCHOR, SCRIPT_FIELD_NEW,
+                         "Script static field s1 (tracked Java GUI dialogs)")
+    return smali.rstrip("\n") + "\n\n" + SCRIPT_HELPER + NEXUS_JAVA_CLEANUP
+
+
+def transform_script_thread(smali: str) -> str:
+    """Invoke nexusJavaCleanup() at ScriptThread.run()'s :goto_e convergence
+    point, right before k3() unregisters the script.
+
+    Every exit path (manual stop, os.exit, Lua exception, process death) flows
+    through :goto_e, so the Java side (overlay window + script dialogs) is
+    cleaned up whenever the Lua side stops.
+    """
+    if "invoke-static {}, Landroid/ext/Script;->nexusJavaCleanup()V" in smali:
+        raise PatchError("ScriptThread.smali: nexusJavaCleanup already present "
+                         "(already patched?)")
+    return replace_once(smali, SCRIPT_THREAD_ANCHOR, SCRIPT_THREAD_NEW,
+                        "ScriptThread.run() Java-GUI cleanup before k3()")
 
 
 def transform_luajava(smali: str) -> str:
@@ -541,9 +878,12 @@ def apply(tree: Path, ids) -> None:
         raise PatchError(f"{BASEIMPORT_CLASS_REL} missing: cannot wire import")
     write(tree, SCRIPT_REL, transform_luajava(read(tree, SCRIPT_REL)))
     write(tree, SCRIPT_REL, transform_script(read(tree, SCRIPT_REL)))
+    write(tree, SCRIPT_THREAD_REL,
+          transform_script_thread(read(tree, SCRIPT_THREAD_REL)))
     write(tree, W3_REL, transform_w3_guard(read(tree, W3_REL)))
     write(tree, BASELIB_REL, transform_baseimport(read(tree, BASELIB_REL)))
     write(tree, LUAVALUE_REL, transform_luavalue(read(tree, LUAVALUE_REL)))
+    write(tree, SCRIPT_REL, transform_link_lua(read(tree, SCRIPT_REL)))
     write(tree, HELP_REL, transform_help(read(tree, HELP_REL), ids))
 
 

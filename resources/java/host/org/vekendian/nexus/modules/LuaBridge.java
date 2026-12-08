@@ -31,6 +31,9 @@ public final class LuaBridge {
 
     static final String ERROR_NOT_RUNNING = "module system is not running";
 
+    /** The principal Nexus Link's runner declares (see luapatch LINK_METHODS). */
+    public static final String AGENT_PRINCIPAL = "agent";
+
     private LuaBridge() {
     }
 
@@ -155,6 +158,14 @@ public final class LuaBridge {
 
     /** {@link PermRules#ALLOW} when the call needs no prompt, else ASK. */
     public static int policy(String script, String cap) {
+        // Nexus Link runs its chunks as the principal "agent". It is not a
+        // script, there is no one sitting in front of the device to answer a
+        // prompt, and the link's token is already the gate: a prompt here would
+        // be an unanswerable dialog that blocks the run. Everything else is
+        // asked as usual.
+        if (AGENT_PRINCIPAL.equals(script)) {
+            return PermRules.ALLOW;
+        }
         Context context = NexusHost.app();
         if (context == null) {
             return PermRules.ASK;

@@ -27,9 +27,9 @@
 .method static constructor <clinit>()V
     .registers 1
 
+    .line 51
     const-string v0, "nexus.ModuleRegistry"
 
-    .line 51
     filled-new-array {v0}, [Ljava/lang/String;
 
     move-result-object v0
@@ -91,34 +91,34 @@
     :catchall_f
     move-exception p0
 
-    const/4 p2, 0x0
-
     .line 232
-    new-instance p3, Ljava/lang/StringBuilder;
+    new-instance p2, Ljava/lang/StringBuilder;
 
-    invoke-direct {p3}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {p3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string p1, "() failed: "
 
-    invoke-virtual {p3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
     move-result-object p0
 
-    invoke-virtual {p3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
 
-    aput-object p0, p4, p2
+    const/4 p1, 0x0
 
-    const-string p1, "NexusMod"
+    aput-object p0, p4, p1
 
     .line 233
+    const-string p1, "NexusMod"
+
     invoke-static {p1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
     :catch_30
@@ -184,6 +184,7 @@
 
     if-nez p0, :cond_5
 
+    .line 239
     const-string p0, "?"
 
     return-object p0
@@ -225,18 +226,18 @@
 
     const/4 v2, 0x0
 
-    if-eqz v0, :cond_13a
+    if-eqz v0, :cond_12b
 
     if-nez v1, :cond_b
 
-    goto/16 :goto_13a
+    goto/16 :goto_12b
 
+    .line 74
     :cond_b
     const-string v3, "dexexec"
 
     const/4 v4, 0x0
 
-    .line 74
     invoke-virtual {v0, v3, v4}, Landroid/content/Context;->getDir(Ljava/lang/String;I)Ljava/io/File;
 
     move-result-object v3
@@ -248,22 +249,20 @@
 
     const-string v6, "NexusMod"
 
-    if-nez v5, :cond_35
+    if-nez v5, :cond_32
 
     invoke-virtual {v3}, Ljava/io/File;->mkdirs()Z
 
     move-result v5
 
-    if-nez v5, :cond_35
+    if-nez v5, :cond_32
 
     .line 76
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "asset dir not created: "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -276,31 +275,31 @@
     return-object v2
 
     .line 79
-    :cond_35
+    :cond_32
     new-instance v5, Ljava/io/File;
 
     const-string v7, "nexus_dexexec.dex"
 
     invoke-direct {v5, v3, v7}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
+    .line 80
     const-string v7, "nexus_dexexec_asset"
 
-    .line 80
     invoke-virtual {v0, v7, v4}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
 
     move-result-object v7
 
     const-wide/16 v8, -0x1
 
+    .line 81
     const-string v10, "length"
 
-    .line 81
     invoke-interface {v7, v10, v8, v9}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
     move-result-wide v8
 
     .line 85
-    :try_start_4a
+    :try_start_47
     invoke-virtual/range {p0 .. p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
@@ -311,8 +310,8 @@
 
     .line 86
     invoke-virtual {v1}, Ljava/io/InputStream;->available()I
-    :try_end_55
-    .catchall {:try_start_4a .. :try_end_55} :catchall_123
+    :try_end_52
+    .catchall {:try_start_47 .. :try_end_52} :catchall_117
 
     .line 95
     new-instance v11, Ljava/io/File;
@@ -322,16 +321,17 @@
     invoke-direct {v11, v3, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
     .line 99
-    :try_start_5c
+    :try_start_59
     new-instance v3, Ljava/io/FileOutputStream;
 
     invoke-direct {v3, v11}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
-    :try_end_61
-    .catchall {:try_start_5c .. :try_end_61} :catchall_102
+    :try_end_5e
+    .catchall {:try_start_59 .. :try_end_5e} :catchall_f9
 
     const/16 v0, 0x2000
 
-    :try_start_63
+    .line 100
+    :try_start_60
     new-array v0, v0, [B
 
     const-wide/16 v12, 0x0
@@ -339,12 +339,12 @@
     move-wide v14, v12
 
     .line 102
-    :goto_68
+    :goto_65
     invoke-virtual {v1, v0}, Ljava/io/InputStream;->read([B)I
 
     move-result v2
 
-    if-lez v2, :cond_79
+    if-lez v2, :cond_76
 
     .line 103
     invoke-virtual {v3, v0, v4, v2}, Ljava/io/FileOutputStream;->write([BII)V
@@ -359,9 +359,9 @@
 
     const/4 v4, 0x0
 
-    goto :goto_68
+    goto :goto_65
 
-    :cond_79
+    :cond_76
     move-object/from16 v16, v5
 
     .line 106
@@ -373,8 +373,8 @@
     move-result-object v0
 
     invoke-virtual {v0}, Ljava/io/FileDescriptor;->sync()V
-    :try_end_85
-    .catchall {:try_start_63 .. :try_end_85} :catchall_100
+    :try_end_82
+    .catchall {:try_start_60 .. :try_end_82} :catchall_f7
 
     .line 115
     invoke-static {v3}, Lorg/vekendian/nexus/modules/ModuleLoader;->close(Ljava/io/Closeable;)V
@@ -384,23 +384,23 @@
 
     cmp-long v0, v14, v12
 
-    if-nez v0, :cond_94
+    if-nez v0, :cond_91
 
     .line 118
     invoke-static {v11}, Lorg/vekendian/nexus/modules/ModuleLoader;->delete(Ljava/io/File;)V
 
-    :goto_92
+    :goto_8f
     const/4 v1, 0x0
 
     return-object v1
 
     .line 121
-    :cond_94
+    :cond_91
     invoke-virtual/range {v16 .. v16}, Ljava/io/File;->isFile()Z
 
     move-result v0
 
-    if-eqz v0, :cond_aa
+    if-eqz v0, :cond_a7
 
     invoke-virtual/range {v16 .. v16}, Ljava/io/File;->length()J
 
@@ -408,18 +408,18 @@
 
     cmp-long v2, v0, v14
 
-    if-nez v2, :cond_aa
+    if-nez v2, :cond_a7
 
     cmp-long v0, v8, v14
 
-    if-nez v0, :cond_aa
+    if-nez v0, :cond_a7
 
     .line 124
     invoke-static {v11}, Lorg/vekendian/nexus/modules/ModuleLoader;->delete(Ljava/io/File;)V
 
     return-object v16
 
-    :cond_aa
+    :cond_a7
     move-object/from16 v0, v16
 
     .line 127
@@ -427,7 +427,7 @@
 
     move-result v1
 
-    if-nez v1, :cond_d3
+    if-nez v1, :cond_cd
 
     .line 130
     invoke-static {v0}, Lorg/vekendian/nexus/modules/ModuleLoader;->delete(Ljava/io/File;)V
@@ -437,16 +437,14 @@
 
     move-result v1
 
-    if-nez v1, :cond_d3
+    if-nez v1, :cond_cd
 
     .line 132
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "asset rename failed: "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v0, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -459,10 +457,10 @@
     .line 133
     invoke-static {v11}, Lorg/vekendian/nexus/modules/ModuleLoader;->delete(Ljava/io/File;)V
 
-    goto :goto_92
+    goto :goto_8f
 
     .line 137
-    :cond_d3
+    :cond_cd
     invoke-interface {v7}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v1
@@ -476,11 +474,9 @@
     .line 138
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v2, "asset extracted: "
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -502,25 +498,23 @@
 
     return-object v0
 
-    :catchall_100
+    :catchall_f7
     move-exception v0
 
-    goto :goto_104
+    goto :goto_fb
 
-    :catchall_102
+    :catchall_f9
     move-exception v0
 
     const/4 v3, 0x0
 
     .line 109
-    :goto_104
+    :goto_fb
     new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v4, "asset copy failed: "
 
-    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v2, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -539,19 +533,17 @@
     .line 112
     invoke-static {v11}, Lorg/vekendian/nexus/modules/ModuleLoader;->delete(Ljava/io/File;)V
 
-    goto/16 :goto_92
+    goto/16 :goto_8f
 
-    :catchall_123
+    :catchall_117
     move-exception v0
 
     .line 88
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v2, "asset open failed: "
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -561,10 +553,10 @@
 
     invoke-static {v6, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
-    goto/16 :goto_92
+    goto/16 :goto_8f
 
-    :cond_13a
-    :goto_13a
+    :cond_12b
+    :goto_12b
     move-object v1, v2
 
     return-object v1
@@ -588,9 +580,9 @@
 
     if-lez v1, :cond_10
 
+    .line 250
     const-string v2, ", "
 
-    .line 250
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     .line 252
@@ -744,11 +736,9 @@
     .line 177
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string p1, "module load failed: "
 
-    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {p0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     aget-object p1, p4, v0
 
@@ -768,12 +758,12 @@
 .method private static optimizedDir(Landroid/content/Context;)Ljava/lang/String;
     .registers 3
 
+    .line 188
     :try_start_0
     const-string v0, "dex"
 
     const/4 v1, 0x0
 
-    .line 188
     invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getDir(Ljava/lang/String;I)Ljava/io/File;
 
     move-result-object p0
@@ -820,7 +810,7 @@
     const/4 v2, 0x0
 
     :goto_7
-    if-ge v2, v0, :cond_96
+    if-ge v2, v0, :cond_93
 
     aget-object v3, p0, v2
 
@@ -949,7 +939,7 @@
     :try_end_7e
     .catchall {:try_start_1e .. :try_end_7e} :catchall_7f
 
-    goto :goto_96
+    goto :goto_93
 
     :catchall_7f
     move-exception p0
@@ -957,11 +947,9 @@
     .line 215
     new-instance p1, Ljava/lang/StringBuilder;
 
-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v0, "annotation read failed: "
 
-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -973,7 +961,7 @@
 
     invoke-static {p1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
-    :cond_96
-    :goto_96
+    :cond_93
+    :goto_93
     return-void
 .end method

@@ -1,0 +1,176 @@
+package org.vekendian.nexus.link;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+
+/**
+ * Serialises agent runs and owns the only call into the patched
+ * {@code android.ext.Script}.
+ *
+ * <p>Reflection, not a direct reference: {@code Script} lives in GameGuardian's
+ * tree, which this package is compiled without. {@code luapatch} adds
+ * {@code Script.lua(String)} and {@code Script.luaBusyLabel()} to that class;
+ * everything below talks to them by name, and a build that lost the patch
+ * fails here with NoSuchMethodException instead of linking against a method
+ * that does not exist.
+ *
+ * <p>Three states, and they are the whole point of this class:
+ * <ul>
+ *   <li>nothing running: run;</li>
+ *   <li>a user script running: refuse with {@code script}, because the user's
+ *       work outranks an agent's;</li>
+ *   <li>a previous agent run still alive: interrupt it, and if it will not die
+ *       refuse with {@code stuck} rather than start a second Lua state.</li>
+ * </ul>
+ *
+ * <p>A second Lua state is what this avoids. GameGuardian's globals, the
+ * search results and the value cache are all process-wide singletons, so two
+ * chunks running at once would interleave writes into the same tables.
+ */
+public final class LinkLua {
+
+    private static final String SCRIPT = "android.ext.Script";
+    private static final long JOIN_MS = 2000L;
+
+    private static Method runMethod;
+    private static Method labelMethod;
+
+    /**
+     * Guards the hand-off of {@link #worker} only.
+     *
+     * <p>Not the whole run: a run holds the Lua state for as long as the chunk
+     * takes, and a second request has to be able to interrupt it while it is
+     * still going. A synchronized run() would queue that second request behind
+     * the very chunk it is supposed to replace, and the "stuck" answer could
+     * never be produced.
+     */
+    private final Object gate = new Object();
+
+    /** The worker currently running, or the last one to finish. */
+    private volatile Thread worker;
+
+    /** Declared by the patch; a missing one is a build error, not a runtime one. */
+    private static synchronized Method method(String name, Class<?>... args)
+            throws ReflectiveOperationException {
+        if ("lua".equals(name)) {
+            if (runMethod == null) {
+                runMethod = Class.forName(SCRIPT).getMethod("lua", args);
+            }
+            return runMethod;
+        }
+        if (labelMethod == null) {
+            labelMethod = Class.forName(SCRIPT).getMethod("luaBusyLabel");
+        }
+        return labelMethod;
+    }
+
+    /**
+     * The label of the script blocking the link, or null when the link is free.
+     *
+     * <p>Null and empty are different answers and both matter: null means run,
+     * empty means a script with no name is running and the agent still has to
+     * ask the user.
+     */
+    public String busyLabel() {
+        try {
+            return (String) method("luaBusyLabel").invoke(null);
+        } catch (Throwable t) {
+            // No patch, no link. Refusing beats running into an unknown state.
+            return "unknown";
+        }
+    }
+
+    /** Run one chunk, or throw {@link LinkBusy}. */
+    public String run(String source) throws LinkBusy {
+        String label = busyLabel();
+        if (label != null) {
+            throw new LinkBusy(LinkBusy.SCRIPT, label);
+        }
+        Worker work = new Worker(source);
+        Thread next = new Thread(work, "nexus-link");
+        next.setDaemon(true);
+        Thread previous;
+        synchronized (gate) {
+            previous = worker;
+            worker = next;
+        }
+        if (previous != null && previous.isAlive()) {
+            previous.interrupt();
+            joinFor(previous, JOIN_MS);
+            if (previous.isAlive()) {
+                // The old chunk still owns the Lua state, so the new one must
+                // not start: leave the worker pointing at the one that is
+                // running and let the agent ask the user.
+                synchronized (gate) {
+                    if (worker == next) {
+                        worker = previous;
+                    }
+                }
+                throw new LinkBusy(LinkBusy.STUCK, "");
+            }
+        }
+        next.start();
+        joinFor(next, 0L);
+        if (work.error != null) {
+            throw rethrow(work.error);
+        }
+        return work.result == null ? "" : work.result;
+    }
+
+    /** join, keeping this thread's interrupt flag rather than swallowing it. */
+    private static void joinFor(Thread thread, long millis) {
+        try {
+            thread.join(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Interrupt whatever is running, for {@code stop()} on the listener. */
+    public void stop() {
+        Thread current = worker;
+        if (current != null && current.isAlive()) {
+            current.interrupt();
+        }
+    }
+
+    /**
+     * The chunk's error, with the reflection wrapper peeled off.
+     *
+     * <p>An agent needs GameGuardian's message ("attempt to index a nil value"),
+     * not "InvocationTargetException". The stack of the wrapper is kept because
+     * it names this class, which is honest about where the call came from.
+     */
+    private static RuntimeException rethrow(Throwable error) {
+        Throwable cause = error;
+        if (cause instanceof InvocationTargetException && cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        if (cause instanceof RuntimeException) {
+            return (RuntimeException) cause;
+        }
+        RuntimeException out = new RuntimeException(String.valueOf(cause.getMessage()));
+        out.setStackTrace(cause.getStackTrace());
+        return out;
+    }
+
+    /** One chunk, on its own thread so the HTTP handler can join it. */
+    private static final class Worker implements Runnable {
+
+        private final String source;
+        String result;
+        Throwable error;
+
+        Worker(String source) {
+            this.source = source;
+        }
+
+        public void run() {
+            try {
+                result = (String) method("lua", String.class).invoke(null, source);
+            } catch (Throwable t) {
+                error = t;
+            }
+        }
+    }
+}

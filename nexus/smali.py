@@ -75,6 +75,19 @@ CONFIG_PERMISSIONS_CASE_NEW = '''    :sswitch_nexus_permissions
 
     ''' + CONFIG_PERMISSIONS_CASE_ANCHOR
 
+# Nexus Link's row dispatches the way Permissions does: p2 is the clicked View,
+# so its context is the settings screen and the dialog gets a real window token.
+CONFIG_LINK_CASE = '''    :sswitch_nexus_link_server
+    invoke-virtual/range {p2 .. p2}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-static {v1}, Landroid/ext/r;->nexusLinkOpen(Landroid/content/Context;)V
+
+    goto/16 :goto_b
+
+    '''
+
 CONFIG_ONITEM_METHOD = ".method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V"
 
 
@@ -1000,6 +1013,8 @@ RESUME_NEW = '''    sget-boolean v0, Landroid/ext/m2;->a:Z
 
     :cond_3
     :goto_1
+    invoke-static {p0}, Landroid/ext/r;->nexusLinkResume(Landroid/content/Context;)V
+
     return-void
 .end method'''
 
@@ -1204,11 +1219,27 @@ DIALOG_PRIMARY = '''\
 def _dialog_new(ids) -> str:
     """t() with the surface and primary-button blocks spliced around show().
 
-    v0 is left alone: t() reuses it as the constant-0 argument for the f.l,
-    f.f and f.k calls that follow. v1/v2 are scratch and are dead at this point.
+    After show() the dialog is registered in Script.s1 so Nexus can drop the
+    reference when the script stops. The dialog itself is intentionally NOT
+    dismissed here: GG's f$k OnDismissListener wrapper can ClassCastException
+    on a corrupted listener entry, crashing the main looper asynchronously
+    after dismiss() returns. Dropping the reference lets the dialog be GC'd
+    with the script's Lua state instead. v0 is dead here (only v1/v2 are
+    live), so it is reused to load Script.s1; :nexus_reg_done is unique to
+    this insertion.
     """
+    register = (
+        "    sget-object v0, Landroid/ext/Script;->s1:Ljava/util/ArrayList;\n"
+        "    if-nez v0, :nexus_reg_done\n"
+        "    new-instance v0, Ljava/util/ArrayList;\n"
+        "    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V\n"
+        "    sput-object v0, Landroid/ext/Script;->s1:Ljava/util/ArrayList;\n"
+        "    :nexus_reg_done\n"
+        "    invoke-virtual {v0, p0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z\n"
+    )
     return (DIALOG_SURFACE
             + "\n    invoke-virtual {p0}, Landroid/app/Dialog;->show()V\n\n"
+            + register
             + DIALOG_PRIMARY
             + "\n    invoke-static {}, Landroid/ext/f;->h()Z\n")
 
@@ -1226,6 +1257,65 @@ def transform_dialog_builder(smali: str) -> str:
     """Replace f.smali's c(Context) dialog builder factory with NexusHost.dialogBuilder."""
     return replace_once(smali, DIALOG_BUILDER_ANCHOR, DIALOG_BUILDER_NEW,
                         "f.c dialog builder delegation")
+
+
+# ----------------------------------------------------------------- f$k.onDismiss ---
+# GG's f$k is an AlertDialog OnDismissListener wrapper. Its onDismiss() iterates
+# its own listener list (f$k.a) and check-cast's every element to
+# OnDismissListener. If that list is corrupted (e.g. an ArrayList element) the
+# cast throws ClassCastException on the main looper whenever ANY dialog is
+# dismissed -- including during script teardown. Harden it to skip entries that
+# are not OnDismissListener instead of crashing.
+FK_REL = "smali/android/ext/f$k.smali"
+
+FK_ONDISMISS_ANCHOR = '''\
+    move-result-object v1
+
+    check-cast v1, Landroid/content/DialogInterface$OnDismissListener;
+
+    if-nez v1, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    invoke-interface {v1, p1}, Landroid/content/DialogInterface$OnDismissListener;->onDismiss(Landroid/content/DialogInterface;)V
+
+    goto :goto_0'''
+
+FK_ONDISMISS_NEW = '''\
+    move-result-object v1
+
+    :nexus_cc_try
+    check-cast v1, Landroid/content/DialogInterface$OnDismissListener;
+
+    if-nez v1, :cond_0
+
+    goto :goto_0
+
+    :nexus_cc_end
+    .catch Ljava/lang/ClassCastException; {:nexus_cc_try .. :nexus_cc_end} :nexus_cc_catch
+
+    :cond_0
+    invoke-interface {v1, p1}, Landroid/content/DialogInterface$OnDismissListener;->onDismiss(Landroid/content/DialogInterface;)V
+
+    goto :goto_0
+
+    :nexus_cc_catch
+    move-exception v1
+
+    goto :goto_0'''
+
+
+def transform_fk_onDismiss(smali: str) -> str:
+    """Wrap f$k.onDismiss's check-cast in a try/catch ClassCastException so a
+    corrupted listener list (e.g. an ArrayList element) skips the invalid entry
+    instead of throwing ClassCastException on the main looper whenever a dialog
+    is dismissed -- including during script teardown."""
+    if ":nexus_cc_try" in smali:
+        raise PatchError("f$k.smali: onDismiss already hardened (already patched?)")
+    smali = replace_once(smali, FK_ONDISMISS_ANCHOR, FK_ONDISMISS_NEW,
+                         "f$k.onDismiss check-cast try/catch guard")
+    return smali
 
 
 def transform_row_tints(smali: str, rel: str) -> str:
@@ -1256,12 +1346,13 @@ def transform_config_adapter(smali: str, ids) -> str:
         raise PatchError("ConfigListAdapter: onItemClick sparse-switch not found")
     rows = [
         ("nexus_row_permissions", "sswitch_nexus_permissions"),
+        ("nexus_row_link_server", "sswitch_nexus_link_server"),
     ]
     payload = "".join(
         f"        {ids.hex(name)} -> :{label}\n" for name, label in rows)
     body = body[:data_end] + payload + body[data_end:]
     body = body.replace(CONFIG_PERMISSIONS_CASE_ANCHOR,
-                        CONFIG_PERMISSIONS_CASE_NEW, 1)
+                        CONFIG_LINK_CASE + CONFIG_PERMISSIONS_CASE_NEW, 1)
     return smali[:start] + body + smali[end:]
 
 

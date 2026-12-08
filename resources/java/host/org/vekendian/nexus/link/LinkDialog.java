@@ -1,0 +1,478 @@
+package org.vekendian.nexus.link;
+
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.vekendian.nexus.modules.NexusHost;
+
+/**
+ * The Server dialog: one status line, one action, three values.
+ *
+ * <p>Built in code rather than in a layout because it is the only screen Nexus
+ * owns that is not a list: no row ids to pin, nothing for the adapter to bind,
+ * and no new layout for a GG release to rename.
+ *
+ * <p>Two rules the first version broke on device, both now enforced by tests:
+ * a control never renders without words (every string has an English fallback
+ * that is the same wording as the resource, so a failed name lookup cannot
+ * produce a blank orange pill), and the token is shown in full and selectable,
+ * so a broken clipboard is an inconvenience rather than a dead end.
+ *
+ * <p>Colour is a fallback shape built in code as well as a resource: the theme
+ * default for a Button is the accent fill, so without one "Turn off" and "New
+ * port" would look identical to the forward action.
+ */
+final class LinkDialog {
+
+    private final Context activity;
+    private AlertDialog dialog;
+    private TextView dot;
+    private TextView status;
+    private TextView addressValue;
+    private TextView portValue;
+    private TextView tokenValue;
+    private TextView promptValue;
+    private LinearLayout promptBlock;
+    private TextView hint;
+    private Button action;
+
+    LinkDialog(Context activity) {
+        this.activity = activity;
+    }
+
+    void show() {
+        try {
+            LinearLayout root = build();
+            dialog = NexusHost.dialogBuilder(activity)
+                    .setTitle(text("nexus_str_link_server", "Server"))
+                    .setView(root)
+                    .setCancelable(true)
+                    .create();
+            refresh();
+            Window window = dialog.getWindow();
+            if (window != null) {
+                int surface = resourceId("nexus_bg_dialog", "drawable");
+                if (surface != 0) {
+                    window.setBackgroundDrawableResource(surface);
+                }
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        window.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+                    } else {
+                        window.setType(WindowManager.LayoutParams.TYPE_PHONE);
+                    }
+                } catch (Throwable ignored) {
+                    // No overlay permission: the dialog still shows in the
+                    // activity window, which is where it is opened from.
+                }
+            }
+            dialog.show();
+        } catch (Throwable t) {
+            toast("Could not open the server dialog: " + t);
+        }
+    }
+
+    // ------------------------------------------------------------- layout ---
+
+    private LinearLayout build() {
+        Context ui = activity;
+        LinearLayout root = new LinearLayout(ui);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(20);
+        root.setPadding(pad, dp(8), pad, dp(4));
+
+        LinearLayout head = new LinearLayout(ui);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+
+        dot = new TextView(ui);
+        dot.setText("\u25cf");
+        dot.setTextSize(16f);
+        dot.setPadding(0, 0, dp(8), 0);
+        head.addView(dot);
+
+        status = new TextView(ui);
+        status.setTextSize(15f);
+        status.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        head.addView(status, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        root.addView(head);
+
+        action = new Button(ui);
+        action.setAllCaps(false);
+        action.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        actionParams.topMargin = dp(12);
+        actionParams.bottomMargin = dp(4);
+        root.addView(action, actionParams);
+        action.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                toggle();
+            }
+        });
+
+        addressValue = addRow(root, "nexus_str_link_address", "Address", null, null, null);
+        portValue = addRow(root, "nexus_str_link_port", "Port",
+                "nexus_str_link_port_new", "New port", new Runnable() {
+                    public void run() {
+                        LinkHost.newPort(activity.getApplicationContext());
+                        refresh();
+                    }
+                });
+        tokenValue = addToken(root);
+
+        promptValue = addPrompt(root);
+
+        hint = new TextView(ui);
+        hint.setTextSize(12f);
+        hint.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        hint.setText(text("nexus_str_link_hint",
+                "Loopback only. Scripts run with full GameGuardian access."));
+        LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hintParams.topMargin = dp(12);
+        root.addView(hint, hintParams);
+
+        LinearLayout footer = new LinearLayout(ui);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.END);
+        LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        footerParams.topMargin = dp(8);
+        root.addView(footer, footerParams);
+
+        Button close = new Button(ui);
+        close.setText(text("nexus_str_perm_close", "Close"));
+        close.setAllCaps(false);
+        close.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        close.setBackground(quietPill());
+        close.setPadding(dp(14), 0, dp(14), 0);
+        close.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (dialog != null) {
+                    dialog.dismiss();
+                }
+            }
+        });
+        footer.addView(close);
+        return root;
+    }
+
+    /** One label / value / action row. */
+    private TextView addRow(LinearLayout parent, String key, String fallback,
+                            String actionKey, String actionFallback, final Runnable action) {
+        Context ui = activity;
+        LinearLayout row = new LinearLayout(ui);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(6), 0, 0);
+
+        TextView label = new TextView(ui);
+        label.setText(text(key, fallback));
+        label.setTextSize(13f);
+        label.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        row.addView(label, new LinearLayout.LayoutParams(dp(78),
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView value = new TextView(ui);
+        value.setTextSize(13f);
+        value.setTypeface(Typeface.MONOSPACE);
+        value.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        value.setTextIsSelectable(true);
+        row.addView(value, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (action != null) {
+            row.addView(actionButton(actionKey, actionFallback, action));
+        }
+
+        parent.addView(row);
+        return value;
+    }
+
+    /**
+     * The token, on its own lines.
+     *
+     * <p>A row would leave about 180dp for 32 monospace characters, which is
+     * where the first version truncated to "5843b1..." and left Copy as the
+     * only way to read it. Full width, selectable, and the button is labelled.
+     */
+    private TextView addToken(LinearLayout parent) {
+        Context ui = activity;
+
+        LinearLayout block = new LinearLayout(ui);
+        block.setOrientation(LinearLayout.VERTICAL);
+        block.setPadding(0, dp(10), 0, 0);
+
+        TextView label = new TextView(ui);
+        label.setText(text("nexus_str_link_token", "Token"));
+        label.setTextSize(13f);
+        label.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        block.addView(label);
+
+        LinearLayout line = new LinearLayout(ui);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, dp(2), 0, 0);
+
+        final TextView value = new TextView(ui);
+        value.setTextSize(13f);
+        value.setTypeface(Typeface.MONOSPACE);
+        value.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        value.setTextIsSelectable(true);
+        line.addView(value, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        line.addView(actionButton("nexus_str_link_copy", "Copy", new Runnable() {
+            public void run() {
+                copy(value.getText().toString());
+            }
+        }));
+        block.addView(line);
+        parent.addView(block);
+        return value;
+    }
+
+    /**
+     * The one line the user pastes into an agent, on its own line and
+     * selectable, so Copy is a convenience rather than the only way to read it.
+     */
+    private TextView addPrompt(LinearLayout parent) {
+        Context ui = activity;
+
+        LinearLayout block = new LinearLayout(ui);
+        block.setOrientation(LinearLayout.VERTICAL);
+        block.setPadding(0, dp(12), 0, 0);
+
+        TextView label = new TextView(ui);
+        label.setText(text("nexus_str_link_prompt", "Agent prompt"));
+        label.setTextSize(13f);
+        label.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        block.addView(label);
+
+        LinearLayout line = new LinearLayout(ui);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, dp(2), 0, 0);
+
+        final TextView value = new TextView(ui);
+        value.setTextSize(11f);
+        value.setTypeface(Typeface.MONOSPACE);
+        value.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        value.setTextIsSelectable(true);
+        line.addView(value, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        line.addView(actionButton("nexus_str_link_copy", "Copy", new Runnable() {
+            public void run() {
+                copy(value.getText().toString(), "nexus_str_link_prompt_copied",
+                        "Prompt copied");
+            }
+        }));
+        block.addView(line);
+        parent.addView(block);
+        promptBlock = block;
+        return value;
+    }
+
+    private Button actionButton(String key, String fallback, final Runnable action) {
+        Context ui = activity;
+        Button button = new Button(ui);
+        button.setText(text(key, fallback));
+        button.setAllCaps(false);
+        button.setTextSize(12f);
+        button.setTextColor(colorValue("nexus_orange", 0xffff7a1a));
+        Drawable surface = drawable("nexus_bg_button");
+        button.setBackground(surface != null ? surface : quietPill());
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setMinHeight(0);
+        button.setMinimumHeight(0);
+        button.setPadding(dp(12), dp(2), dp(12), dp(2));
+        button.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                action.run();
+            }
+        });
+        return button;
+    }
+
+    // -------------------------------------------------------------- state ---
+
+    private void toggle() {
+        Context context = activity.getApplicationContext();
+        boolean on = LinkHost.running();
+        if (on) {
+            LinkHost.disable(context);
+        } else {
+            LinkHost.enable(context);
+        }
+        refresh();
+    }
+
+    private void refresh() {
+        Context context = activity.getApplicationContext();
+        boolean on = LinkHost.running();
+        String address = LinkHost.address();
+        int port = LinkHost.port();
+        String token = LinkHost.token(context);
+        String problem = LinkHost.problem();
+
+        if (on) {
+            dot.setTextColor(0xff43a047);
+            status.setText(String.format(text("nexus_str_link_listening",
+                    "Listening on %1$s"), address + ":" + port));
+            action.setText(text("nexus_str_link_turn_off", "Turn off"));
+            styleQuiet(action);
+        } else if (problem != null) {
+            dot.setTextColor(0xffe53935);
+            status.setText(text("nexus_str_link_bind_failed", "Could not start")
+                    + ": " + problem);
+            action.setText(text("nexus_str_link_turn_on", "Turn on"));
+            stylePrimary(action);
+        } else {
+            dot.setTextColor(0xff8a8a92);
+            status.setText(text("nexus_str_link_not_listening", "Not listening"));
+            action.setText(text("nexus_str_link_turn_on", "Turn on"));
+            stylePrimary(action);
+        }
+
+        // The address and port are what the socket actually holds, never a
+        // constant: the row and the status line must agree.
+        addressValue.setText(on ? address + ":" + port : "-");
+        portValue.setText(on ? String.valueOf(port) : "-");
+        tokenValue.setText(token);
+
+        // Nothing to paste before a port exists: a prompt naming port 0 would
+        // be the same kind of lie as printing an address we are not bound to.
+        int shown = on ? port : LinkHost.rememberedPort(context);
+        promptBlock.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
+        promptValue.setText(LinkPrompt.line(LinkHost.address(), shown, token));
+    }
+
+    private void stylePrimary(Button button) {
+        Drawable primary = drawable("nexus_bg_primary");
+        button.setBackground(primary != null ? primary : primaryPill());
+        button.setTextColor(0xff1a1a1c);
+        button.setPadding(dp(14), 0, dp(14), 0);
+    }
+
+    private void styleQuiet(Button button) {
+        Drawable surface = drawable("nexus_bg_button");
+        button.setBackground(surface != null ? surface : quietPill());
+        button.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        button.setPadding(dp(14), 0, dp(14), 0);
+    }
+
+    // ------------------------------------------------------------ helpers ---
+
+    private Drawable primaryPill() {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.RECTANGLE);
+        shape.setCornerRadius(dp(10));
+        shape.setColor(0xffff7a1a);
+        return shape;
+    }
+
+    private Drawable quietPill() {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.RECTANGLE);
+        shape.setCornerRadius(dp(10));
+        shape.setColor(0x00000000);
+        shape.setStroke(dp(1), 0x4dffffff);
+        return shape;
+    }
+
+    private void copy(String value) {
+        copy(value, "nexus_str_link_copied", "Token copied");
+    }
+
+    private void copy(String value, String toastKey, String toastFallback) {
+        if (value == null || value.length() == 0 || "-".equals(value)) {
+            return;
+        }
+        try {
+            ClipboardManager clipboard = (ClipboardManager)
+                    activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText("Nexus Link", value));
+            toast(text(toastKey, toastFallback));
+        } catch (Throwable t) {
+            // The value is on screen and selectable, so this is not fatal.
+            toast("Could not copy: " + t);
+        }
+    }
+
+    private void toast(String text) {
+        try {
+            Toast.makeText(activity, text, Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) {
+            // A toast is never worth an exception in a dialog.
+        }
+    }
+
+    private int dp(int value) {
+        return (int) (value * activity.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private int resourceId(String name, String kind) {
+        try {
+            return activity.getResources().getIdentifier(
+                    name, kind, activity.getPackageName());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private String text(String name, String fallback) {
+        int id = resourceId(name, "string");
+        if (id == 0) {
+            return fallback;
+        }
+        try {
+            return activity.getString(id);
+        } catch (Throwable t) {
+            return fallback;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private int colorValue(String name, int fallback) {
+        int id = resourceId(name, "color");
+        if (id == 0) {
+            return fallback;
+        }
+        try {
+            return activity.getResources().getColor(id);
+        } catch (Throwable t) {
+            return fallback;
+        }
+    }
+
+    private Drawable drawable(String name) {
+        int id = resourceId(name, "drawable");
+        if (id == 0) {
+            return null;
+        }
+        try {
+            return activity.getResources().getDrawable(id);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+}

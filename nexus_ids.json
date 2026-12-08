@@ -60,7 +60,8 @@
       "nexus_extension_meta": "0x7f050182",
       "nexus_extension_desc": "0x7f050183",
       "nexus_extension_remove": "0x7f050184",
-      "nexus_row_permissions": "0x7f050185"
+      "nexus_row_permissions": "0x7f050185",
+      "nexus_row_link_server": "0x7f050186"
     },
     "drawable": {
       "nexus_bg_pill": "0x7f040070",
@@ -109,7 +110,23 @@
       "nexus_str_perm_uninstall": "0x7f090384",
       "nexus_str_perm_list": "0x7f090385",
       "nexus_str_permissions_section": "0x7f090388",
-      "nexus_str_perm_import": "0x7f090389"
+      "nexus_str_perm_import": "0x7f090389",
+      "nexus_str_link_section": "0x7f09038a",
+      "nexus_str_link_server": "0x7f09038b",
+      "nexus_str_link_turn_on": "0x7f09038c",
+      "nexus_str_link_turn_off": "0x7f09038d",
+      "nexus_str_link_not_listening": "0x7f09038f",
+      "nexus_str_link_listening": "0x7f090390",
+      "nexus_str_link_copy": "0x7f090391",
+      "nexus_str_link_address": "0x7f090392",
+      "nexus_str_link_port": "0x7f090393",
+      "nexus_str_link_port_new": "0x7f090394",
+      "nexus_str_link_token": "0x7f090395",
+      "nexus_str_link_bind_failed": "0x7f090397",
+      "nexus_str_link_hint": "0x7f090398",
+      "nexus_str_link_copied": "0x7f090399",
+      "nexus_str_link_prompt": "0x7f09039a",
+      "nexus_str_link_prompt_copied": "0x7f09039b"
     },
     "layout": {
       "nexus_extension_card": "0x7f06002f"

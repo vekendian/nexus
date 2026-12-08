@@ -13,8 +13,8 @@ import pytest
 from nexus.anchors import PatchError
 from nexus.layout import (DONATE_ROW_RE, NEXUS_EXTENSIONS_SEPARATOR,
                           SERVICE_SEPARATOR_BG, SERVICE_SEPARATOR_COUNT,
-                          SERVICE_SEPARATOR_NEW, SERVICE_SEPARATOR_TOTAL,
-                          transform_service_config)
+                          SERVICE_SEPARATOR_NEW,
+                          SERVICE_SEPARATOR_TRANSFORMED, transform_service_config)
 from nexus.smali import (SETTINGS_HIGHLIGHT_ANCHOR, SETTINGS_HIGHLIGHT_NEW,
                          transform_settings_highlight)
 
@@ -72,7 +72,7 @@ def _one_band(xml):
 def test_separator_bands_are_recoloured(make):
     out = transform_service_config(_one_band(make))
     assert SERVICE_SEPARATOR_BG not in out
-    assert out.count('@color/nexus_orange') == SERVICE_SEPARATOR_TOTAL
+    assert out.count('@color/nexus_orange') == SERVICE_SEPARATOR_TRANSFORMED
 
 
 def test_wrong_band_count_fails_loudly():
@@ -85,7 +85,7 @@ def test_wrong_band_count_fails_loudly():
 
 def test_all_five_bands_recoloured():
     out = transform_service_config(_bands(DONATE, SERVICE_SEPARATOR_COUNT) + GAME)
-    assert out.count('@color/nexus_orange') == SERVICE_SEPARATOR_TOTAL
+    assert out.count('@color/nexus_orange') == SERVICE_SEPARATOR_TRANSFORMED
     assert "#ff422654" not in out
 
 

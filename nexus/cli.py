@@ -22,15 +22,17 @@ from .layout import (GG_SURFACE_LAYOUTS, transform_dialog_empty_state,
                      transform_main, transform_searcher_space,
                      transform_service_config, transform_styles,
                      transform_time_jump)
+from .labels import apply as apply_labels
+from .link import apply as apply_link
 from .luapatch import apply as apply_lua
 from .manifest import NEW_VERSION_NAME, rebrand
 from .profile import Profile, gg_version_from_tree
 from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW, KBD_LAYOUT_ANCHOR,
-                    KBD_LAYOUT_NEW, KBD_SELECTOR_NEW,
-                    ROW_TINT_FILES, transform_config_adapter, transform_dialogs,
+                    KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, ROW_TINT_FILES,
+                    transform_config_adapter, transform_dialogs,
                     transform_dialog_builder, transform_empty_views,
-                    transform_row_tints,
+                    transform_fk_onDismiss, transform_row_tints,
                     transform_settings_highlight, transform_smali)
 from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
                    ensure_apktool_yml, make_output, read, resolve_tree, write)
@@ -144,6 +146,12 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     dh = transform_dialogs(dh, ids)
     dh = transform_dialog_builder(dh)
     write(tree, profile.file("dialog_helper"), dh)
+    # Harden GG's f$k.onDismiss against a corrupted listener list so dialog
+    # dismissal during script teardown cannot ClassCastException the main
+    # looper (see smali.transform_fk_onDismiss).
+    _fk = tree / FK_REL
+    if _fk.is_file():
+        write(tree, FK_REL, transform_fk_onDismiss(read(tree, FK_REL)))
     # Settings screen: orange section bands, no donate row, and the "this
     # setting is on" highlight retinted from GG's yellow to Nexus orange.
     write(tree, profile.layout("service_config"),
@@ -204,6 +212,12 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     # registers the table. Renders against the lock file, so it must run here
     # (ids are resolved once) and never against a copied template directory.
     apply_lua(tree, ids)
+    # Band labels: one naming rule for the whole settings screen. It edits
+    # GG's strings.xml and our own, so it runs after the resource copy.
+    apply_labels(tree)
+    # Nexus Link last: it adds a band and a row to the layout an earlier stage
+    # rewrote, and two delegates to the r.smali that stage produced.
+    apply_link(tree, ids, profile)
 
 
 def _source_of(tree: Path) -> Path | None:

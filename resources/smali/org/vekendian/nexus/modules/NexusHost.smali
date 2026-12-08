@@ -71,24 +71,24 @@
 .method static constructor <clinit>()V
     .registers 4
 
-    const-string v0, "application/octet-stream"
-
-    const-string v1, "application/vnd.android.dex-archive"
-
-    const-string v2, "application/java-archive"
-
-    const-string v3, "text/plain"
-
     .line 72
-    filled-new-array {v0, v1, v2, v3}, [Ljava/lang/String;
+    const-string v0, "application/java-archive"
+
+    const-string v1, "text/plain"
+
+    const-string v2, "application/octet-stream"
+
+    const-string v3, "application/vnd.android.dex-archive"
+
+    filled-new-array {v2, v3, v0, v1}, [Ljava/lang/String;
 
     move-result-object v0
 
     sput-object v0, Lorg/vekendian/nexus/modules/NexusHost;->PICK_MIME:[Ljava/lang/String;
 
+    .line 96
     const-string v0, ""
 
-    .line 96
     sput-object v0, Lorg/vekendian/nexus/modules/NexusHost;->moduleName:Ljava/lang/String;
 
     return-void
@@ -235,9 +235,9 @@
 .method private static color(Landroid/content/Context;Ljava/lang/String;)I
     .registers 3
 
+    .line 553
     const-string v0, "color"
 
-    .line 553
     invoke-static {p0, p1, v0}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p0
@@ -415,50 +415,48 @@
 
     move-result-object v2
 
-    const/4 v3, 0x0
-
     .line 806
-    sget-object v4, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
+    sget-object v3, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
 
-    if-eqz v4, :cond_38
+    if-eqz v3, :cond_34
 
     .line 808
-    :try_start_1a
-    invoke-interface {v4}, Lorg/vekendian/nexus/api/NexusExecutor;->modules()Ljava/util/List;
+    :try_start_19
+    invoke-interface {v3}, Lorg/vekendian/nexus/api/NexusExecutor;->modules()Ljava/util/List;
 
     move-result-object v3
-    :try_end_1e
-    .catchall {:try_start_1a .. :try_end_1e} :catchall_1f
+    :try_end_1d
+    .catchall {:try_start_19 .. :try_end_1d} :catchall_1e
 
-    goto :goto_38
+    goto :goto_35
 
-    :catchall_1f
-    move-exception v4
+    :catchall_1e
+    move-exception v3
 
     .line 810
-    new-instance v5, Ljava/lang/StringBuilder;
+    new-instance v4, Ljava/lang/StringBuilder;
 
-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v5, "modules() failed: "
 
-    const-string v6, "modules() failed: "
+    invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {v3}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
-    invoke-static {v4}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
+    move-result-object v3
 
-    move-result-object v4
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v5, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v3
 
-    move-result-object v4
+    invoke-static {v3}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    invoke-static {v4}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
+    :cond_34
+    const/4 v3, 0x0
 
-    :cond_38
-    :goto_38
-    if-eqz v3, :cond_66
+    :goto_35
+    if-eqz v3, :cond_63
 
     .line 814
     invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -467,12 +465,12 @@
 
     const/4 v3, 0x0
 
-    :goto_3f
+    :goto_3c
     invoke-interface {v11}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v4
 
-    if-eqz v4, :cond_67
+    if-eqz v4, :cond_64
 
     invoke-interface {v11}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -514,12 +512,12 @@
 
     move v3, v12
 
-    goto :goto_3f
+    goto :goto_3c
 
-    :cond_66
+    :cond_63
     const/4 v3, 0x0
 
-    :cond_67
+    :cond_64
     const/4 v1, 0x1
 
     .line 824
@@ -529,18 +527,18 @@
 
     move-result-object p0
 
-    if-eqz p0, :cond_88
+    if-eqz p0, :cond_85
 
-    if-nez v3, :cond_80
+    if-nez v3, :cond_7d
 
     .line 826
     sget-object p1, Lorg/vekendian/nexus/modules/NexusHost;->failure:Ljava/lang/String;
 
-    if-eqz p1, :cond_80
+    if-eqz p1, :cond_7d
 
     instance-of v1, p0, Landroid/widget/TextView;
 
-    if-eqz v1, :cond_80
+    if-eqz v1, :cond_7d
 
     .line 827
     move-object v1, p0
@@ -549,19 +547,19 @@
 
     invoke-virtual {v1, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
+    :cond_7d
+    if-nez v3, :cond_80
+
+    goto :goto_82
+
     :cond_80
-    if-nez v3, :cond_83
-
-    goto :goto_85
-
-    :cond_83
     const/16 v0, 0x8
 
     .line 829
-    :goto_85
+    :goto_82
     invoke-virtual {p0, v0}, Landroid/view/View;->setVisibility(I)V
 
-    :cond_88
+    :cond_85
     return-void
 .end method
 
@@ -571,25 +569,25 @@
     .line 759
     sget-object v0, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
 
-    if-nez v0, :cond_95
+    if-nez v0, :cond_92
 
     sget-object v0, Lorg/vekendian/nexus/modules/NexusHost;->failure:Ljava/lang/String;
 
     if-eqz v0, :cond_a
 
-    goto/16 :goto_95
+    goto/16 :goto_92
 
     .line 762
     :cond_a
     sget-object v0, Lorg/vekendian/nexus/modules/NexusHost;->app:Landroid/content/Context;
 
-    if-eqz v0, :cond_95
+    if-eqz v0, :cond_92
 
     sget v1, Lorg/vekendian/nexus/modules/NexusHost;->rawId:I
 
     if-nez v1, :cond_14
 
-    goto/16 :goto_95
+    goto/16 :goto_92
 
     .line 765
     :cond_14
@@ -599,9 +597,9 @@
 
     if-nez v0, :cond_1f
 
+    .line 767
     const-string v0, "executor asset unavailable"
 
-    .line 767
     sput-object v0, Lorg/vekendian/nexus/modules/NexusHost;->failure:Ljava/lang/String;
 
     return-void
@@ -614,6 +612,7 @@
 
     const/4 v2, 0x1
 
+    .line 771
     new-array v3, v2, [Ljava/lang/String;
 
     .line 772
@@ -633,9 +632,9 @@
 
     if-nez v0, :cond_3b
 
+    .line 774
     aget-object v0, v3, v4
 
-    .line 774
     sput-object v0, Lorg/vekendian/nexus/modules/NexusHost;->failure:Ljava/lang/String;
 
     return-void
@@ -646,9 +645,9 @@
 
     if-nez v5, :cond_44
 
+    .line 778
     const-string v0, "entry class does not implement NexusExecutor"
 
-    .line 778
     sput-object v0, Lorg/vekendian/nexus/modules/NexusHost;->failure:Ljava/lang/String;
 
     return-void
@@ -688,9 +687,9 @@
 
     sput v1, Lorg/vekendian/nexus/modules/NexusHost;->moduleVersion:I
 
+    .line 785
     new-array v1, v2, [Ljava/lang/Class;
 
-    .line 785
     const-class v5, Lorg/vekendian/nexus/api/ModuleApi;
 
     aput-object v5, v1, v4
@@ -705,6 +704,7 @@
 
     invoke-static {v0, v5, v1, v2, v3}, Lorg/vekendian/nexus/modules/ModuleLoader;->call(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;[Ljava/lang/String;)V
 
+    .line 787
     aget-object v0, v3, v4
 
     if-eqz v0, :cond_75
@@ -716,11 +716,9 @@
     :cond_75
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "Module Registry loaded: "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     sget-object v1, Lorg/vekendian/nexus/modules/NexusHost;->moduleName:Ljava/lang/String;
 
@@ -740,8 +738,8 @@
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :cond_95
-    :goto_95
+    :cond_92
+    :goto_92
     return-void
 .end method
 
@@ -760,26 +758,26 @@
     .line 662
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
-    const/4 v1, 0x0
+    const/4 v1, -0x2
 
-    const/4 v2, -0x2
+    const/high16 v2, 0x3f800000    # 1.0f
 
-    const/high16 v3, 0x3f800000    # 1.0f
+    const/4 v3, 0x0
 
-    invoke-direct {v0, v1, v2, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+    invoke-direct {v0, v3, v1, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
-    const/4 v2, 0x4
+    const/4 v1, 0x4
 
     .line 664
-    invoke-static {p0, v2}, Lorg/vekendian/nexus/modules/NexusHost;->dp(Landroid/content/Context;I)I
+    invoke-static {p0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->dp(Landroid/content/Context;I)I
 
-    move-result v3
+    move-result v2
 
-    invoke-static {p0, v2}, Lorg/vekendian/nexus/modules/NexusHost;->dp(Landroid/content/Context;I)I
+    invoke-static {p0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->dp(Landroid/content/Context;I)I
 
     move-result p0
 
-    invoke-virtual {v0, v3, v1, p0, v1}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
+    invoke-virtual {v0, v2, v3, p0, v3}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
 
     return-object v0
 .end method
@@ -790,11 +788,9 @@
     .line 740
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "import failed: "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -807,25 +803,25 @@
     .line 741
     sget-object v0, Lorg/vekendian/nexus/modules/NexusHost;->activity:Landroid/app/Activity;
 
-    if-eqz v0, :cond_25
+    if-eqz v0, :cond_22
 
     .line 742
     sget-object v1, Lorg/vekendian/nexus/modules/NexusHost;->app:Landroid/content/Context;
 
-    if-nez v1, :cond_1d
+    if-nez v1, :cond_1a
 
-    goto :goto_25
+    goto :goto_22
 
     .line 745
-    :cond_1d
+    :cond_1a
     new-instance v1, Lorg/vekendian/nexus/modules/NexusHost$8;
 
     invoke-direct {v1, p0}, Lorg/vekendian/nexus/modules/NexusHost$8;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v0, v1}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
 
-    :cond_25
-    :goto_25
+    :cond_22
+    :goto_22
     return-void
 .end method
 
@@ -868,76 +864,74 @@
 .end method
 
 .method private static importUriNow(Landroid/net/Uri;)V
-    .registers 3
+    .registers 4
+
+    const-string v0, "import -> "
 
     .line 696
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->probeReadable(Landroid/net/Uri;)Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object v1
 
-    if-eqz v0, :cond_a
+    if-eqz v1, :cond_c
 
     .line 698
-    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->importFailed(Ljava/lang/String;)V
+    invoke-static {v1}, Lorg/vekendian/nexus/modules/NexusHost;->importFailed(Ljava/lang/String;)V
 
     return-void
 
     .line 702
-    :cond_a
-    :try_start_a
-    sget-object v0, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
+    :cond_c
+    :try_start_c
+    sget-object v1, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
 
-    sget-object v1, Lorg/vekendian/nexus/modules/NexusHost;->app:Landroid/content/Context;
+    sget-object v2, Lorg/vekendian/nexus/modules/NexusHost;->app:Landroid/content/Context;
 
-    invoke-interface {v0, v1, p0}, Lorg/vekendian/nexus/api/NexusExecutor;->add(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;
+    invoke-interface {v1, v2, p0}, Lorg/vekendian/nexus/api/NexusExecutor;->add(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;
 
     move-result-object p0
 
     .line 703
-    new-instance v0, Ljava/lang/StringBuilder;
+    new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v1, "import -> "
+    if-nez p0, :cond_1e
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v0, "rejected"
 
-    if-nez p0, :cond_21
+    goto :goto_1f
 
-    const-string v1, "rejected"
+    :cond_1e
+    move-object v0, p0
 
-    goto :goto_22
+    :goto_1f
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    :cond_21
-    move-object v1, p0
-
-    :goto_22
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    if-nez p0, :cond_34
-
-    const-string p0, "the picked file is not a loadable module (.lua or .jar)"
+    if-nez p0, :cond_31
 
     .line 705
+    const-string p0, "the picked file is not a loadable module (.lua or .jar)"
+
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->importFailed(Ljava/lang/String;)V
 
     return-void
 
     .line 708
-    :cond_34
+    :cond_31
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->rerender()V
-    :try_end_37
-    .catchall {:try_start_a .. :try_end_37} :catchall_38
+    :try_end_34
+    .catchall {:try_start_c .. :try_end_34} :catchall_35
 
-    goto :goto_40
+    goto :goto_3d
 
-    :catchall_38
+    :catchall_35
     move-exception p0
 
     .line 710
@@ -947,16 +941,16 @@
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->importFailed(Ljava/lang/String;)V
 
-    :goto_40
+    :goto_3d
     return-void
 .end method
 
 .method static log(Ljava/lang/String;)V
     .registers 2
 
+    .line 677
     const-string v0, "NexusMod"
 
-    .line 677
     invoke-static {v0, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
@@ -1094,10 +1088,10 @@
 
     move-result-object p1
 
+    .line 904
     :goto_55
     const-string p2, "%s"
 
-    .line 904
     invoke-virtual {p0, p2, p1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
 
     move-result-object p0
@@ -1200,10 +1194,10 @@
     :cond_20
     move-object v1, v0
 
+    .line 847
     :goto_21
     const-string v2, "/"
 
-    .line 847
     invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v2
@@ -1246,10 +1240,6 @@
 
     sget-object v1, Ljava/util/Locale;->US:Ljava/util/Locale;
 
-    new-array v2, v3, [Ljava/lang/Object;
-
-    const/4 v3, 0x0
-
     invoke-virtual {p1}, Lorg/vekendian/nexus/api/ModuleInfo;->size()J
 
     move-result-wide v4
@@ -1262,13 +1252,17 @@
 
     invoke-static {v4, v5}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
 
-    move-result-object v4
+    move-result-object v2
 
-    aput-object v4, v2, v3
+    new-array v3, v3, [Ljava/lang/Object;
 
-    const-string v3, " \u00b7 %.1f KB"
+    const/4 v4, 0x0
 
-    invoke-static {v1, v3, v2}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    aput-object v2, v3, v4
+
+    const-string v2, " \u00b7 %.1f KB"
+
+    invoke-static {v1, v2, v3}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v1
 
@@ -1462,28 +1456,28 @@
 
     new-array v3, v3, [Ljava/lang/Object;
 
-    const/4 v4, 0x0
-
     .line 965
     invoke-virtual {p0}, Lorg/vekendian/nexus/api/ModuleInfo;->name()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v4
 
-    if-nez v5, :cond_36
+    if-nez v4, :cond_35
 
     invoke-virtual {p0}, Lorg/vekendian/nexus/api/ModuleInfo;->path()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v4
 
-    goto :goto_3a
+    goto :goto_39
 
-    :cond_36
+    :cond_35
     invoke-virtual {p0}, Lorg/vekendian/nexus/api/ModuleInfo;->name()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v4
 
-    :goto_3a
-    aput-object v5, v3, v4
+    :goto_39
+    const/4 v5, 0x0
+
+    aput-object v4, v3, v5
 
     .line 964
     invoke-virtual {v0, v1, v3}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
@@ -1494,14 +1488,14 @@
 
     move-result-object v1
 
-    const v2, 0x104000a
+    new-instance v2, Lorg/vekendian/nexus/modules/NexusHost$10;
 
-    new-instance v3, Lorg/vekendian/nexus/modules/NexusHost$10;
+    invoke-direct {v2, p0}, Lorg/vekendian/nexus/modules/NexusHost$10;-><init>(Lorg/vekendian/nexus/api/ModuleInfo;)V
 
-    invoke-direct {v3, p0}, Lorg/vekendian/nexus/modules/NexusHost$10;-><init>(Lorg/vekendian/nexus/api/ModuleInfo;)V
+    const p0, 0x104000a
 
     .line 966
-    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setPositiveButton(ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+    invoke-virtual {v1, p0, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object p0
 
@@ -1538,16 +1532,14 @@
     .line 153
     sput-object p0, Lorg/vekendian/nexus/modules/NexusHost;->pending:Landroid/net/Uri;
 
-    if-eqz p0, :cond_18
+    if-eqz p0, :cond_15
 
     .line 155
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "parked "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -1557,16 +1549,16 @@
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :cond_18
+    :cond_15
     return-void
 .end method
 
 .method public static parkFromActivity(Landroid/app/Activity;Landroid/net/Uri;)V
     .registers 4
 
-    if-eqz p1, :cond_26
+    if-eqz p1, :cond_23
 
-    if-eqz p0, :cond_26
+    if-eqz p0, :cond_23
 
     .line 142
     :try_start_4
@@ -1580,7 +1572,7 @@
     :try_end_c
     .catchall {:try_start_4 .. :try_end_c} :catchall_d
 
-    goto :goto_26
+    goto :goto_23
 
     :catchall_d
     move-exception p0
@@ -1588,11 +1580,9 @@
     .line 145
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "persistable grant refused at pick: "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -1607,8 +1597,8 @@
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
     .line 148
-    :cond_26
-    :goto_26
+    :cond_23
+    :goto_23
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->park(Landroid/net/Uri;)V
 
     return-void
@@ -1679,6 +1669,7 @@
 
     if-eqz p2, :cond_33
 
+    .line 600
     const-string v1, "nexus_bg_choice"
 
     goto :goto_35
@@ -1689,7 +1680,6 @@
     :goto_35
     const-string v2, "drawable"
 
-    .line 600
     invoke-static {p0, v1, v2}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v1
@@ -1707,11 +1697,11 @@
 
     if-eqz p2, :cond_5c
 
+    .line 610
     const-string p2, "nexus_choice_text"
 
     const-string v1, "color"
 
-    .line 610
     invoke-static {p0, p2, v1}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p2
@@ -1731,13 +1721,13 @@
 
     goto :goto_66
 
-    :cond_5c
-    const/4 p2, -0x1
-
-    const-string v1, "nexus_text"
-
     .line 615
-    invoke-static {p0, v1, p2}, Lorg/vekendian/nexus/modules/NexusHost;->colorValue(Landroid/content/Context;Ljava/lang/String;I)I
+    :cond_5c
+    const-string p2, "nexus_text"
+
+    const/4 v1, -0x1
+
+    invoke-static {p0, p2, v1}, Lorg/vekendian/nexus/modules/NexusHost;->colorValue(Landroid/content/Context;Ljava/lang/String;I)I
 
     move-result p2
 
@@ -1772,20 +1762,20 @@
 
     move-object/from16 v0, p1
 
+    .line 279
     const-string v1, ""
 
-    if-eqz p0, :cond_20e
+    if-eqz p0, :cond_20b
 
-    if-eqz v0, :cond_20e
+    if-eqz v0, :cond_20b
 
-    .line 279
     array-length v2, v0
 
     const/16 v3, 0xb
 
     if-ge v2, v3, :cond_f
 
-    goto/16 :goto_20e
+    goto/16 :goto_20b
 
     .line 282
     :cond_f
@@ -1795,9 +1785,9 @@
 
     if-nez v2, :cond_1b
 
+    .line 284
     const-string v0, "permissions dialog needs a running Nexus host"
 
-    .line 284
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
     return-void
@@ -1824,6 +1814,7 @@
 
     const/4 v12, 0x1
 
+    .line 292
     new-array v13, v12, [Landroid/app/AlertDialog;
 
     .line 294
@@ -1864,9 +1855,9 @@
 
     invoke-direct {v4, v2}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
+    .line 301
     const-string v5, "nexus_str_perm_default_note"
 
-    .line 301
     invoke-static {v2, v5, v1}, Lorg/vekendian/nexus/modules/NexusHost;->text(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
@@ -1878,11 +1869,11 @@
     .line 302
     invoke-virtual {v4, v9}, Landroid/widget/TextView;->setTextSize(F)V
 
+    .line 303
     const-string v5, "nexus_orange_dim"
 
     const/16 v6, -0x4c9a
 
-    .line 303
     invoke-static {v2, v5, v6}, Lorg/vekendian/nexus/modules/NexusHost;->colorValue(Landroid/content/Context;Ljava/lang/String;I)I
 
     move-result v5
@@ -1990,9 +1981,9 @@
 
     invoke-direct {v8, v2}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
+    .line 330
     const-string v12, "nexus_str_perm_script_override"
 
-    .line 330
     invoke-static {v2, v12, v1}, Lorg/vekendian/nexus/modules/NexusHost;->text(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v12
@@ -2002,11 +1993,11 @@
     .line 331
     invoke-virtual {v8, v9}, Landroid/widget/TextView;->setTextSize(F)V
 
+    .line 332
     const-string v12, "nexus_text2"
 
     const v15, -0x575750
 
-    .line 332
     invoke-static {v2, v12, v15}, Lorg/vekendian/nexus/modules/NexusHost;->colorValue(Landroid/content/Context;Ljava/lang/String;I)I
 
     move-result v12
@@ -2331,14 +2322,14 @@
     .line 416
     invoke-static {v2, v3, v10, v11}, Lorg/vekendian/nexus/modules/NexusHost;->syncPermissionButtons(Landroid/content/Context;[Ljava/lang/String;[Landroid/widget/Button;[Landroid/widget/Button;)V
 
+    .line 417
     aget-object v0, v7, v4
 
-    .line 417
     invoke-static {v2, v0}, Lorg/vekendian/nexus/modules/NexusHost;->showDialog(Landroid/content/Context;Landroid/app/AlertDialog;)V
     :try_end_1f4
     .catchall {:try_start_1b .. :try_end_1f4} :catchall_1f5
 
-    goto :goto_20e
+    goto :goto_20b
 
     :catchall_1f5
     move-exception v0
@@ -2346,11 +2337,9 @@
     .line 419
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v2, "permissions dialog failed: "
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -2364,8 +2353,8 @@
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :cond_20e
-    :goto_20e
+    :cond_20b
+    :goto_20b
     return-void
 .end method
 
@@ -2385,26 +2374,26 @@
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
+    .line 118
     const-string v1, "android.intent.category.OPENABLE"
 
-    .line 118
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
 
+    .line 119
     const-string v1, "*/*"
 
-    .line 119
     invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
+    .line 120
     const-string v1, "android.intent.extra.MIME_TYPES"
 
-    .line 120
     sget-object v2, Lorg/vekendian/nexus/modules/NexusHost;->PICK_MIME:[Ljava/lang/String;
 
     invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;[Ljava/lang/String;)Landroid/content/Intent;
 
+    .line 121
     const-string v1, "org.vekendian.nexus.ModulePicker"
 
-    .line 121
     invoke-virtual {v0, p0, v1}, Landroid/content/Intent;->setClassName(Landroid/content/Context;Ljava/lang/String;)Landroid/content/Intent;
 
     .line 122
@@ -2412,7 +2401,7 @@
     :try_end_23
     .catchall {:try_start_3 .. :try_end_23} :catchall_24
 
-    goto :goto_3d
+    goto :goto_3a
 
     :catchall_24
     move-exception p0
@@ -2420,11 +2409,9 @@
     .line 124
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "picker failed: "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -2438,7 +2425,7 @@
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :goto_3d
+    :goto_3a
     return-void
 .end method
 
@@ -2459,7 +2446,7 @@
     :try_end_8
     .catchall {:try_start_5 .. :try_end_8} :catchall_9
 
-    goto :goto_22
+    goto :goto_1f
 
     :catchall_9
     move-exception v0
@@ -2467,11 +2454,9 @@
     .line 244
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v2, "stopAll failed: "
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -2485,7 +2470,7 @@
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :goto_22
+    :goto_1f
     return-void
 .end method
 
@@ -2506,7 +2491,7 @@
     :try_end_8
     .catchall {:try_start_5 .. :try_end_8} :catchall_9
 
-    goto :goto_22
+    goto :goto_1f
 
     :catchall_9
     move-exception v0
@@ -2514,11 +2499,9 @@
     .line 220
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v2, "runAll failed: "
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -2532,7 +2515,7 @@
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :goto_22
+    :goto_1f
     return-void
 .end method
 
@@ -2557,6 +2540,7 @@
 
     if-nez p0, :cond_15
 
+    .line 720
     :try_start_d
     const-string v0, "the picked file cannot be opened"
     :try_end_f
@@ -2583,6 +2567,7 @@
 
     if-gez v1, :cond_23
 
+    .line 723
     const-string v0, "the picked file is empty"
     :try_end_1d
     .catchall {:try_start_15 .. :try_end_1d} :catchall_29
@@ -2665,69 +2650,65 @@
 .method private static removeModule(Lorg/vekendian/nexus/api/ModuleInfo;)V
     .registers 3
 
+    const-string v0, "remove "
+
     .line 915
-    sget-object v0, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
+    sget-object v1, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
 
-    if-eqz v0, :cond_4e
+    if-eqz v1, :cond_48
 
-    if-nez p0, :cond_7
+    if-nez p0, :cond_9
 
-    goto :goto_4e
+    goto :goto_48
 
     .line 919
-    :cond_7
-    :try_start_7
-    new-instance v0, Ljava/lang/StringBuilder;
+    :cond_9
+    :try_start_9
+    new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v1, "remove "
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {p0}, Lorg/vekendian/nexus/api/ModuleInfo;->path()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v0
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v1, " -> "
+    const-string v0, " -> "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    sget-object v1, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
+    sget-object v0, Lorg/vekendian/nexus/modules/NexusHost;->executor:Lorg/vekendian/nexus/api/NexusExecutor;
 
     invoke-virtual {p0}, Lorg/vekendian/nexus/api/ModuleInfo;->path()Ljava/lang/String;
 
     move-result-object p0
 
-    invoke-interface {v1, p0}, Lorg/vekendian/nexus/api/NexusExecutor;->remove(Ljava/lang/String;)Z
+    invoke-interface {v0, p0}, Lorg/vekendian/nexus/api/NexusExecutor;->remove(Ljava/lang/String;)Z
 
     move-result p0
 
-    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
-    :try_end_31
-    .catchall {:try_start_7 .. :try_end_31} :catchall_32
+    :try_end_2e
+    .catchall {:try_start_9 .. :try_end_2e} :catchall_2f
 
-    goto :goto_4b
+    goto :goto_45
 
-    :catchall_32
+    :catchall_2f
     move-exception p0
 
     .line 921
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "remove failed: "
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -2742,16 +2723,16 @@
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
     .line 923
-    :goto_4b
+    :goto_45
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->rerender()V
 
-    :cond_4e
-    :goto_4e
+    :cond_48
+    :goto_48
     return-void
 .end method
 
 .method public static render(Landroid/app/Activity;IIIIIIIIIIIIIIII)V
-    .registers 20
+    .registers 19
 
     move-object v0, p0
 
@@ -2763,75 +2744,11 @@
     :cond_4
     sput-object v0, Lorg/vekendian/nexus/modules/NexusHost;->activity:Landroid/app/Activity;
 
-    const/16 v1, 0x10
-
-    new-array v1, v1, [I
-
-    const/4 v2, 0x0
-
-    aput p1, v1, v2
-
-    const/4 v2, 0x1
-
-    aput p2, v1, v2
-
-    const/4 v2, 0x2
-
-    aput p3, v1, v2
-
-    const/4 v2, 0x3
-
-    aput p4, v1, v2
-
-    const/4 v2, 0x4
-
-    aput p5, v1, v2
-
-    const/4 v2, 0x5
-
-    aput p6, v1, v2
-
-    const/4 v2, 0x6
-
-    aput p7, v1, v2
-
-    const/4 v2, 0x7
-
-    aput p8, v1, v2
-
-    const/16 v2, 0x8
-
-    aput p9, v1, v2
-
-    const/16 v2, 0x9
-
-    aput p10, v1, v2
-
-    const/16 v2, 0xa
-
-    aput p11, v1, v2
-
-    const/16 v2, 0xb
-
-    aput p12, v1, v2
-
-    const/16 v2, 0xc
-
-    aput p13, v1, v2
-
-    const/16 v2, 0xd
-
-    aput p14, v1, v2
-
-    const/16 v2, 0xe
-
-    aput p15, v1, v2
-
-    const/16 v2, 0xf
-
-    aput p16, v1, v2
-
     .line 205
+    filled-new-array/range {p1 .. p16}, [I
+
+    move-result-object v1
+
     sput-object v1, Lorg/vekendian/nexus/modules/NexusHost;->ids:[I
 
     .line 209
@@ -2900,11 +2817,11 @@
 .method private static showDialog(Landroid/content/Context;Landroid/app/AlertDialog;)V
     .registers 8
 
-    if-eqz p0, :cond_aa
+    if-eqz p0, :cond_a4
 
     if-nez p1, :cond_6
 
-    goto/16 :goto_aa
+    goto/16 :goto_a4
 
     .line 479
     :cond_6
@@ -2912,13 +2829,14 @@
 
     move-result-object v0
 
+    .line 480
     const-string v1, "drawable"
 
-    if-eqz v0, :cond_44
-
-    const-string v2, "nexus_bg_dialog"
+    if-eqz v0, :cond_41
 
     .line 481
+    const-string v2, "nexus_bg_dialog"
+
     invoke-static {p0, v2, v1}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v2
@@ -2942,7 +2860,7 @@
     .line 487
     invoke-virtual {v0, v2}, Landroid/view/Window;->setType(I)V
 
-    goto :goto_44
+    goto :goto_41
 
     :cond_25
     const/16 v2, 0x7d2
@@ -2952,7 +2870,7 @@
     :try_end_2a
     .catchall {:try_start_19 .. :try_end_2a} :catchall_2b
 
-    goto :goto_44
+    goto :goto_41
 
     :catchall_2b
     move-exception v0
@@ -2960,11 +2878,9 @@
     .line 492
     new-instance v2, Ljava/lang/StringBuilder;
 
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v3, "dialog overlay type failed: "
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -2979,12 +2895,12 @@
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
     .line 496
-    :cond_44
-    :goto_44
-    :try_start_44
+    :cond_41
+    :goto_41
+    :try_start_41
     invoke-virtual {p1}, Landroid/app/AlertDialog;->show()V
-    :try_end_47
-    .catchall {:try_start_44 .. :try_end_47} :catchall_91
+    :try_end_44
+    .catchall {:try_start_41 .. :try_end_44} :catchall_8e
 
     const/4 v0, -0x1
 
@@ -3016,21 +2932,21 @@
 
     const/4 v4, 0x0
 
-    if-eqz v0, :cond_73
-
-    const-string v5, "nexus_bg_primary"
+    if-eqz v0, :cond_70
 
     .line 506
+    const-string v5, "nexus_bg_primary"
+
     invoke-static {p0, v5, v1}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v1
 
-    if-eqz v1, :cond_6a
+    if-eqz v1, :cond_67
 
     .line 508
     invoke-virtual {v0, v1}, Landroid/widget/Button;->setBackgroundResource(I)V
 
-    :cond_6a
+    :cond_67
     const v1, -0xe5e5e4
 
     .line 510
@@ -3039,12 +2955,13 @@
     .line 511
     invoke-virtual {v0, v3, v4, v3, v4}, Landroid/widget/Button;->setPadding(IIII)V
 
-    :cond_73
+    :cond_70
     const v0, -0x575750
 
+    .line 513
     const-string v1, "nexus_text2"
 
-    if-eqz v2, :cond_84
+    if-eqz v2, :cond_81
 
     .line 514
     invoke-static {p0, v1, v0}, Lorg/vekendian/nexus/modules/NexusHost;->colorValue(Landroid/content/Context;Ljava/lang/String;I)I
@@ -3056,8 +2973,8 @@
     .line 515
     invoke-virtual {v2, v3, v4, v3, v4}, Landroid/widget/Button;->setPadding(IIII)V
 
-    :cond_84
-    if-eqz p1, :cond_90
+    :cond_81
+    if-eqz p1, :cond_8d
 
     .line 518
     invoke-static {p0, v1, v0}, Lorg/vekendian/nexus/modules/NexusHost;->colorValue(Landroid/content/Context;Ljava/lang/String;I)I
@@ -3069,20 +2986,18 @@
     .line 519
     invoke-virtual {p1, v3, v4, v3, v4}, Landroid/widget/Button;->setPadding(IIII)V
 
-    :cond_90
+    :cond_8d
     return-void
 
-    :catchall_91
+    :catchall_8e
     move-exception p0
 
     .line 498
     new-instance p1, Ljava/lang/StringBuilder;
 
-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v0, "dialog show failed: "
 
-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -3096,8 +3011,8 @@
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :cond_aa
-    :goto_aa
+    :cond_a4
+    :goto_a4
     return-void
 .end method
 
@@ -3143,29 +3058,29 @@
 
     if-eq p1, v0, :cond_27
 
+    .line 887
     const-string p1, "nexus_text2"
 
-    .line 887
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/NexusHost;->color(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result p0
 
     return p0
 
+    .line 883
     :cond_27
     const-string p1, "nexus_bad"
 
-    .line 883
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/NexusHost;->color(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result p0
 
     return p0
 
+    .line 885
     :cond_2e
     const-string p1, "nexus_text"
 
-    .line 885
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/NexusHost;->color(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result p0
@@ -3193,11 +3108,11 @@
 .method private static syncPermissionButtons(Landroid/content/Context;[Ljava/lang/String;[Landroid/widget/Button;[Landroid/widget/Button;)V
     .registers 9
 
+    .line 636
     const-string v0, "nexus_ic_check"
 
     const-string v1, "drawable"
 
-    .line 636
     invoke-static {p0, v0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p0
@@ -3272,9 +3187,9 @@
 .method private static text(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 4
 
+    .line 540
     const-string v0, "string"
 
-    .line 540
     invoke-static {p0, p1, v0}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p1
@@ -3301,11 +3216,11 @@
 .method private static themedContext(Landroid/content/Context;)Landroid/content/Context;
     .registers 3
 
+    .line 436
     const-string v0, "NexusDialog"
 
     const-string v1, "style"
 
-    .line 436
     invoke-static {p0, v0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v0

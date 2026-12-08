@@ -19,16 +19,16 @@
 .method static constructor <clinit>()V
     .registers 4
 
-    const-string v0, "modules.install"
-
-    const-string v1, "modules.uninstall"
-
-    const-string v2, "modules.list"
-
-    const-string v3, "modules.import"
-
     .line 40
-    filled-new-array {v0, v1, v2, v3}, [Ljava/lang/String;
+    const-string v0, "modules.list"
+
+    const-string v1, "modules.import"
+
+    const-string v2, "modules.install"
+
+    const-string v3, "modules.uninstall"
+
+    filled-new-array {v2, v3, v0, v1}, [Ljava/lang/String;
 
     move-result-object v0
 
@@ -93,11 +93,9 @@
     .line 57
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "g:"
 
-    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {p0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -107,13 +105,13 @@
 
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/PermRules;->add(Ljava/util/ArrayList;Ljava/lang/String;)V
 
-    if-nez p1, :cond_25
+    if-nez p1, :cond_22
 
     const/4 p0, -0x1
 
-    goto :goto_2b
+    goto :goto_28
 
-    :cond_25
+    :cond_22
     const/16 p0, 0x2e
 
     .line 58
@@ -121,17 +119,15 @@
 
     move-result p0
 
-    :goto_2b
+    :goto_28
     const/4 v2, 0x0
 
-    if-lez p0, :cond_49
+    if-lez p0, :cond_43
 
     .line 60
     new-instance v3, Ljava/lang/StringBuilder;
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v3, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {p1, v2, p0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
@@ -149,15 +145,15 @@
 
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/PermRules;->add(Ljava/util/ArrayList;Ljava/lang/String;)V
 
-    :cond_49
+    .line 62
+    :cond_43
     const-string p0, "g:*"
 
-    .line 62
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/PermRules;->add(Ljava/util/ArrayList;Ljava/lang/String;)V
 
+    .line 63
     new-array p0, v2, [Ljava/lang/String;
 
-    .line 63
     invoke-virtual {v0, p0}, Ljava/util/ArrayList;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 
     move-result-object p0
@@ -170,17 +166,17 @@
 .method static digest(Ljava/lang/String;)Ljava/lang/String;
     .registers 8
 
+    .line 88
     :try_start_0
     const-string v0, "SHA-1"
 
-    .line 88
     invoke-static {v0}, Ljava/security/MessageDigest;->getInstance(Ljava/lang/String;)Ljava/security/MessageDigest;
 
     move-result-object v0
 
+    .line 89
     const-string v1, "UTF-8"
 
-    .line 89
     invoke-virtual {p0, v1}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
 
     move-result-object v1
@@ -320,17 +316,15 @@
     .line 73
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "s:"
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    if-nez p0, :cond_e
+    if-nez p0, :cond_b
 
     const-string p0, ""
 
-    :cond_e
+    :cond_b
     invoke-static {p0}, Lorg/vekendian/nexus/modules/PermRules;->digest(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0

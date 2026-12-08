@@ -72,11 +72,11 @@
     .line 157
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setGravity(I)V
 
+    .line 158
     const-string v2, "nexus_bg_toast"
 
     const-string v3, "drawable"
 
-    .line 158
     invoke-static {p0, v2, v3}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v2
@@ -171,11 +171,11 @@
     .line 176
     invoke-virtual {p2, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
+    .line 177
     const-string p1, "nexus_text"
 
     const-string v1, "color"
 
-    .line 177
     invoke-static {p0, p1, v1}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result p1
@@ -295,6 +295,7 @@
 
     if-ne p1, v1, :cond_7
 
+    .line 197
     const-string v2, "nexus_ok"
 
     goto :goto_e
@@ -306,13 +307,14 @@
 
     goto :goto_e
 
+    .line 198
     :cond_c
     const-string v2, "nexus_orange"
 
+    .line 199
     :goto_e
     const-string v3, "color"
 
-    .line 199
     invoke-static {p0, v2, v3}, Lorg/vekendian/nexus/modules/NexusHost;->resourceId(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)I
 
     move-result v2
@@ -420,10 +422,10 @@
 .method private static present(Landroid/content/Context;Ljava/lang/String;I)V
     .registers 11
 
+    .line 62
     :try_start_0
     const-string v0, "window"
 
-    .line 62
     invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
@@ -443,10 +445,6 @@
     .line 68
     new-instance v7, Landroid/view/WindowManager$LayoutParams;
 
-    const/4 v2, -0x2
-
-    const/4 v3, -0x2
-
     .line 71
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusToast;->overlayType()I
 
@@ -455,6 +453,10 @@
     const/16 v5, 0x18
 
     const/4 v6, -0x3
+
+    const/4 v2, -0x2
+
+    const/4 v3, -0x2
 
     move-object v1, v7
 
@@ -566,7 +568,7 @@
     :try_end_7c
     .catchall {:try_start_0 .. :try_end_7c} :catchall_7d
 
-    goto :goto_96
+    goto :goto_93
 
     :catchall_7d
     move-exception p0
@@ -574,11 +576,9 @@
     .line 135
     new-instance p1, Ljava/lang/StringBuilder;
 
-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string p2, "toast failed: "
 
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {p1, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -592,7 +592,7 @@
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    :goto_96
+    :goto_93
     return-void
 .end method
 

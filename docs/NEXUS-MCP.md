@@ -1,0 +1,349 @@
+# Nexus MCP
+
+`nexus_mcp.py` lets an agent drive Nexus without knowing Lua. It is a Model
+Context Protocol server: JSON-RPC 2.0 over stdio, one process per client, no
+dependencies beyond `python3`. On the other side of it is **Nexus Link**, the
+loopback listener inside the patched build, which runs one Lua chunk per request
+with the full `gg.*` environment.
+
+```
+MCP client  <-- stdio JSON-RPC -->  nexus_mcp.py  <-- HTTP loopback -->  Nexus Link  ->  gg.*
+```
+
+So the agent gets memory access the same way a script does, but through tools
+with names and schemas instead of a Lua prompt.
+
+---
+
+## Before you start
+
+1. The installed APK must be built from a tree patched by this repo: Nexus Link
+   ships in it, as `Settings > Nexus Link > Server`. If `GET /v1/health` fails
+   on a build that runs fine otherwise, that build predates the link.
+2. In the app: **Settings > Nexus Link > Server > Turn on**. The dialog shows
+   the address (`127.0.0.1:<port>`), the port and the token. The port is random
+   per install, so read it rather than guessing.
+3. Both ends must be on the same device. The listener binds loopback only, by
+   design; `nexus_mcp.py` refuses a non-loopback URL instead of failing slowly.
+
+---
+
+## Quick start
+
+```bash
+# probe first: this needs no token and proves the link is up
+python3 nexus_mcp.py --url http://127.0.0.1:43128 --check
+
+# then run a chunk
+python3 nexus_mcp.py --url http://127.0.0.1:43128 --token "$TOKEN" \
+    --print-config
+```
+
+`--check` prints one line and exits `0`, or prints the reason and exits `1`:
+
+```
+Nexus Link is up at http://127.0.0.1:43128 (version 1).
+Docs: /v1/help and /v1/rules.
+```
+
+`--print-config` prints a client stanza with this file's absolute path filled
+in, so there is nothing to hand-assemble:
+
+```json
+{
+  "mcpServers": {
+    "nexus": {
+      "command": "/data/data/com.termux/files/usr/bin/python3",
+      "args": ["/path/to/nexus_mcp.py", "--url", "http://127.0.0.1:43128"]
+    }
+  }
+}
+```
+
+The token is deliberately not printed; pass it through the environment.
+
+---
+
+## Configuration
+
+Flags win over the environment, which wins over the token file.
+
+| Setting | Flag | Environment | Default |
+|---|---|---|---|
+| Address | `--url` | `NEXUS_LINK_URL` | built from the port |
+| Port | `--port` | `NEXUS_LINK_PORT` | none |
+| Token | `--token` | `NEXUS_LINK_TOKEN` | `~/.nexus-link-token` if it exists |
+| Token file | `--token-file` | `NEXUS_LINK_TOKEN_FILE` | `~/.nexus-link-token` |
+| Run timeout | `--timeout` | `NEXUS_LINK_TIMEOUT` | 30 seconds |
+
+A token file keeps the token out of process lists and shell history:
+
+```bash
+printf '%s' '<token>' > ~/.nexus-link-token
+chmod 600 ~/.nexus-link-token
+```
+
+---
+
+## Install (one command, no prompts)
+
+The Server dialog shows this as one line under **Agent prompt**, with a Copy
+button: paste it into an agent that has a shell and it installs, configures and
+verifies in one go. `install-mcp.sh --print-prompt` prints the same line, and
+`--client` picks where the config lands (`json`, `claude`, `claude-code`,
+`cursor`, `vscode`, `opencode`, `codex`, `cline`, `none`).
+
+`install-mcp.sh` does the whole setup: copies the server, writes a `nexus-mcp`
+shim, writes or merges the client config, and can verify the result. It never
+asks a question, so an agent can run it unattended.
+
+```bash
+# from a checkout
+bash install-mcp.sh --url http://127.0.0.1:43128 --token <token> --check
+
+# from a git repo, nothing else on disk
+bash install-mcp.sh --repo https://example.com/nexus.git --token <token> --check
+
+# straight from a URL, piped
+curl -fsSL https://example.com/nexus/install-mcp.sh | bash -s -- --from-url https://example.com/nexus/nexus_mcp.py --token <token>
+
+# an agent with no filesystem: the file tool is never advertised
+bash install-mcp.sh --token <token> --no-files
+
+# what would be written, without writing it
+bash install-mcp.sh --print-config --token <token>
+
+# take it back out
+bash install-mcp.sh --uninstall
+```
+
+| Flag | Default | Notes |
+|---|---|---|
+| `--from DIR` | this script's directory | a checkout with `nexus_mcp.py` |
+| `--repo URL` | | `git clone --depth 1`, any git URL including `file://` |
+| `--from-url URL` | | fetches `nexus_mcp.py` alone |
+| `--prefix DIR` | `~/.local/share/nexus-mcp` | resolved to an absolute path |
+| `--client` | `json` | `json`, `claude`, `claude-code`, `cursor`, `vscode`, `none` |
+| `--no-files` | off | drops `nexus_run_file` from the tool list |
+| `--check` | off | exits 5 if the link does not answer |
+| `--json` | off | one JSON object on stdout, warnings on stderr |
+
+Exit codes: `0` ok, `2` bad usage, `3` no source, `4` python older than 3.8,
+`5` verification failed. Re-running is a no-op; `--uninstall` removes the entry
+it added and nothing else.
+
+---
+
+## Client setup
+
+Manual setup, if you would rather not use the installer:
+
+**Claude Code**
+
+```bash
+claude mcp add nexus -- python3 /path/to/nexus_mcp.py --url http://127.0.0.1:43128
+```
+
+**Any JSON-configured client** (Claude Desktop, Cursor, and others): paste the
+`--print-config` output into its `mcpServers` block, or write it by hand with
+the token in `env`:
+
+```json
+{
+  "mcpServers": {
+    "nexus": {
+      "command": "python3",
+      "args": ["/path/to/nexus_mcp.py"],
+      "env": {
+        "NEXUS_LINK_URL": "http://127.0.0.1:43128",
+        "NEXUS_LINK_TOKEN": "<token>"
+      }
+    }
+  }
+}
+```
+
+**opencode** (`~/.config/opencode/opencode.json`, or a project `opencode.json`):
+servers live under `mcp.servers`, and `command` is one array, executable first.
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "nexus": {
+        "type": "local",
+        "command": ["/home/you/.local/share/nexus-mcp/bin/nexus-mcp",
+                    "--url", "http://127.0.0.1:43128", "--token", "<token>"]
+      }
+    }
+  }
+}
+```
+
+**codex** (`~/.codex/config.toml`): one section per server.
+
+```toml
+[mcp_servers.nexus]
+command = "/home/you/.local/share/nexus-mcp/bin/nexus-mcp"
+args = ["--url", "http://127.0.0.1:43128", "--token", "<token>"]
+```
+
+**cline** (`cline_mcp_settings.json`, under
+`~/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/`, or
+`~/.cline/data/settings/`): the Claude shape plus the two flags its UI writes.
+
+```json
+{
+  "mcpServers": {
+    "nexus": {
+      "command": "/home/you/.local/share/nexus-mcp/bin/nexus-mcp",
+      "args": ["--url", "http://127.0.0.1:43128", "--token", "<token>"],
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+`install-mcp.sh --client opencode|codex|cline` writes exactly these, merging
+into an existing file rather than replacing it.
+
+**A Superagent workspace**: `.agents/mcps/config.json` takes the same stdio
+shape. Keep the token out of that file by saving it as a secret and referring
+to it as `${NEXUS_LINK_TOKEN}`.
+
+---
+
+## Tools
+
+| Tool | Arguments | What it does |
+|---|---|---|
+| `nexus_run` | `source` | One Lua chunk with full `gg.*`; returns its value |
+| `nexus_run_file` | `path` | Same, with the source read from a local `.lua` file (needs a filesystem; see below) |
+| `nexus_memory_read` | `address`, `type`, `count` | `gg.getValues`; `count` reads consecutive addresses |
+| `nexus_memory_write` | `address`, `type`, `value` | `gg.setValues` |
+| `nexus_memory_search` | `value`, `type`, `ranges`, `limit` | `gg.clearResults` + `gg.searchNumber` + `gg.getResults` |
+| `nexus_target` | none | Attached package plus `gg.getTargetInfo()` |
+| `nexus_health` | none | Liveness, no token needed |
+| `nexus_help` | none | The link's `/v1/help` text |
+| `nexus_rules` | none | The link's `/v1/rules` text |
+
+`type` is one of `auto`, `byte`, `word`, `dword` (default), `qword`, `float`,
+`double`, `xor`. `ranges` is the preset `game` (default) or `all`, or a
+comma-separated region list such as `anonymous,java_heap`.
+
+The memory tools return JSON, so an agent can read them without a parser for
+Lua tables:
+
+```json
+{"ok":true,"count":3,"shown":3,"results":[
+  {"address":"140234567890","value":"1337"},
+  {"address":"140234567894","value":"1337"},
+  {"address":"140234567898","value":"1337"}]}
+```
+
+`nexus_run` returns whatever the chunk returned, as Link serialized it. That is
+a string for a string, a number for a number, and a table rendered by
+GameGuardian's own `tojstring`, which is why the memory tools build their own
+JSON instead.
+
+---
+
+## Agents with no file access
+
+A hosted agent, a sandbox or a chat client cannot see the device's storage, and
+`nexus_run_file` would only teach it that one path at a time. Everything the
+link can do is expressible as inline Lua, so the server can be started without
+the file tool at all:
+
+```bash
+python3 nexus_mcp.py --url http://127.0.0.1:43128 --no-files
+# or, for a client that passes only env:
+NEXUS_MCP_NO_FILES=1
+```
+
+`--no-files` removes `nexus_run_file` from `tools/list`, and a call to it comes
+back as an error that names the alternative (`nexus_run` with `source`). The
+rest of the surface is unchanged, because `nexus_run` takes the chunk as text:
+
+```
+nexus_run(source="return gg.getTargetPackage()")
+nexus_run(source="gg.clearResults(); gg.setRanges(gg.REGION_ANONYMOUS); "
+                 "gg.searchNumber('1337', gg.TYPE_DWORD, false); "
+                 "return gg.getResultsCount()")
+```
+
+That second one is the shape to use for anything the memory tools do not cover:
+build the search in Lua, return the answer, and read it from the JSON string.
+
+---
+
+## A session, end to end
+
+```
+nexus_target()
+  -> {"package":"com.example.game","info":{...}}
+
+nexus_memory_search(value="1337", type="dword")
+  -> {"ok":true,"count":412,"shown":50,"results":[{"address":"140234567890",...}]}
+
+nexus_memory_read(address="140234567890", type="dword", count=4)
+  -> {"ok":true,"values":[{"address":"140234567890","value":"1337"},...]}
+
+nexus_memory_write(address="140234567890", type="dword", value=9999)
+  -> {"ok":true}
+```
+
+When the tools are not enough, drop to Lua. One chunk per call, and return what
+you want to see:
+
+```lua
+local count = gg.getResultsCount()
+gg.clearResults()
+return 'results were ' .. tostring(count)
+```
+
+---
+
+## Rules and limits
+
+These are Link's rules, enforced by the server and repeated in the errors this
+client produces.
+
+| Rule | What it means in practice |
+|---|---|
+| One chunk per request | Do not batch unrelated work into one run; a failure loses all of it |
+| One run at a time | A new agent run interrupts the previous one; long runs do not survive |
+| User scripts have priority | A `409` means a script is running in GameGuardian. Ask the user to stop it. Never retry in a loop |
+| Interrupts are cooperative | Only blocking calls check them; an unbounded loop turns the next call into `409 stuck` |
+| `print` is not returned | Return a value instead |
+| 64 KiB body cap | Refused locally before the request, with the size named |
+| Loopback only | A non-loopback `NEXUS_LINK_URL` is refused before any connection |
+| The token is control | Anyone holding it can run `gg.*` on the device. Do not paste it into chat or commit it |
+
+---
+
+## Troubleshooting
+
+| Message | Cause | Fix |
+|---|---|---|
+| `Nexus Link is not configured` | No URL or port in the environment | Set `NEXUS_LINK_URL` or `NEXUS_LINK_PORT` |
+| `Could not reach Nexus Link ... turn it on` | Server off, wrong port, or wrong device | Turn the link on and read the address from the dialog |
+| `Nexus Link rejected the token` | Wrong or rotated token | Copy it again from the Server dialog |
+| `A user script is running in GameGuardian (...)` | A script owns the Lua thread | Ask the user to stop it, then retry once |
+| `The previous agent run would not stop` | An earlier run ignored its interrupt | Stop it from GameGuardian, then retry |
+| `Nexus Link does not serve this route (HTTP 404)` | The build's link is older than this client | Check `/v1/health`; rebuild from a current tree |
+| `Nexus Link is loopback only` | The URL points at a LAN address | Use `http://127.0.0.1:<port>` |
+
+---
+
+## Tests
+
+```bash
+python3 -m pytest tests/test_mcp.py -q
+```
+
+The suite runs against a fake loopback listener (`FakeLink` in the test file),
+so it needs no device, no APK and no token. It asserts the wire format, the
+generated Lua for each memory tool, and the wording an agent sees for every
+failure the link can return.

@@ -38,9 +38,9 @@
 
     const/4 v0, 0x3
 
+    .line 20
     new-array v0, v0, [Lorg/vekendian/nexus/api/ModuleInfo$Type;
 
-    .line 20
     sget-object v1, Lorg/vekendian/nexus/api/ModuleInfo$Type;->LUA:Lorg/vekendian/nexus/api/ModuleInfo$Type;
 
     const/4 v2, 0x0

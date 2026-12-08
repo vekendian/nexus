@@ -23,10 +23,15 @@ from .layout import (DONATE_ROW_RE, FRONT_TEXT_BLOCK, FRONT_TEXT_GONE,
                      SERVICE_SEPARATOR_BG, SERVICE_SEPARATOR_COUNT,
                      SERVICE_SEPARATOR_NEW, SERVICE_SEPARATOR_TEXT_NEW,
                      SERVICE_SEPARATOR_TOTAL, START_ANCHOR)
+from .labels import GG_LABELS as BAND_LABELS
+from .link import LINK_DELEGATES_MARK, LINK_ROW_MARK, LINK_STRINGS
 from .luapatch import (HELP_ANCHOR as LUA_HELP_ANCHOR,
+                       LINK_BUSY_MARK, LINK_BUSY_SIG, LINK_LUA_MARK,
+                       LINK_LUA_SIG, LINK_LUAJ_ANCHORS, LINK_SCRIPT_ANCHORS,
                        HELP_REL as LUA_HELP_REL,
                        SCRIPT_ANCHOR as LUA_SCRIPT_ANCHOR, SCRIPT_CALL_RE,
                        SCRIPT_HELPER_MARK, SCRIPT_REL as LUA_SCRIPT_REL,
+                       SCRIPT_THREAD_ANCHOR, SCRIPT_THREAD_REL,
                        template_tokens, templates as lua_templates,
                        tree_files as lua_tree_files,
                        W3_ENTRY_ANCHOR, W3_GUARD_MARK)
@@ -34,9 +39,9 @@ from .manifest import (APP_NAME_NEW, APP_NAME_OLD, NEW_VERSION_NAME, PKG_NEW,
                         SMALI_NEW)
 from .modules import ENGINE as ENGINE_HOST
 from .smali import (ARRAY_ANCHOR, CONFIG_ADAPTER, COUNT_ANCHOR, COUNT_NEW,
-                    DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD, KBD_GRAVITY_ANCHOR,
-                    KBD_GRAVITY_NEW, KBD_LAYOUT_ANCHOR,
-                    KBD_LAYOUT_NEW, ON_PAUSE_ANCHOR,
+                    DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD, FK_ONDISMISS_ANCHOR,
+                    FK_REL, KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW,
+                    KBD_LAYOUT_ANCHOR, KBD_LAYOUT_NEW, ON_PAUSE_ANCHOR,
                     ON_PAUSE_NEW, ONCLICK_METHOD_RE, POSTRESUME_ANCHOR,
                     POSTRESUME_NEW, POWER_METHODS_ANCHOR,
                     RESUME_ANCHOR, RESUME_NEW,
@@ -66,6 +71,17 @@ ENGINE_SMALI = (
     "smali/org/vekendian/nexus/modules/LuaPerms.smali",
     "smali/org/vekendian/nexus/modules/LuaBridge.smali",
     "smali/org/vekendian/nexus/modules/LuaModules.smali",
+    # Nexus Link. Its runner (LinkLua) and the dialog are generated like the
+    # rest of the host; only their inner classes are left to d8's numbering,
+    # which is why the list stops at the top-level names.
+    "smali/org/vekendian/nexus/link/LinkBusy.smali",
+    "smali/org/vekendian/nexus/link/LinkDialog.smali",
+    "smali/org/vekendian/nexus/link/LinkHelp.smali",
+    "smali/org/vekendian/nexus/link/LinkHost.smali",
+    "smali/org/vekendian/nexus/link/LinkLua.smali",
+    "smali/org/vekendian/nexus/link/LinkRules.smali",
+    "smali/org/vekendian/nexus/link/LinkServer.smali",
+    "smali/org/vekendian/nexus/link/LinkStore.smali",
 )
 
 # 15 ids that must exist (main.xml contract, y(true) findViewById loop + z()).
@@ -145,6 +161,17 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         if _kind == "string" and _name not in _nexus_strings:
             errors.append(f"nexus_strings.xml: missing definition for {_name}")
 
+    # Nexus Link's runner is an append to Script.smali, so every member it
+    # reaches has to exist before apply starts. Missing one here means a build
+    # whose first /v1/run throws NoSuchMethod instead of running.
+    _script_pre = read(tree, LUA_SCRIPT_REL) if (tree / LUA_SCRIPT_REL).is_file() else ""
+    for _anchor in LINK_SCRIPT_ANCHORS:
+        if _anchor not in _script_pre:
+            errors.append(f"Script.smali: Nexus Link anchor missing: {_anchor!r}")
+    for _rel, _anchor in LINK_LUAJ_ANCHORS:
+        if (tree / _rel).is_file() and _anchor not in (tree / _rel).read_text(encoding="utf-8"):
+            errors.append(f"{_rel}: Nexus Link anchor missing: {_anchor!r}")
+
     # The module engine ships as generated smali plus one dex asset. Both are
     # produced by build-engine.sh; their absence means the committed build is
     # stale, which would otherwise show up as an empty EXTENSIONS tab on device.
@@ -185,6 +212,21 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
             errors.append(f"Script.smali: W3 entry anchor found {_n}x "
                           f"(expected 1x)")
 
+    # ScriptThread.run() must carry the :goto_e -> k3() convergence point so
+    # nexusJavaCleanup() can be spliced in before k3() unregisters the script.
+    _stp = tree / SCRIPT_THREAD_REL
+    if not _stp.is_file():
+        errors.append(f"ScriptThread.smali missing: {SCRIPT_THREAD_REL}")
+    else:
+        _st = _stp.read_text(encoding="utf-8")
+        if "Landroid/ext/Script;->nexusJavaCleanup()V" in _st:
+            errors.append("ScriptThread.smali: nexusJavaCleanup already present "
+                          "(already patched?)")
+        _n = anchor_count(_st, SCRIPT_THREAD_ANCHOR)
+        if _n != 1:
+            errors.append(f"ScriptThread.smali: Java-cleanup anchor found "
+                          f"{_n}x (expected 1x)")
+
     # Execute script dialog: the "?" action is replaced with the static help
     # dialog. The case block must still look the way luapatch expects, and the
     # GG text-dialog helper it calls must still exist (apicheck only resolves
@@ -211,6 +253,23 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
     elif ".method public static h(Ljava/lang/String;I)V" not in \
             _tools_p.read_text(encoding="utf-8"):
         errors.append("Tools.smali: text-dialog helper h(String,int) is gone")
+
+    # GG's f$k.onDismiss() check-casts every entry of its listener list to
+    # OnDismissListener; a corrupted list (e.g. an ArrayList element) throws
+    # ClassCastException on the main looper whenever a dialog is dismissed,
+    # including during script teardown. Nexus hardens this with an instanceof
+    # guard, so the source must still carry the stock check-cast anchor.
+    _fk_p = tree / FK_REL
+    if not _fk_p.is_file():
+        errors.append(f"f$k.smali missing: {FK_REL}")
+    else:
+        _fk = _fk_p.read_text(encoding="utf-8")
+        if "instanceof v2, v1, Landroid/content/DialogInterface$OnDismissListener;" in _fk:
+            errors.append("f$k.smali: onDismiss already hardened (already patched?)")
+        _n = anchor_count(_fk, FK_ONDISMISS_ANCHOR)
+        if _n != 1:
+            errors.append(f"f$k.smali: onDismiss check-cast anchor found "
+                          f"{_n}x (expected 1x)")
 
     for _rel in ["res/values/nexus_strings.xml", "res/values/nexus_styles.xml",
                  "res/layout/nexus_extension_card.xml",
@@ -567,6 +626,11 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
                  "nexus_str_extensions_picker_title", "nexus_str_permissions",
                  "nexus_str_permissions_section", "nexus_str_extension_autostart",
                  "nexus_str_perm_default_note", "nexus_str_perm_script_override"}
+    # Nexus Link's dialog reads its copy by resource name from Java (the host is
+    # compiled before the table exists), so the ids never reach smali. The names
+    # are checked against the generated class in _link_problems instead.
+    _xml_only |= set(LINK_STRINGS)
+    _xml_only.add("nexus_str_link_section")  # the band's text, from the layout
     _ns_all = RES_DIR / "res/values/nexus_strings.xml"
     _ns_text = _ns_all.read_text(encoding="utf-8") if _ns_all.is_file() else ""
     for _nm in sorted(_xml_only):
@@ -917,6 +981,26 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("Script.smali: W3 deadlock-prevention toast missing")
     if '"Nexus: deadlock prevented"' not in _script:
         errors.append("Script.smali: W3 toast message missing")
+    # Luajava bridge: JavaMethod.invokeMethod must track addView(parent, view)
+    # calls so nexusJavaCleanup() can remove the Java views a custom-GUI script
+    # added (WindowManager / ViewGroup outlive the Lua VM). This file has no
+    # other test coverage, so verify it landed.
+    _jm = tree / "smali/luaj/lib/jse/JavaMethod.smali"
+    if not _jm.is_file():
+        errors.append("luajava: JavaMethod.smali not deployed")
+    else:
+        _jm_text = _jm.read_text(encoding="utf-8")
+        if "Landroid/ext/Script;->s2:Ljava/util/ArrayList;" not in _jm_text:
+            errors.append("luajava: JavaMethod.addView tracking missing (Script.s2 ref)")
+        if ":nexus_jm_track_list" not in _jm_text:
+            errors.append("luajava: JavaMethod.addView tracking missing (track label)")
+    # f$k.onDismiss() must carry the instanceof guard so a corrupted listener
+    # list cannot ClassCastException the main looper during script teardown.
+    _fk = read(tree, FK_REL)
+    if ":nexus_cc_try" not in _fk:
+        errors.append("f$k.smali: onDismiss check-cast try/catch guard missing")
+    if ".catch Ljava/lang/ClassCastException;" not in _fk:
+        errors.append("f$k.smali: onDismiss ClassCatchException catch missing")
     _help_p = tree / LUA_HELP_REL
     if not _help_p.is_file():
         errors.append(f"o0$b.smali missing: {LUA_HELP_REL}")
@@ -1144,6 +1228,7 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
             errors.append(f"strings.xml version_number is {_m.group(1)!r}, "
                           f"not {NEW_VERSION_NAME} — About/status still "
                           "announce GameGuardian's release")
+    errors.extend(_link_problems(tree))
     yml = tree / "apktool.yml"
     if yml.is_file():
         y = yml.read_text(encoding="utf-8")
@@ -1151,6 +1236,81 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
             errors.append(f"apktool.yml versionName is not {NEW_VERSION_NAME}")
     return errors
 
+
+
+
+# ------------------------------------------------------------------- link ---
+
+def _link_problems(tree: Path) -> list:
+    """Nexus Link's own postflight: the runner, the delegates, the row, the copy.
+
+    Each assert is one way the link can be present but dead: a runner that was
+    appended twice, an r.smali that lost its delegates, a row the adapter cannot
+    dispatch, a band whose label still says "Nexus modules".
+    """
+    errors = []
+    script = read(tree, LUA_SCRIPT_REL)
+    if script.count(LINK_LUA_SIG) != 1:
+        errors.append(f"Script.smali: lua() declared {script.count(LINK_LUA_SIG)}x (expected 1x)")
+    if script.count(LINK_BUSY_SIG) != 1:
+        errors.append(f"Script.smali: luaBusyLabel() declared "
+                      f"{script.count(LINK_BUSY_SIG)}x (expected 1x)")
+    if LINK_LUA_MARK not in script or LINK_BUSY_MARK not in script:
+        errors.append("Script.smali: Nexus Link markers missing from the runner")
+    # The principal is what keeps the agent out of the permission prompt.
+    if 'const-string v1, "agent"' not in script:
+        errors.append("Script.smali: lua() must run as the agent principal")
+
+    r = read(tree, "smali/android/ext/r.smali")
+    if r.count(LINK_DELEGATES_MARK) != 1:
+        errors.append("r.smali: nexusLinkOpen delegate missing")
+    if ".method public static nexusLinkResume(Landroid/content/Context;)V" not in r:
+        errors.append("r.smali: nexusLinkResume delegate missing")
+    if "Landroid/ext/r;->nexusLinkResume(Landroid/content/Context;)V" not in r:
+        errors.append("r.smali: onResume does not call nexusLinkResume")
+    if "Lorg/vekendian/nexus/link/LinkHost;->open(Landroid/content/Context;)V" not in r:
+        errors.append("r.smali: nexusLinkOpen does not reach LinkHost.open")
+
+    adapter = read(tree, "smali/android/ext/ConfigListAdapter.smali")
+    if ":sswitch_nexus_link_server" not in adapter:
+        errors.append("ConfigListAdapter: the Server row case is missing")
+    if "Landroid/ext/r;->nexusLinkOpen(Landroid/content/Context;)V" not in adapter:
+        errors.append("ConfigListAdapter: the Server row does not open the dialog")
+
+    layout_rel = "res/layout/service_config.xml"
+    layout = read(tree, layout_rel)
+    if LINK_ROW_MARK not in layout:
+        errors.append(f"{layout_rel}: nexus_row_link_server row missing")
+    if "@string/nexus_str_link_section" not in layout:
+        errors.append(f"{layout_rel}: Nexus Link band missing")
+    if layout.find("nexus_row_permissions") > layout.find(LINK_ROW_MARK):
+        errors.append(f"{layout_rel}: the Link band must sit under Permissions")
+
+    strings = read(tree, "res/values/strings.xml")
+    for key, _old, new in BAND_LABELS:
+        if f'<string name="{key}">{new}</string>' not in strings:
+            errors.append(f"strings.xml: band label {key} is not {new!r}")
+    nexus_strings = read(tree, "res/values/nexus_strings.xml")
+    if ">Nexus Extensions<" not in nexus_strings:
+        errors.append("nexus_strings.xml: the permissions band is not 'Nexus Extensions'")
+    for key in ("nexus_str_link_section", "nexus_str_link_server",
+                "nexus_str_link_listenin" + "g"):
+        if f'name="{key}"' not in nexus_strings:
+            errors.append(f"nexus_strings.xml: {key} missing")
+
+    # The dialog's listeners are their own classes (LinkDialog$N.smali), so a
+    # string used inside one of them is not in LinkDialog.smali. Read the whole
+    # package: the promise being checked is "this name is read somewhere here".
+    _dialog_text = "\n".join(
+        f.read_text(encoding="utf-8")
+        for f in sorted((tree / "smali/org/vekendian/nexus/link").glob("*.smali")))
+    for _name in LINK_STRINGS:
+        if f'"{_name}"' not in _dialog_text:
+            errors.append(f"link smali: does not read {_name}")
+    for rel in ENGINE_SMALI:
+        if "nexus/link/" in rel and not (tree / rel).is_file():
+            errors.append(f"link class not copied into the tree: {rel}")
+    return errors
 
 # ------------------------------------------------------------------ apply ---
 
