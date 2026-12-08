@@ -1,10 +1,11 @@
-"""The execute dialog's SAF button.
+"""The execute dialog's SAF mode switch.
 
 Two halves that must stay together: res/layout/execute.xml loses "Extract the
-help" and retitles Help to SAF, and o0$b.smali loses the extract listener while
-pointing the Help button at the picker. A layout that dropped a view the smali
-still calls findViewById on opens with a NullPointerException, so both anchors
-fail loudly rather than degrade.
+help" and retitles Help as the Normal/SAF mode switch, and o0$b.smali loses the
+extract listener, installs the switch, and makes the Run button pick a document
+in SAF Mode. A layout that dropped a view the smali still calls findViewById on
+opens with a NullPointerException, so both anchors fail loudly rather than
+degrade.
 
 Execution itself is checked on its own terms: the proxy reads the document
 before it finishes (the read grant dies with it) and runs the text through
@@ -31,6 +32,13 @@ LAYOUT = """\
 """
 
 SMALI = """\
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 4
+
+    .line 1
+    return-void
+.end method
+
 .method public onClick(Landroid/view/View;)V
     .locals 10
 
@@ -57,18 +65,18 @@ SMALI = """\
 
 # ---------------------------------------------------------------- layout ---
 
-def test_extract_is_gone_and_help_is_saf():
+def test_extract_is_gone_and_help_is_the_mode_switch():
     out = transform_execute_saf(LAYOUT)
     assert 'android:id="@id/help_extract"' not in out
     assert 'android:text="@string/help_extract"' not in out
     assert 'android:id="@id/help"' in out
-    assert 'android:text="SAF"' in out
+    assert 'android:text="Normal Mode"' in out
     assert out.count("<android.fix.Button") == 1
 
 
 def test_the_execute_layout_is_reached_through_the_surface_transform():
     out = transform_gg_surface(LAYOUT, "execute.xml")
-    assert 'android:text="SAF"' in out
+    assert 'android:text="Normal Mode"' in out
     assert "help_extract" not in out
 
 
@@ -86,10 +94,24 @@ def test_a_missing_help_button_is_an_error():
 
 # ----------------------------------------------------------------- smali ---
 
-def test_help_starts_the_saf_listener_and_the_online_url_is_gone():
+def test_help_installs_the_mode_switch_and_the_online_url_is_gone():
     out = transform_execute_dialog(SMALI)
-    assert "Lorg/vekendian/nexus/saf/SafButton;" in out
+    assert "Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;)V" in out
     assert "kwws=22jdphjxdugldq1qhw2khos2" not in out
+    # install() wires the listener; no r$n URL listener survives.
+    assert "Landroid/ext/r$n;" not in out
+    assert out.count("setOnClickListener(Landroid/view/View$OnClickListener;)V") == 0
+
+
+def test_the_run_button_checks_saf_mode_first_and_returns():
+    out = transform_execute_dialog(SMALI)
+    method = out.split(".method public onClick(Landroid/content/DialogInterface;I)V", 1)[1]
+    method = method.split(".end method", 1)[0]
+    guard = method.index("SafMode;->isOn()Z")
+    pick = method.index("SafMode;->pick()V")
+    normal = method.index("\n    :nexus_saf_normal\n")
+    assert guard < pick < normal
+    assert "return-void" in method[pick:normal]
 
 
 def test_extract_listener_is_removed_with_its_dead_view():
@@ -139,7 +161,10 @@ def test_the_whole_document_is_read_with_no_size_cap():
     assert "larger than" not in src
 
 
-def test_the_button_starts_the_proxy_by_name():
-    src = (RES_DIR / "java/host/org/vekendian/nexus/saf/SafButton.java").read_text()
+def test_the_switch_starts_the_proxy_by_name_and_defaults_off():
+    src = (RES_DIR / "java/host/org/vekendian/nexus/saf/SafMode.java").read_text()
     assert "org.vekendian.nexus.ScriptPicker" in src
     assert "startActivity" in src
+    # Every dialog opens in Normal Mode: install() clears the flag.
+    assert "on = false;" in src
+    assert "Normal Mode" in src and "SAF Mode" in src

@@ -88,7 +88,7 @@ AUDITED = [
     "smali/org/vekendian/nexus/link/LinkStore.smali",
     # The execute dialog's SAF path: a hand-written proxy and the generated
     # listener/reader it calls.
-    "smali/org/vekendian/nexus/saf/SafButton.smali",
+    "smali/org/vekendian/nexus/saf/SafMode.smali",
     "smali/org/vekendian/nexus/saf/ScriptPick.smali",
     "smali/org/vekendian/nexus/saf/ScriptPick$1.smali",
     "smali/org/vekendian/nexus/saf/ScriptPick$2.smali",

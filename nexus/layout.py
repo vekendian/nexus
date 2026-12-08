@@ -612,7 +612,8 @@ GG_ROW_LAYOUTS = (
 # The execute dialog's action row. "Extract the help" unpacks GG's help zip, a
 # stock feature the Nexus build does not carry, and the Help button beside it
 # opened the online help -- the "?" icon in the same row still does that. The
-# freed slot becomes SAF, which picks a .lua document and runs it.
+# freed slot is gone, and Help is repurposed as a Normal/SAF mode switch: its
+# label shows the current mode and tapping it flips it.
 EXECUTE_EXTRACT_RE = re.compile(
     r'^[ \t]*<android\.fix\.Button\b[^>]*\bandroid:id="@id/help_extract"[^>]*/>'
     r'[ \t]*\r?\n?', re.M)
@@ -622,17 +623,20 @@ EXECUTE_HELP_RE = re.compile(
 
 
 def transform_execute_saf(xml: str) -> str:
-    """Turn the execute dialog's Help button into SAF and drop the extract one.
+    """Turn Help into the Normal/SAF mode switch and drop the extract button.
 
     Structural on purpose: the two wired buttons are what the smali transform
     in {@code transform_execute_dialog} mirrors, so a release that loses either
     one must fail here rather than leave a button wired to nothing.
+
+    The label is Normal Mode, matching the default the switch installs. SAF
+    Mode is the opt-in state, written by the listener in smali at tap time.
     """
     xml, gone = EXECUTE_EXTRACT_RE.subn("", xml)
     if gone != 1:
         raise PatchError(
             f"execute.xml: help_extract button found {gone}x (expected 1x)")
-    xml, retitled = EXECUTE_HELP_RE.subn(r'\1"SAF"', xml)
+    xml, retitled = EXECUTE_HELP_RE.subn(r'\1"Normal Mode"', xml)
     if retitled != 1:
         raise PatchError(
             f"execute.xml: help button found {retitled}x (expected 1x)")
@@ -648,7 +652,7 @@ def transform_gg_surface(xml: str, rel: str) -> str:
     breaks.
 
     {@code execute.xml} is the one exception, and it is spelled out above: the
-    execute dialog's SAF button is a feature, not a restyle, so that one
+    execute dialog's SAF mode switch is a feature, not a restyle, so that one
     layout carries a structural edit of its own.
     """
     for old, new in GG_BACKGROUND_REPLACEMENTS:

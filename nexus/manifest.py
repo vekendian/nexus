@@ -117,7 +117,7 @@ def transform_manifest_identity(manifest: str, old_pkg: str) -> str:
 # parked Uri is drained) ran ~400ms BEFORE the picker returned, saw a null Uri,
 # and no further resume ever came. Making the proxy opaque forces the host to
 # resume strictly after the proxy has parked the Uri and called finish().
-# ScriptPicker is the same proxy for the execute dialog's SAF button: it opens
+# ScriptPicker is the same proxy for the execute dialog's SAF mode: it opens
 # the picker itself and reads the chosen document before it finishes. Same
 # launch-mode and opaque-window rules as ModulePicker.
 PICKER_ACTIVITY = '''    <activity

@@ -2,7 +2,7 @@
 .super Landroid/app/Activity;
 .source "ScriptPicker.java"
 
-# A result proxy for the execute dialog's SAF button.
+# A result proxy for the execute dialog's SAF mode.
 #
 # Same reason as ModulePicker: GameGuardian's activities are singleInstance, so
 # a picker started from one can never deliver its result back. This activity

@@ -51,7 +51,7 @@ APPLIED = [
     "smali/org/vekendian/nexus/modules/ModuleApiImpl.smali",
     "smali/org/vekendian/nexus/modules/ModuleCards.smali",
     "smali/org/vekendian/nexus/modules/ModuleLoader.smali",
-    "smali/org/vekendian/nexus/saf/SafButton.smali",
+    "smali/org/vekendian/nexus/saf/SafMode.smali",
     "smali/org/vekendian/nexus/saf/ScriptPick.smali",
 ]
 SHIPPED = [

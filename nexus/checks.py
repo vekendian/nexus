@@ -85,7 +85,7 @@ ENGINE_SMALI = (
     "smali/org/vekendian/nexus/link/LinkStore.smali",
     # The execute dialog's SAF picker: the listener in o0$b and the reader that
     # turns the chosen document into a Lua run.
-    "smali/org/vekendian/nexus/saf/SafButton.smali",
+    "smali/org/vekendian/nexus/saf/SafMode.smali",
     "smali/org/vekendian/nexus/saf/ScriptPick.smali",
 )
 

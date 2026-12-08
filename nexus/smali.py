@@ -1507,21 +1507,47 @@ def transform_settings_highlight(smali: str) -> str:
 # ===== o0$b.smali: the execute dialog's action row =====
 
 # "Help" opened GG's online help through an r$n URL listener. That job is now
-# the "?" icon in the same row, so the button becomes SAF and carries a listener
-# that starts the picker proxy. The anchor is the encoded help URL, not the
-# button id: it is the one literal in this file that can only belong to that
-# listener.
+# the "?" icon in the same row, so the button becomes the Normal/SAF mode
+# switch. The anchor is the encoded help URL, not the button id: it is the one
+# literal in this file that can only belong to that listener. The trailing
+# setOnClickListener is part of the anchor because install() wires the listener
+# itself, so leaving the stock call behind would overwrite it.
 EXECUTE_HELP_LISTENER_OLD = '''\
     new-instance v3, Landroid/ext/r$n;
 
     const-string v8, "kwws=22jdphjxdugldq1qhw2khos2"
 
-    invoke-direct {v3, v8}, Landroid/ext/r$n;-><init>(Ljava/lang/String;)V'''
+    invoke-direct {v3, v8}, Landroid/ext/r$n;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2, v3}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V'''
 
 EXECUTE_HELP_LISTENER_NEW = '''\
-new-instance v3, Lorg/vekendian/nexus/saf/SafButton;
+invoke-static {v2}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;)V'''
 
-    invoke-direct {v3}, Lorg/vekendian/nexus/saf/SafButton;-><init>()V'''
+# The Run button's handler. In SAF Mode it must not read the path field at all:
+# the picker supplies the script. This guard is the first instruction so the
+# mode is decided before any checkbox or text is touched, and it returns rather
+# than falling through to the normal path.
+EXECUTE_RUN_ANCHOR = '''\
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 4'''
+
+EXECUTE_RUN_NEW = '''\
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 4
+
+    # nexus_saf_mode: in SAF Mode the positive button picks a document.
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->isOn()Z
+
+    move-result v0
+
+    if-eqz v0, :nexus_saf_normal
+
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->pick()V
+
+    return-void
+
+    :nexus_saf_normal'''
 
 # "Extract the help" is gone from res/layout/execute.xml (transform_execute_saf),
 # so its findViewById would return null and setOnClickListener would throw
@@ -1543,14 +1569,17 @@ EXECUTE_EXTRACT_NEW = "const v0, 0x7f05006f"
 
 
 def transform_execute_dialog(smali: str) -> str:
-    """Re-wire the execute dialog: Help -> SAF, and no extract button.
+    """Re-wire the execute dialog: Help -> mode switch, SAF-aware Run button.
 
-    Both halves are structural because the layout half removed a view and
+    All of it is structural because the layout half removed a view and
     repurposed another. A release that reshuffles either method fails here
-    instead of opening a dialog with a dead or missing button.
+    instead of opening a dialog with a dead or missing button, or a Run button
+    that ignores the mode.
     """
     smali = replace_once(smali, EXECUTE_HELP_LISTENER_OLD,
-                         EXECUTE_HELP_LISTENER_NEW, "execute dialog SAF button")
+                         EXECUTE_HELP_LISTENER_NEW, "execute dialog mode switch")
+    smali = replace_once(smali, EXECUTE_RUN_ANCHOR, EXECUTE_RUN_NEW,
+                         "execute dialog SAF run guard")
     return replace_once(smali, EXECUTE_EXTRACT_OLD, EXECUTE_EXTRACT_NEW,
                         "execute dialog extract removal")
 
