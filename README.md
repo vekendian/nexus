@@ -27,7 +27,7 @@ Mods GameGuardian into **Nexus** on an apktool-decoded GG 101.4 tree: navbar and
 card panels, a power card, an ENVIRONMENT readout, localised settings rows, a
 modern dialog theme, a restyled keyboard, a Nexus-branded floating interface
 (the icon, its speed controls and the time-jump panel, all of which sit over a
-game screen), and a rebrand to `org.vekendian.nexus` v1.0.0 (the source
+game screen), and a rebrand to `org.vekendian.nexus` v1.1.0 (the source
 package is read from the tree — GameGuardian randomizes it per build).
 
 Bring your own GameGuardian 101.4 APK — that is the only release Nexus
@@ -52,10 +52,10 @@ python3 nexus.py apply --src gg_src
 # 4. build a signed APK
 NEXUS_APKTOOL=tools/apktool-2.8.1.jar \
 NEXUS_AAPT=/usr/lib/android-sdk/build-tools/debian/aapt2 \
-bash build.sh --src gg_src_nexus_output --out nexus-1.0.0.apk
+bash build.sh --src gg_src_nexus_output --out nexus-1.1.0.apk
 
 # 5. install
-adb install -r nexus-1.0.0.apk
+adb install -r nexus-1.1.0.apk
 ```
 
 To start over, delete `gg_src_nexus_output` (or re-run `apply` with `--force`).

@@ -5,7 +5,7 @@ when the script starts, so there is nothing to require and nothing to install
 before using it.
 
 ```lua
-print(nexus.version)   --> 1.0.0
+print(nexus.version)   --> 1.1.0
 ```
 
 `nexus.version` is a **string**, and it exists in every script — even one that

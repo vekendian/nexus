@@ -1,7 +1,7 @@
 """Rebrand: package name, launcher label, version.
 
 The tree's declared package -> org.vekendian.nexus, launcher label -> Nexus,
-version -> 1.0.0/1. The package is read from the tree because GameGuardian
+version -> 1.1.0/2. The package is read from the tree because GameGuardian
 randomizes it per build.
 
 The application label in GG is an obfuscated literal (e.g. "Kujtnodnookc") that
@@ -31,8 +31,8 @@ SMALI_NEW = f"L{PKG_NEW_PATH}/"
 DESCRIPTOR_NEW = f'"L{PKG_NEW_PATH};"'
 APP_NAME_OLD = '<string name="app_name">GameGuardian</string>'
 APP_NAME_NEW = '<string name="app_name">Nexus</string>'
-NEW_VERSION_NAME = "1.0.0"
-NEW_VERSION_CODE = "1"
+NEW_VERSION_NAME = "1.1.0"
+NEW_VERSION_CODE = "2"
 # The version GG actually displays. The manifest is only part of it: the
 # About screen and the float's own status line read
 # `<string name="version_number">` (MainService, Script$prompt, the About
@@ -149,7 +149,7 @@ def set_yml_version(yml: str) -> str:
 
 
 def rebrand(tree: Path) -> None:
-    """<declared package> -> org.vekendian.nexus, label -> Nexus, version -> 1.0.0/1.
+    """<declared package> -> org.vekendian.nexus, label -> Nexus, version -> 1.1.0/2.
 
     The source package is read from the tree: GameGuardian randomizes it per
     build, so a literal here would only work on the release it came from.

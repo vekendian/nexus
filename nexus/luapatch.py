@@ -145,9 +145,10 @@ LINK_METHODS = r"""
 
     move-result-object v1
 
-    sget-object v2, Lluaj/LuaNil;->P:Lluaj/LuaValue;
-
-    invoke-virtual {v1, v2, v2}, Lluaj/LuaValue;->call(Lluaj/LuaValue;Lluaj/LuaValue;)Lluaj/LuaValue;
+    # K3 above deliberately clears LuaNil.P and the other constant caches,
+    # so a chunk must be entered with the no-arg call() GG itself uses
+    # (Script.call, ScriptThread) -- passing LuaNil.P here would pass null.
+    invoke-virtual {v1}, Lluaj/LuaValue;->call()Lluaj/LuaValue;
 
     move-result-object v1
 

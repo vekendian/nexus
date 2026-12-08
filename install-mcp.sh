@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-VERSION="1.0.0"
+VERSION="1.1.0"
 
 # Where the one-line prompt says to clone from. The Server dialog builds the
 # same line (LinkPrompt.java); tests/test_link.py asserts the two constants

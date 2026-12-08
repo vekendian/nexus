@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a signed APK from a patched GameGuardian tree.
 #
-#   bash build.sh --src <tree> [--out nexus-1.0.0.apk]
+#   bash build.sh --src <tree> [--out nexus-1.1.0.apk]
 #
 # (Invoke with `bash`: Android shared storage cannot set the exec bit.)
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SRC=""
-OUT="nexus-1.0.0.apk"
+OUT="nexus-1.1.0.apk"
 INTERMEDIATE="$(dirname "$OUT")/nexus_patched.apk"
 ALIGNED="$(dirname "$OUT")/nexus_aligned.apk"
 

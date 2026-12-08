@@ -881,7 +881,7 @@ def test_help_text_documents_every_gg_constant():
 
 def test_help_text_covers_the_nexus_surface():
     text = _help_text()
-    assert "nexus.version = 1.0" in text
+    assert "nexus.version = 1.1.0" in text
     assert "nexus.modules.install(string path) -> true || string with error" in text
     assert "nexus.modules.uninstall(string path) -> true || string with error" in text
     assert "nexus.modules.list() -> table || string with error" in text

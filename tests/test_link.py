@@ -146,6 +146,14 @@ def test_the_runner_builds_the_environment_the_way_gg_does():
     assert positions == sorted(positions)
 
 
+def test_the_runner_enters_the_chunk_with_no_arguments():
+    """K3 clears LuaNil.P, so passing it as the chunk's arguments would hand
+    luaj a null and every run would die with Varargs.narg on null."""
+    out = transform_link_lua(_script_smali())
+    assert "LuaNil;->P" not in out
+    assert "call()Lluaj/LuaValue;" in out
+
+
 def test_a_second_apply_is_a_no_op():
     once = transform_link_lua(_script_smali())
     assert transform_link_lua(once) == once

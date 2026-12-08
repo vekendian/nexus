@@ -51,7 +51,7 @@ def _load_ids(tree: Path) -> Ids:
 
 def _stages(out: Path) -> str:
     return ("Build:\n"
-            f"  bash build.sh --src {out} --out nexus-1.0.0.apk\n"
+            f"  bash build.sh --src {out} --out nexus-1.1.0.apk\n"
             "  (run it with `bash` — Android shared storage cannot set the exec bit)")
 
 
