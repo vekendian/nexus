@@ -1556,7 +1556,16 @@ EXECUTE_HELP_LISTENER_NEW = '''\
 
     move-result-object v7
 
-    invoke-static/range {v2 .. v7}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V'''
+    invoke-static/range {v2 .. v7}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
+
+    # v4, v5 and v7 held constants the rest of this method still reads
+    # (setPathType(0), a null debug path and setDataType(4)); the install call
+    # borrowed their registers for views, so put the constants back.
+    const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v7, 0x4'''
 
 # The Run button's handler. In SAF Mode Run executes the script picked with
 # the "..." button, so the guard only validates that the field holds a real

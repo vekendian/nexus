@@ -138,6 +138,18 @@ def test_help_installs_the_mode_switch_and_the_online_url_is_gone():
     assert out.count("setOnClickListener(Landroid/view/View$OnClickListener;)V") == 0
 
 
+def test_the_install_call_restores_registers_the_rest_of_the_method_uses():
+    # The six-view call borrows v4/v5/v7, which still hold setPathType(0),
+    # a null debug path and setDataType(4) further down. Leaving views in
+    # them is a VerifyError the moment the dialog opens.
+    out = transform_execute_dialog(SMALI)
+    call = out.index("SafMode;->install")
+    after = out[call:]
+    assert "const/4 v4, 0x0" in after
+    assert "const/4 v5, 0x0" in after
+    assert "const/4 v7, 0x4" in after
+
+
 def test_the_run_button_validates_saf_mode_first_and_falls_through():
     out = transform_execute_dialog(SMALI)
     method = out.split(".method public onClick(Landroid/content/DialogInterface;I)V", 1)[1]
