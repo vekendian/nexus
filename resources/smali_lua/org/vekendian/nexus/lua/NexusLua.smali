@@ -35,7 +35,7 @@
 
     const-string v1, "version"
 
-    const-string v2, "1.0.0"
+    const-string v2, "1.1.0"
 
     # K2(String) is this build's obfuscated LuaValue.valueOf(String) -> LuaString.
     # LuaValue has no method named valueOf at all: a plain name here silently

@@ -51,8 +51,12 @@ Connection baked into the config:
   --no-files           hide the file-based tool: for agents with no filesystem
 
 Client config:
-  --client NAME        json (default), claude, claude-code, cursor, vscode,
-                       opencode, codex, cline, none
+  --client NAME        auto (default), json, claude, claude-code, cursor,
+                       vscode, opencode, codex, cline, none
+                       auto registers with the first client config it finds
+                       (OpenCode, Claude, Cursor, VS Code, Claude Code, Codex,
+                       Cline), so the server shows up in that client's list;
+                       json only writes the stanza to <prefix>/mcp.json
   --print-config       print the JSON block and exit
   --print-prompt       print the one-line prompt a user pastes into an agent
 
@@ -72,7 +76,7 @@ PYTHON="python3"
 LINK_URL="${NEXUS_LINK_URL:-$DEFAULT_URL}"
 TOKEN="${NEXUS_LINK_TOKEN:-}"
 NO_FILES=0
-CLIENT="json"
+CLIENT="auto"
 PRINT_ONLY=0
 PRINT_PROMPT=0
 DO_CHECK=0
@@ -99,6 +103,50 @@ while [ $# -gt 0 ]; do
         *)             usage >&2; die "unknown option: $1" 2 ;;
     esac
 done
+
+# `auto` is resolved once, before anything reads $CLIENT, so config_target,
+# the merge dispatch, uninstall and the report all name one concrete client.
+detect_client() {
+    if [ -n "${OPENCODE_CONFIG:-}" ] \
+        || [ -f "${HOME}/.config/opencode/opencode.json" ] \
+        || [ -f "${HOME}/.config/opencode/opencode.jsonc" ]; then
+        printf '%s' opencode
+        return
+    fi
+    if [ -f "${HOME}/.config/Claude/claude_desktop_config.json" ]; then
+        printf '%s' claude
+        return
+    fi
+    if [ -f "${HOME}/.cursor/mcp.json" ]; then
+        printf '%s' cursor
+        return
+    fi
+    if [ -f "$(pwd)/.vscode/mcp.json" ]; then
+        printf '%s' vscode
+        return
+    fi
+    if [ -f "$(pwd)/.mcp.json" ]; then
+        printf '%s' claude-code
+        return
+    fi
+    if [ -f "${HOME}/.codex/config.toml" ]; then
+        printf '%s' codex
+        return
+    fi
+    for c in "${HOME}/.cline/data/settings/cline_mcp_settings.json" \
+             "${HOME}/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json" \
+             "${HOME}/.config/Cursor/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json"; do
+        if [ -f "$c" ]; then
+            printf '%s' cline
+            return
+        fi
+    done
+    printf '%s' json
+}
+
+if [ "$CLIENT" = auto ]; then
+    CLIENT="$(detect_client)"
+fi
 
 # A relative prefix would be baked into the client config as a relative path,
 # which the client resolves against its own cwd and never finds. Resolve now.
@@ -152,7 +200,8 @@ def write_opencode(path, name):
         target = mcp.setdefault("servers", {})
     else:
         target = mcp
-    target[name] = {"type": "local", "command": [command] + list(args)}
+    target[name] = {"type": "local", "command": [command] + list(args),
+                    "enabled": True}
     write(path, data)
     print("merged %s into %s" % (name, path))
 
@@ -182,6 +231,10 @@ elif op == "remove":
         print("no %s entry in %s" % (name, path))
 elif op == "block":
     print(json.dumps({"mcpServers": {name: entry}}, indent=2))
+elif op == "block-opencode":
+    print(json.dumps({"mcp": {"servers": {name: {
+        "type": "local", "command": [command] + list(args),
+        "enabled": True}}}}, indent=2))
 PY
 }
 
@@ -510,7 +563,13 @@ say "  files    $([ "$NO_FILES" = 1 ] && echo 'hidden (code-only)' || echo 'enab
 say ""
 if [ -n "$TARGET" ]; then
     say "Client entry:"
-    json_tool block "$TARGET" "$NAME" "$SHIM" "$(server_args)"
+    if [ "$CLIENT" = opencode ]; then
+        json_tool block-opencode "$TARGET" "$NAME" "$SHIM" "$(server_args)"
+        say ""
+        say "Restart OpenCode to load it into the MCP list."
+    else
+        json_tool block "$TARGET" "$NAME" "$SHIM" "$(server_args)"
+    fi
     say ""
 fi
 case "$CLIENT" in

@@ -879,6 +879,15 @@ def test_help_text_documents_every_gg_constant():
         assert name in text, name
 
 
+def test_the_lua_version_matches_the_manifest():
+    """NexusLua hard-codes the string scripts read as nexus.version; a version
+    bump that misses it leaves scripts reporting the previous release."""
+    from nexus.manifest import NEW_VERSION_NAME
+
+    smali = (RES_DIR / "smali_lua/org/vekendian/nexus/lua/NexusLua.smali").read_text()
+    assert f'const-string v2, "{NEW_VERSION_NAME}"' in smali
+
+
 def test_help_text_covers_the_nexus_surface():
     text = _help_text()
     assert "nexus.version = 1.1.0" in text
