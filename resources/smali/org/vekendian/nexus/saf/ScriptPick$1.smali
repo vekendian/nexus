@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 58
+    .line 55
     iput-object p1, p0, Lorg/vekendian/nexus/saf/ScriptPick$1;->val$source:Ljava/lang/String;
 
     iput-object p2, p0, Lorg/vekendian/nexus/saf/ScriptPick$1;->val$app:Landroid/content/Context;
@@ -49,7 +49,7 @@
 
     const/4 v0, 0x1
 
-    .line 61
+    .line 58
     :try_start_1
     invoke-static {}, Lorg/vekendian/nexus/saf/ScriptPick;->access$000()Lorg/vekendian/nexus/link/LinkLua;
 
@@ -59,7 +59,7 @@
 
     invoke-virtual {v1, v2}, Lorg/vekendian/nexus/link/LinkLua;->run(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 62
+    .line 59
     iget-object v1, p0, Lorg/vekendian/nexus/saf/ScriptPick$1;->val$app:Landroid/content/Context;
 
     const-string v2, "Script finished"
@@ -76,7 +76,7 @@
     :catchall_13
     move-exception v1
 
-    .line 68
+    .line 65
     iget-object v2, p0, Lorg/vekendian/nexus/saf/ScriptPick$1;->val$app:Landroid/content/Context;
 
     new-instance v3, Ljava/lang/StringBuilder;
@@ -104,7 +104,7 @@
     :catch_2f
     move-exception v1
 
-    .line 64
+    .line 61
     iget-object v2, p0, Lorg/vekendian/nexus/saf/ScriptPick$1;->val$app:Landroid/content/Context;
 
     new-instance v3, Ljava/lang/StringBuilder;
@@ -115,7 +115,7 @@
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 65
+    .line 62
     iget-object v4, v1, Lorg/vekendian/nexus/link/LinkBusy;->label:Ljava/lang/String;
 
     invoke-virtual {v4}, Ljava/lang/String;->length()I
@@ -138,7 +138,7 @@
 
     move-result-object v1
 
-    .line 64
+    .line 61
     invoke-static {v2, v1, v0}, Lorg/vekendian/nexus/saf/ScriptPick;->access$100(Landroid/content/Context;Ljava/lang/String;Z)V
 
     :goto_53

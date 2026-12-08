@@ -33,9 +33,6 @@ import java.io.InputStream;
  */
 public final class ScriptPick {
 
-    /** A Lua source file larger than this is a mistake, not a script. */
-    private static final int MAX_BYTES = 1024 * 1024;
-
     /** Shared so a second SAF pick supersedes the first instead of doubling. */
     private static final LinkLua LUA = new LinkLua();
 
@@ -82,9 +79,6 @@ public final class ScriptPick {
             int n;
             while ((n = in.read(buffer)) != -1) {
                 out.write(buffer, 0, n);
-                if (out.size() > MAX_BYTES) {
-                    throw new IOException("script is larger than 1 MB");
-                }
             }
             return out.toString("UTF-8");
         } finally {

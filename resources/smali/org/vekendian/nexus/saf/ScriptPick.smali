@@ -6,14 +6,12 @@
 # static fields
 .field private static final LUA:Lorg/vekendian/nexus/link/LinkLua;
 
-.field private static final MAX_BYTES:I = 0x100000
-
 
 # direct methods
 .method static constructor <clinit>()V
     .registers 1
 
-    .line 40
+    .line 37
     new-instance v0, Lorg/vekendian/nexus/link/LinkLua;
 
     invoke-direct {v0}, Lorg/vekendian/nexus/link/LinkLua;-><init>()V
@@ -26,7 +24,7 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 42
+    .line 39
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -64,14 +62,14 @@
 .method private static message(Ljava/lang/Throwable;)Ljava/lang/String;
     .registers 3
 
-    .line 101
+    .line 95
     invoke-virtual {p0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
     move-result-object v0
 
     if-eqz v0, :cond_c
 
-    .line 102
+    .line 96
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
@@ -100,13 +98,13 @@
 
     goto :goto_3b
 
-    .line 50
+    .line 47
     :cond_5
     invoke-virtual {p0}, Landroid/app/Activity;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 53
+    .line 50
     :try_start_9
     invoke-virtual {p0}, Landroid/app/Activity;->getContentResolver()Landroid/content/ContentResolver;
 
@@ -118,7 +116,7 @@
     :try_end_11
     .catchall {:try_start_9 .. :try_end_11} :catchall_21
 
-    .line 58
+    .line 55
     new-instance p1, Ljava/lang/Thread;
 
     new-instance v1, Lorg/vekendian/nexus/saf/ScriptPick$1;
@@ -129,7 +127,7 @@
 
     invoke-direct {p1, v1, p0}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    .line 71
+    .line 68
     invoke-virtual {p1}, Ljava/lang/Thread;->start()V
 
     return-void
@@ -137,7 +135,7 @@
     :catchall_21
     move-exception p0
 
-    .line 55
+    .line 52
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -173,14 +171,14 @@
         }
     .end annotation
 
-    .line 75
+    .line 72
     invoke-virtual {p0, p1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
 
     move-result-object p0
 
-    if-eqz p0, :cond_3a
+    if-eqz p0, :cond_2a
 
-    .line 80
+    .line 77
     :try_start_6
     new-instance p1, Ljava/io/ByteArrayOutputStream;
 
@@ -190,7 +188,7 @@
 
     new-array v0, v0, [B
 
-    .line 83
+    .line 80
     :goto_f
     invoke-virtual {p0, v0}, Ljava/io/InputStream;->read([B)I
 
@@ -198,67 +196,48 @@
 
     const/4 v2, -0x1
 
-    if-eq v1, v2, :cond_2b
+    if-eq v1, v2, :cond_1b
 
     const/4 v2, 0x0
 
-    .line 84
+    .line 81
     invoke-virtual {p1, v0, v2, v1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
-
-    .line 85
-    invoke-virtual {p1}, Ljava/io/ByteArrayOutputStream;->size()I
-
-    move-result v1
-
-    const/high16 v2, 0x100000
-
-    if-gt v1, v2, :cond_23
 
     goto :goto_f
 
-    .line 86
-    :cond_23
-    new-instance p1, Ljava/io/IOException;
-
-    const-string v0, "script is larger than 1 MB"
-
-    invoke-direct {p1, v0}, Ljava/io/IOException;-><init>(Ljava/lang/String;)V
-
-    throw p1
-
-    :cond_2b
+    :cond_1b
     const-string v0, "UTF-8"
 
-    .line 89
+    .line 83
     invoke-virtual {p1, v0}, Ljava/io/ByteArrayOutputStream;->toString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
-    :try_end_31
-    .catchall {:try_start_6 .. :try_end_31} :catchall_35
+    :try_end_21
+    .catchall {:try_start_6 .. :try_end_21} :catchall_25
 
-    .line 92
-    :try_start_31
+    .line 86
+    :try_start_21
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
-    :try_end_34
-    .catch Ljava/io/IOException; {:try_start_31 .. :try_end_34} :catch_34
+    :try_end_24
+    .catch Ljava/io/IOException; {:try_start_21 .. :try_end_24} :catch_24
 
-    :catch_34
+    :catch_24
     return-object p1
 
-    :catchall_35
+    :catchall_25
     move-exception p1
 
-    :try_start_36
+    :try_start_26
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
-    :try_end_39
-    .catch Ljava/io/IOException; {:try_start_36 .. :try_end_39} :catch_39
+    :try_end_29
+    .catch Ljava/io/IOException; {:try_start_26 .. :try_end_29} :catch_29
 
-    .line 97
-    :catch_39
+    .line 91
+    :catch_29
     throw p1
 
-    .line 77
-    :cond_3a
+    .line 74
+    :cond_2a
     new-instance p0, Ljava/io/IOException;
 
     new-instance v0, Ljava/lang/StringBuilder;
@@ -287,7 +266,7 @@
 
     return-void
 
-    .line 110
+    .line 104
     :cond_3
     new-instance p2, Landroid/os/Handler;
 

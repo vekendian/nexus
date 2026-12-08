@@ -131,6 +131,14 @@ def test_the_document_is_read_before_the_proxy_finishes_then_run_once():
     assert src.count("new LinkLua()") == 1
 
 
+def test_the_whole_document_is_read_with_no_size_cap():
+    # A script is as large as its author needs it to be; the reader must not
+    # impose a ceiling the runner does not.
+    src = (RES_DIR / "java/host/org/vekendian/nexus/saf/ScriptPick.java").read_text()
+    assert "MAX_BYTES" not in src
+    assert "larger than" not in src
+
+
 def test_the_button_starts_the_proxy_by_name():
     src = (RES_DIR / "java/host/org/vekendian/nexus/saf/SafButton.java").read_text()
     assert "org.vekendian.nexus.ScriptPicker" in src
