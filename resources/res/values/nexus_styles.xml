@@ -63,6 +63,18 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
+    <!-- Global weight: the theme points textViewStyle and editTextStyle here,
+         so every TextView and EditText GameGuardian inflates arrives bold
+         without touching each layout. The family is inherited, so monospace
+         stays monospace. -->
+    <style name="NexusText" parent="@android:style/Widget.TextView">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="NexusEditText" parent="@android:style/Widget.EditText">
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="NexusDialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:textColorPrimary">@color/nexus_text</item>
         <item name="android:textColorSecondary">@color/nexus_text2</item>

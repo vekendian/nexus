@@ -62,7 +62,9 @@ STYLES_NEW = '''\
         <item name="android:colorAccent">@color/nexus_orange</item>
         <item name="android:colorPrimary">@color/nexus_surface</item>
         <item name="android:colorPrimaryDark">@color/nexus_bg</item>
-        <item name="android:buttonStyle">@style/NexusDialogContentButton</item>'''
+        <item name="android:buttonStyle">@style/NexusDialogContentButton</item>
+        <item name="android:textViewStyle">@style/NexusText</item>
+        <item name="android:editTextStyle">@style/NexusEditText</item>'''
 
 # The theme items above are the ones the platform tints widgets with.
 # Without them the spinners, checkboxes, switches and text selection in

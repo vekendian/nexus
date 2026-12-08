@@ -53,6 +53,15 @@ public final class ScriptPick {
         if (act == null || uri == null) {
             return;
         }
+        // A document on local storage has a real path: hand it to the dialog so
+        // Run starts it through GameGuardian and gg.getFile() keeps working.
+        // Anything else (a cloud provider, a virtual document) has no path and
+        // is run straight from its bytes instead.
+        String path = documentPath(uri);
+        if (path != null && new File(path).isFile()) {
+            SafMode.scriptPicked(path);
+            return;
+        }
         final Context app = act.getApplicationContext();
         final String source;
         try {
@@ -61,6 +70,7 @@ public final class ScriptPick {
             toast(app, "Cannot read script: " + message(t), true);
             return;
         }
+        SafMode.documentPicked(name(uri));
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -92,10 +102,12 @@ public final class ScriptPick {
         Context app = act.getApplicationContext();
         File dir = directoryOf(tree);
         if (dir == null) {
+            SafMode.folderFailed("Pick a folder on local storage");
             toast(app, "Pick a folder on local storage", true);
             return;
         }
         if (!dir.isDirectory()) {
+            SafMode.folderFailed("Not a directory: " + dir.getAbsolutePath());
             toast(app, "Not a directory: " + dir.getAbsolutePath(), true);
             return;
         }
@@ -122,6 +134,45 @@ public final class ScriptPick {
         } catch (Throwable t) {
             return null;
         }
+        return localPath(docId);
+    }
+
+    /**
+     * The real file behind a picked document, or null when the provider has no
+     * local path. Same id shape as a tree ({@code volume:relative/path}), so
+     * both go through {@link #localPath}.
+     */
+    static String documentPath(Uri uri) {
+        if (!"com.android.externalstorage.documents".equals(uri.getAuthority())) {
+            return null;
+        }
+        String docId;
+        try {
+            docId = DocumentsContract.getDocumentId(uri);
+        } catch (Throwable t) {
+            return null;
+        }
+        File file = localPath(docId);
+        return file == null ? null : file.getAbsolutePath();
+    }
+
+    /** A readable label for a document with no local path. */
+    static String name(Uri uri) {
+        try {
+            String id = DocumentsContract.getDocumentId(uri);
+            if (id != null && id.length() > 0) {
+                int colon = id.indexOf(':');
+                return colon >= 0 ? id.substring(colon + 1) : id;
+            }
+        } catch (Throwable ignored) {
+            // fall through to the path segment
+        }
+        String last = uri.getLastPathSegment();
+        return last == null ? "" : last;
+    }
+
+    /** {@code primary:Download/x.lua} -> /storage/emulated/0/Download/x.lua. */
+    static File localPath(String docId) {
         if (docId == null) {
             return null;
         }
