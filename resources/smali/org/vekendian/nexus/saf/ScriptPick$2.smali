@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 104
+    .line 237
     iput-object p1, p0, Lorg/vekendian/nexus/saf/ScriptPick$2;->val$app:Landroid/content/Context;
 
     iput-object p2, p0, Lorg/vekendian/nexus/saf/ScriptPick$2;->val$text:Ljava/lang/String;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 4
 
-    .line 106
+    .line 239
     iget-object v0, p0, Lorg/vekendian/nexus/saf/ScriptPick$2;->val$app:Landroid/content/Context;
 
     iget-object v1, p0, Lorg/vekendian/nexus/saf/ScriptPick$2;->val$text:Ljava/lang/String;

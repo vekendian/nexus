@@ -1512,6 +1512,12 @@ def transform_settings_highlight(smali: str) -> str:
 # literal in this file that can only belong to that listener. The trailing
 # setOnClickListener is part of the anchor because install() wires the listener
 # itself, so leaving the stock call behind would overwrite it.
+#
+# install() also gets the path field's selector button (id/file_selector,
+# 0x7f05008c) because SAF Mode repurposes it as a folder picker. It is looked
+# up here rather than inside the host code so the id stays in one place and a
+# release that renumbers it fails the anchor instead of silently binding the
+# wrong button.
 EXECUTE_HELP_LISTENER_OLD = '''\
     new-instance v3, Landroid/ext/r$n;
 
@@ -1522,7 +1528,13 @@ EXECUTE_HELP_LISTENER_OLD = '''\
     invoke-virtual {v2, v3}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V'''
 
 EXECUTE_HELP_LISTENER_NEW = '''\
-invoke-static {v2}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;)V'''
+const v3, 0x7f05008c
+
+    invoke-virtual {p1, v3}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-static {v2, v3}, Lorg/vekendian/nexus/saf/SafMode;->install(Landroid/view/View;Landroid/view/View;)V'''
 
 # The Run button's handler. In SAF Mode it must not read the path field at all:
 # the picker supplies the script. This guard is the first instruction so the

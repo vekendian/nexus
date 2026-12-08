@@ -7,8 +7,12 @@
 # Same reason as ModulePicker: GameGuardian's activities are singleInstance, so
 # a picker started from one can never deliver its result back. This activity
 # has the default launch mode, opens the picker on its own behalf, hands the
-# chosen document to ScriptPick (which reads it before this activity finishes,
-# while the read grant is still live), and closes.
+# chosen thing to ScriptPick (which resolves it before this activity finishes,
+# while the grant is still live), and closes.
+#
+# Two shapes: a single OPEN_DOCUMENT (0x4e59) for a self-contained script, and
+# an OPEN_DOCUMENT_TREE (0x4e5a) for a source tree whose main.lua loads
+# siblings. SafMode's "nexus.saf.folder" extra picks one.
 #
 # Theme comes from the manifest. It must be opaque: a translucent proxy lets the
 # singleInstance host resume before the result arrives.
@@ -26,6 +30,35 @@
 
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
+    invoke-virtual {p0}, Landroid/app/Activity;->getIntent()Landroid/content/Intent;
+
+    move-result-object v0
+
+    const-string v1, "nexus.saf.folder"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :sp_file
+
+    # Folder mode: the chosen tree is mapped to a real directory, and its
+    # main.lua runs so gg.getFile() and relative loads keep working.
+    new-instance v0, Landroid/content/Intent;
+
+    const-string v1, "android.intent.action.OPEN_DOCUMENT_TREE"
+
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    const/16 v1, 0x4e5a
+
+    invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
+
+    return-void
+
+    :sp_file
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.intent.action.OPEN_DOCUMENT"
@@ -58,6 +91,10 @@
 
     invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onActivityResult(IILandroid/content/Intent;)V
 
+    const/16 v0, 0x4e5a
+
+    if-ne p1, v0, :sp_tree
+
     const/16 v0, 0x4e59
 
     if-ne p1, v0, :sp_finish
@@ -72,9 +109,26 @@
 
     if-eqz v0, :sp_finish
 
-    # Reads the document synchronously, then runs it on its own thread. The
-    # read has to happen before finish() releases the temporary grant.
+    # Resolves and runs the document. The read has to happen before finish()
+    # releases the temporary grant.
     invoke-static {p0, v0}, Lorg/vekendian/nexus/saf/ScriptPick;->picked(Landroid/app/Activity;Landroid/net/Uri;)V
+
+    goto :sp_finish
+
+    :sp_tree
+    if-eqz p2, :sp_finish
+
+    if-eqz p3, :sp_finish
+
+    invoke-virtual {p3}, Landroid/content/Intent;->getData()Landroid/net/Uri;
+
+    move-result-object v0
+
+    if-eqz v0, :sp_finish
+
+    # Maps the tree to a real directory and starts its main.lua through
+    # GameGuardian, so the script has a file path to load modules from.
+    invoke-static {p0, v0}, Lorg/vekendian/nexus/saf/ScriptPick;->folder(Landroid/app/Activity;Landroid/net/Uri;)V
 
     :sp_finish
     invoke-virtual {p0}, Landroid/app/Activity;->finish()V
