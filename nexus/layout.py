@@ -1003,19 +1003,24 @@ def _patch_element(xml: str, what: str, view_id: str | None = None,
     return xml[: m.start()] + t + xml[m.end():]
 
 
-# The float icon is already Nexus artwork: an opaque near-black disc with an
-# orange outline N, so it reads over any game frame. It still needs a plate
-# like the home screen's cards so the whole float reads as one flat surface
-# instead of a bare icon dropped on the game. The plate goes on hot_frame --
-# the view GameGuardian puts the click listener on -- and uses the home
-# screen's surface colour with a hairline edge so it stays visible over both
-# a dark game and a bright one.
+# The float icon is the attached app's icon, not Nexus's: at runtime
+# MainService hands the process drawable to HotPoint, and HotPoint$e.run()
+# puts it on hot_point_icon (see smali.transform_hot_point_icon). Nexus only
+# supplies the frame around it. The ring is the icon view's background, so
+# the padding below is what separates the app icon from the outline, and
+# with no process attached the empty view is the outline on its own.
+#
+# The old plate on hot_frame is gone: a filled surface behind the icon would
+# show through the gap the outline needs, and the reference look is the icon
+# floating in a ring over the game, not a tile.
 FLOAT_FRAME_ATTRS = [
     'android:contentDescription="@string/nexus_str_float_icon"',
-    'android:background="@drawable/nexus_bg_float_badge"',
+    'android:background="@null"',
 ]
 FLOAT_ICON_ATTRS = [
     'android:importantForAccessibility="no"',
+    'android:background="@drawable/nexus_bg_float_icon_frame"',
+    'android:padding="4.0dp"',
 ]
 
 # The speed buttons. GameGuardian draws them as bare white arrows with no
@@ -1065,6 +1070,7 @@ def transform_hot_point(xml: str) -> str:
     xml = _patch_element(xml, "hot_point_view: hot_frame", view_id="@id/hot_frame",
                          attrs=FLOAT_FRAME_ATTRS)
     xml = _patch_element(xml, "hot_point_view: icon", view_id="@id/hot_point_icon",
+                         set_attrs={"android:src": "@null"},
                          attrs=FLOAT_ICON_ATTRS)
     xml = _patch_element(
         xml, "hot_point_view: speed_dec", view_id="@id/speed_dec",

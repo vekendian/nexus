@@ -1318,6 +1318,67 @@ def transform_fk_onDismiss(smali: str) -> str:
     return smali
 
 
+# ------------------------------------------------------- float process icon ---
+# GameGuardian draws the attached app's icon as a compound drawable on the
+# speed readout. Nexus's float is the app's icon in a ring (hot_point_icon),
+# so the drawable belongs on that ImageView instead. HotPoint$e is the
+# runnable HotPoint.y() posts: it already runs on the main thread and already
+# holds the drawable, so rewriting its body moves the icon with no new thread
+# hop and no new class. A null drawable -- GG copies with Tools.R1, which
+# passes null through -- clears the icon and leaves the ring, which is the
+# no-process look.
+HOT_POINT_ICON_REL = "smali/android/ext/HotPoint$e.smali"
+
+HOT_POINT_ICON_ANCHOR = '''\
+.method public run()V
+    .locals 3
+
+    iget-object v0, p0, Landroid/ext/HotPoint$e;->b:Landroid/ext/HotPoint;
+
+    iget-object v1, v0, Landroid/ext/HotPoint;->y:Landroid/widget/TextView;
+
+    iget-object v2, p0, Landroid/ext/HotPoint$e;->a:Landroid/graphics/drawable/Drawable;
+
+    iget v0, v0, Landroid/ext/HotPoint;->q:I
+
+    rsub-int/lit8 v0, v0, 0x18
+
+    invoke-static {v1, v2, v0}, Landroid/ext/Tools;->c(Landroid/widget/TextView;Landroid/graphics/drawable/Drawable;I)V
+
+    return-void
+.end method'''
+
+HOT_POINT_ICON_NEW = '''\
+.method public run()V
+    .locals 3
+
+    iget-object v0, p0, Landroid/ext/HotPoint$e;->b:Landroid/ext/HotPoint;
+
+    iget-object v1, v0, Landroid/ext/HotPoint;->s:Landroid/widget/ImageView;
+
+    if-eqz v1, :nexus_float_icon_done
+
+    iget-object v2, p0, Landroid/ext/HotPoint$e;->a:Landroid/graphics/drawable/Drawable;
+
+    invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
+
+    :nexus_float_icon_done
+    return-void
+.end method'''
+
+
+def transform_hot_point_icon(smali: str) -> str:
+    """Move GG's process icon from the speed readout to the float icon.
+
+    The icon view's background is the Nexus ring, so setting the drawable
+    here shows the app icon inside it and clearing it leaves the outline.
+    """
+    if ":nexus_float_icon_done" in smali:
+        return smali
+    return replace_once(smali, HOT_POINT_ICON_ANCHOR, HOT_POINT_ICON_NEW,
+                        "HotPoint$e.run process icon")
+
+
 def transform_row_tints(smali: str, rel: str) -> str:
     """Retint the row background colors in b3.smali and y0$b.smali to Nexus orange."""
     # b3.smali: replaces -0x7f8bbd6c (orange) and -0x7f6b6bbe (yellow) with Nexus colors

@@ -40,7 +40,8 @@ from .manifest import (APP_NAME_NEW, APP_NAME_OLD, NEW_VERSION_NAME, PKG_NEW,
 from .modules import ENGINE as ENGINE_HOST
 from .smali import (ARRAY_ANCHOR, CONFIG_ADAPTER, COUNT_ANCHOR, COUNT_NEW,
                     DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD, FK_ONDISMISS_ANCHOR,
-                    FK_REL, KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW,
+                    FK_REL, HOT_POINT_ICON_ANCHOR, HOT_POINT_ICON_REL,
+                    KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW,
                     KBD_LAYOUT_ANCHOR, KBD_LAYOUT_NEW, ON_PAUSE_ANCHOR,
                     ON_PAUSE_NEW, ONCLICK_METHOD_RE, POSTRESUME_ANCHOR,
                     POSTRESUME_NEW, POWER_METHODS_ANCHOR,
@@ -387,6 +388,20 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
             errors.append("hot_point_view.xml: readout scrim anchor not found")
         if 'android:background="@drawable/txt_bg"' not in _hpx:
             errors.append("hot_point_view.xml: speed badge anchor not found")
+        if 'android:src="@drawable/ic_gg_48dp"' not in _hpx:
+            errors.append("hot_point_view.xml: stock icon source not found — "
+                          "the float icon patch has nothing to replace")
+    # The float shows the attached app's icon, and the only place GG hands
+    # that drawable to the float is HotPoint$e, the runnable HotPoint.y()
+    # posts. The transform rewrites that body; without the stock one it has
+    # no anchor.
+    _hotx = read(tree, HOT_POINT_ICON_REL)
+    if not _hotx:
+        errors.append(f"{HOT_POINT_ICON_REL} missing: the float cannot take "
+                      "the attached app's icon")
+    elif anchor_count(_hotx, HOT_POINT_ICON_ANCHOR) != 1:
+        errors.append(f"{HOT_POINT_ICON_REL}: stock HotPoint$e.run not found "
+                      "exactly once")
     _tj = tree / "res/layout/time_jump_panel.xml"
     if not _tj.is_file():
         errors.append("time_jump_panel.xml missing")
@@ -741,6 +756,7 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         for _what in ('@drawable/nexus_bg_float_button',
                       '@drawable/nexus_bg_float_readout',
                       '@drawable/nexus_bg_float_badge',
+                      '@drawable/nexus_bg_float_icon_frame',
                       '@drawable/nexus_progress_float',
                       '@drawable/nexus_progress_float_stage',
                       '@string/nexus_str_float_icon',
@@ -755,6 +771,14 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         if "android:progressTint=" in _hpx:
             errors.append("hot_point_view.xml: the platform tint is still on the "
                           "bars; the rounded drawable carries the colour")
+        # The icon is the app's, in Nexus's ring; GG's own badge must not be
+        # left as the source or an unattached process would show it.
+        if 'android:src="@drawable/ic_gg_48dp"' in _hpx:
+            errors.append("hot_point_view.xml: GG's icon is still the float src")
+    _hotx = read(tree, HOT_POINT_ICON_REL)
+    if ":nexus_float_icon_done" not in _hotx:
+        errors.append(f"{HOT_POINT_ICON_REL}: the process icon is not moved "
+                      "onto the float icon")
     _tj = tree / "res/layout/time_jump_panel.xml"
     if not _tj.is_file():
         errors.append("time_jump_panel.xml missing from output")
@@ -770,6 +794,7 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
             errors.append("time_jump_panel.xml: GG's purple badge is still there")
     for _rel in ("res/drawable/nexus_bg_float_badge.xml",
                  "res/drawable/nexus_bg_float_button.xml",
+                 "res/drawable/nexus_bg_float_icon_frame.xml",
                  "res/drawable/nexus_bg_float_readout.xml",
                  "res/drawable/nexus_progress_float.xml",
                  "res/drawable/nexus_progress_float_stage.xml"):

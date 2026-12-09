@@ -22,6 +22,12 @@
          over both a dark game and a bright one. -->
     <color name="nexus_float_badge">#F21F1F22</color>
     <color name="nexus_float_badge_edge">#40FFFFFF</color>
+    <!-- The shade under the float's orange ring. The float sits over an
+         arbitrary game frame, so the ring cannot rely on the backdrop for
+         contrast: a black edge on both sides of the orange keeps the line
+         readable over a white sky and over a dark cave alike. Semi-opaque
+         rather than solid so it reads as shadow, not as a second outline. -->
+    <color name="nexus_float_shadow">#CC000000</color>
     <color name="nexus_float_readout">#FA141416</color>
     <color name="nexus_orange_dim">#FFB366</color>
 </resources>

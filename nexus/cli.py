@@ -29,12 +29,14 @@ from .manifest import NEW_VERSION_NAME, rebrand
 from .profile import Profile, gg_version_from_tree
 from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW, KBD_LAYOUT_ANCHOR,
-                    KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, ROW_TINT_FILES,
+                    KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, HOT_POINT_ICON_REL,
+                    ROW_TINT_FILES,
                     transform_config_adapter, transform_dialogs,
                     transform_dialog_builder, transform_empty_views,
                     transform_execute_dialog, transform_fk_onDismiss,
-                    transform_path_selector, transform_row_tints,
-                    transform_settings_highlight, transform_smali)
+                    transform_hot_point_icon, transform_path_selector,
+                    transform_row_tints, transform_settings_highlight,
+                    transform_smali)
 from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
                    ensure_apktool_yml, make_output, read, resolve_tree, write)
 
@@ -163,6 +165,15 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     # game screen. GG's own layouts, restyled in place.
     write(tree, profile.layout("hot_point_view"),
           transform_hot_point(read(tree, profile.layout("hot_point_view"))))
+    # The float icon is the attached app's icon, not GG's badge: HotPoint$e is
+    # the main-thread runnable HotPoint.y() posts with the process drawable, so
+    # its body is where the drawable moves onto hot_point_icon.
+    _hot_icon = tree / HOT_POINT_ICON_REL
+    if not _hot_icon.is_file():
+        raise PatchError(f"{HOT_POINT_ICON_REL} missing: the float cannot take "
+                         "the attached app's icon")
+    write(tree, HOT_POINT_ICON_REL,
+          transform_hot_point_icon(read(tree, HOT_POINT_ICON_REL)))
     write(tree, profile.layout("time_jump_panel"),
           transform_time_jump(read(tree, profile.layout("time_jump_panel"))))
     # The search and value-changed dialogs' spacing pass. The surface recolour

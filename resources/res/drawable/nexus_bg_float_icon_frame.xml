@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The outline around the float's app icon.
+
+  GameGuardian's float shows its own badge. Nexus shows the attached app's
+  icon instead, and this ring is what says the icon is the float: a rounded
+  square the icon sits inside, with a gap of whatever is behind the float
+  between the two. The gap is deliberately transparent, not filled: the
+  float sits over a game, and a filled plate turns the whole thing into a
+  dark tile that hides the frame underneath. With no process attached the
+  icon is empty and the ring alone is the float, which is why the shape has
+  to stand on its own.
+
+  The line is orange, and it is drawn over a heavier black ring that shows
+  as a shade on both of its edges. That black is not decoration: the float
+  is the one Nexus surface with no backdrop of its own, so the outline has
+  to hold its edge over a white sky as well as a dark cave.
+
+  Widths come from the reference, with the ring pushed a little heavier so
+  it still reads at the float's smallest size: the orange stroke is 2.5dp
+  with the black shade extending 1dp past it on either side, and the icon
+  is inset 4dp inside a 48dp float. The radius matches the icon's own
+  rounding so the two read as one shape rather than a square inside a
+  rounded box.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The shade: a black ring a little heavier than the orange one. -->
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="4.5dp" android:color="@color/nexus_float_shadow" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <!-- The orange line, inset so the black shows on both sides of it. -->
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="2.5dp" android:color="@color/nexus_orange" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</layer-list>

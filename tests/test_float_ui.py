@@ -17,6 +17,7 @@ import pytest
 
 from nexus.anchors import PatchError
 from nexus.layout import transform_hot_point, transform_time_jump
+from nexus.smali import HOT_POINT_ICON_ANCHOR, transform_hot_point_icon
 from nexus.tree import RES_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -238,9 +239,15 @@ def test_hot_point_nexus_chrome(sample):
     # the icon itself is decorative and says so
     assert 'android:contentDescription="@string/nexus_str_float_icon"' in out
     assert 'android:importantForAccessibility="no"' in out
-    # hot_frame is the icon's plate: a home-screen-style surface card so the
-    # float reads as one flat surface instead of a bare icon on the game
-    assert 'android:background="@drawable/nexus_bg_float_badge"' in out
+    # the icon view carries Nexus's ring and an inset for it; the app icon
+    # itself is set at runtime, so no stock source is left behind
+    assert 'android:background="@drawable/nexus_bg_float_icon_frame"' in out
+    assert 'android:padding="4.0dp"' in out
+    assert 'android:src="@null"' in out
+    assert '@drawable/ic_gg_48dp' not in out
+    # hot_frame is a bare hit target now: a plate behind the icon would fill
+    # the gap the ring needs
+    assert 'android:background="@null"' in out
     # the speed controls get names: they are the only interactive parts
     assert 'android:contentDescription="@string/nexus_str_float_speed_dec"' in out
     assert 'android:contentDescription="@string/nexus_str_float_speed_inc"' in out
@@ -392,6 +399,7 @@ def test_float_surfaces_carry_hairlines():
 def test_float_resources_exist():
     for rel in ("res/drawable/nexus_bg_float_badge.xml",
                 "res/drawable/nexus_bg_float_button.xml",
+                "res/drawable/nexus_bg_float_icon_frame.xml",
                 "res/drawable/nexus_bg_float_readout.xml",
                 "res/drawable/nexus_progress_float.xml",
                 "res/drawable/nexus_progress_float_stage.xml"):
@@ -403,5 +411,35 @@ def test_float_resources_exist():
         assert f'name="{name}"' in strings, name
     colors = (RES_DIR / "res/values/nexus_colors.xml").read_text(encoding="utf-8")
     for name in ("nexus_float_badge", "nexus_float_badge_edge",
-                 "nexus_float_readout", "nexus_orange_dim"):
+                 "nexus_float_shadow", "nexus_float_readout", "nexus_orange_dim"):
         assert f'name="{name}"' in colors, name
+
+
+def test_the_icon_frame_is_an_outline_not_a_plate():
+    """The ring has to stand on its own when no process is attached.
+
+    A fill inside the shape would turn the no-process float into a dark
+    tile; the transparent middle is what lets the game show through the gap
+    between the ring and the app icon.
+    """
+    text = (RES_DIR / "res/drawable/nexus_bg_float_icon_frame.xml").read_text(
+        encoding="utf-8")
+    assert 'android:shape="rectangle"' in text
+    assert '<stroke android:width="2.5dp"' in text
+    assert "<solid" not in text
+
+
+def test_hot_point_icon_takes_the_process_drawable():
+    patched = transform_hot_point_icon(HOT_POINT_ICON_ANCHOR)
+    assert ":nexus_float_icon_done" in patched
+    assert "Landroid/ext/HotPoint;->s:Landroid/widget/ImageView;" in patched
+    assert "Landroid/widget/ImageView;->setImageDrawable" in patched
+    # the speed readout must stop carrying a second copy of the app icon
+    assert "Tools;->c(Landroid/widget/TextView" not in patched
+    assert transform_hot_point_icon(patched) == patched
+
+
+def test_hot_point_icon_patch_fails_loudly():
+    broken = HOT_POINT_ICON_ANCHOR.replace("HotPoint;->y:", "HotPoint;->x:")
+    with pytest.raises(PatchError):
+        transform_hot_point_icon(broken)
