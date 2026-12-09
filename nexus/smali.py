@@ -1318,6 +1318,61 @@ def transform_fk_onDismiss(smali: str) -> str:
     return smali
 
 
+# ------------------------------------------------------- update check ---
+# GG starts a background thread at boot that asks its server for the newest
+# official version and, when the answer is newer than this build, shows a
+# "Found new version" dialog with a Download button. Nexus is a patched 101.4
+# fork: the offer can only replace the patch, and it also sets f1.a, which
+# makes every script print "Perhaps this script needs the latest version" and
+# suppresses log sending. Disable the check at h(), the only place that starts
+# the thread. f1.a must be set explicitly: Script$ScriptThread.run reads it
+# unconditionally, and the check thread used to be what initialised it.
+UPDATE_CHECK_REL = "smali/android/ext/f1.smali"
+UPDATE_CHECK_MARK = "nexus_no_update_check"
+
+UPDATE_CHECK_ANCHOR = '''\
+.method private static h()V
+    .locals 3
+
+    .line 1
+    new-instance v0, Landroid/ext/g0;
+
+    new-instance v1, Landroid/ext/f1$b;
+
+    invoke-direct {v1}, Landroid/ext/f1$b;-><init>()V
+
+    const-string v2, "checkNewVersion"
+
+    invoke-direct {v0, v1, v2}, Landroid/ext/g0;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
+
+    return-void
+.end method'''
+
+UPDATE_CHECK_NEW = '''\
+.method private static h()V
+    .locals 3
+
+    # nexus_no_update_check: Nexus is a patched build, so a newer official
+    # version is not installable without losing the patch. Keep f1.a false for
+    # Script$ScriptThread.run, and never start the check thread.
+    sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+
+    sput-object v0, Landroid/ext/f1;->a:Ljava/lang/Boolean;
+
+    return-void
+.end method'''
+
+
+def transform_update_check(smali: str) -> str:
+    """Stop GG's boot-time official-version check and its update dialog."""
+    if UPDATE_CHECK_MARK in smali:
+        return smali
+    return replace_once(smali, UPDATE_CHECK_ANCHOR, UPDATE_CHECK_NEW,
+                        "f1.h new-version check")
+
+
 # ------------------------------------------------------- float process icon ---
 # GameGuardian draws the attached app's icon as a compound drawable on the
 # speed readout. Nexus's float is the app's icon in a ring (hot_point_icon),

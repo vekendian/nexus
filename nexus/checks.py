@@ -49,7 +49,9 @@ from .smali import (ARRAY_ANCHOR, CONFIG_ADAPTER, COUNT_ANCHOR, COUNT_NEW,
                     POSTRESUME_NEW, POWER_METHODS_ANCHOR,
                     RESUME_ANCHOR, RESUME_NEW,
                     SETTINGS_HIGHLIGHT_ANCHOR, SETTINGS_HIGHLIGHT_NEW,
-                    SWITCH_ANCHOR, Z_ANCHOR, Z_NEW, set_empty_view_pattern)
+                    SWITCH_ANCHOR, UPDATE_CHECK_ANCHOR, UPDATE_CHECK_MARK,
+                    UPDATE_CHECK_REL,
+                    Z_ANCHOR, Z_NEW, set_empty_view_pattern)
 from .tree import (RES_DIR, detect_package, detect_version, icon_resource_files,
                   read, smali_roots, ui_enabled)
 
@@ -273,6 +275,22 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         if _n != 1:
             errors.append(f"f$k.smali: onDismiss check-cast anchor found "
                           f"{_n}x (expected 1x)")
+
+    # GG's boot-time version check would offer an official update that replaces
+    # Nexus's patch, so it is disabled at f1.h(). The source must still carry
+    # the stock method and must not already be patched.
+    _upd_p = tree / UPDATE_CHECK_REL
+    if not _upd_p.is_file():
+        errors.append(f"update check class missing: {UPDATE_CHECK_REL}")
+    else:
+        _upd = _upd_p.read_text(encoding="utf-8")
+        if UPDATE_CHECK_MARK in _upd:
+            errors.append(f"{UPDATE_CHECK_REL}: update check already disabled "
+                          "(already patched?)")
+        _n = anchor_count(_upd, UPDATE_CHECK_ANCHOR)
+        if _n != 1:
+            errors.append(f"{UPDATE_CHECK_REL}: stock checkNewVersion method "
+                          f"found {_n}x (expected 1x)")
 
     for _rel in ["res/values/nexus_strings.xml", "res/values/nexus_styles.xml",
                  "res/layout/nexus_extension_card.xml",
@@ -1037,6 +1055,12 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("f$k.smali: onDismiss check-cast try/catch guard missing")
     if ".catch Ljava/lang/ClassCastException;" not in _fk:
         errors.append("f$k.smali: onDismiss ClassCatchException catch missing")
+    _upd = read(tree, UPDATE_CHECK_REL)
+    if UPDATE_CHECK_MARK not in _upd:
+        errors.append(f"{UPDATE_CHECK_REL}: the update check is not disabled")
+    if "Landroid/ext/f1;->a:Ljava/lang/Boolean;" not in _upd:
+        errors.append(f"{UPDATE_CHECK_REL}: f1.a is not set before the check "
+                      "is skipped")
     _help_p = tree / LUA_HELP_REL
     if not _help_p.is_file():
         errors.append(f"o0$b.smali missing: {LUA_HELP_REL}")

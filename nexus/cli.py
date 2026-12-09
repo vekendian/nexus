@@ -30,14 +30,14 @@ from .profile import Profile, gg_version_from_tree
 from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW, KBD_LAYOUT_ANCHOR,
                     KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, HOT_POINT_ICON_REL,
-                    HOT_POINT_SIZE_REL, ROW_TINT_FILES,
+                    HOT_POINT_SIZE_REL, ROW_TINT_FILES, UPDATE_CHECK_REL,
                     transform_config_adapter, transform_dialogs,
                     transform_dialog_builder, transform_empty_views,
                     transform_execute_dialog, transform_fk_onDismiss,
                     transform_hot_point_icon, transform_hot_point_size,
                     transform_path_selector,
                     transform_row_tints, transform_settings_highlight,
-                    transform_smali)
+                    transform_smali, transform_update_check)
 from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
                    ensure_apktool_yml, make_output, read, resolve_tree, write)
 
@@ -156,6 +156,14 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     _fk = tree / FK_REL
     if _fk.is_file():
         write(tree, FK_REL, transform_fk_onDismiss(read(tree, FK_REL)))
+    # GG's boot-time official-version check would offer an update that
+    # replaces Nexus's patch, so it is disabled (see transform_update_check).
+    _upd = tree / UPDATE_CHECK_REL
+    if not _upd.is_file():
+        raise PatchError(f"{UPDATE_CHECK_REL} missing: the update dialog "
+                         "cannot be disabled")
+    write(tree, UPDATE_CHECK_REL,
+          transform_update_check(read(tree, UPDATE_CHECK_REL)))
     # Settings screen: orange section bands, no donate row, and the "this
     # setting is on" highlight retinted from GG's yellow to Nexus orange.
     write(tree, profile.layout("service_config"),
