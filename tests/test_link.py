@@ -407,6 +407,14 @@ def test_the_dialog_prompt_is_one_line_and_carries_the_connection():
     assert '"\\n"' not in builder, "the prompt must stay on one line"
 
 
+def test_the_dialog_prompt_leads_with_what_it_does():
+    """A chat model should read the line as an instruction, not a fragment."""
+    src = (JAVA / "link/LinkPrompt.java").read_text()
+    builder = src.split("static String line")[1].split("return out")[0]
+    lead = re.search(r'out\.append\("([^"]+)"\);', builder).group(1)
+    assert lead == "Install and verify the Nexus Link MCP server: "
+
+
 def test_the_prompt_repo_constant_matches_the_installer():
     """Two places build the same sentence: the dialog and install-mcp.sh."""
     java = (JAVA / "link/LinkPrompt.java").read_text()
@@ -419,8 +427,19 @@ def test_the_prompt_repo_constant_matches_the_installer():
 def test_the_installer_can_print_the_same_prompt():
     sh = (ROOT / "install-mcp.sh").read_text()
     assert "--print-prompt" in sh
-    assert 'printf \'bash install-mcp.sh %s --check\\n\' "$tail"' in sh
-    assert 'git clone %s /tmp/nexus-mcp && bash /tmp/nexus-mcp/install-mcp.sh %s --check' in sh
+    assert "local lead=\"Install and verify the Nexus Link MCP server: \"" in sh
+    assert "printf '%sbash install-mcp.sh %s --check\\n' \"$lead\" \"$tail\"" in sh
+    assert ("git clone %s /tmp/nexus-mcp && bash /tmp/nexus-mcp/install-mcp.sh "
+            "%s --check") in sh
+
+
+def test_the_prompt_lead_matches_in_both_builders():
+    """The dialog and the installer print the same sentence, not just a command."""
+    java = (JAVA / "link/LinkPrompt.java").read_text()
+    sh = (ROOT / "install-mcp.sh").read_text()
+    jv = re.search(r'out\.append\("([^"]+)"\);', java).group(1)
+    sv = re.search(r'local lead="([^"]+)"', sh).group(1)
+    assert jv == sv
 
 
 def test_every_offered_client_has_a_target_and_a_writer():

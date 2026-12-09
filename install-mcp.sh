@@ -288,13 +288,16 @@ server_args() {
 prompt_line() {
     local url="$1" token="$2" files="$3"
     local tail="--url $url --token $token"
+    # Keep this prefix in sync with LinkPrompt.java: the line is pasted into a
+    # chat, so it says what it does before the command it runs.
+    local lead="Install and verify the Nexus Link MCP server: "
     if [ "$files" = "1" ]; then
         tail="$tail --no-files"
     fi
     if [ -n "$REPO_URL" ]; then
-        printf 'git clone %s /tmp/nexus-mcp && bash /tmp/nexus-mcp/install-mcp.sh %s --check\n' "$REPO_URL" "$tail"
+        printf '%sgit clone %s /tmp/nexus-mcp && bash /tmp/nexus-mcp/install-mcp.sh %s --check\n' "$lead" "$REPO_URL" "$tail"
     else
-        printf 'bash install-mcp.sh %s --check\n' "$tail"
+        printf '%sbash install-mcp.sh %s --check\n' "$lead" "$tail"
     fi
 }
 

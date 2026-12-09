@@ -88,14 +88,20 @@ chmod 600 ~/.nexus-link-token
 ## Install (one command, no prompts)
 
 The Server dialog shows this as one line under **Agent prompt**, with a Copy
-button: paste it into an agent that has a shell and it installs, configures and
-verifies in one go. `install-mcp.sh --print-prompt` prints the same line, and
-`--client` picks where the config lands (`json`, `claude`, `claude-code`,
-`cursor`, `vscode`, `opencode`, `codex`, `cline`, `none`).
+button. Paste it into an agent that has a shell: the line says what the task is
+before the command, then installs, configures and verifies in one go.
+`install-mcp.sh --print-prompt` prints the same text, and `--client` picks where
+the config lands (`json`, `claude`, `claude-code`, `cursor`, `vscode`,
+`opencode`, `codex`, `cline`, `none`).
+
+```text
+Install and verify the Nexus Link MCP server: bash install-mcp.sh --url http://127.0.0.1:43128 --token <token> --check
+```
 
 `install-mcp.sh` does the whole setup: copies the server, writes a `nexus-mcp`
 shim, writes or merges the client config, and can verify the result. It never
-asks a question, so an agent can run it unattended.
+asks a question, so an agent can run it unattended. Run it directly from a
+checkout when you do not need the spoken sentence:
 
 ```bash
 # from a checkout
