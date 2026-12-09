@@ -68,7 +68,7 @@
 .method static anyScriptOverride(Landroid/content/Context;Ljava/lang/String;)Z
     .registers 4
 
-    .line 57
+    .line 61
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -83,7 +83,7 @@
 
     move-result-object p1
 
-    .line 58
+    .line 62
     invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaPerms;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -115,7 +115,7 @@
 
     const-string v1, "s:"
 
-    .line 59
+    .line 63
     invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v1
@@ -141,17 +141,17 @@
 .method static clearRemembered(Landroid/content/Context;)V
     .registers 5
 
-    .line 116
+    .line 120
     invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaPerms;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
 
-    .line 117
+    .line 121
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
 
-    .line 118
+    .line 122
     invoke-interface {p0}, Landroid/content/SharedPreferences;->getAll()Ljava/util/Map;
 
     move-result-object p0
@@ -178,7 +178,7 @@
 
     check-cast v1, Ljava/util/Map$Entry;
 
-    .line 119
+    .line 123
     invoke-interface {v1}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
     move-result-object v2
@@ -193,7 +193,7 @@
 
     if-eqz v2, :cond_14
 
-    .line 120
+    .line 124
     invoke-interface {v1}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
     move-result-object v1
@@ -204,7 +204,7 @@
 
     goto :goto_14
 
-    .line 123
+    .line 127
     :cond_38
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
@@ -214,7 +214,7 @@
 .method static global(Landroid/content/Context;Ljava/lang/String;)Z
     .registers 4
 
-    .line 45
+    .line 49
     invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaPerms;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -245,22 +245,22 @@
 .method static migrateBroadGrants(Landroid/content/Context;)V
     .registers 11
 
-    .line 83
+    .line 87
     invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaPerms;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
 
-    .line 84
+    .line 88
     invoke-interface {p0}, Landroid/content/SharedPreferences;->getAll()Ljava/util/Map;
 
     move-result-object v0
 
-    .line 85
+    .line 89
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
 
-    .line 87
+    .line 91
     invoke-interface {v0}, Ljava/util/Map;->entrySet()Ljava/util/Set;
 
     move-result-object v0
@@ -288,14 +288,14 @@
 
     check-cast v4, Ljava/util/Map$Entry;
 
-    .line 88
+    .line 92
     invoke-interface {v4}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
     move-result-object v5
 
     check-cast v5, Ljava/lang/String;
 
-    .line 89
+    .line 93
     sget-object v6, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     invoke-interface {v4}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
@@ -315,7 +315,7 @@
 
     const-string v6, "g:*"
 
-    .line 93
+    .line 97
     invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v6
@@ -335,7 +335,7 @@
     :cond_48
     const-string v6, "s:"
 
-    .line 95
+    .line 99
     invoke-virtual {v5, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v6
@@ -344,7 +344,7 @@
 
     const-string v6, ":*"
 
-    .line 96
+    .line 100
     invoke-virtual {v5, v6}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v6
@@ -353,7 +353,7 @@
 
     const-string v6, ":modules.*"
 
-    .line 97
+    .line 101
     invoke-virtual {v5, v6}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v6
@@ -363,7 +363,7 @@
     :cond_60
     const/16 v4, 0x3a
 
-    .line 98
+    .line 102
     invoke-virtual {v5, v4}, Ljava/lang/String;->lastIndexOf(I)I
 
     move-result v4
@@ -386,7 +386,7 @@
 
     goto :goto_17
 
-    .line 103
+    .line 107
     :cond_71
     sget-object v3, Lorg/vekendian/nexus/modules/PermRules;->CAPABILITIES:[Ljava/lang/String;
 
@@ -399,7 +399,7 @@
 
     aget-object v8, v3, v7
 
-    .line 104
+    .line 108
     new-instance v9, Ljava/lang/StringBuilder;
 
     invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
@@ -418,7 +418,7 @@
 
     goto :goto_75
 
-    .line 106
+    .line 110
     :cond_8e
     invoke-interface {p0, v5}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
@@ -429,7 +429,7 @@
     :cond_93
     if-eqz v3, :cond_98
 
-    .line 110
+    .line 114
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->commit()Z
 
     :cond_98
@@ -443,7 +443,7 @@
 
     const/4 v1, 0x0
 
-    .line 127
+    .line 131
     invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -452,7 +452,7 @@
 .end method
 
 .method static remember(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
-    .registers 3
+    .registers 6
 
     .line 39
     invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaPerms;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
@@ -463,18 +463,31 @@
 
     move-result-object p0
 
-    .line 40
-    invoke-static {p1, p2}, Lorg/vekendian/nexus/modules/PermRules;->scriptKey(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .line 42
+    invoke-static {p1, p2}, Lorg/vekendian/nexus/modules/PermRules;->scriptKeys(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p1
 
-    const/4 p2, 0x1
+    array-length p2, p1
 
-    invoke-interface {p0, p1, p2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    const/4 v0, 0x0
 
-    move-result-object p0
+    :goto_e
+    if-ge v0, p2, :cond_19
 
-    .line 41
+    aget-object v1, p1, v0
+
+    const/4 v2, 0x1
+
+    .line 43
+    invoke-interface {p0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_e
+
+    .line 45
+    :cond_19
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     return-void
@@ -483,7 +496,7 @@
 .method static setGlobal(Landroid/content/Context;Ljava/lang/String;Z)V
     .registers 5
 
-    .line 67
+    .line 71
     invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaPerms;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -492,7 +505,7 @@
 
     move-result-object p0
 
-    .line 68
+    .line 72
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -511,16 +524,16 @@
 
     const/4 p2, 0x1
 
-    .line 70
+    .line 74
     invoke-interface {p0, p1, p2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
 
     goto :goto_23
 
-    .line 72
+    .line 76
     :cond_20
     invoke-interface {p0, p1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
-    .line 74
+    .line 78
     :goto_23
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 

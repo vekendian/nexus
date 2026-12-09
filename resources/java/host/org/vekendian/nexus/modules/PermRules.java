@@ -1,5 +1,7 @@
 package org.vekendian.nexus.modules;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.Map;
 import java.security.MessageDigest;
@@ -20,10 +22,13 @@ import java.security.MessageDigest;
  * <p>Keys live in one preference file:
  * <ul>
  *   <li>{@code g:<capability>} -- global grant from the SETTINGS tab;</li>
- *   <li>{@code s:<sha1(script)>:<capability>} -- "Always allow" from the prompt,
- *       scoped to one script so one script's answer never speaks for another.
- *       The script path is hashed because preference keys cannot sensibly carry
- *       arbitrary filesystem paths.</li>
+ *   <li>{@code s:<sha1(script content)>:<capability>} -- "Always allow" from
+ *       the prompt, scoped to one script so one script's answer never speaks
+ *       for another. The content is hashed so the same script keeps its grant
+ *       when it is renamed or GameGuardian hands it over from another path.</li>
+ *   <li>{@code s:<sha1(script path)>:<capability>} -- the same grant under the
+ *       script's path, so editing a script does not throw the answer away. A
+ *       prompt writes both; either one allows the call.</li>
  * </ul>
  */
 final class PermRules {
@@ -52,8 +57,10 @@ final class PermRules {
      * The order is what makes a script's own answer beat a broad global one.
      */
     static String[] candidateKeys(String script, String cap) {
-        ArrayList<String> keys = new ArrayList<String>(4);
-        add(keys, scriptKey(script, cap));
+        ArrayList<String> keys = new ArrayList<String>(6);
+        for (String key : scriptKeys(script, cap)) {
+            add(keys, key);
+        }
         add(keys, "g:" + cap);
         int dot = cap == null ? -1 : cap.indexOf('.');
         if (dot > 0) {
@@ -69,8 +76,30 @@ final class PermRules {
         }
     }
 
+    /** The first key a script's own answer is stored under. */
     static String scriptKey(String script, String cap) {
-        return "s:" + digest(script == null ? "" : script) + ":" + cap;
+        return scriptKeys(script, cap)[0];
+    }
+
+    /**
+     * Every per-script key that grants {@code cap}: the content digest first,
+     * then the path digest. A file's content is the script's real identity
+     * (rename it, move it, and it is still the same script); the path is kept
+     * as a second key so an edit does not silently revoke the answer. A
+     * principal that is not a readable file -- Nexus Link's agent, a script
+     * passed as a string -- only has the one.
+     */
+    static String[] scriptKeys(String script, String cap) {
+        String path = script == null ? "" : script;
+        String content = digestFile(path);
+        String name = digest(path);
+        if (content != null && !content.equals(name)) {
+            return new String[]{
+                    "s:" + content + ":" + cap,
+                    "s:" + name + ":" + cap,
+            };
+        }
+        return new String[]{"s:" + name + ":" + cap};
     }
 
     /** Test seam: whether any candidate key in {@code grants} is true. */
@@ -86,15 +115,55 @@ final class PermRules {
     static String digest(String value) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-1");
-            byte[] bytes = md.digest(value.getBytes("UTF-8"));
-            StringBuilder sb = new StringBuilder(bytes.length * 2);
-            for (byte b : bytes) {
-                sb.append(Character.forDigit((b >> 4) & 0xF, 16));
-                sb.append(Character.forDigit(b & 0xF, 16));
-            }
-            return sb.toString();
+            return hex(md.digest(value.getBytes("UTF-8")));
         } catch (Exception e) {
             return Integer.toHexString(value.hashCode());
         }
+    }
+
+    /**
+     * SHA-1 of the file at {@code path}, or null when it is not a readable
+     * file. Scripts are small; the digest runs once per permission check, not
+     * per line.
+     */
+    private static String digestFile(String path) {
+        if (path.length() == 0) {
+            return null;
+        }
+        File file = new File(path);
+        if (!file.isFile() || !file.canRead()) {
+            return null;
+        }
+        FileInputStream in = null;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-1");
+            in = new FileInputStream(file);
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) > 0) {
+                md.update(buffer, 0, read);
+            }
+            return hex(md.digest());
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                    // The digest is already computed; a failed close changes
+                    // nothing the caller can act on.
+                }
+            }
+        }
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+            sb.append(Character.forDigit(b & 0xF, 16));
+        }
+        return sb.toString();
     }
 }

@@ -36,9 +36,13 @@ final class LuaPerms {
 
     /** Remembers one script's "Always allow" for one capability. */
     static void remember(Context context, String script, String cap) {
-        prefs(context).edit()
-                .putBoolean(PermRules.scriptKey(script, cap), true)
-                .apply();
+        SharedPreferences.Editor edit = prefs(context).edit();
+        // Both identities: the content digest survives a rename, the path
+        // digest survives an edit.
+        for (String key : PermRules.scriptKeys(script, cap)) {
+            edit.putBoolean(key, true);
+        }
+        edit.apply();
     }
 
     static boolean global(Context context, String cap) {

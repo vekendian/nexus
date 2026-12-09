@@ -1101,7 +1101,7 @@ _POLICY_CASES = [
 ]
 
 
-def _policy_runner(tmp_path):
+def _policy_runner(tmp_path, cases=None):
     """Compile PermRules.java and drive it through a small Runner."""
     javac, java = shutil.which("javac"), shutil.which("java")
     if not (javac and java):
@@ -1109,7 +1109,7 @@ def _policy_runner(tmp_path):
     src = RES_DIR / "java/host/org/vekendian/nexus/modules/PermRules.java"
     assert src.is_file()
     work = tmp_path / "perm"
-    work.mkdir()
+    work.mkdir(exist_ok=True)
     (work / "Runner.java").write_text(
         "public class Runner {\n"
         "  public static void main(String[] a) throws Exception {\n"
@@ -1141,7 +1141,7 @@ def _policy_runner(tmp_path):
     subprocess.run([javac, "-nowarn", "-proc:none", "-d", str(work),
                     str(src), str(work / "Runner.java")], check=True,
                    capture_output=True)
-    stdin = "\n".join(f"{s}\t{c}" for s, c in _POLICY_CASES) + "\n"
+    stdin = "\n".join(f"{s}\t{c}" for s, c in (cases or _POLICY_CASES)) + "\n"
     out = subprocess.run([java, "-cp", str(work), "Runner"],
                          input=stdin.encode("utf-8"), check=True,
                          capture_output=True)
@@ -1201,6 +1201,40 @@ def test_the_import_capability_uses_the_same_four_candidates(tmp_path):
         "g:modules.*",
         "g:*",
     ]
+
+
+def test_a_script_is_identified_by_its_content(tmp_path):
+    """A renamed copy of a script is the same script, so it keeps its grant.
+
+    The content digest comes first; the path digest stays behind it so an edit
+    does not throw the answer away.
+    """
+    a = tmp_path / "first.lua"
+    b = tmp_path / "renamed.lua"
+    a.write_text("return 1\n", encoding="utf-8")
+    b.write_text("return 1\n", encoding="utf-8")
+    cases = _policy_runner(tmp_path, [(str(a), "modules.install"),
+                                      (str(b), "modules.install")])
+    content = hashlib.sha1("return 1\n".encode("utf-8")).hexdigest()
+    assert cases[0]["keys"][0] == f"s:{content}:modules.install"
+    assert cases[1]["keys"][0] == f"s:{content}:modules.install"
+    # Both still carry their own path key, so a later edit is still recognised.
+    for path, case in ((a, cases[0]), (b, cases[1])):
+        digest = hashlib.sha1(str(path).encode("utf-8")).hexdigest()
+        assert case["keys"][1] == f"s:{digest}:modules.install"
+
+
+def test_editing_a_script_keeps_the_path_key(tmp_path):
+    script = tmp_path / "edited.lua"
+    script.write_text("return 1\n", encoding="utf-8")
+    before = _policy_runner(tmp_path, [(str(script), "modules.install")])[0]
+    script.write_text("return 2\n", encoding="utf-8")
+    after = _policy_runner(tmp_path, [(str(script), "modules.install")])[0]
+    assert before["keys"][0] != after["keys"][0], "content changed"
+    digest = hashlib.sha1(str(script).encode("utf-8")).hexdigest()
+    assert after["keys"][1] == f"s:{digest}:modules.install"
+    # ...and that path key still grants on its own.
+    assert after["grants"][1] is True
 
 
 def test_candidates_never_repeat(tmp_path):
