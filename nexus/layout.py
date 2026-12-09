@@ -616,28 +616,51 @@ GG_ROW_LAYOUTS = (
 # opened the online help -- the "?" icon in the same row still does that. The
 # freed slot is gone, and Help is repurposed as a Normal/SAF mode switch: its
 # label shows the current mode and tapping it flips it.
+#
+# "Download scripts" goes with it: the Nexus build ships no script catalogue, so
+# the button only opened a dead URL. Its stock URL listener is removed from
+# o0$b.smali in the same patch (transform_execute_dialog); leaving the view out
+# while keeping the wiring would make findViewById return null and crash the
+# dialog on open.
 EXECUTE_EXTRACT_RE = re.compile(
     r'^[ \t]*<android\.fix\.Button\b[^>]*\bandroid:id="@id/help_extract"[^>]*/>'
     r'[ \t]*\r?\n?', re.M)
+EXECUTE_DOWNLOAD_RE = re.compile(
+    r'^[ \t]*<android\.fix\.Button\b[^>]*\bandroid:id="@id/download_scripts"[^>]*/>'
+    r'[ \t]*\r?\n?', re.M)
 EXECUTE_HELP_RE = re.compile(
-    r'(<android\.fix\.Button\b[^>]*\bandroid:id="@id/help"[^>]*?'
-    r'\bandroid:text=)"[^"]*"')
+    r'^([ \t]*)<android\.fix\.Button\b[^>]*\bandroid:id="@id/help"[^>]*/>', re.M)
+
+# The mode switch is the Help button, icon-only: the same id (the dialog's
+# smali finds it by number and wires the row around it), but a 48dp avatar
+# like the "..." button beside the field instead of a label. The pill and the
+# glyph live in one layer-list background, so the two cannot drift apart and
+# the glyph cannot end up against the padding edge the way a compound drawable
+# would.
+EXECUTE_MODE_BUTTON = (
+    '<android.fix.ImageView '
+    'android:background="@drawable/nexus_bg_mode_normal" '
+    'android:layout_gravity="center_vertical" android:id="@id/help" '
+    'android:layout_width="48.0dip" android:layout_height="48.0dip" />')
 
 
-# The File row's label, field and selector. SAF Mode hides the field and shows
-# a "Select folder" button in its place; the label is retitled "Folder:" and
-# the chosen folder and picked script are shown on two lines below the row.
-# The file selector ("...") is deliberately untouched: in SAF Mode it is the
-# stock file browser used to pick the main script inside the chosen folder.
+# The File row's label, field and selector. The "File:" label is gone: the mode
+# switch takes its slot and says which source the rest of the row is about.
+# SAF Mode hides the field and shows a "Select folder" button in its place; the
+# chosen folder and picked script are shown on two lines below the row. The
+# file selector ("...") keeps its stock browser logic but loses its text: the
+# file-input glyph in its background is the label now.
 #
 # Element-wise regexes rather than literals because this transform runs after
 # the generic restyle has already added attributes to the field and selector.
 EXECUTE_FILE_LABEL_RE = re.compile(
-    r'(<android\.fix\.TextView\b[^>]*\bandroid:text="@string/file"[^>]*?)(\s*/>)')
+    r'^[ \t]*<android\.fix\.TextView\b[^>]*\bandroid:text="@string/file"[^>]*/>'
+    r'[ \t]*\r?\n?', re.M)
 EXECUTE_FILE_FIELD_RE = re.compile(
     r'(<android\.ext\.EditTextPath\b[^>]*\bandroid:id="@id/file"[^>]*/>)')
+EXECUTE_FIELD_MAXLEN_RE = re.compile(r'android:maxLength="\d+"')
 EXECUTE_FILE_SELECTOR_RE = re.compile(
-    r'(<android\.ext\.PathSelector\b[^>]*\bandroid:id="@id/file_selector"[^>]*/>)'
+    r'(<android\.ext\.PathSelector\b[^>]*\bandroid:id="@id/file_selector"[^>]*?)(\s*/>)'
     r'(\s*</android\.fix\.LinearLayout>)')
 
 EXECUTE_SAF_FOLDER = (
@@ -658,39 +681,67 @@ EXECUTE_SAF_LINES = (
     'android:visibility="gone" />')
 
 
+def _saf_field(field: str) -> str:
+    """Give the File field room for a real path, not GameGuardian's 120.
+
+    SAF Mode writes the granted folder into this field before opening the
+    browser, and the browser writes the script path back. A deep tree exceeds
+    the stock limit and the truncated path would fail to open with no clue
+    why.
+    """
+    out, count = EXECUTE_FIELD_MAXLEN_RE.subn('android:maxLength="1024"', field)
+    if count != 1:
+        raise PatchError(
+            f"execute.xml: File field maxLength found {count}x (expected 1x)")
+    return out
+
+
 def transform_execute_saf(xml: str) -> str:
-    """Turn Help into the Normal/SAF mode switch and drop the extract button.
+    """Turn Help into the Normal/SAF mode switch and drop dead action buttons.
 
-    Structural on purpose: the wired views are what the smali transform in
-    {@code transform_execute_dialog} mirrors, so a release that loses one must
-    fail here rather than leave a button wired to nothing.
+    "Extract the help" and "Download scripts" are gone: neither feature exists
+    in the Nexus build, and each had a listener in smali that must be removed
+    with its view. Structural on purpose: the wired views are what the smali
+    transform in {@code transform_execute_dialog} mirrors, so a release that
+    loses one must fail here rather than leave a button wired to nothing.
 
-    The label is Normal Mode, matching the default the switch installs. SAF
-    Mode is the opt-in state, written by the listener in smali at tap time.
+    "Help" becomes an icon-only mode switch carrying the state it is in, and
+    the "File:" label goes with the text: the switch takes its slot at run time
+    so the row reads <mode> <path> <browse>. The browse button loses its "..."
+    text and wears the file-input glyph in its background. SAF Mode is the
+    opt-in state, written by the listener in smali at tap time.
     """
     xml, gone = EXECUTE_EXTRACT_RE.subn("", xml)
     if gone != 1:
         raise PatchError(
             f"execute.xml: help_extract button found {gone}x (expected 1x)")
-    xml, retitled = EXECUTE_HELP_RE.subn(r'\1"Normal Mode"', xml)
-    if retitled != 1:
+    xml, dropped = EXECUTE_DOWNLOAD_RE.subn("", xml)
+    if dropped != 1:
         raise PatchError(
-            f"execute.xml: help button found {retitled}x (expected 1x)")
+            f"execute.xml: download_scripts button found {dropped}x "
+            "(expected 1x)")
+    xml, switched = EXECUTE_HELP_RE.subn(
+        lambda m: m.group(1) + EXECUTE_MODE_BUTTON, xml)
+    if switched != 1:
+        raise PatchError(
+            f"execute.xml: help button found {switched}x (expected 1x)")
 
-    xml, labelled = EXECUTE_FILE_LABEL_RE.subn(
-        r'\1 android:id="@id/nexus_saf_file_label"\2', xml)
-    if labelled != 1:
+    xml, unlabelled = EXECUTE_FILE_LABEL_RE.subn("", xml)
+    if unlabelled != 1:
         raise PatchError(
-            f"execute.xml: File label found {labelled}x (expected 1x)")
+            f"execute.xml: File label found {unlabelled}x (expected 1x)")
 
     xml, fields = EXECUTE_FILE_FIELD_RE.subn(
-        lambda m: m.group(1) + EXECUTE_SAF_FOLDER, xml)
+        lambda m: _saf_field(m.group(1)) + EXECUTE_SAF_FOLDER, xml)
     if fields != 1:
         raise PatchError(
             f"execute.xml: File field found {fields}x (expected 1x)")
 
     xml, rows = EXECUTE_FILE_SELECTOR_RE.subn(
-        lambda m: m.group(1) + m.group(2) + EXECUTE_SAF_LINES, xml)
+        lambda m: (m.group(1)
+                   + ' android:background="@drawable/nexus_bg_file_input"'
+                   + ' android:padding="12.0dip"'
+                   + m.group(2) + m.group(3) + EXECUTE_SAF_LINES), xml)
     if rows != 1:
         raise PatchError(
             f"execute.xml: File selector row found {rows}x (expected 1x)")

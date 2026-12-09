@@ -26,6 +26,7 @@
     "main_service": "smali/android/ext/MainService.smali",
     "script": "smali/android/ext/Script.smali",
     "execute_dialog": "smali/android/ext/o0$b.smali",
+    "path_selector": "smali/android/ext/PathSelector$c.smali",
     "row_tints": [
       "smali/android/ext/b3.smali",
       "smali/android/ext/y0$b.smali"

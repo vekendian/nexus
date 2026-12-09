@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The file-input glyph: a page with a folded corner and an arrow entering its
+  left edge. It replaces the "..." text the stock selector button drew, so the
+  button says "pick a file" without a label. Same 24dp box as the other Nexus
+  icons; stroked rather than filled, which is the look the reference art uses.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.4,15.4V19A1.4,1.4 0 0 0 7.8,20.4H16.8A1.4,1.4 0 0 0 18.2,19V9L13.6,4.4H7.8A1.4,1.4 0 0 0 6.4,5.8V10.8" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M13.4,4.5V8.3A0.6,0.6 0 0 0 14,8.9H17.4" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M2.8,13H11.6M9.1,10.5L11.6,13L9.1,15.5" />
+</vector>

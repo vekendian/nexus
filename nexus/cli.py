@@ -33,8 +33,8 @@ from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     transform_config_adapter, transform_dialogs,
                     transform_dialog_builder, transform_empty_views,
                     transform_execute_dialog, transform_fk_onDismiss,
-                    transform_row_tints, transform_settings_highlight,
-                    transform_smali)
+                    transform_path_selector, transform_row_tints,
+                    transform_settings_highlight, transform_smali)
 from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
                    ensure_apktool_yml, make_output, read, resolve_tree, write)
 
@@ -177,6 +177,11 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     # transform_gg_surface; this is the smali that listens to it.
     write(tree, profile.file("execute_dialog"),
           transform_execute_dialog(read(tree, profile.file("execute_dialog"))))
+    # GameGuardian's own "..." browser: in SAF Mode it is held inside the
+    # granted folder, and released when its dialog closes so Save/Dump keep
+    # browsing the whole filesystem.
+    write(tree, profile.file("path_selector"),
+          transform_path_selector(read(tree, profile.file("path_selector"))))
     # The same "this row is marked" tint, in the two places that mark rows
     # outside the settings list.
     for rel in profile.files_list("row_tints"):

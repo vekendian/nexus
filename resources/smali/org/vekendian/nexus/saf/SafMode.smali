@@ -16,19 +16,23 @@
 
 
 # static fields
-.field static final EXTRA_FOLDER:Ljava/lang/String; = "nexus.saf.folder"
+.field private static final GONE:Ljava/lang/String; = "The folder is gone: "
 
 .field private static final LISTENER:Lorg/vekendian/nexus/saf/SafMode;
 
-.field private static final NORMAL:Ljava/lang/String; = "Normal Mode"
+.field private static final NEED_FOLDER:Ljava/lang/String; = "Pick a folder on local storage first"
+
+.field private static final NEED_PATH:Ljava/lang/String; = "That folder has no filesystem path; pick one on local storage"
+
+.field private static final NEED_SCRIPT:Ljava/lang/String; = "Pick a script inside the folder with \"...\""
 
 .field private static final NO_FOLDER:Ljava/lang/String; = "No folder selected"
 
 .field private static final NO_SCRIPT:Ljava/lang/String; = "No script selected"
 
-.field private static final PICKER:Ljava/lang/String; = "org.vekendian.nexus.ScriptPicker"
+.field private static final OUTSIDE:Ljava/lang/String; = "Pick a script inside the selected folder"
 
-.field private static final SAF:Ljava/lang/String; = "SAF Mode"
+.field private static final PICKER:Ljava/lang/String; = "org.vekendian.nexus.ScriptPicker"
 
 .field private static volatile browse:Landroid/view/View; = null
 
@@ -38,15 +42,17 @@
 
 .field private static volatile folderButton:Landroid/view/View; = null
 
-.field private static volatile folderPath:Ljava/lang/String; = null
+.field private static volatile folderDir:Ljava/lang/String; = null
+
+.field private static volatile folderLabel:Ljava/lang/String; = null
 
 .field private static volatile folderText:Landroid/view/View; = null
 
-.field private static volatile label:Landroid/view/View; = null
-
-.field private static volatile labelText:Ljava/lang/CharSequence; = null
+.field private static volatile normalText:Ljava/lang/String; = null
 
 .field private static volatile on:Z = false
+
+.field private static volatile picked:Ljava/lang/String;
 
 .field private static volatile scriptText:Landroid/view/View;
 
@@ -57,7 +63,7 @@
 .method static constructor <clinit>()V
     .registers 1
 
-    .line 80
+    .line 101
     new-instance v0, Lorg/vekendian/nexus/saf/SafMode;
 
     invoke-direct {v0}, Lorg/vekendian/nexus/saf/SafMode;-><init>()V
@@ -70,26 +76,80 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 82
+    .line 103
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
-.method static synthetic access$200()Z
+.method static synthetic access$200(Landroid/view/View;)V
     .registers 1
 
-    .line 40
+    .line 51
+    invoke-static {p0}, Lorg/vekendian/nexus/saf/SafMode;->moveHelpIcon(Landroid/view/View;)V
+
+    return-void
+.end method
+
+.method static synthetic access$300()Z
+    .registers 1
+
+    .line 51
     sget-boolean v0, Lorg/vekendian/nexus/saf/SafMode;->on:Z
 
     return v0
 .end method
 
-.method static synthetic access$300()V
+.method static synthetic access$400()V
     .registers 0
 
-    .line 40
+    .line 51
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->browseFolder()V
+
+    return-void
+.end method
+
+.method static synthetic access$500()Ljava/lang/String;
+    .registers 1
+
+    .line 51
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    return-object v0
+.end method
+
+.method static synthetic access$602(Ljava/lang/String;)Ljava/lang/String;
+    .registers 1
+
+    .line 51
+    sput-object p0, Lorg/vekendian/nexus/saf/SafMode;->picked:Ljava/lang/String;
+
+    return-object p0
+.end method
+
+.method static synthetic access$700()V
+    .registers 0
+
+    .line 51
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->showScript()V
+
+    return-void
+.end method
+
+.method static synthetic access$800()Landroid/view/View;
+    .registers 1
+
+    .line 51
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
+
+    return-object v0
+.end method
+
+.method static synthetic access$900(Landroid/view/View;Ljava/lang/String;)V
+    .registers 2
+
+    .line 51
+    invoke-static {p0, p1}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
 
     return-void
 .end method
@@ -97,98 +157,50 @@
 .method private static applyMode()V
     .registers 3
 
-    .line 235
+    .line 298
     sget-boolean v0, Lorg/vekendian/nexus/saf/SafMode;->on:Z
 
-    .line 236
+    .line 299
     sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderButton:Landroid/view/View;
 
     invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->visible(Landroid/view/View;Z)V
 
-    .line 237
+    .line 300
     sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
 
     invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->visible(Landroid/view/View;Z)V
 
-    .line 238
+    .line 301
     sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
 
     invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->visible(Landroid/view/View;Z)V
 
-    .line 239
+    .line 302
     sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->fileField:Landroid/view/View;
 
     xor-int/lit8 v2, v0, 0x1
 
     invoke-static {v1, v2}, Lorg/vekendian/nexus/saf/SafMode;->visible(Landroid/view/View;Z)V
 
-    .line 240
-    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->toggle:Landroid/view/View;
+    .line 303
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->modeIcon(Z)V
 
-    if-eqz v0, :cond_1f
+    if-eqz v0, :cond_23
 
-    const-string v2, "SAF Mode"
-
-    goto :goto_21
-
-    :cond_1f
-    const-string v2, "Normal Mode"
-
-    :goto_21
-    invoke-static {v1, v2}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
-
-    .line 241
-    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->label:Landroid/view/View;
-
-    instance-of v1, v1, Landroid/widget/TextView;
-
-    if-eqz v1, :cond_3f
-
-    .line 242
-    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->label:Landroid/view/View;
-
-    check-cast v1, Landroid/widget/TextView;
-
-    if-eqz v0, :cond_33
-
-    const-string v2, "Folder:"
-
-    goto :goto_3c
-
-    .line 243
-    :cond_33
-    sget-object v2, Lorg/vekendian/nexus/saf/SafMode;->labelText:Ljava/lang/CharSequence;
-
-    if-eqz v2, :cond_3a
-
-    sget-object v2, Lorg/vekendian/nexus/saf/SafMode;->labelText:Ljava/lang/CharSequence;
-
-    goto :goto_3c
-
-    :cond_3a
-    const-string v2, "File:"
-
-    .line 242
-    :goto_3c
-    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
-
-    :cond_3f
-    if-eqz v0, :cond_47
-
-    .line 246
+    .line 305
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->showFolder()V
 
-    .line 247
+    .line 306
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->showScript()V
 
-    :cond_47
+    :cond_23
     return-void
 .end method
 
 .method public static beforeRun()Z
     .registers 3
 
-    .line 190
+    .line 200
     sget-boolean v0, Lorg/vekendian/nexus/saf/SafMode;->on:Z
 
     const/4 v1, 0x1
@@ -197,87 +209,231 @@
 
     return v1
 
-    .line 193
+    .line 203
     :cond_6
-    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->filePath()Ljava/lang/String;
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->picked:Ljava/lang/String;
 
-    move-result-object v0
+    if-eqz v0, :cond_24
 
-    .line 194
+    .line 204
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v2
 
-    if-lez v2, :cond_1c
+    if-lez v2, :cond_24
+
+    sget-object v2, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    .line 205
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/saf/SafBrowse;->under(Ljava/lang/String;Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_24
 
     new-instance v2, Ljava/io/File;
 
     invoke-direct {v2, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
+    .line 206
     invoke-virtual {v2}, Ljava/io/File;->isFile()Z
 
     move-result v0
 
-    if-eqz v0, :cond_1c
+    if-eqz v0, :cond_24
 
     return v1
 
-    .line 197
-    :cond_1c
+    .line 209
+    :cond_24
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    if-nez v0, :cond_37
+
+    .line 210
     sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
 
-    const-string v1, "Pick the main script with \"...\" first"
+    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderLabel:Ljava/lang/String;
+
+    if-nez v1, :cond_31
+
+    const-string v1, "Pick a folder on local storage first"
+
+    goto :goto_33
+
+    :cond_31
+    const-string v1, "That folder has no filesystem path; pick one on local storage"
+
+    :goto_33
+    invoke-static {v0, v1}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
+
+    goto :goto_3e
+
+    .line 212
+    :cond_37
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
+
+    const-string v1, "Pick a script inside the folder with \"...\""
 
     invoke-static {v0, v1}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
 
+    :goto_3e
     const/4 v0, 0x0
 
     return v0
 .end method
 
-.method public static documentPicked(Ljava/lang/String;)V
+.method private static browseFolder()V
     .registers 4
 
-    .line 177
+    .line 222
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    if-eqz v0, :cond_43
+
+    .line 223
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-nez v1, :cond_b
+
+    goto :goto_43
+
+    .line 227
+    :cond_b
+    new-instance v1, Ljava/io/File;
+
+    invoke-direct {v1, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    .line 228
+    invoke-virtual {v1}, Ljava/io/File;->isDirectory()Z
+
+    move-result v1
+
+    if-nez v1, :cond_2d
+
+    .line 229
+    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "The folder is gone: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_2d
+    const/4 v1, 0x0
+
+    .line 232
+    sput-object v1, Lorg/vekendian/nexus/saf/SafMode;->picked:Ljava/lang/String;
+
+    .line 233
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->showScript()V
+
+    .line 236
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->setField(Ljava/lang/String;)V
+
+    .line 237
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafBrowse;->enter(Ljava/lang/String;)V
+
+    .line 238
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->browse:Landroid/view/View;
+
+    if-eqz v0, :cond_42
+
+    .line 239
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->browse:Landroid/view/View;
+
+    invoke-virtual {v0}, Landroid/view/View;->performClick()Z
+
+    :cond_42
+    return-void
+
+    .line 224
+    :cond_43
+    :goto_43
     sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
 
-    new-instance v1, Ljava/lang/StringBuilder;
+    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderLabel:Ljava/lang/String;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    if-nez v1, :cond_4c
 
-    const-string v2, "Script: "
+    const-string v1, "Pick a folder on local storage first"
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    goto :goto_4e
 
-    if-eqz p0, :cond_14
+    :cond_4c
+    const-string v1, "That folder has no filesystem path; pick one on local storage"
 
-    invoke-virtual {p0}, Ljava/lang/String;->length()I
+    :goto_4e
+    invoke-static {v0, v1}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
 
-    move-result v2
+    return-void
+.end method
 
-    if-nez v2, :cond_16
+.method private static clearBrowseText(Landroid/view/View;)V
+    .registers 2
 
-    :cond_14
-    const-string p0, "(SAF document)"
+    .line 472
+    instance-of v0, p0, Landroid/widget/TextView;
 
-    .line 178
-    :cond_16
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    if-eqz v0, :cond_b
 
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    .line 473
+    check-cast p0, Landroid/widget/TextView;
 
-    move-result-object p0
+    const-string v0, ""
 
-    .line 177
-    invoke-static {v0, p0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
+    invoke-virtual {p0, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
+    :cond_b
+    return-void
+.end method
+
+.method private static detach(Landroid/view/View;)V
+    .registers 2
+
+    if-eqz p0, :cond_13
+
+    .line 461
+    invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    instance-of v0, v0, Landroid/view/ViewGroup;
+
+    if-eqz v0, :cond_13
+
+    .line 462
+    invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/view/ViewGroup;
+
+    invoke-virtual {v0, p0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+
+    :cond_13
     return-void
 .end method
 
 .method private static dp(Landroid/view/View;I)I
     .registers 2
 
-    .line 326
+    .line 492
     invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object p0
@@ -304,15 +460,15 @@
 .method private static filePath()Ljava/lang/String;
     .registers 2
 
-    .line 264
+    .line 356
     sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->fileField:Landroid/view/View;
 
-    .line 265
+    .line 357
     instance-of v1, v0, Landroid/widget/TextView;
 
     if-eqz v1, :cond_15
 
-    .line 266
+    .line 358
     check-cast v0, Landroid/widget/TextView;
 
     invoke-virtual {v0}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
@@ -335,170 +491,246 @@
     return-object v0
 .end method
 
+.method private static findHelpIcon(Landroid/view/View;)Landroid/view/View;
+    .registers 6
+
+    const/4 v0, 0x0
+
+    if-nez p0, :cond_4
+
+    return-object v0
+
+    .line 450
+    :cond_4
+    :try_start_4
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    .line 451
+    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    const-string v3, "examples"
+
+    const-string v4, "id"
+
+    .line 452
+    invoke-virtual {v1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object v1
+
+    .line 451
+    invoke-virtual {v2, v3, v4, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v1
+    :try_end_18
+    .catchall {:try_start_4 .. :try_end_18} :catchall_19
+
+    goto :goto_1a
+
+    :catchall_19
+    const/4 v1, 0x0
+
+    :goto_1a
+    if-nez v1, :cond_1d
+
+    goto :goto_21
+
+    .line 456
+    :cond_1d
+    invoke-virtual {p0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    :goto_21
+    return-object v0
+.end method
+
 .method public static folderFailed(Ljava/lang/String;)V
     .registers 3
 
     const/4 v0, 0x0
 
-    .line 155
-    sput-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderPath:Ljava/lang/String;
+    .line 186
+    sput-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderLabel:Ljava/lang/String;
 
-    .line 156
+    .line 187
+    sput-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    .line 188
+    sput-object v0, Lorg/vekendian/nexus/saf/SafMode;->picked:Ljava/lang/String;
+
+    .line 189
     sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
 
-    if-eqz p0, :cond_d
+    if-eqz p0, :cond_11
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v1
 
-    if-nez v1, :cond_f
+    if-nez v1, :cond_13
 
-    :cond_d
-    const-string p0, "Pick a folder on local storage"
+    :cond_11
+    const-string p0, "Cannot read the picked folder"
 
-    :cond_f
+    :cond_13
     invoke-static {v0, p0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
 
     return-void
 .end method
 
-.method public static folderPicked(Ljava/lang/String;)V
-    .registers 1
+.method public static folderPicked(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 2
 
-    .line 147
-    sput-object p0, Lorg/vekendian/nexus/saf/SafMode;->folderPath:Ljava/lang/String;
+    .line 175
+    sput-object p0, Lorg/vekendian/nexus/saf/SafMode;->folderLabel:Ljava/lang/String;
 
-    .line 148
+    .line 176
+    sput-object p1, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    const/4 p0, 0x0
+
+    .line 177
+    sput-object p0, Lorg/vekendian/nexus/saf/SafMode;->picked:Ljava/lang/String;
+
+    .line 178
     sget-boolean p0, Lorg/vekendian/nexus/saf/SafMode;->on:Z
 
-    if-eqz p0, :cond_9
+    if-eqz p0, :cond_11
 
-    .line 149
+    .line 179
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->showFolder()V
 
-    :cond_9
+    .line 180
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->showScript()V
+
+    :cond_11
     return-void
 .end method
 
 .method public static install(Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
-    .registers 8
+    .registers 6
 
     if-nez p0, :cond_3
 
     return-void
 
+    .line 126
     :cond_3
-    const/4 v0, 0x0
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafBrowse;->leave()V
 
-    .line 97
-    sput-boolean v0, Lorg/vekendian/nexus/saf/SafMode;->on:Z
-
-    const/4 v0, 0x0
-
-    .line 98
-    sput-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderPath:Ljava/lang/String;
-
-    .line 99
+    .line 127
     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v1
-
-    sput-object v1, Lorg/vekendian/nexus/saf/SafMode;->context:Landroid/content/Context;
-
-    .line 101
-    sput-object p0, Lorg/vekendian/nexus/saf/SafMode;->toggle:Landroid/view/View;
-
-    .line 102
-    sput-object p1, Lorg/vekendian/nexus/saf/SafMode;->label:Landroid/view/View;
-
-    .line 103
-    sput-object p2, Lorg/vekendian/nexus/saf/SafMode;->fileField:Landroid/view/View;
-
-    .line 104
-    sput-object p3, Lorg/vekendian/nexus/saf/SafMode;->folderButton:Landroid/view/View;
-
-    .line 105
-    sput-object p4, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
-
-    .line 106
-    sput-object p5, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
-
-    .line 107
-    instance-of p4, p1, Landroid/widget/TextView;
-
-    if-eqz p4, :cond_26
-
-    .line 108
-    check-cast p1, Landroid/widget/TextView;
-
-    invoke-virtual {p1}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
 
     move-result-object p1
 
-    goto :goto_27
+    sput-object p1, Lorg/vekendian/nexus/saf/SafMode;->context:Landroid/content/Context;
 
-    :cond_26
-    move-object p1, v0
+    .line 129
+    sput-object p0, Lorg/vekendian/nexus/saf/SafMode;->toggle:Landroid/view/View;
 
-    :goto_27
-    sput-object p1, Lorg/vekendian/nexus/saf/SafMode;->labelText:Ljava/lang/CharSequence;
+    .line 130
+    sput-object p2, Lorg/vekendian/nexus/saf/SafMode;->fileField:Landroid/view/View;
 
-    .line 110
+    .line 131
+    sput-object p3, Lorg/vekendian/nexus/saf/SafMode;->folderButton:Landroid/view/View;
+
+    .line 132
+    sput-object p4, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
+
+    .line 133
+    sput-object p5, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
+
+    .line 134
+    sget-boolean p1, Lorg/vekendian/nexus/saf/SafMode;->on:Z
+
+    if-nez p1, :cond_20
+
+    .line 135
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->filePath()Ljava/lang/String;
+
+    move-result-object p1
+
+    sput-object p1, Lorg/vekendian/nexus/saf/SafMode;->normalText:Ljava/lang/String;
+
+    .line 138
+    :cond_20
     sget-object p1, Lorg/vekendian/nexus/saf/SafMode;->LISTENER:Lorg/vekendian/nexus/saf/SafMode;
 
     invoke-virtual {p0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    if-eqz p3, :cond_33
+    if-eqz p3, :cond_2a
 
-    .line 112
+    .line 140
     invoke-virtual {p3, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 114
-    :cond_33
+    .line 142
+    :cond_2a
     invoke-static {p2, p3}, Lorg/vekendian/nexus/saf/SafMode;->siblingAfter(Landroid/view/View;Landroid/view/View;)Landroid/view/View;
 
     move-result-object p1
 
     sput-object p1, Lorg/vekendian/nexus/saf/SafMode;->browse:Landroid/view/View;
 
-    .line 115
+    .line 143
     sget-object p1, Lorg/vekendian/nexus/saf/SafMode;->browse:Landroid/view/View;
 
-    if-eqz p1, :cond_47
+    const/4 p3, 0x0
 
-    .line 116
+    if-eqz p1, :cond_44
+
+    .line 144
     sget-object p1, Lorg/vekendian/nexus/saf/SafMode;->browse:Landroid/view/View;
 
-    new-instance p3, Lorg/vekendian/nexus/saf/SafMode$Browse;
+    new-instance p4, Lorg/vekendian/nexus/saf/SafMode$Browse;
 
-    invoke-direct {p3, v0}, Lorg/vekendian/nexus/saf/SafMode$Browse;-><init>(Lorg/vekendian/nexus/saf/SafMode$1;)V
+    invoke-direct {p4, p3}, Lorg/vekendian/nexus/saf/SafMode$Browse;-><init>(Lorg/vekendian/nexus/saf/SafMode$1;)V
 
-    invoke-virtual {p1, p3}, Landroid/view/View;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
+    invoke-virtual {p1, p4}, Landroid/view/View;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
 
-    .line 118
-    :cond_47
+    .line 145
+    sget-object p1, Lorg/vekendian/nexus/saf/SafMode;->browse:Landroid/view/View;
+
+    invoke-static {p1}, Lorg/vekendian/nexus/saf/SafMode;->clearBrowseText(Landroid/view/View;)V
+
+    .line 147
+    :cond_44
     instance-of p1, p2, Landroid/widget/TextView;
 
-    if-eqz p1, :cond_55
+    if-eqz p1, :cond_52
 
-    .line 119
+    .line 148
     check-cast p2, Landroid/widget/TextView;
 
     new-instance p1, Lorg/vekendian/nexus/saf/SafMode$Mirror;
 
-    invoke-direct {p1, v0}, Lorg/vekendian/nexus/saf/SafMode$Mirror;-><init>(Lorg/vekendian/nexus/saf/SafMode$1;)V
+    invoke-direct {p1, p3}, Lorg/vekendian/nexus/saf/SafMode$Mirror;-><init>(Lorg/vekendian/nexus/saf/SafMode$1;)V
 
     invoke-virtual {p2, p1}, Landroid/widget/TextView;->addTextChangedListener(Landroid/text/TextWatcher;)V
 
-    .line 121
-    :cond_55
-    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->placeAboveRow()V
+    .line 150
+    :cond_52
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->placeModeButton()V
 
-    .line 122
+    .line 151
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->placeHelpButton()V
+
+    .line 152
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->applyMode()V
 
-    .line 123
+    .line 153
+    sget-boolean p1, Lorg/vekendian/nexus/saf/SafMode;->on:Z
+
+    if-eqz p1, :cond_62
+
+    .line 154
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->restoreSafField()V
+
+    .line 156
+    :cond_62
     invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
 
     move-result-object p0
@@ -511,256 +743,453 @@
 .method public static isOn()Z
     .registers 1
 
-    .line 128
+    .line 161
     sget-boolean v0, Lorg/vekendian/nexus/saf/SafMode;->on:Z
 
     return v0
 .end method
 
-.method public static pick()V
-    .registers 1
+.method private static modeIcon(Z)V
+    .registers 5
 
-    const/4 v0, 0x0
+    .line 317
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->toggle:Landroid/view/View;
 
-    .line 133
-    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->start(Z)V
+    if-nez v0, :cond_5
 
+    return-void
+
+    .line 323
+    :cond_5
+    :try_start_5
+    invoke-virtual {v0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    .line 324
+    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    if-eqz p0, :cond_12
+
+    const-string p0, "nexus_bg_mode_saf"
+
+    goto :goto_14
+
+    :cond_12
+    const-string p0, "nexus_bg_mode_normal"
+
+    :goto_14
+    const-string v3, "drawable"
+
+    .line 326
+    invoke-virtual {v1}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object v1
+
+    .line 324
+    invoke-virtual {v2, p0, v3, v1}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result p0
+    :try_end_1e
+    .catchall {:try_start_5 .. :try_end_1e} :catchall_1f
+
+    goto :goto_20
+
+    :catchall_1f
+    const/4 p0, 0x0
+
+    :goto_20
+    if-eqz p0, :cond_25
+
+    .line 331
+    invoke-virtual {v0, p0}, Landroid/view/View;->setBackgroundResource(I)V
+
+    :cond_25
+    return-void
+.end method
+
+.method private static moveHelpIcon(Landroid/view/View;)V
+    .registers 5
+
+    .line 422
+    invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->findHelpIcon(Landroid/view/View;)Landroid/view/View;
+
+    move-result-object v0
+
+    .line 423
+    invoke-virtual {p0}, Landroid/view/View;->getRootView()Landroid/view/View;
+
+    move-result-object p0
+
+    const v1, 0x1020019
+
+    invoke-virtual {p0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object p0
+
+    if-eqz v0, :cond_47
+
+    if-eqz p0, :cond_47
+
+    .line 425
+    invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v1
+
+    instance-of v1, v1, Landroid/view/ViewGroup;
+
+    if-nez v1, :cond_20
+
+    goto :goto_47
+
+    .line 428
+    :cond_20
+    invoke-virtual {p0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object p0
+
+    check-cast p0, Landroid/view/ViewGroup;
+
+    .line 429
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v1
+
+    if-ne v1, p0, :cond_2d
+
+    return-void
+
+    .line 432
+    :cond_2d
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->detach(Landroid/view/View;)V
+
+    .line 433
+    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/16 v2, 0x30
+
+    .line 434
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
+
+    move-result v3
+
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
+
+    move-result v2
+
+    invoke-direct {v1, v3, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/16 v2, 0x10
+
+    .line 435
+    iput v2, v1, Landroid/widget/LinearLayout$LayoutParams;->gravity:I
+
+    const/4 v2, 0x0
+
+    .line 436
+    invoke-virtual {p0, v0, v2, v1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
+
+    :cond_47
+    :goto_47
     return-void
 .end method
 
 .method public static pickFolder()V
-    .registers 1
+    .registers 0
 
-    const/4 v0, 0x1
-
-    .line 138
-    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->start(Z)V
+    .line 166
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->start()V
 
     return-void
 .end method
 
-.method private static placeAboveRow()V
-    .registers 8
+.method private static placeHelpButton()V
+    .registers 2
 
-    .line 280
+    .line 410
     sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->toggle:Landroid/view/View;
 
-    .line 281
+    if-nez v0, :cond_5
+
+    return-void
+
+    .line 414
+    :cond_5
+    new-instance v1, Lorg/vekendian/nexus/saf/SafMode$1;
+
+    invoke-direct {v1, v0}, Lorg/vekendian/nexus/saf/SafMode$1;-><init>(Landroid/view/View;)V
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
+
+    return-void
+.end method
+
+.method private static placeModeButton()V
+    .registers 5
+
+    .line 379
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->toggle:Landroid/view/View;
+
+    .line 380
     sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->fileField:Landroid/view/View;
 
-    if-eqz v0, :cond_8a
+    if-eqz v0, :cond_46
 
-    if-nez v1, :cond_a
+    if-nez v1, :cond_9
 
-    goto/16 :goto_8a
+    goto :goto_46
 
-    .line 285
-    :cond_a
-    invoke-virtual {v1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v2
-
-    instance-of v2, v2, Landroid/view/View;
-
-    if-eqz v2, :cond_19
-
-    invoke-virtual {v1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v1
-
-    check-cast v1, Landroid/view/View;
-
-    goto :goto_1a
-
-    :cond_19
-    const/4 v1, 0x0
-
-    :goto_1a
-    if-eqz v1, :cond_8a
-
-    .line 286
+    .line 384
+    :cond_9
     invoke-virtual {v1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object v2
 
     instance-of v2, v2, Landroid/view/ViewGroup;
 
-    if-nez v2, :cond_25
+    if-nez v2, :cond_12
 
-    goto :goto_8a
+    return-void
 
-    .line 289
-    :cond_25
+    .line 387
+    :cond_12
     invoke-virtual {v1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/view/ViewGroup;
+
+    .line 388
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object v2
 
-    check-cast v2, Landroid/view/ViewGroup;
+    if-ne v2, v1, :cond_25
 
-    .line 290
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
 
-    move-result-object v3
+    move-result v2
 
-    if-ne v2, v3, :cond_32
+    if-nez v2, :cond_25
 
     return-void
 
-    .line 293
-    :cond_32
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+    .line 391
+    :cond_25
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->detach(Landroid/view/View;)V
 
-    move-result-object v3
+    .line 392
+    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
-    instance-of v3, v3, Landroid/view/ViewGroup;
+    const/16 v3, 0x30
 
-    if-eqz v3, :cond_43
-
-    .line 294
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
-
-    move-result-object v3
-
-    check-cast v3, Landroid/view/ViewGroup;
-
-    invoke-virtual {v3, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
-
-    .line 296
-    :cond_43
-    invoke-virtual {v2, v1}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
-
-    move-result v1
-
-    .line 297
-    new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/4 v4, -0x2
-
-    invoke-direct {v3, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    const/4 v4, 0x1
-
-    .line 300
-    iput v4, v3, Landroid/widget/LinearLayout$LayoutParams;->gravity:I
-
-    const/16 v4, 0xa
-
-    .line 301
-    invoke-static {v0, v4}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
+    .line 393
+    invoke-static {v0, v3}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
 
     move-result v4
 
-    iput v4, v3, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+    invoke-static {v0, v3}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
 
-    const/4 v4, 0x6
+    move-result v3
 
-    .line 302
-    invoke-static {v0, v4}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
+    invoke-direct {v2, v4, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    move-result v4
+    const/16 v3, 0x10
 
-    iput v4, v3, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
+    .line 394
+    iput v3, v2, Landroid/widget/LinearLayout$LayoutParams;->gravity:I
 
-    .line 303
-    instance-of v4, v0, Landroid/widget/TextView;
+    const/4 v3, 0x6
 
-    if-eqz v4, :cond_81
+    .line 395
+    invoke-static {v0, v3}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
 
-    .line 304
-    move-object v4, v0
+    move-result v3
 
-    check-cast v4, Landroid/widget/TextView;
+    iput v3, v2, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
 
-    const/16 v5, 0x11
+    const/4 v3, 0x0
 
-    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setGravity(I)V
+    .line 396
+    invoke-virtual {v1, v0, v3, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
 
-    const/16 v4, 0x12
-
-    .line 305
-    invoke-static {v0, v4}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
-
-    move-result v5
-
-    const/4 v6, 0x4
-
-    invoke-static {v0, v6}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
-
-    move-result v7
-
-    .line 306
-    invoke-static {v0, v4}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
-
-    move-result v4
-
-    invoke-static {v0, v6}, Lorg/vekendian/nexus/saf/SafMode;->dp(Landroid/view/View;I)I
-
-    move-result v6
-
-    .line 305
-    invoke-virtual {v0, v5, v7, v4, v6}, Landroid/view/View;->setPadding(IIII)V
-
-    :cond_81
-    if-gez v1, :cond_87
-
-    .line 308
-    invoke-virtual {v2}, Landroid/view/ViewGroup;->getChildCount()I
-
-    move-result v1
-
-    :cond_87
-    invoke-virtual {v2, v0, v1, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
-
-    :cond_8a
-    :goto_8a
+    :cond_46
+    :goto_46
     return-void
 .end method
 
-.method public static scriptPicked(Ljava/lang/String;)V
-    .registers 3
+.method private static restoreSafField()V
+    .registers 2
 
-    .line 166
-    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->fileField:Landroid/view/View;
+    .line 289
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->picked:Ljava/lang/String;
 
-    .line 167
-    instance-of v1, v0, Landroid/widget/TextView;
+    if-eqz v0, :cond_a
 
-    if-eqz v1, :cond_13
-
-    if-eqz p0, :cond_13
-
-    invoke-virtual {p0}, Ljava/lang/String;->length()I
+    .line 290
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
 
-    if-lez v1, :cond_13
+    if-nez v1, :cond_c
 
-    .line 168
+    .line 291
+    :cond_a
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    :cond_c
+    if-nez v0, :cond_10
+
+    const-string v0, ""
+
+    .line 293
+    :cond_10
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->setField(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method private static setField(Ljava/lang/String;)V
+    .registers 3
+
+    .line 364
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->fileField:Landroid/view/View;
+
+    .line 365
+    instance-of v1, v0, Landroid/widget/TextView;
+
+    if-eqz v1, :cond_f
+
+    .line 366
     check-cast v0, Landroid/widget/TextView;
 
+    if-nez p0, :cond_c
+
+    const-string p0, ""
+
+    :cond_c
     invoke-virtual {v0, p0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 170
-    :cond_13
-    sget-boolean p0, Lorg/vekendian/nexus/saf/SafMode;->on:Z
-
-    if-eqz p0, :cond_1a
-
-    .line 171
-    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->showScript()V
-
-    :cond_1a
+    :cond_f
     return-void
 .end method
 
 .method private static showFolder()V
+    .registers 5
+
+    .line 336
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderLabel:Ljava/lang/String;
+
+    if-eqz v0, :cond_54
+
+    .line 337
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-nez v1, :cond_b
+
+    goto :goto_54
+
+    .line 341
+    :cond_b
+    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderDir:Ljava/lang/String;
+
+    const-string v2, "Folder: "
+
+    if-eqz v1, :cond_3a
+
+    .line 342
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v3
+
+    if-nez v3, :cond_18
+
+    goto :goto_3a
+
+    .line 345
+    :cond_18
+    sget-object v3, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v0, "  ("
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v0, ")"
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v3, v0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
+
+    goto :goto_53
+
+    .line 343
+    :cond_3a
+    :goto_3a
+    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v0, "  (no filesystem path)"
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
+
+    :goto_53
+    return-void
+
+    .line 338
+    :cond_54
+    :goto_54
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
+
+    const-string v1, "No folder selected"
+
+    invoke-static {v0, v1}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method private static showScript()V
     .registers 4
 
-    .line 252
-    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderPath:Ljava/lang/String;
+    .line 350
+    sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->picked:Ljava/lang/String;
 
-    .line 253
-    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
+    .line 351
+    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
 
     if-eqz v0, :cond_1f
 
@@ -772,58 +1201,8 @@
 
     goto :goto_1f
 
-    .line 254
+    .line 352
     :cond_d
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v3, "Folder: "
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    goto :goto_21
-
-    :cond_1f
-    :goto_1f
-    const-string v0, "No folder selected"
-
-    .line 253
-    :goto_21
-    invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
-
-    return-void
-.end method
-
-.method private static showScript()V
-    .registers 4
-
-    .line 258
-    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->filePath()Ljava/lang/String;
-
-    move-result-object v0
-
-    .line 259
-    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
-
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
-
-    move-result v2
-
-    if-nez v2, :cond_f
-
-    const-string v0, "No script selected"
-
-    goto :goto_20
-
-    .line 260
-    :cond_f
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -838,8 +1217,14 @@
 
     move-result-object v0
 
-    .line 259
-    :goto_20
+    goto :goto_21
+
+    :cond_1f
+    :goto_1f
+    const-string v0, "No script selected"
+
+    .line 351
+    :goto_21
     invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
 
     return-void
@@ -852,7 +1237,7 @@
 
     if-eqz p1, :cond_29
 
-    .line 313
+    .line 479
     invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
     move-result-object v1
@@ -863,7 +1248,7 @@
 
     goto :goto_29
 
-    .line 316
+    .line 482
     :cond_c
     invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
 
@@ -871,7 +1256,7 @@
 
     check-cast v1, Landroid/view/ViewGroup;
 
-    .line 317
+    .line 483
     invoke-virtual {v1, p1}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
 
     move-result p1
@@ -880,7 +1265,7 @@
 
     add-int/lit8 p1, p1, 0x1
 
-    .line 318
+    .line 484
     invoke-virtual {v1}, Landroid/view/ViewGroup;->getChildCount()I
 
     move-result v2
@@ -889,7 +1274,7 @@
 
     goto :goto_29
 
-    .line 321
+    .line 487
     :cond_21
     invoke-virtual {v1, p1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
@@ -907,17 +1292,17 @@
     return-object v0
 .end method
 
-.method private static start(Z)V
+.method private static start()V
     .registers 4
 
-    .line 202
+    .line 244
     sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->context:Landroid/content/Context;
 
     if-nez v0, :cond_5
 
     return-void
 
-    .line 207
+    .line 249
     :cond_5
     :try_start_5
     new-instance v1, Landroid/content/Intent;
@@ -926,56 +1311,43 @@
 
     const-string v2, "org.vekendian.nexus.ScriptPicker"
 
-    .line 208
+    .line 250
     invoke-virtual {v1, v0, v2}, Landroid/content/Intent;->setClassName(Landroid/content/Context;Ljava/lang/String;)Landroid/content/Intent;
-
-    const-string v2, "nexus.saf.folder"
-
-    .line 209
-    invoke-virtual {v1, v2, p0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
 
     const/high16 v2, 0x10000000
 
-    .line 213
+    .line 254
     invoke-virtual {v1, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 214
+    .line 255
     invoke-virtual {v0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
-    :try_end_1c
-    .catchall {:try_start_5 .. :try_end_1c} :catchall_1d
+    :try_end_17
+    .catchall {:try_start_5 .. :try_end_17} :catchall_18
 
-    goto :goto_48
+    goto :goto_3e
 
-    :catchall_1d
+    :catchall_18
     move-exception v0
 
     const-string v1, "NexusSaf"
 
     const-string v2, "cannot start ScriptPicker"
 
-    .line 218
+    .line 259
     invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    if-eqz p0, :cond_2a
+    .line 260
+    sget-object v1, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
 
-    .line 219
-    sget-object p0, Lorg/vekendian/nexus/saf/SafMode;->folderText:Landroid/view/View;
+    new-instance v2, Ljava/lang/StringBuilder;
 
-    goto :goto_2c
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    :cond_2a
-    sget-object p0, Lorg/vekendian/nexus/saf/SafMode;->scriptText:Landroid/view/View;
+    const-string v3, "Cannot open the picker: "
 
-    :goto_2c
-    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "Cannot open the picker: "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 220
+    .line 261
     invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -984,28 +1356,28 @@
 
     move-result-object v0
 
-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 219
-    invoke-static {p0, v0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
+    .line 260
+    invoke-static {v1, v0}, Lorg/vekendian/nexus/saf/SafMode;->text(Landroid/view/View;Ljava/lang/String;)V
 
-    :goto_48
+    :goto_3e
     return-void
 .end method
 
 .method private static text(Landroid/view/View;Ljava/lang/String;)V
     .registers 3
 
-    .line 337
+    .line 503
     instance-of v0, p0, Landroid/widget/TextView;
 
     if-eqz v0, :cond_9
 
-    .line 338
+    .line 504
     check-cast p0, Landroid/widget/TextView;
 
     invoke-virtual {p0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
@@ -1028,7 +1400,7 @@
     :cond_6
     const/16 p1, 0x8
 
-    .line 332
+    .line 498
     :goto_8
     invoke-virtual {p0, p1}, Landroid/view/View;->setVisibility(I)V
 
@@ -1043,26 +1415,59 @@
 
     if-eqz p1, :cond_a
 
-    .line 225
+    .line 266
     sget-object v0, Lorg/vekendian/nexus/saf/SafMode;->folderButton:Landroid/view/View;
 
     if-ne p1, v0, :cond_a
 
-    .line 226
+    .line 267
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->pickFolder()V
 
     return-void
 
-    .line 229
+    .line 270
     :cond_a
     sget-boolean p1, Lorg/vekendian/nexus/saf/SafMode;->on:Z
 
-    xor-int/lit8 p1, p1, 0x1
+    if-nez p1, :cond_18
 
+    .line 271
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->filePath()Ljava/lang/String;
+
+    move-result-object p1
+
+    sput-object p1, Lorg/vekendian/nexus/saf/SafMode;->normalText:Ljava/lang/String;
+
+    const/4 p1, 0x1
+
+    .line 272
     sput-boolean p1, Lorg/vekendian/nexus/saf/SafMode;->on:Z
 
-    .line 230
+    goto :goto_20
+
+    :cond_18
+    const/4 p1, 0x0
+
+    .line 274
+    sput-boolean p1, Lorg/vekendian/nexus/saf/SafMode;->on:Z
+
+    .line 275
+    sget-object p1, Lorg/vekendian/nexus/saf/SafMode;->normalText:Ljava/lang/String;
+
+    invoke-static {p1}, Lorg/vekendian/nexus/saf/SafMode;->setField(Ljava/lang/String;)V
+
+    .line 277
+    :goto_20
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->applyMode()V
 
+    .line 278
+    sget-boolean p1, Lorg/vekendian/nexus/saf/SafMode;->on:Z
+
+    if-eqz p1, :cond_2a
+
+    .line 279
+    invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->restoreSafField()V
+
+    :cond_2a
     return-void
 .end method

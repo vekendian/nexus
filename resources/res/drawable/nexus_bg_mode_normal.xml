@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Normal Mode switch: the global orange pill with the folder-and-arrow
+  glyph centred inside it. Pill and glyph are one drawable so swapping modes
+  is one call (setBackgroundResource) and the icon can never drift off the
+  pill.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/nexus_bg_button" />
+    <item
+        android:left="12dp"
+        android:top="12dp"
+        android:right="12dp"
+        android:bottom="12dp"
+        android:drawable="@drawable/nexus_mode_normal" />
+</layer-list>

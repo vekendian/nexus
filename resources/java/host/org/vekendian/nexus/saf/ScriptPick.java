@@ -1,235 +1,107 @@
 package org.vekendian.nexus.saf;
 
 import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.Context;
 import android.net.Uri;
-import android.os.Environment;
-import android.os.Handler;
-import android.os.Looper;
 import android.provider.DocumentsContract;
-import android.widget.Toast;
 
-import org.vekendian.nexus.link.LinkBusy;
-import org.vekendian.nexus.link.LinkLua;
-
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
 
 /**
- * Reads and runs the Lua document chosen through the Storage Access Framework.
+ * Turns the folder SAF Mode picked into the directory GameGuardian's browser
+ * can open.
  *
- * <p>The read happens synchronously in {@code onActivityResult}, before the
- * proxy activity finishes, because the read grant is tied to that activity:
- * deferring the read to the runner thread raced {@code finish()} and failed
- * with SecurityException. Once the source is in memory the grant no longer
- * matters, so execution happens on its own thread instead of on the main
- * looper.
+ * <p>SAF Mode asks Android for a source folder, which hands back a tree URI,
+ * not a path. GameGuardian's "..." browser is File-based, so the tree is
+ * mapped back to the local directory it stands for: external storage documents
+ * carry exactly that ({@code primary:Scripts} is
+ * {@code /storage/emulated/0/Scripts}), and the Downloads provider exposes a
+ * raw path for the same reason.
  *
- * <p>A single document goes through {@link LinkLua}, not a second runner. It
- * already refuses to start while the user's own script is alive and it
- * replaces a previous agent run rather than opening a second Lua state;
- * GameGuardian's globals and search tables are process-wide, so two chunks at
- * once corrupt both.
- *
- * <p>A folder is different in kind. It is only the place the main script
- * lives: the dialog's own "..." browser picks that script, so this result just
- * resolves the tree to a real directory and shows it under the File row. The
- * script itself is started by the Run button through GameGuardian, which keeps
- * {@code gg.getFile()} and relative loads working.
+ * <p>Nothing is executed here. A provider with no filesystem path (a cloud
+ * drive, a virtual document provider) cannot be browsed by a File dialog, so
+ * the dialog is told there is no path and "...": stays shut instead of
+ * silently opening some unrelated directory.
  */
 public final class ScriptPick {
 
-    /** Shared so a second SAF pick supersedes the first instead of doubling. */
-    private static final LinkLua LUA = new LinkLua();
+    private static final String EXTERNAL = "com.android.externalstorage.documents";
+    private static final String DOWNLOADS = "com.android.providers.downloads.documents";
 
     private ScriptPick() {
     }
 
-    /** Called by {@code ScriptPicker} while it still holds the result. */
-    public static void picked(Activity act, Uri uri) {
-        if (act == null || uri == null) {
-            return;
-        }
-        // A document on local storage has a real path: hand it to the dialog so
-        // Run starts it through GameGuardian and gg.getFile() keeps working.
-        // Anything else (a cloud provider, a virtual document) has no path and
-        // is run straight from its bytes instead.
-        String path = documentPath(uri);
-        if (path != null && new File(path).isFile()) {
-            SafMode.scriptPicked(path);
-            return;
-        }
-        final Context app = act.getApplicationContext();
-        final String source;
-        try {
-            source = read(act.getContentResolver(), uri);
-        } catch (Throwable t) {
-            toast(app, "Cannot read script: " + message(t), true);
-            return;
-        }
-        SafMode.documentPicked(name(uri));
-        new Thread(new Runnable() {
-            public void run() {
-                try {
-                    LUA.run(source);
-                    toast(app, "Script finished", false);
-                } catch (LinkBusy busy) {
-                    toast(app, "Script running: "
-                            + (busy.label.length() == 0 ? "unnamed" : busy.label),
-                            true);
-                } catch (Throwable t) {
-                    toast(app, "Script error: " + message(t), true);
-                }
-            }
-        }, "nexus-saf").start();
-    }
-
-    /**
-     * Called by {@code ScriptPicker} for a folder result.
-     *
-     * <p>Resolves the picked tree to a real directory and hands it to the
-     * dialog, which shows it under the File row. It deliberately does not
-     * start anything: the main script is picked separately with the "..."
-     * browser, and Run executes that.
-     */
+    /** Called by {@code ScriptPicker} while it still holds the result grant. */
     public static void folder(Activity act, Uri tree) {
         if (act == null || tree == null) {
             return;
         }
-        Context app = act.getApplicationContext();
-        File dir = directoryOf(tree);
+        String id = treeId(tree);
+        if (id == null || id.length() == 0) {
+            SafMode.folderFailed("Cannot read the picked folder");
+            return;
+        }
+        SafMode.folderPicked(safPath(tree, id), resolve(tree, id));
+    }
+
+    /** A tree's SAF path, the id the tree picker returned. */
+    static String treeId(Uri tree) {
+        try {
+            return DocumentsContract.getTreeDocumentId(tree);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * How a SAF location is shown in the dialog. External storage ids already
+     * read as paths ({@code primary:Download/x}); other providers get their
+     * authority prefixed so the line never looks like a local path.
+     */
+    static String safPath(Uri uri, String id) {
+        if (id == null || id.length() == 0) {
+            return uri.toString();
+        }
+        if (EXTERNAL.equals(uri.getAuthority())) {
+            return id;
+        }
+        return uri.getAuthority() + ":" + id;
+    }
+
+    /**
+     * The local directory a tree stands for, or null when the provider has no
+     * filesystem path or the directory is not readable by this process.
+     */
+    static String resolve(Uri uri, String id) {
+        String dir = rawPath(uri, id);
         if (dir == null) {
-            SafMode.folderFailed("Pick a folder on local storage");
-            toast(app, "Pick a folder on local storage", true);
-            return;
+            return null;
         }
-        if (!dir.isDirectory()) {
-            SafMode.folderFailed("Not a directory: " + dir.getAbsolutePath());
-            toast(app, "Not a directory: " + dir.getAbsolutePath(), true);
-            return;
+        File file = new File(dir);
+        if (!file.isDirectory() || !file.canRead()) {
+            return null;
         }
-        SafMode.folderPicked(dir.getAbsolutePath());
+        return file.getAbsolutePath();
     }
 
-    /**
-     * Map an {@code ACTION_OPEN_DOCUMENT_TREE} result back to a filesystem
-     * path.
-     *
-     * <p>Only the external-storage provider can be mapped: its document id is
-     * {@code volume:relative/path}, and the volume root is either the primary
-     * shared storage or {@code /storage/<volume>}. Cloud providers have no
-     * local path at all, and a script that needs {@code io.open} cannot use
-     * one anyway.
-     */
-    static File directoryOf(Uri tree) {
-        if (!"com.android.externalstorage.documents".equals(tree.getAuthority())) {
+    private static String rawPath(Uri uri, String id) {
+        if (id == null || id.length() == 0) {
             return null;
         }
-        String docId;
-        try {
-            docId = DocumentsContract.getTreeDocumentId(tree);
-        } catch (Throwable t) {
-            return null;
-        }
-        return localPath(docId);
-    }
-
-    /**
-     * The real file behind a picked document, or null when the provider has no
-     * local path. Same id shape as a tree ({@code volume:relative/path}), so
-     * both go through {@link #localPath}.
-     */
-    static String documentPath(Uri uri) {
-        if (!"com.android.externalstorage.documents".equals(uri.getAuthority())) {
-            return null;
-        }
-        String docId;
-        try {
-            docId = DocumentsContract.getDocumentId(uri);
-        } catch (Throwable t) {
-            return null;
-        }
-        File file = localPath(docId);
-        return file == null ? null : file.getAbsolutePath();
-    }
-
-    /** A readable label for a document with no local path. */
-    static String name(Uri uri) {
-        try {
-            String id = DocumentsContract.getDocumentId(uri);
-            if (id != null && id.length() > 0) {
-                int colon = id.indexOf(':');
-                return colon >= 0 ? id.substring(colon + 1) : id;
+        String authority = uri.getAuthority();
+        if (EXTERNAL.equals(authority)) {
+            int colon = id.indexOf(':');
+            String volume = colon < 0 ? id : id.substring(0, colon);
+            String relative = colon < 0 ? "" : id.substring(colon + 1);
+            if (volume.length() == 0) {
+                return null;
             }
-        } catch (Throwable ignored) {
-            // fall through to the path segment
+            String base = "primary".equals(volume)
+                    ? "/storage/emulated/0" : "/storage/" + volume;
+            return relative.length() == 0 ? base : base + "/" + relative;
         }
-        String last = uri.getLastPathSegment();
-        return last == null ? "" : last;
-    }
-
-    /** {@code primary:Download/x.lua} -> /storage/emulated/0/Download/x.lua. */
-    static File localPath(String docId) {
-        if (docId == null) {
-            return null;
+        if (DOWNLOADS.equals(authority) && id.startsWith("raw:")) {
+            return id.substring(4);
         }
-        int colon = docId.indexOf(':');
-        if (colon < 0) {
-            return null;
-        }
-        String volume = docId.substring(0, colon);
-        String relative = docId.substring(colon + 1);
-        String root;
-        if ("primary".equalsIgnoreCase(volume)) {
-            root = Environment.getExternalStorageDirectory().getAbsolutePath();
-        } else if (volume.length() > 0) {
-            root = "/storage/" + volume;
-        } else {
-            return null;
-        }
-        return relative.length() == 0 ? new File(root) : new File(root, relative);
-    }
-
-    private static String read(ContentResolver resolver, Uri uri) throws IOException {
-        InputStream in = resolver.openInputStream(uri);
-        if (in == null) {
-            throw new IOException("no stream for " + uri);
-        }
-        try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int n;
-            while ((n = in.read(buffer)) != -1) {
-                out.write(buffer, 0, n);
-            }
-            return out.toString("UTF-8");
-        } finally {
-            try {
-                in.close();
-            } catch (IOException ignored) {
-                // Nothing useful to do; the source is already read or the
-                // failure above is the one worth reporting.
-            }
-        }
-    }
-
-    private static String message(Throwable t) {
-        String m = t.getMessage();
-        return m == null || m.length() == 0 ? t.getClass().getSimpleName() : m;
-    }
-
-    private static void toast(final Context app, final String text,
-                              final boolean error) {
-        if (app == null) {
-            return;
-        }
-        new Handler(Looper.getMainLooper()).post(new Runnable() {
-            public void run() {
-                Toast.makeText(app, text, Toast.LENGTH_LONG).show();
-            }
-        });
+        return null;
     }
 }

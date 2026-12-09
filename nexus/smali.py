@@ -1513,12 +1513,13 @@ def transform_settings_highlight(smali: str) -> str:
 # setOnClickListener is part of the anchor because install() wires the listener
 # itself, so leaving the stock call behind would overwrite it.
 #
-# install() also gets the File row's label, its field, the "Select folder"
-# button SAF Mode shows in place of that field, and the two text lines under
-# the row. They are looked up here rather than inside the host code so the
-# ids stay in one place and a release that renumbers one fails the anchor
-# instead of silently binding the wrong view. The six views go in contiguous
-# registers because invoke-static (35c) only encodes five arguments.
+# install() also gets the File row's field, the "Select folder" button SAF
+# Mode shows in place of that field, and the two text lines under the row.
+# They are looked up here rather than inside the host code so the ids stay in
+# one place and a release that renumbers one fails the anchor instead of
+# silently binding the wrong view. The six views go in contiguous registers
+# because invoke-static (35c) only encodes five arguments; the label slot is
+# null because that label no longer exists.
 EXECUTE_HELP_LISTENER_OLD = '''\
     new-instance v3, Landroid/ext/r$n;
 
@@ -1532,11 +1533,10 @@ EXECUTE_HELP_LISTENER_NEW = '''\
 # v2 is the mode switch; v4 is the file field, still in v6 from above.
     move-object v4, v6
 
-    const v3, 0x7f050187
-
-    invoke-virtual {p1, v3}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object v3
+    # The "File:" label is gone from execute.xml: the mode switch took its
+    # slot, so there is no view to pass. A null second argument is what the
+    # host code expects for it.
+    const/4 v3, 0x0
 
     const v5, 0x7f050188
 
@@ -1615,6 +1615,27 @@ EXECUTE_EXTRACT_OLD = '''\
 # matched token, so adding it here would double it.
 EXECUTE_EXTRACT_NEW = "const v0, 0x7f05006f"
 
+# "Download scripts" is gone from res/layout/execute.xml (transform_execute_saf):
+# the Nexus build has no script catalogue and the button only opened a dead URL.
+# Its r$n listener goes with the view; findViewById would return null and the
+# setOnClickListener after it would throw NullPointerException on dialog open.
+EXECUTE_DOWNLOAD_OLD = '''\
+    const v2, 0x7f050075
+
+    invoke-virtual {p1, v2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v2
+
+    new-instance v3, Landroid/ext/r$n;
+
+    const-string v8, "kwws=22jdphjxdugldq1qhw2iruxp2ilohv2fdwhjru|290oxd0vfulswv2"
+
+    invoke-direct {v3, v8}, Landroid/ext/r$n;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2, v3}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V'''
+
+EXECUTE_DOWNLOAD_NEW = "# nexus: download_scripts is gone from execute.xml; no listener to wire."
+
 
 def transform_execute_dialog(smali: str) -> str:
     """Re-wire the execute dialog: Help -> mode switch, SAF-aware Run button.
@@ -1624,12 +1645,117 @@ def transform_execute_dialog(smali: str) -> str:
     instead of opening a dialog with a dead or missing button, or a Run button
     that ignores the mode.
     """
+    smali = replace_once(smali, EXECUTE_DOWNLOAD_OLD, EXECUTE_DOWNLOAD_NEW,
+                         "execute dialog download removal")
     smali = replace_once(smali, EXECUTE_HELP_LISTENER_OLD,
                          EXECUTE_HELP_LISTENER_NEW, "execute dialog mode switch")
     smali = replace_once(smali, EXECUTE_RUN_ANCHOR, EXECUTE_RUN_NEW,
                          "execute dialog SAF run guard")
     return replace_once(smali, EXECUTE_EXTRACT_OLD, EXECUTE_EXTRACT_NEW,
                         "execute dialog extract removal")
+
+
+# ===== PathSelector$c.smali: GameGuardian's own path browser =====
+
+# SAF Mode lends GG's browser the folder the user granted. The browser starts
+# at the text of the field its "..." sits beside (SafMode writes the folder
+# there), but its up arrow walks to "/" like any file manager. These two hooks
+# make the granted folder the floor and clear the clamp when the dialog ends:
+#
+#   h()            the only upward step (the up arrow and the startup climb)
+#   onClick(...)   where the AlertDialog is built, so a dismiss listener can
+#                  release the clamp for GG's other path dialogs
+#
+# The body is replaced rather than edited in place because the stock body is a
+# single return path with a "/" fallback; SafBrowse.up() reproduces both and
+# adds the clamp, and returns null only when the root has been deleted, which
+# the fallback below still turns into "/" instead of looping.
+PATH_SELECTOR_UP_OLD = '''\
+.method private h()V
+    .locals 2
+
+    .line 1
+    iget-object v0, p0, Landroid/ext/PathSelector$c;->e:Ljava/io/File;
+
+    invoke-virtual {v0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v0
+
+    iput-object v0, p0, Landroid/ext/PathSelector$c;->e:Ljava/io/File;
+
+    if-nez v0, :cond_0
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    iput-object v0, p0, Landroid/ext/PathSelector$c;->e:Ljava/io/File;
+
+    :cond_0
+    return-void
+.end method'''
+
+PATH_SELECTOR_UP_NEW = '''\
+.method private h()V
+    .locals 2
+
+    # nexus_saf_confinement: SafBrowse.up() is File.getParentFile() plus the
+    # stock "/" fallback when no folder is being browsed, and refuses to step
+    # outside the granted folder while one is.
+    iget-object v0, p0, Landroid/ext/PathSelector$c;->e:Ljava/io/File;
+
+    invoke-static {v0}, Lorg/vekendian/nexus/saf/SafBrowse;->up(Ljava/io/File;)Ljava/io/File;
+
+    move-result-object v0
+
+    if-nez v0, :nexus_saf_parent
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    :nexus_saf_parent
+    iput-object v0, p0, Landroid/ext/PathSelector$c;->e:Ljava/io/File;
+
+    return-void
+.end method'''
+
+# The dialog is built once, in the "..." click path; the anchor is the
+# constructor call's result being stored, immediately before GG hands the
+# dialog to its own theming. A dismiss listener is enough: every run ends
+# there, accepted or cancelled.
+PATH_SELECTOR_DIALOG_OLD = '''\
+    iput-object p1, p0, Landroid/ext/PathSelector$c;->g:Landroid/app/AlertDialog;
+
+    invoke-static {p1}, Landroid/ext/f;->m(Landroid/app/AlertDialog;)Landroid/app/AlertDialog;'''
+
+PATH_SELECTOR_DIALOG_NEW = '''\
+    iput-object p1, p0, Landroid/ext/PathSelector$c;->g:Landroid/app/AlertDialog;
+
+    # nexus_saf_confinement: release the clamp when this browser closes, so
+    # GG's save/dump/prompt dialogs keep walking the whole filesystem.
+    sget-object v0, Lorg/vekendian/nexus/saf/SafBrowse;->DISMISS:Landroid/content/DialogInterface$OnDismissListener;
+
+    invoke-virtual {p1, v0}, Landroid/app/AlertDialog;->setOnDismissListener(Landroid/content/DialogInterface$OnDismissListener;)V
+
+    invoke-static {p1}, Landroid/ext/f;->m(Landroid/app/AlertDialog;)Landroid/app/AlertDialog;'''
+
+
+def transform_path_selector(smali: str) -> str:
+    """Keep GG's path browser inside the folder SAF Mode granted.
+
+    Both halves are required: the clamp without the release would follow the
+    user into Save/Dump, and the release without the clamp confines nothing.
+    """
+    smali = replace_once(smali, PATH_SELECTOR_UP_OLD, PATH_SELECTOR_UP_NEW,
+                         "path selector up clamp")
+    return replace_once(smali, PATH_SELECTOR_DIALOG_OLD,
+                        PATH_SELECTOR_DIALOG_NEW,
+                        "path selector clamp release")
 
 
 # "NX". GG's own startActivityForResult codes are computed from fields rather

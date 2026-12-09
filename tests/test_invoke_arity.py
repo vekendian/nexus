@@ -87,11 +87,14 @@ AUDITED = [
     "smali/org/vekendian/nexus/link/LinkServer.smali",
     "smali/org/vekendian/nexus/link/LinkStore.smali",
     # The execute dialog's SAF path: a hand-written proxy and the generated
-    # listener/reader it calls.
+    # dialog state, confinement helper and tree resolver it calls.
+    "smali/org/vekendian/nexus/saf/SafBrowse.smali",
+    "smali/org/vekendian/nexus/saf/SafBrowse$1.smali",
     "smali/org/vekendian/nexus/saf/SafMode.smali",
+    "smali/org/vekendian/nexus/saf/SafMode$1.smali",
+    "smali/org/vekendian/nexus/saf/SafMode$Browse.smali",
+    "smali/org/vekendian/nexus/saf/SafMode$Mirror.smali",
     "smali/org/vekendian/nexus/saf/ScriptPick.smali",
-    "smali/org/vekendian/nexus/saf/ScriptPick$1.smali",
-    "smali/org/vekendian/nexus/saf/ScriptPick$2.smali",
 ]
 
 PICKER = "smali/org/vekendian/nexus/ModulePicker.smali"

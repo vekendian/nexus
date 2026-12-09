@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SAF Mode: the same folder and arrowhead as nexus_mode_normal, but the arrow
+  tail comes up from below and outside the folder, then bends right and enters
+  through the same break in the left edge. The path is the same script run,
+  only the place it was chosen from differs.
+
+  Keeping the folder and the arrowhead byte for byte identical makes the two
+  icons read as one pair when the button switches between them.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.57"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.47,10.73 L4.47,4.81 Q4.47,3.91 5.37,3.91 L12.8,3.91 C14.1,3.91 14.15,6.33 15.5,6.33 L22.3,6.33 Q23.2,6.33 23.2,7.23 L23.2,18.69 Q23.2,20.09 21.8,20.09 L5.87,20.09 Q4.47,20.09 4.47,18.69 L4.47,15.49" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.57"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M1.0,19.3 L1.0,14.4 Q1.0,13.11 2.3,13.11 L12.25,13.11" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.57"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10.2,10.4 L12.25,13.11 L10.2,15.82" />
+</vector>

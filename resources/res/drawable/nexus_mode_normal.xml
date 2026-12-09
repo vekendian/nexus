@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Normal Mode: a folder outline with a break in its left edge, and a straight
+  arrow entering through that break and pointing right into the folder. It is
+  the plain "run the script at this typed path" state.
+
+  The folder is open where the arrow crosses it so the two strokes do not
+  merge into one thick blob, and the arrow tail starts outside the folder so
+  the direction reads at a glance. Paired with nexus_mode_saf, which uses the
+  exact same folder and arrowhead and only changes the tail.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.57"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.47,10.73 L4.47,4.81 Q4.47,3.91 5.37,3.91 L12.8,3.91 C14.1,3.91 14.15,6.33 15.5,6.33 L22.3,6.33 Q23.2,6.33 23.2,7.23 L23.2,18.69 Q23.2,20.09 21.8,20.09 L5.87,20.09 Q4.47,20.09 4.47,18.69 L4.47,15.49" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.57"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M0.8,13.11 L12.25,13.11" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.57"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10.2,10.4 L12.25,13.11 L10.2,15.82" />
+</vector>

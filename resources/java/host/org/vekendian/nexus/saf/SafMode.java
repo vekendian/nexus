@@ -17,39 +17,53 @@ import java.io.File;
  * The execute dialog's SAF mode switch.
  *
  * <p>In Normal Mode the dialog is exactly as GameGuardian shipped it: the
- * "File:" field takes a script path and the "..." button beside it browses for
- * one. In SAF Mode the File row is repurposed instead:
+ * path field takes a script path and the "..." button beside it browses for
+ * one. SAF Mode changes where the script comes from, not how it runs:
  *
  * <ul>
- *   <li>the path field is hidden and a "Select folder" button takes its place;
- *   <li>the "..." button opens the Storage Access Framework picker for the
- *       script rather than GameGuardian's own browser, which cannot see a tree
- *       the user reached through SAF;
- *   <li>the chosen folder and the picked script are shown as text below the
- *       row, so it is clear what Run will execute, and any failure is reported
- *       on those same lines instead of in a Toast (a Toast is painted under
- *       Nexus's own floating window and is invisible while the dialog is up).
+ *   <li>the path field is hidden and a "Select folder" button takes its place,
+ *       opening Android's folder picker;
+ *   <li>the grant is resolved to the local directory it stands for, and "..."
+ *       then opens GameGuardian's own browser already inside that folder,
+ *       held there by {@link SafBrowse};
+ *   <li>picking a script writes its path into the hidden field, so Run runs
+ *       one ordinary file: {@code gg.getFile()} and relative includes behave
+ *       as usual;
+ *   <li>the folder and the picked script are shown as text below the row, so
+ *       it is clear what Run will execute, and failures are reported on those
+ *       same lines instead of in a Toast (a Toast is painted under Nexus's own
+ *       floating window and is invisible while the dialog is up).
  * </ul>
  *
- * <p>The mode button sits above the File row, centered, and carries the state
- * it is currently in: "Normal Mode" on open, "SAF Mode" after a tap. It is
- * moved there by {@link #install} rather than by the layout, because the view
- * it reuses was a button in the dialog's action row and a label in the action
- * row read as a second Help.
+ * <p>A folder from a provider with no filesystem path (a cloud drive, a
+ * virtual document provider) has nothing for a File-based browser to open, so
+ * "..." says so rather than browsing some unrelated directory.
+ *
+ * <p>The mode switch is the first control in the path row, where the "File:"
+ * label used to be: a 48dp icon button carrying the state it is currently in,
+ * so the row reads <em>mode, path, browse</em> and nothing says which mode the
+ * dialog is in until the icon does. The "?" help icon no longer shares that
+ * row: it sits at the left of the dialog's own button bar, on the same line as
+ * Cancel and Execute. The state is remembered for the rest of the run, so a
+ * dialog opened again comes back the way it was left, with the same folder and
+ * script.
  */
 public final class SafMode implements View.OnClickListener {
 
     /** Named rather than referenced: the proxy is hand-written smali. */
     private static final String PICKER = "org.vekendian.nexus.ScriptPicker";
 
-    /** Read by ScriptPicker: true opens a folder, false a single document. */
-    static final String EXTRA_FOLDER = "nexus.saf.folder";
-
-    private static final String NORMAL = "Normal Mode";
-    private static final String SAF = "SAF Mode";
-
     private static final String NO_FOLDER = "No folder selected";
     private static final String NO_SCRIPT = "No script selected";
+    private static final String NEED_FOLDER =
+            "Pick a folder on local storage first";
+    private static final String NEED_PATH =
+            "That folder has no filesystem path; pick one on local storage";
+    private static final String OUTSIDE =
+            "Pick a script inside the selected folder";
+    private static final String NEED_SCRIPT =
+            "Pick a script inside the folder with \"...\"";
+    private static final String GONE = "The folder is gone: ";
 
     /**
      * Read by the Run button's smali guard. Static rather than per-dialog
@@ -63,18 +77,25 @@ public final class SafMode implements View.OnClickListener {
 
     private static volatile View toggle;
     private static volatile View fileField;
-    private static volatile View label;
-    private static volatile CharSequence labelText;
 
     private static volatile View folderButton;
     private static volatile View folderText;
     private static volatile View scriptText;
 
-    /** The "..." browser beside the field, intercepted while in SAF Mode. */
+    /** The "..." browser beside the field, retargeted while in SAF Mode. */
     private static volatile View browse;
 
-    /** The folder resolved by the last tree pick, for the text below the row. */
-    private static volatile String folderPath;
+    /** The granted tree as SAF names it, e.g. {@code primary:Scripts}. */
+    private static volatile String folderLabel;
+
+    /** The local directory that tree stands for, or null for a path-less one. */
+    private static volatile String folderDir;
+
+    /** The script picked in the browser; Run executes it from this path. */
+    private static volatile String picked;
+
+    /** What the field held on entering SAF Mode, put back on leaving it. */
+    private static volatile String normalText;
 
     /** One listener for both buttons: the view decides what a click means. */
     private static final SafMode LISTENER = new SafMode();
@@ -83,29 +104,36 @@ public final class SafMode implements View.OnClickListener {
     }
 
     /**
-     * Turn the reused Help button into the mode switch, move it above the File
-     * row, and teach it about that row's views so it can swap them.
+     * Turn the reused Help button into the mode switch, move it to the head of
+     * the File row, and teach it about that row's views so it can swap them.
      *
-     * <p>Called while the dialog's views are wired, so every dialog opens in
-     * Normal Mode again: a mode is a choice about this run, not a setting.
+     * <p>{@code fileLabel} is unused: the "File:" label it used to retitle is
+     * gone from the layout, and the switch now stands in its slot. The
+     * argument stays because the dialog's smali passes six views in contiguous
+     * registers and that call shape must not change.
+     *
+     * <p>A dialog rebuilt later in the same run keeps the state it was left
+     * in: the mode, the granted folder and the script picked in it survive
+     * {@code install} and are painted back onto the new views. Only the
+     * Normal-mode field text is recaptured from the dialog, and only while
+     * Normal Mode is the state being restored.
      */
     public static void install(View modeToggle, View fileLabel, View file,
                                View folder, View folderLine, View scriptLine) {
         if (modeToggle == null) {
             return;
         }
-        on = false;
-        folderPath = null;
+        SafBrowse.leave();
         context = modeToggle.getContext();
 
         toggle = modeToggle;
-        label = fileLabel;
         fileField = file;
         folderButton = folder;
         folderText = folderLine;
         scriptText = scriptLine;
-        labelText = fileLabel instanceof TextView
-                ? ((TextView) fileLabel).getText() : null;
+        if (!on) {
+            normalText = filePath();
+        }
 
         modeToggle.setOnClickListener(LISTENER);
         if (folder != null) {
@@ -114,12 +142,17 @@ public final class SafMode implements View.OnClickListener {
         browse = siblingAfter(file, folder);
         if (browse != null) {
             browse.setOnTouchListener(new Browse());
+            clearBrowseText(browse);
         }
         if (file instanceof TextView) {
             ((TextView) file).addTextChangedListener(new Mirror());
         }
-        placeAboveRow();
+        placeModeButton();
+        placeHelpButton();
         applyMode();
+        if (on) {
+            restoreSafField();
+        }
         Bold.apply(modeToggle.getRootView());
     }
 
@@ -128,77 +161,86 @@ public final class SafMode implements View.OnClickListener {
         return on;
     }
 
-    /** The Run button, in SAF Mode: open the document picker (legacy path). */
-    public static void pick() {
-        start(false);
-    }
-
     /** The "Select folder" button: open the tree picker. */
     public static void pickFolder() {
-        start(true);
+        start();
     }
 
     /**
-     * Called by {@code ScriptPicker} after a tree result has been resolved to
-     * a real directory. Only updates the dialog; Run still executes the script
-     * picked with "...".
+     * Called by {@code ScriptPicker} with the resolved folder. {@code label}
+     * is the SAF name to show, {@code dir} the directory "..." opens, or null
+     * when the provider has no filesystem path.
      */
-    public static void folderPicked(String path) {
-        folderPath = path;
+    public static void folderPicked(String label, String dir) {
+        folderLabel = label;
+        folderDir = dir;
+        picked = null;
         if (on) {
             showFolder();
-        }
-    }
-
-    /** A tree that could not be resolved: say so on the folder line. */
-    public static void folderFailed(String message) {
-        folderPath = null;
-        text(folderText, message == null || message.length() == 0
-                ? "Pick a folder on local storage" : message);
-    }
-
-    /**
-     * A document picked through SAF. A real path is written into the hidden
-     * field so Run executes it through GameGuardian (keeping {@code gg.getFile()}
-     * working); a provider document has no path, so only the label is shown.
-     */
-    public static void scriptPicked(String path) {
-        View field = fileField;
-        if (field instanceof TextView && path != null && path.length() > 0) {
-            ((TextView) field).setText(path);
-        }
-        if (on) {
             showScript();
         }
     }
 
-    /** A provider document with no filesystem path: show its name only. */
-    public static void documentPicked(String name) {
-        text(scriptText, "Script: " + (name == null || name.length() == 0
-                ? "(SAF document)" : name));
+    /** A folder that could not be read: say so on the folder line. */
+    public static void folderFailed(String message) {
+        folderLabel = null;
+        folderDir = null;
+        picked = null;
+        text(folderText, message == null || message.length() == 0
+                ? "Cannot read the picked folder" : message);
     }
 
     /**
      * Called by the Run button's smali guard before the normal handler runs.
      *
-     * <p>Normal Mode is always allowed through. SAF Mode requires the hidden
-     * file field to hold a real file, because that is the script Run will
-     * start; otherwise it says what to do and stops the handler from showing
-     * the stock path errors.
+     * <p>Normal Mode is always allowed through. SAF Mode requires the script
+     * picked with "..." to still be a real file inside the selected folder.
      */
     public static boolean beforeRun() {
         if (!on) {
             return true;
         }
-        String path = filePath();
-        if (path.length() > 0 && new File(path).isFile()) {
+        String path = picked;
+        if (path != null && path.length() > 0
+                && SafBrowse.under(path, folderDir)
+                && new File(path).isFile()) {
             return true;
         }
-        text(scriptText, "Pick the main script with \"...\" first");
+        if (folderDir == null) {
+            text(scriptText, folderLabel == null ? NEED_FOLDER : NEED_PATH);
+        } else {
+            text(scriptText, NEED_SCRIPT);
+        }
         return false;
     }
 
-    private static void start(boolean folder) {
+    /**
+     * SAF Mode's "...": open GameGuardian's own browser at the granted folder
+     * with the folder itself as the floor. Normal Mode never reaches this.
+     */
+    private static void browseFolder() {
+        String dir = folderDir;
+        if (dir == null || dir.length() == 0) {
+            text(scriptText, folderLabel == null ? NEED_FOLDER : NEED_PATH);
+            return;
+        }
+        File folder = new File(dir);
+        if (!folder.isDirectory()) {
+            text(scriptText, GONE + dir);
+            return;
+        }
+        picked = null;
+        showScript();
+        // The stock dialog starts at this field's text and writes the pick
+        // back into it. Prefilling is how to start it at the folder.
+        setField(dir);
+        SafBrowse.enter(dir);
+        if (browse != null) {
+            browse.performClick();
+        }
+    }
+
+    private static void start() {
         Context source = context;
         if (source == null) {
             return;
@@ -206,7 +248,6 @@ public final class SafMode implements View.OnClickListener {
         try {
             Intent intent = new Intent();
             intent.setClassName(source, PICKER);
-            intent.putExtra(EXTRA_FOLDER, folder);
             // The context is the activity, but the dialog can hand back a
             // themed wrapper; the flag makes a non-activity context legal and
             // is harmless from an activity.
@@ -216,7 +257,7 @@ public final class SafMode implements View.OnClickListener {
             // No picker to open is a broken build, not something to crash the
             // dialog for. Say it on the dialog's own line, not in a Toast.
             android.util.Log.e("NexusSaf", "cannot start ScriptPicker", t);
-            text(folder ? folderText : scriptText,
+            text(folderText,
                     "Cannot open the picker: " + t.getClass().getSimpleName());
         }
     }
@@ -226,8 +267,30 @@ public final class SafMode implements View.OnClickListener {
             pickFolder();
             return;
         }
-        on = !on;
+        if (!on) {
+            normalText = filePath();
+            on = true;
+        } else {
+            on = false;
+            setField(normalText);
+        }
         applyMode();
+        if (on) {
+            restoreSafField();
+        }
+    }
+
+    /**
+     * Paint the remembered SAF target back into the hidden field on a dialog
+     * that opened in SAF Mode, so Run still executes the script picked last
+     * time and the Script line names it.
+     */
+    private static void restoreSafField() {
+        String path = picked;
+        if (path == null || path.length() == 0) {
+            path = folderDir;
+        }
+        setField(path == null ? "" : path);
     }
 
     /** Show the controls the current mode calls for, and name the state. */
@@ -237,26 +300,55 @@ public final class SafMode implements View.OnClickListener {
         visible(folderText, saf);
         visible(scriptText, saf);
         visible(fileField, !saf);
-        text(toggle, saf ? SAF : NORMAL);
-        if (label instanceof TextView) {
-            ((TextView) label).setText(
-                    saf ? "Folder:" : (labelText != null ? labelText : "File:"));
-        }
+        modeIcon(saf);
         if (saf) {
             showFolder();
             showScript();
         }
     }
 
+    /**
+     * Swap the switch's icon for the mode. The pill and the glyph ship as one
+     * drawable each, so the state is a single background swap; the name is
+     * resolved at runtime because ids are not compile-time constants in this
+     * host code.
+     */
+    private static void modeIcon(boolean saf) {
+        View view = toggle;
+        if (view == null) {
+            return;
+        }
+        int id = 0;
+        try {
+            Context ctx = view.getContext();
+            id = ctx.getResources().getIdentifier(
+                    saf ? "nexus_bg_mode_saf" : "nexus_bg_mode_normal",
+                    "drawable", ctx.getPackageName());
+        } catch (Throwable ignored) {
+            id = 0;
+        }
+        if (id != 0) {
+            view.setBackgroundResource(id);
+        }
+    }
+
     private static void showFolder() {
-        String path = folderPath;
-        text(folderText, path == null || path.length() == 0
-                ? NO_FOLDER : "Folder: " + path);
+        String label = folderLabel;
+        if (label == null || label.length() == 0) {
+            text(folderText, NO_FOLDER);
+            return;
+        }
+        String dir = folderDir;
+        if (dir == null || dir.length() == 0) {
+            text(folderText, "Folder: " + label + "  (no filesystem path)");
+        } else {
+            text(folderText, "Folder: " + label + "  (" + dir + ")");
+        }
     }
 
     private static void showScript() {
-        String path = filePath();
-        text(scriptText, path.length() == 0
+        String path = picked;
+        text(scriptText, path == null || path.length() == 0
                 ? NO_SCRIPT : "Script: " + path);
     }
 
@@ -268,44 +360,118 @@ public final class SafMode implements View.OnClickListener {
         return "";
     }
 
+    private static void setField(String value) {
+        View view = fileField;
+        if (view instanceof TextView) {
+            ((TextView) view).setText(value == null ? "" : value);
+        }
+    }
+
     /**
-     * Move the mode switch out of the action row and into the dialog body,
-     * directly above the File row, centered.
+     * Move the mode switch to the head of the File row, in the slot the
+     * "File:" label used to occupy, sized like the "..." button beside it.
      *
-     * <p>The view is reused rather than replaced: its id, its styling and the
-     * listener above all survive the move, and the action row keeps the Close
-     * button alone.
+     * <p>The switch is reused rather than replaced: its id, pill and listeners
+     * survive the move, so a later dialog rebuild finds the same wired view.
+     * The row's own layout does the rest -- the field keeps its weight.
      */
-    private static void placeAboveRow() {
+    private static void placeModeButton() {
         View switchView = toggle;
         View field = fileField;
         if (switchView == null || field == null) {
             return;
         }
-        View row = field.getParent() instanceof View ? (View) field.getParent() : null;
-        if (row == null || !(row.getParent() instanceof ViewGroup)) {
+        if (!(field.getParent() instanceof ViewGroup)) {
             return;
         }
-        ViewGroup content = (ViewGroup) row.getParent();
-        if (content == switchView.getParent()) {
-            return;   // already in the body; leave the author's order alone
+        ViewGroup row = (ViewGroup) field.getParent();
+        if (switchView.getParent() == row && row.indexOfChild(switchView) == 0) {
+            return;   // already in place; leave the author's order alone
         }
-        if (switchView.getParent() instanceof ViewGroup) {
-            ((ViewGroup) switchView.getParent()).removeView(switchView);
-        }
-        int index = content.indexOfChild(row);
+        detach(switchView);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.gravity = Gravity.CENTER_HORIZONTAL;
-        params.topMargin = dp(switchView, 10);
-        params.bottomMargin = dp(switchView, 6);
-        if (switchView instanceof TextView) {
-            ((TextView) switchView).setGravity(Gravity.CENTER);
-            switchView.setPadding(dp(switchView, 18), dp(switchView, 4),
-                    dp(switchView, 18), dp(switchView, 4));
+                dp(switchView, 48), dp(switchView, 48));
+        params.gravity = Gravity.CENTER_VERTICAL;
+        params.rightMargin = dp(switchView, 6);
+        row.addView(switchView, 0, params);
+    }
+
+    /**
+     * Move the "?" help icon out of the dialog body and into the dialog's own
+     * button bar, at its left edge on the Cancel/Execute line.
+     *
+     * <p>The bar is built by the dialog, not by this layout, and it does not
+     * exist in a form that can be found until the dialog is shown; the move is
+     * therefore posted from the mode switch and resolves the bar's buttons
+     * from the attached root view once the dialog is on screen. The icon keeps
+     * its id and stock listener, so the help action is untouched.
+     */
+    private static void placeHelpButton() {
+        final View anchor = toggle;
+        if (anchor == null) {
+            return;
         }
-        content.addView(switchView, index < 0 ? content.getChildCount() : index, params);
+        anchor.post(new Runnable() {
+            public void run() {
+                moveHelpIcon(anchor);
+            }
+        });
+    }
+
+    private static void moveHelpIcon(View anchor) {
+        View icon = findHelpIcon(anchor.getRootView());
+        View positive = anchor.getRootView().findViewById(android.R.id.button1);
+        if (icon == null || positive == null
+                || !(positive.getParent() instanceof ViewGroup)) {
+            return;
+        }
+        ViewGroup bar = (ViewGroup) positive.getParent();
+        if (icon.getParent() == bar) {
+            return;   // a rebuilt dialog reuses the same bar; already moved
+        }
+        detach(icon);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                dp(icon, 48), dp(icon, 48));
+        params.gravity = Gravity.CENTER_VERTICAL;
+        bar.addView(icon, 0, params);
+    }
+
+    /**
+     * The "?" icon, found by its id name: ids are not compile-time constants
+     * in this host code, and a sibling scan is no longer safe because the mode
+     * switch is an icon too.
+     */
+    private static View findHelpIcon(View root) {
+        if (root == null) {
+            return null;
+        }
+        int id = 0;
+        try {
+            Context ctx = root.getContext();
+            id = ctx.getResources().getIdentifier(
+                    "examples", "id", ctx.getPackageName());
+        } catch (Throwable ignored) {
+            id = 0;
+        }
+        return id == 0 ? null : root.findViewById(id);
+    }
+
+    /** Remove a view from whatever row currently holds it. */
+    private static void detach(View view) {
+        if (view != null && view.getParent() instanceof ViewGroup) {
+            ((ViewGroup) view.getParent()).removeView(view);
+        }
+    }
+
+    /**
+     * The "..." button has no text any more: its background draws the
+     * file-input glyph. GameGuardian's own code never sets that button's text,
+     * so clearing it once here is enough.
+     */
+    private static void clearBrowseText(View view) {
+        if (view instanceof TextView) {
+            ((TextView) view).setText("");
+        }
     }
 
     /** The "..." browser: the child after the folder button in the File row. */
@@ -340,8 +506,8 @@ public final class SafMode implements View.OnClickListener {
     }
 
     /**
-     * In SAF Mode the "..." opens the SAF picker instead of GameGuardian's
-     * browser; in Normal Mode the touch is not consumed and the stock click
+     * In SAF Mode the "..." opens GameGuardian's browser at the granted
+     * folder; in Normal Mode the touch is not consumed and the stock click
      * listener runs untouched.
      */
     private static final class Browse implements View.OnTouchListener {
@@ -356,7 +522,7 @@ public final class SafMode implements View.OnClickListener {
             }
             if (action == MotionEvent.ACTION_UP) {
                 view.setPressed(false);
-                pick();
+                browseFolder();
                 return true;
             }
             if (action == MotionEvent.ACTION_CANCEL) {
@@ -366,7 +532,12 @@ public final class SafMode implements View.OnClickListener {
         }
     }
 
-    /** Mirrors the hidden file field into the script line while in SAF Mode. */
+    /**
+     * Tracks the script the field holds while in SAF Mode. The field is the
+     * browser's output, so a value outside the folder (typed, or left over
+     * from a previous pick) is called out and never becomes the Run target.
+     * The prefilled folder path itself is not a script.
+     */
     private static final class Mirror implements TextWatcher {
         public void beforeTextChanged(CharSequence s, int start, int count,
                                       int after) {
@@ -377,9 +548,23 @@ public final class SafMode implements View.OnClickListener {
         }
 
         public void afterTextChanged(Editable s) {
-            if (on) {
-                showScript();
+            if (!on) {
+                return;
             }
+            String value = s == null ? "" : s.toString().trim();
+            String dir = folderDir;
+            if (value.length() == 0 || value.equals(dir)) {
+                picked = null;
+                showScript();
+                return;
+            }
+            if (!SafBrowse.under(value, dir)) {
+                picked = null;
+                text(scriptText, OUTSIDE);
+                return;
+            }
+            picked = value;
+            showScript();
         }
     }
 }

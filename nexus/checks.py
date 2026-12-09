@@ -1039,6 +1039,30 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
             errors.append("f.smali: builder does not delegate to NexusHost.dialogBuilder")
         if "new-instance v0, Landroid/app/AlertDialog$Builder;" in _dt:
             errors.append("f.smali: unthemed AlertDialog.Builder still present")
+    # SAF Mode: its proxy and helpers land with the rest of the host, GG's own
+    # path browser carries the browse clamp, and the old document picker is
+    # gone (a tree result sent to it was silently dropped).
+    for _rel in ("smali/org/vekendian/nexus/ScriptPicker.smali",
+                 "smali/org/vekendian/nexus/saf/SafMode.smali",
+                 "smali/org/vekendian/nexus/saf/SafBrowse.smali",
+                 "smali/org/vekendian/nexus/saf/ScriptPick.smali"):
+        if not (tree / _rel).is_file():
+            errors.append(f"SAF mode class not copied into the tree: {_rel}")
+    _ps = tree / "smali/android/ext/PathSelector$c.smali"
+    if not _ps.is_file():
+        errors.append("PathSelector$c.smali missing: SAF browsing cannot be confined")
+    else:
+        _pt = _ps.read_text(encoding="utf-8")
+        if ("Lorg/vekendian/nexus/saf/SafBrowse;->up(Ljava/io/File;)"
+                "Ljava/io/File;") not in _pt:
+            errors.append("PathSelector$c.smali: SafBrowse up-clamp missing")
+        if "Lorg/vekendian/nexus/saf/SafBrowse;->DISMISS" not in _pt:
+            errors.append("PathSelector$c.smali: SafBrowse clamp release missing")
+    _sp = tree / "smali/org/vekendian/nexus/ScriptPicker.smali"
+    if _sp.is_file():
+        _spt = _sp.read_text(encoding="utf-8")
+        if "0x4e59" in _spt or 'action.OPEN_DOCUMENT"' in _spt:
+            errors.append("ScriptPicker.smali: document picker still wired")
     if smali.count("0x7f050166") < 1:
         errors.append("r.smali: power card id 0x7f050166 not present")
     for _id in ("0x7f05016c", "0x7f05016d", "0x7f05016e",
