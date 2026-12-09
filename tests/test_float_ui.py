@@ -17,7 +17,9 @@ import pytest
 
 from nexus.anchors import PatchError
 from nexus.layout import transform_hot_point, transform_time_jump
-from nexus.smali import HOT_POINT_ICON_ANCHOR, transform_hot_point_icon
+from nexus.smali import (HOT_POINT_ICON_ANCHOR, HOT_POINT_SIZE_ANCHOR,
+                         HOT_POINT_SIZE_MARK, transform_hot_point_icon,
+                         transform_hot_point_size)
 from nexus.tree import RES_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -425,7 +427,8 @@ def test_the_icon_frame_is_an_outline_not_a_plate():
     text = (RES_DIR / "res/drawable/nexus_bg_float_icon_frame.xml").read_text(
         encoding="utf-8")
     assert 'android:shape="rectangle"' in text
-    assert '<stroke android:width="2.5dp"' in text
+    assert '<stroke android:width="2.3dp"' in text
+    assert '<stroke android:width="4.3dp"' in text
     assert "<solid" not in text
 
 
@@ -437,6 +440,21 @@ def test_hot_point_icon_takes_the_process_drawable():
     # the speed readout must stop carrying a second copy of the app icon
     assert "Tools;->c(Landroid/widget/TextView" not in patched
     assert transform_hot_point_icon(patched) == patched
+
+
+def test_the_float_is_one_icon_size_up():
+    patched = transform_hot_point_size(HOT_POINT_SIZE_ANCHOR)
+    assert HOT_POINT_SIZE_MARK in patched
+    assert "rsub-int/lit8 v0, v0, 0x38" in patched
+    assert "rsub-int/lit8 v0, v0, 0x30" not in patched
+    assert transform_hot_point_size(patched) == patched
+
+
+def test_the_float_size_patch_fails_loudly():
+    broken = HOT_POINT_SIZE_ANCHOR.replace("rsub-int/lit8 v0, v0, 0x30",
+                                           "rsub-int/lit8 v0, v0, 0x2e")
+    with pytest.raises(PatchError):
+        transform_hot_point_size(broken)
 
 
 def test_hot_point_icon_patch_fails_loudly():

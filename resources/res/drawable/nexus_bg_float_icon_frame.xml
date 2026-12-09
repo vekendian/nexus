@@ -17,7 +17,7 @@
   to hold its edge over a white sky as well as a dark cave.
 
   Widths come from the reference, with the ring pushed a little heavier so
-  it still reads at the float's smallest size: the orange stroke is 2.5dp
+  it still reads at the float's smallest size: the orange stroke is 2.3dp
   with the black shade extending 1dp past it on either side, and the icon
   is inset 4dp inside a 48dp float. The radius matches the icon's own
   rounding so the two read as one shape rather than a square inside a
@@ -27,7 +27,7 @@
     <!-- The shade: a black ring a little heavier than the orange one. -->
     <item>
         <shape android:shape="rectangle">
-            <stroke android:width="4.5dp" android:color="@color/nexus_float_shadow" />
+            <stroke android:width="4.3dp" android:color="@color/nexus_float_shadow" />
             <corners android:radius="8dp" />
         </shape>
     </item>
@@ -38,7 +38,7 @@
         android:right="1dp"
         android:bottom="1dp">
         <shape android:shape="rectangle">
-            <stroke android:width="2.5dp" android:color="@color/nexus_orange" />
+            <stroke android:width="2.3dp" android:color="@color/nexus_orange" />
             <corners android:radius="8dp" />
         </shape>
     </item>

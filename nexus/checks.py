@@ -41,6 +41,8 @@ from .modules import ENGINE as ENGINE_HOST
 from .smali import (ARRAY_ANCHOR, CONFIG_ADAPTER, COUNT_ANCHOR, COUNT_NEW,
                     DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD, FK_ONDISMISS_ANCHOR,
                     FK_REL, HOT_POINT_ICON_ANCHOR, HOT_POINT_ICON_REL,
+                    HOT_POINT_SIZE_ANCHOR, HOT_POINT_SIZE_MARK,
+                    HOT_POINT_SIZE_REL,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW,
                     KBD_LAYOUT_ANCHOR, KBD_LAYOUT_NEW, ON_PAUSE_ANCHOR,
                     ON_PAUSE_NEW, ONCLICK_METHOD_RE, POSTRESUME_ANCHOR,
@@ -401,6 +403,13 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
                       "the attached app's icon")
     elif anchor_count(_hotx, HOT_POINT_ICON_ANCHOR) != 1:
         errors.append(f"{HOT_POINT_ICON_REL}: stock HotPoint$e.run not found "
+                      "exactly once")
+    _hots = read(tree, HOT_POINT_SIZE_REL)
+    if not _hots:
+        errors.append(f"{HOT_POINT_SIZE_REL} missing: the float cannot be "
+                      "resized")
+    elif anchor_count(_hots, HOT_POINT_SIZE_ANCHOR) != 1:
+        errors.append(f"{HOT_POINT_SIZE_REL}: stock getSizePx not found "
                       "exactly once")
     _tj = tree / "res/layout/time_jump_panel.xml"
     if not _tj.is_file():
@@ -779,6 +788,8 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
     if ":nexus_float_icon_done" not in _hotx:
         errors.append(f"{HOT_POINT_ICON_REL}: the process icon is not moved "
                       "onto the float icon")
+    if HOT_POINT_SIZE_MARK not in read(tree, HOT_POINT_SIZE_REL):
+        errors.append(f"{HOT_POINT_SIZE_REL}: the float size is not enlarged")
     _tj = tree / "res/layout/time_jump_panel.xml"
     if not _tj.is_file():
         errors.append("time_jump_panel.xml missing from output")

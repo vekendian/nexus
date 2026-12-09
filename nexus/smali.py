@@ -1329,6 +1329,64 @@ def transform_fk_onDismiss(smali: str) -> str:
 # no-process look.
 HOT_POINT_ICON_REL = "smali/android/ext/HotPoint$e.smali"
 
+# The float itself, and the icon size it derives from q. GameGuardian's 48dp
+# max is sized for its own badge; Nexus's ring carries an app icon, which needs
+# the extra room to stay legible over a game. 56dp is the next icon size up and
+# keeps the two-per-step shrink (q 0..12) intact.
+HOT_POINT_SIZE_REL = "smali/android/ext/HotPoint.smali"
+HOT_POINT_SIZE_MARK = "nexus_float_size"
+
+HOT_POINT_SIZE_ANCHOR = '''\
+.method public getSizePx()I
+    .locals 1
+
+    iget v0, p0, Landroid/ext/HotPoint;->q:I
+
+    mul-int/lit8 v0, v0, 0x2
+
+    rsub-int/lit8 v0, v0, 0x30
+
+    int-to-float v0, v0
+
+    invoke-static {v0}, Landroid/ext/Tools;->G(F)F
+
+    move-result v0
+
+    float-to-int v0, v0
+
+    return v0
+.end method'''
+
+HOT_POINT_SIZE_NEW = '''\
+.method public getSizePx()I
+    .locals 1
+
+    # nexus_float_size: 56dp at q=0, 2dp off per step.
+    iget v0, p0, Landroid/ext/HotPoint;->q:I
+
+    mul-int/lit8 v0, v0, 0x2
+
+    rsub-int/lit8 v0, v0, 0x38
+
+    int-to-float v0, v0
+
+    invoke-static {v0}, Landroid/ext/Tools;->G(F)F
+
+    move-result v0
+
+    float-to-int v0, v0
+
+    return v0
+.end method'''
+
+
+def transform_hot_point_size(smali: str) -> str:
+    """Grow the float from 48dp to 56dp at its largest size."""
+    if HOT_POINT_SIZE_MARK in smali:
+        return smali
+    return replace_once(smali, HOT_POINT_SIZE_ANCHOR, HOT_POINT_SIZE_NEW,
+                        "HotPoint.getSizePx float size")
+
 HOT_POINT_ICON_ANCHOR = '''\
 .method public run()V
     .locals 3

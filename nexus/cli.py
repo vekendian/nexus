@@ -30,11 +30,12 @@ from .profile import Profile, gg_version_from_tree
 from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW, KBD_LAYOUT_ANCHOR,
                     KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, HOT_POINT_ICON_REL,
-                    ROW_TINT_FILES,
+                    HOT_POINT_SIZE_REL, ROW_TINT_FILES,
                     transform_config_adapter, transform_dialogs,
                     transform_dialog_builder, transform_empty_views,
                     transform_execute_dialog, transform_fk_onDismiss,
-                    transform_hot_point_icon, transform_path_selector,
+                    transform_hot_point_icon, transform_hot_point_size,
+                    transform_path_selector,
                     transform_row_tints, transform_settings_highlight,
                     transform_smali)
 from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
@@ -174,6 +175,14 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
                          "the attached app's icon")
     write(tree, HOT_POINT_ICON_REL,
           transform_hot_point_icon(read(tree, HOT_POINT_ICON_REL)))
+    # The ring holds an app icon now, so the float is one icon size up from
+    # GG's 48dp badge.
+    _hot_size = tree / HOT_POINT_SIZE_REL
+    if not _hot_size.is_file():
+        raise PatchError(f"{HOT_POINT_SIZE_REL} missing: the float cannot be "
+                         "resized")
+    write(tree, HOT_POINT_SIZE_REL,
+          transform_hot_point_size(read(tree, HOT_POINT_SIZE_REL)))
     write(tree, profile.layout("time_jump_panel"),
           transform_time_jump(read(tree, profile.layout("time_jump_panel"))))
     # The search and value-changed dialogs' spacing pass. The surface recolour
