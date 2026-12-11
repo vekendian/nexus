@@ -66,7 +66,7 @@ class FakeLink(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length).decode("utf-8") if length else ""
         self._record(body)
-        if self.path != "/v1/run":
+        if self.path not in ("/v1/run", "/v1/run-file"):
             self._send(404, json.dumps({"error": "not found"}))
             return
         if self.headers.get("Authorization") != "Bearer tok":
@@ -227,17 +227,21 @@ def test_an_oversized_chunk_is_refused_before_the_request(link):
     assert link.requests == []
 
 
-def test_run_file_reads_from_disk(link, tmp_path):
-    script = tmp_path / "probe.lua"
-    script.write_text("return 6 * 7", encoding="utf-8")
-    text, failed = _call(link, "nexus_run_file", path=str(script))
+def test_run_file_sends_the_device_path_not_the_source(link):
+    """Nexus loads the file itself, so only the path crosses the wire -- a
+    path that exists nowhere on this machine still goes out."""
+    text, failed = _call(link, "nexus_run_file", path="/sdcard/Download/probe.lua")
     assert not failed and text == "42"
-    assert _last(link)["body"] == "return 6 * 7"
+    request = _last(link)
+    assert request["method"] == "POST"
+    assert request["path"] == "/v1/run-file"
+    assert request["body"] == "/sdcard/Download/probe.lua"
 
 
-def test_run_file_missing_is_a_clear_error(link, tmp_path):
-    text, failed = _call(link, "nexus_run_file", path=str(tmp_path / "nope.lua"))
-    assert failed and "not a file" in text
+def test_run_file_rejects_an_empty_path(link):
+    text, failed = _call(link, "nexus_run_file", path="   ")
+    assert failed and "device" in text
+    assert link.requests == []
 
 
 # ------------------------------------------------------------ script only ---

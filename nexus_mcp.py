@@ -257,7 +257,24 @@ class Link:
                 "bad",
                 f"The chunk is {len(source.encode('utf-8'))} bytes; Nexus Link "
                 f"takes at most {MAX_SOURCE}. Split it into several runs.")
-        answer = self._json("POST", "/v1/run", source)
+        return self._result_text(self._json("POST", "/v1/run", source))
+
+    def run_file(self, path: str) -> str:
+        """Run a script file on the device, by device path.
+
+        Only the path crosses the wire: Nexus opens the file itself, so
+        compiled/binary chunks and files past the /v1/run body cap run
+        exactly as they do from GG's Execute-script dialog.
+        """
+        if not isinstance(path, str) or not path.strip():
+            raise LinkError(
+                "bad", "path is required: an absolute script path on the device.")
+        if len(path.encode("utf-8")) > MAX_SOURCE:
+            raise LinkError("bad", "The device path is implausibly long.")
+        return self._result_text(self._json("POST", "/v1/run-file", path.strip()))
+
+    @staticmethod
+    def _result_text(answer: dict) -> str:
         result = answer.get("result")
         if result is None:
             return "(the chunk returned nothing)"
@@ -307,19 +324,19 @@ def tool_run(args: dict, link: Link) -> str:
 def tool_run_file(args: dict, link: Link) -> str:
     raw = args.get("path")
     if not isinstance(raw, str) or not raw.strip():
-        raise LinkError("bad", "path is required: a .lua file this machine can read.")
-    path = Path(raw).expanduser()
-    if not path.is_file():
-        raise LinkError("bad", f"{path} is not a file.")
-    return link.run(path.read_text(encoding="utf-8"))
+        raise LinkError(
+            "bad", "path is required: an absolute script path on the device.")
+    # Deliberately no local read: the path is the device's, and Nexus loads
+    # the file itself. A path that does not exist there comes back as the
+    # run's error, which is clearer than a local ENOENT about the wrong disk.
+    return link.run_file(raw.strip())
 
 
-# The tools that read a path. An agent with no filesystem (a hosted agent, a
-# sandbox, anything that cannot see the device's storage) must not be offered
-# them: the tool would fail with ENOENT and the agent would spend a turn
-# discovering a limitation it was told about. Everything the link can do is
-# expressible as inline Lua through nexus_run, which is why this is a filter
-# and not a second server.
+# The tool that runs a file by path. It is filtered only when the operator
+# passes --no-files (the old contract for agents with no filesystem): the
+# path is still a file the agent must be able to name, and everything it can
+# do is expressible as inline Lua through nexus_run, which is why this is a
+# filter and not a second server.
 FILE_TOOLS = frozenset({"nexus_run_file"})
 
 TOOLS = [
@@ -350,14 +367,16 @@ TOOLS = [
     {
         "name": "nexus_run_file",
         "description": (
-            "Run a local .lua file inside Nexus. Same contract as nexus_run, but "
-            "the source comes from disk, which suits iterating on a script "
-            "without pasting it into every call."),
+            "Run a script file on the device by absolute device path (e.g. "
+            "/sdcard/Download/probe.lua). Same contract as nexus_run, but "
+            "Nexus loads the file itself -- compiled/binary chunks and files "
+            "past the nexus_run size cap included -- which suits iterating "
+            "on a script that lives on the device."),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "path": {"type": "string",
-                         "description": "Absolute path to a .lua file on this machine."},
+                         "description": "Absolute path to a script file on the device."},
             },
             "required": ["path"],
         },
@@ -531,8 +550,8 @@ def main(argv: list | None = None) -> int:
     parser.add_argument("--token-file", help="File holding just the token")
     parser.add_argument("--timeout", type=float, help="Seconds to wait for a run")
     parser.add_argument("--no-files", action="store_true",
-                        help="Do not offer nexus_run_file: for an agent with no "
-                             "filesystem, which runs Lua by passing source")
+                        help="Do not offer nexus_run_file (running a script "
+                             "file by device path)")
     parser.add_argument("--check", action="store_true",
                         help="Probe the link, print the result, and exit")
     parser.add_argument("--print-config", action="store_true",

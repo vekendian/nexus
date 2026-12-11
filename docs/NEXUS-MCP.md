@@ -225,7 +225,7 @@ to it as `${NEXUS_LINK_TOKEN}`.
 | Tool | Arguments | What it does |
 |---|---|---|
 | `nexus_run` | `source` | One Lua chunk with full `gg.*`; returns its value |
-| `nexus_run_file` | `path` | Same, with the source read from a local `.lua` file (needs a filesystem; see below) |
+| `nexus_run_file` | `path` | Same contract, but `path` is a script file **on the device** and Nexus loads it the way GG's Execute-script dialog does: a real `Script(File)`, so compiled/binary chunks, files past the `nexus_run` size cap, and scripts that use `gg.getFile()` or relative `require` all work (see below) |
 | `nexus_target` | none | Attached package plus `gg.getTargetInfo()` |
 | `nexus_health` | none | Liveness, no token needed |
 | `nexus_help` | none | The link's `/v1/help` text |
@@ -243,10 +243,14 @@ want JSON back.
 
 ## Agents with no file access
 
-A hosted agent, a sandbox or a chat client cannot see the device's storage, and
-`nexus_run_file` would only teach it that one path at a time. Everything the
-link can do is expressible as inline Lua, so the server can be started without
-the file tool at all:
+`nexus_run_file` takes a path on the device, not on the agent's machine: only
+the path crosses the wire and Nexus opens the file itself, the same way GG's
+Execute-script dialog runs a file. That is what makes binary/compiled chunks
+and oversized scripts runnable at all -- as source text they would be mangled
+in transit or refused by the chunk cap. A hosted agent that cannot name a
+device path gains nothing from it, so `--no-files` still hides the tool.
+Everything else the link can do is expressible as inline Lua, so the server
+can be started without the file tool at all:
 
 ```bash
 python3 nexus_mcp.py --url http://127.0.0.1:43128 --no-files
