@@ -32,6 +32,14 @@ public final class LinkHost {
         new LinkDialog(context).show();
     }
 
+    /** The Activity row: every agent run, newest first. */
+    public static void activity(Context context) {
+        if (context == null) {
+            return;
+        }
+        new LinkActivityDialog(context).show();
+    }
+
     /** App resumed: if the link is on and not listening, bind the stored port. */
     public static synchronized void resume(Context context) {
         if (context == null) {

@@ -116,4 +116,10 @@
     <string name="nexus_str_link_off">Link is off</string>
     <string name="nexus_str_link_port_changed">New port: %1$s</string>
     <string name="nexus_str_link_hint">Loopback only. Scripts run with full GameGuardian access.</string>
+    <string name="nexus_str_link_activity">Activity</string>
+    <string name="nexus_str_link_activity_empty">No agent activity yet</string>
+    <string name="nexus_str_link_activity_clear">Clear history</string>
+    <string name="nexus_str_link_activity_input">Sent code</string>
+    <string name="nexus_str_link_activity_output">Result</string>
+    <string name="nexus_str_link_activity_error">Error</string>
 </resources>

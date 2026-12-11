@@ -62,6 +62,7 @@
       "nexus_extension_remove": "0x7f050184",
       "nexus_row_permissions": "0x7f050185",
       "nexus_row_link_server": "0x7f050186",
+      "nexus_row_link_activity": "0x7f05018b",
       "nexus_saf_file_label": "0x7f050187",
       "nexus_saf_folder": "0x7f050188",
       "nexus_saf_folder_text": "0x7f050189",
@@ -133,7 +134,13 @@
       "nexus_str_link_prompt_copied": "0x7f09039b",
       "nexus_str_link_on": "0x7f09039c",
       "nexus_str_link_off": "0x7f09039d",
-      "nexus_str_link_port_changed": "0x7f09039e"
+      "nexus_str_link_port_changed": "0x7f09039e",
+      "nexus_str_link_activity": "0x7f09039f",
+      "nexus_str_link_activity_empty": "0x7f0903a0",
+      "nexus_str_link_activity_clear": "0x7f0903a1",
+      "nexus_str_link_activity_input": "0x7f0903a2",
+      "nexus_str_link_activity_output": "0x7f0903a3",
+      "nexus_str_link_activity_error": "0x7f0903a4"
     },
     "layout": {
       "nexus_extension_card": "0x7f06002f"

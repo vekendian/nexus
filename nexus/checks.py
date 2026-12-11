@@ -24,13 +24,15 @@ from .layout import (DONATE_ROW_RE, FRONT_TEXT_BLOCK, FRONT_TEXT_GONE,
                      SERVICE_SEPARATOR_NEW, SERVICE_SEPARATOR_TEXT_NEW,
                      SERVICE_SEPARATOR_TOTAL, START_ANCHOR)
 from .labels import GG_LABELS as BAND_LABELS
-from .link import LINK_DELEGATES_MARK, LINK_ROW_MARK, LINK_STRINGS
+from .link import (LINK_ACTIVITY_MARK, LINK_ACTIVITY_ROW_MARK,
+                   LINK_DELEGATES_MARK, LINK_ROW_MARK, LINK_STRINGS)
 from .luapatch import (HELP_ANCHOR as LUA_HELP_ANCHOR,
                        LINK_BUSY_MARK, LINK_BUSY_SIG, LINK_LUA_MARK,
                        LINK_LUA_SIG, LINK_LUAJ_ANCHORS, LINK_SCRIPT_ANCHORS,
                        HELP_REL as LUA_HELP_REL,
                        SCRIPT_ANCHOR as LUA_SCRIPT_ANCHOR, SCRIPT_CALL_RE,
                        SCRIPT_HELPER_MARK, SCRIPT_REL as LUA_SCRIPT_REL,
+                       SCRIPT_END_ANCHOR, SCRIPT_END_MARK,
                        SCRIPT_THREAD_ANCHOR, SCRIPT_THREAD_REL,
                        template_tokens, templates as lua_templates,
                        tree_files as lua_tree_files,
@@ -79,6 +81,8 @@ ENGINE_SMALI = (
     # Nexus Link. Its runner (LinkLua) and the dialog are generated like the
     # rest of the host; only their inner classes are left to d8's numbering,
     # which is why the list stops at the top-level names.
+    "smali/org/vekendian/nexus/link/LinkActivity.smali",
+    "smali/org/vekendian/nexus/link/LinkActivityDialog.smali",
     "smali/org/vekendian/nexus/link/LinkBusy.smali",
     "smali/org/vekendian/nexus/link/LinkDialog.smali",
     "smali/org/vekendian/nexus/link/LinkHelp.smali",
@@ -231,6 +235,13 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         if _n != 1:
             errors.append(f"ScriptThread.smali: Java-cleanup anchor found "
                           f"{_n}x (expected 1x)")
+        if SCRIPT_END_MARK in _st:
+            errors.append("ScriptThread.smali: agent end-dialog skip already "
+                          "present (already patched?)")
+        _n = anchor_count(_st, SCRIPT_END_ANCHOR)
+        if _n != 1:
+            errors.append(f"ScriptThread.smali: script-end dialog anchor "
+                          f"found {_n}x (expected 1x)")
 
     # Execute script dialog: the "?" action is replaced with the static help
     # dialog. The case block must still look the way luapatch expects, and the
@@ -1035,6 +1046,10 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("Script.smali: W3 deadlock-prevention toast missing")
     if '"Nexus: deadlock prevented"' not in _script:
         errors.append("Script.smali: W3 toast message missing")
+    _st_post = read(tree, SCRIPT_THREAD_REL)
+    if SCRIPT_END_MARK not in _st_post:
+        errors.append("ScriptThread.smali: agent scripts still show the "
+                      "'Script ended' dialog")
     # Luajava bridge: JavaMethod.invokeMethod must track addView(parent, view)
     # calls so nexusJavaCleanup() can remove the Java views a custom-GUI script
     # added (WindowManager / ViewGroup outlive the Lua VM). This file has no
@@ -1357,9 +1372,31 @@ def _link_problems(tree: Path) -> list:
                       f"{script.count(LINK_BUSY_SIG)}x (expected 1x)")
     if LINK_LUA_MARK not in script or LINK_BUSY_MARK not in script:
         errors.append("Script.smali: Nexus Link markers missing from the runner")
-    # The principal is what keeps the agent out of the permission prompt.
-    if 'const-string v1, "agent"' not in script:
+    # The principal is what keeps the agent out of the permission prompt:
+    # lua() names its script "agent" and nexusInstall maps that name (for a
+    # string script) to the agent principal.
+    if 'const-string v8, "agent"' not in script:
         errors.append("Script.smali: lua() must run as the agent principal")
+    # lua() runs the chunk as a real script on its own thread, registered as
+    # MainService.b: BusyApiFunction completions (search, getResults) are
+    # delivered to the current script only, so a bespoke compile-and-call
+    # runner parks forever in ApiFunction.b3 ("notifyScript no script").
+    _lua = script[script.find(LINK_LUA_MARK):script.find(LINK_BUSY_MARK)]
+    if "pcall(__nexus_link_f)" not in _lua or "__nexus_link_r" not in _lua:
+        errors.append("Script.smali: lua() does not capture the chunk result "
+                      "through its pcall wrapper")
+    if "MainService;->b:Landroid/ext/Script;" not in _lua:
+        errors.append("Script.smali: lua() does not register as the current "
+                      "script (MainService.b)")
+    if "Thread;->start()V" not in _lua:
+        errors.append("Script.smali: lua() does not start the script thread")
+    if "LuaNil;->P" in _lua or "LuaValue;->call(" in _lua:
+        errors.append("Script.smali: lua() still executes the chunk itself "
+                      "instead of through its script thread")
+    _busy = script[script.find(LINK_BUSY_MARK):]
+    if 'const-string v2, "agent"' not in _busy:
+        errors.append("Script.smali: luaBusyLabel() does not exempt the "
+                      "agent script")
 
     r = read(tree, "smali/android/ext/r.smali")
     if r.count(LINK_DELEGATES_MARK) != 1:
@@ -1376,15 +1413,27 @@ def _link_problems(tree: Path) -> list:
         errors.append("ConfigListAdapter: the Server row case is missing")
     if "Landroid/ext/r;->nexusLinkOpen(Landroid/content/Context;)V" not in adapter:
         errors.append("ConfigListAdapter: the Server row does not open the dialog")
+    if ":sswitch_nexus_link_activity" not in adapter:
+        errors.append("ConfigListAdapter: the Activity row case is missing")
+    if "Landroid/ext/r;->nexusLinkActivityOpen(Landroid/content/Context;)V" not in adapter:
+        errors.append("ConfigListAdapter: the Activity row does not open the dialog")
+    if r.count(LINK_ACTIVITY_MARK) != 1:
+        errors.append("r.smali: nexusLinkActivityOpen delegate missing")
+    if "Lorg/vekendian/nexus/link/LinkHost;->activity(Landroid/content/Context;)V" not in r:
+        errors.append("r.smali: nexusLinkActivityOpen does not reach LinkHost.activity")
 
     layout_rel = "res/layout/service_config.xml"
     layout = read(tree, layout_rel)
     if LINK_ROW_MARK not in layout:
         errors.append(f"{layout_rel}: nexus_row_link_server row missing")
+    if LINK_ACTIVITY_ROW_MARK not in layout:
+        errors.append(f"{layout_rel}: nexus_row_link_activity row missing")
     if "@string/nexus_str_link_section" not in layout:
         errors.append(f"{layout_rel}: Nexus Link band missing")
     if layout.find("nexus_row_permissions") > layout.find(LINK_ROW_MARK):
         errors.append(f"{layout_rel}: the Link band must sit under Permissions")
+    if layout.find(LINK_ROW_MARK) > layout.find(LINK_ACTIVITY_ROW_MARK):
+        errors.append(f"{layout_rel}: the Activity row must sit under Server")
 
     strings = read(tree, "res/values/strings.xml")
     for key, _old, new in BAND_LABELS:

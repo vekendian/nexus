@@ -54,6 +54,7 @@ def _ids():
                 "nexus_extension_remove": "0x7f050184",
                 "nexus_extension_card": "0x7f06002f",
                 "nexus_row_link_server": "0x7f050186",
+                "nexus_row_link_activity": "0x7f05018b",
                 "nexus_str_extension_jar": "0x7f09036a",
                 "nexus_str_extension_loaded": "0x7f09036b",
                 "nexus_str_extension_idle": "0x7f09036c",

@@ -23,10 +23,13 @@ from nexus.anchors import PatchError
 from nexus.labels import GG_LABELS, rewrite
 from nexus.layout import (SERVICE_SEPARATOR_COUNT, SERVICE_SEPARATOR_TOTAL,
                           transform_service_config as layout_service_config)
-from nexus.link import (LINK_BAND, LINK_DELEGATES_MARK, LINK_ROW, LINK_ROW_MARK,
+from nexus.link import (LINK_ACTIVITY_ROW, LINK_ACTIVITY_ROW_MARK, LINK_BAND,
+                        LINK_DELEGATES_MARK, LINK_ROW, LINK_ROW_MARK,
                         LINK_STRINGS, transform_r, transform_service_config)
-from nexus.luapatch import (LINK_BUSY_SIG, LINK_LUA_MARK, LINK_LUA_SIG,
-                            LINK_METHODS, LINK_SCRIPT_ANCHORS, transform_link_lua)
+from nexus.luapatch import (LINK_BUSY_MARK, LINK_BUSY_SIG, LINK_LUA_MARK,
+                            LINK_LUA_SIG, LINK_METHODS, LINK_SCRIPT_ANCHORS,
+                            SCRIPT_END_ANCHOR, SCRIPT_END_MARK,
+                            transform_agent_end_dialog, transform_link_lua)
 from nexus.tree import RES_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,6 +70,25 @@ def test_the_band_and_row_land_under_permissions():
     assert out.index(LINK_ROW_MARK) < out.index("game_section")
 
 
+def test_the_activity_row_sits_directly_under_server():
+    out = transform_service_config(_settings())
+    assert LINK_ACTIVITY_ROW in out
+    assert out.index(LINK_ROW_MARK) < out.index(LINK_ACTIVITY_ROW_MARK)
+    assert out.index(LINK_ACTIVITY_ROW_MARK) < out.index("game_section")
+
+
+def test_an_old_tree_gains_only_the_activity_row():
+    """A tree patched before Activity exists must not duplicate band/Server."""
+    once = transform_service_config(_settings())
+    old_style = once.replace(LINK_ACTIVITY_ROW + "\n", "")
+    assert LINK_ACTIVITY_ROW_MARK not in old_style
+    out = transform_service_config(old_style)
+    assert out.count(LINK_ACTIVITY_ROW_MARK) == 1
+    assert out.count(LINK_ROW_MARK) == 1
+    assert out.count("nexus_str_link_section") == 1
+    assert out.index(LINK_ROW_MARK) < out.index(LINK_ACTIVITY_ROW_MARK)
+
+
 def test_the_finished_screen_has_seven_bands():
     """Five of GG's, Permissions, and Nexus Link. cli runs the layout pass and
     then the link pass, which is the order asserted here."""
@@ -100,7 +122,19 @@ def test_the_two_delegates_are_appended_once():
     out = transform_r(".class public Landroid/ext/r;\n")
     assert out.count("nexusLinkOpen(Landroid/content/Context;)V") == 1
     assert out.count("nexusLinkResume(Landroid/content/Context;)V") == 1
+    assert out.count("nexusLinkActivityOpen(Landroid/content/Context;)V") == 1
     assert transform_r(out) == out
+
+
+def test_an_old_tree_gains_only_the_activity_delegate():
+    out = transform_r(".class public Landroid/ext/r;\n")
+    from nexus.link import LINK_ACTIVITY_DELEGATE
+    old_style = out.replace(LINK_ACTIVITY_DELEGATE, "")
+    assert "nexusLinkActivityOpen" not in old_style
+    migrated = transform_r(old_style)
+    assert migrated.count("nexusLinkOpen(Landroid/content/Context;)V") == 1
+    assert migrated.count("nexusLinkActivityOpen(Landroid/content/Context;)V") == 1
+    assert transform_r(migrated) == migrated
 
 
 def test_the_delegates_reach_the_host_package():
@@ -113,7 +147,7 @@ def test_the_delegates_are_static_so_the_adapter_can_call_them():
     """ConfigListAdapter has a View, not an r instance; the Permissions row is
     dispatched the same way."""
     out = transform_r("")
-    assert out.count(".method public static nexusLink") == 2
+    assert out.count(".method public static nexusLink") == 3
     assert ".registers 2" in out
 
 
@@ -128,22 +162,44 @@ def test_the_runner_declares_both_methods_once():
 
 def test_the_runner_runs_as_the_agent_principal():
     """A principal derived from the source would change every request, so the
-    permission answer could never be remembered."""
+    permission answer could never be remembered. nexusInstall maps the
+    string script named "agent" to that principal."""
     out = transform_link_lua(_script_smali())
-    assert out.count('const-string v1, "agent"') == 1
-    assert out.count('const-string v3, "agent"') == 1
+    lua = out[out.index(LINK_LUA_MARK):out.index(LINK_BUSY_MARK)]
+    assert lua.count('const-string v8, "agent"') == 1
+    from nexus.luapatch import SCRIPT_HELPER
+    assert 'const-string v2, "agent"' in SCRIPT_HELPER
+    assert "nexus_principal_valueof" in SCRIPT_HELPER
 
 
 def test_the_runner_builds_the_environment_the_way_gg_does():
-    """Constructor, K3, then the chunk through Globals.O3 and LuaValue.g0."""
+    """Script constructor, compile-check, register as current, thread, read."""
     out = transform_link_lua(_script_smali())
+    lua = out[out.index(LINK_LUA_MARK):out.index(LINK_BUSY_MARK)]
     order = ["<init>(Ljava/lang/String;ILjava/lang/String;)V",
-             "Script;->K3(Lluaj/Globals;)V",
              "Globals;->O3(",
-             "LuaValue;->call(",
-             "LuaValue;->g0()"]
-    positions = [out.index(step) for step in order]
+             "MainService;->b:Landroid/ext/Script;",
+             "Thread;->start()V",
+             "LuaValue;->T0("]
+    positions = [lua.index(step) for step in order]
     assert positions == sorted(positions)
+
+
+def test_the_runner_executes_as_a_script_not_a_call():
+    """BusyApiFunction completions go to MainService.b's script only, so a
+    bespoke compile-and-call runner parks getResults/search forever in
+    ApiFunction.b3 ("notifyScript no script"). lua() must run on the
+    Script's own thread and capture the result through its pcall wrapper --
+    and never read LuaNil.P (nil's metatable, nulled by K3) as an argument.
+    """
+    out = transform_link_lua(_script_smali())
+    lua = out[out.index(LINK_LUA_MARK):out.index(LINK_BUSY_MARK)]
+    assert "pcall(__nexus_link_f)" in lua
+    assert "__nexus_link_r" in lua
+    assert "LuaValue;->T0(" in lua
+    assert "LuaNil;->P" not in lua
+    assert "LuaValue;->call(" not in lua
+    assert "Script;->K3(" not in lua, "M3() owns K3 and the chunk call"
 
 
 def test_a_second_apply_is_a_no_op():
@@ -171,6 +227,45 @@ def test_the_busy_label_separates_free_from_unnamed():
     assert "const/4 v1, 0x0" in LINK_METHODS
     assert 'const-string v1, ""' in LINK_METHODS
     assert LINK_METHODS.count("return-object v1") == 6
+    # ...but our own agent script reads as free, so the next agent run can
+    # interrupt this one instead of being refused as "script-running".
+    busy = LINK_METHODS[LINK_METHODS.index(LINK_BUSY_MARK):]
+    assert 'const-string v2, "agent"' in busy
+    assert "nexus_lbl_named" in busy
+
+
+# --------------------------------------------------------------- activity ---
+
+def test_every_run_outcome_is_recorded():
+    """Executed runs record in the worker; refused ones at the throw site."""
+    src = (JAVA / "link/LinkLua.java").read_text()
+    # busy + stuck at the throw sites, ok + error/interrupted in the worker
+    assert src.count("LinkActivity.record(") == 4
+    for status in ("LinkActivity.OK", "LinkActivity.BUSY", "LinkActivity.STUCK",
+                   "LinkActivity.INTERRUPTED", "LinkActivity.ERROR"):
+        assert status in src, status
+
+
+def test_the_activity_dialog_lists_then_details():
+    src = (JAVA / "link/LinkActivityDialog.java").read_text()
+    assert "LinkActivity.snapshot()" in src
+    assert "detail(entry)" in src
+    assert '"nexus_str_link_activity_input"' in src
+
+
+def test_agent_scripts_skip_the_script_ended_dialog():
+    """The skip branches to :goto_e only on Y == "agent"; user scripts fall
+    through to the stock dialog construction untouched."""
+    patched = transform_agent_end_dialog(SCRIPT_END_ANCHOR)
+    assert SCRIPT_END_MARK in patched
+    assert 'const-string v9, "agent"' in patched
+    assert "if-nez v8, :goto_e" in patched
+    assert "Script$ScriptThread$2" in patched
+    with pytest.raises(PatchError):
+        transform_agent_end_dialog(patched)
+    with pytest.raises(PatchError):
+        transform_agent_end_dialog(SCRIPT_END_ANCHOR.replace(
+            "Script$ScriptThread$2;", "Script$ScriptThread$9;"))
 
 
 # ------------------------------------------------------------------ policy ---
@@ -294,9 +389,11 @@ def test_the_strings_exist_and_are_pinned():
 
 
 def test_the_dialog_reads_every_string_by_name():
-    """The host is compiled before the resource table exists, so the dialog
-    looks its copy up by name; a name that drifted would fall back silently."""
+    """The host is compiled before the resource table exists, so the dialogs
+    look their copy up by name; a name that drifted would fall back silently.
+    The Activity strings live in LinkActivityDialog, so read the package."""
     src = (JAVA / "link/LinkDialog.java").read_text()
+    src += (JAVA / "link/LinkActivityDialog.java").read_text()
     for name in LINK_STRINGS:
         assert f'"{name}"' in src, name
 
@@ -334,7 +431,8 @@ def test_no_link_string_is_dead():
     strings = (RES_DIR / "res/values/nexus_strings.xml").read_text()
     layout = (RES_DIR / "res/values/nexus_strings.xml").read_text()
     assert "nexus_str_link_section" in strings and "nexus_str_link_section" in layout
-    dialog = (JAVA / "link/LinkDialog.java").read_text()
+    dialog = ((JAVA / "link/LinkDialog.java").read_text()
+              + (JAVA / "link/LinkActivityDialog.java").read_text())
     for name in LINK_STRINGS:
         if name == "nexus_str_link_server":
             continue  # the band and the row title both read it from XML/Java

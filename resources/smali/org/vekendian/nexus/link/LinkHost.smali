@@ -19,10 +19,28 @@
     return-void
 .end method
 
+.method public static activity(Landroid/content/Context;)V
+    .registers 2
+
+    if-nez p0, :cond_3
+
+    return-void
+
+    .line 40
+    :cond_3
+    new-instance v0, Lorg/vekendian/nexus/link/LinkActivityDialog;
+
+    invoke-direct {v0, p0}, Lorg/vekendian/nexus/link/LinkActivityDialog;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0}, Lorg/vekendian/nexus/link/LinkActivityDialog;->show()V
+
+    return-void
+.end method
+
 .method public static address()Ljava/lang/String;
     .registers 1
 
-    .line 85
+    .line 93
     sget-object v0, Lorg/vekendian/nexus/link/LinkHost;->server:Lorg/vekendian/nexus/link/LinkServer;
 
     if-nez v0, :cond_7
@@ -31,7 +49,7 @@
 
     goto :goto_b
 
-    .line 86
+    .line 94
     :cond_7
     invoke-virtual {v0}, Lorg/vekendian/nexus/link/LinkServer;->address()Ljava/lang/String;
 
@@ -44,21 +62,21 @@
 .method private static describe(Ljava/lang/Throwable;)Ljava/lang/String;
     .registers 3
 
-    .line 145
+    .line 153
     invoke-virtual {p0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
     move-result-object v0
 
     if-eqz v0, :cond_c
 
-    .line 146
+    .line 154
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
 
     if-nez v1, :cond_14
 
-    .line 147
+    .line 155
     :cond_c
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -79,7 +97,7 @@
 
     monitor-enter v0
 
-    .line 58
+    .line 66
     :try_start_3
     invoke-static {}, Lorg/vekendian/nexus/link/LinkHost;->stop()V
 
@@ -87,12 +105,12 @@
 
     const/4 v1, 0x0
 
-    .line 60
+    .line 68
     invoke-static {p0, v1}, Lorg/vekendian/nexus/link/LinkStore;->setEnabled(Landroid/content/Context;Z)V
     :try_end_c
     .catchall {:try_start_3 .. :try_end_c} :catchall_e
 
-    .line 62
+    .line 70
     :cond_c
     monitor-exit v0
 
@@ -113,7 +131,7 @@
 
     monitor-enter v0
 
-    .line 51
+    .line 59
     :try_start_3
     invoke-static {}, Lorg/vekendian/nexus/link/LinkHost;->running()Z
 
@@ -125,12 +143,12 @@
 
     const/4 p0, 0x1
 
-    .line 52
+    .line 60
     monitor-exit v0
 
     return p0
 
-    .line 54
+    .line 62
     :cond_c
     :try_start_c
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkHost;->start(Landroid/content/Context;)Z
@@ -158,7 +176,7 @@
 
     monitor-enter v0
 
-    .line 71
+    .line 79
     :try_start_3
     invoke-static {}, Lorg/vekendian/nexus/link/LinkHost;->running()Z
 
@@ -189,19 +207,19 @@
     :goto_16
     const/4 v1, 0x1
 
-    .line 72
+    .line 80
     :goto_17
     invoke-static {}, Lorg/vekendian/nexus/link/LinkHost;->stop()V
 
     if-eqz p0, :cond_1f
 
-    .line 74
+    .line 82
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkStore;->clearPort(Landroid/content/Context;)V
 
     :cond_1f
     if-eqz v1, :cond_28
 
-    .line 76
+    .line 84
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkHost;->start(Landroid/content/Context;)Z
 
     move-result p0
@@ -246,7 +264,7 @@
 .method public static port()I
     .registers 1
 
-    .line 95
+    .line 103
     sget-object v0, Lorg/vekendian/nexus/link/LinkHost;->server:Lorg/vekendian/nexus/link/LinkServer;
 
     if-nez v0, :cond_6
@@ -255,7 +273,7 @@
 
     goto :goto_a
 
-    .line 96
+    .line 104
     :cond_6
     invoke-virtual {v0}, Lorg/vekendian/nexus/link/LinkServer;->port()I
 
@@ -268,7 +286,7 @@
 .method public static problem()Ljava/lang/String;
     .registers 1
 
-    .line 105
+    .line 113
     sget-object v0, Lorg/vekendian/nexus/link/LinkHost;->problem:Ljava/lang/String;
 
     return-object v0
@@ -277,7 +295,7 @@
 .method static rememberedPort(Landroid/content/Context;)I
     .registers 1
 
-    .line 91
+    .line 99
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkStore;->port(Landroid/content/Context;)I
 
     move-result p0
@@ -294,12 +312,12 @@
 
     if-nez p0, :cond_7
 
-    .line 38
+    .line 46
     monitor-exit v0
 
     return-void
 
-    .line 40
+    .line 48
     :cond_7
     :try_start_7
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -313,7 +331,7 @@
     :cond_e
     move-object p0, v1
 
-    .line 44
+    .line 52
     :goto_f
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkStore;->enabled(Landroid/content/Context;)Z
 
@@ -327,12 +345,12 @@
 
     if-nez v1, :cond_1e
 
-    .line 45
+    .line 53
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkHost;->start(Landroid/content/Context;)Z
     :try_end_1e
     .catchall {:try_start_7 .. :try_end_1e} :catchall_20
 
-    .line 47
+    .line 55
     :cond_1e
     monitor-exit v0
 
@@ -349,12 +367,12 @@
 .method public static running()Z
     .registers 1
 
-    .line 80
+    .line 88
     sget-object v0, Lorg/vekendian/nexus/link/LinkHost;->server:Lorg/vekendian/nexus/link/LinkServer;
 
     if-eqz v0, :cond_c
 
-    .line 81
+    .line 89
     invoke-virtual {v0}, Lorg/vekendian/nexus/link/LinkServer;->running()Z
 
     move-result v0
@@ -377,7 +395,7 @@
 
     const/4 v0, 0x0
 
-    .line 109
+    .line 117
     sput-object v0, Lorg/vekendian/nexus/link/LinkHost;->problem:Ljava/lang/String;
 
     const/4 v1, 0x0
@@ -386,18 +404,18 @@
 
     const-string p0, "no context"
 
-    .line 111
+    .line 119
     sput-object p0, Lorg/vekendian/nexus/link/LinkHost;->problem:Ljava/lang/String;
 
     return v1
 
-    .line 114
+    .line 122
     :cond_b
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkStore;->port(Landroid/content/Context;)I
 
     move-result v2
 
-    .line 116
+    .line 124
     :try_start_f
     new-instance v3, Lorg/vekendian/nexus/link/LinkServer;
 
@@ -407,15 +425,15 @@
 
     invoke-direct {v3, v4}, Lorg/vekendian/nexus/link/LinkServer;-><init>(Ljava/lang/String;)V
 
-    .line 117
+    .line 125
     invoke-virtual {v3, v2}, Lorg/vekendian/nexus/link/LinkServer;->start(I)V
 
-    .line 118
+    .line 126
     sput-object v3, Lorg/vekendian/nexus/link/LinkHost;->server:Lorg/vekendian/nexus/link/LinkServer;
 
     if-nez v2, :cond_26
 
-    .line 120
+    .line 128
     invoke-virtual {v3}, Lorg/vekendian/nexus/link/LinkServer;->port()I
 
     move-result v2
@@ -425,7 +443,7 @@
     :cond_26
     const/4 v2, 0x1
 
-    .line 122
+    .line 130
     invoke-static {p0, v2}, Lorg/vekendian/nexus/link/LinkStore;->setEnabled(Landroid/content/Context;Z)V
     :try_end_2a
     .catchall {:try_start_f .. :try_end_2a} :catchall_2b
@@ -435,14 +453,14 @@
     :catchall_2b
     move-exception p0
 
-    .line 125
+    .line 133
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkHost;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
     move-result-object p0
 
     sput-object p0, Lorg/vekendian/nexus/link/LinkHost;->problem:Ljava/lang/String;
 
-    .line 126
+    .line 134
     sput-object v0, Lorg/vekendian/nexus/link/LinkHost;->server:Lorg/vekendian/nexus/link/LinkServer;
 
     return v1
@@ -451,17 +469,17 @@
 .method private static stop()V
     .registers 2
 
-    .line 136
+    .line 144
     sget-object v0, Lorg/vekendian/nexus/link/LinkHost;->server:Lorg/vekendian/nexus/link/LinkServer;
 
     const/4 v1, 0x0
 
-    .line 137
+    .line 145
     sput-object v1, Lorg/vekendian/nexus/link/LinkHost;->server:Lorg/vekendian/nexus/link/LinkServer;
 
     if-eqz v0, :cond_a
 
-    .line 139
+    .line 147
     invoke-virtual {v0}, Lorg/vekendian/nexus/link/LinkServer;->stop()V
 
     :cond_a
@@ -477,7 +495,7 @@
 
     goto :goto_9
 
-    .line 100
+    .line 108
     :cond_5
     invoke-static {p0}, Lorg/vekendian/nexus/link/LinkStore;->token(Landroid/content/Context;)Ljava/lang/String;
 

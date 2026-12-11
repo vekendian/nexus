@@ -84,6 +84,11 @@ public final class LinkLua {
     public String run(String source) throws LinkBusy {
         String label = busyLabel();
         if (label != null) {
+            // A refused run is activity too: the dialog should show the
+            // attempt and what it was refused for, not just the runs that ran.
+            LinkActivity.record(System.currentTimeMillis(), LinkActivity.BUSY,
+                    source, "", label.length() == 0
+                            ? "script running" : "script running: " + label, 0L);
             throw new LinkBusy(LinkBusy.SCRIPT, label);
         }
         Worker work = new Worker(source);
@@ -106,6 +111,9 @@ public final class LinkLua {
                         worker = previous;
                     }
                 }
+                LinkActivity.record(System.currentTimeMillis(), LinkActivity.STUCK,
+                        source, "",
+                        "previous run ignored its interrupt", 0L);
                 throw new LinkBusy(LinkBusy.STUCK, "");
             }
         }
@@ -154,6 +162,34 @@ public final class LinkLua {
         return out;
     }
 
+    /** The unwrapped failure text, as {@link #rethrow} would surface it. */
+    private static String messageOf(Throwable error) {
+        Throwable cause = error;
+        while (cause instanceof InvocationTargetException && cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        String message = cause.getMessage();
+        return message == null || message.length() == 0
+                ? cause.getClass().getName() : message;
+    }
+
+    /**
+     * True when the chain carries the interrupt: either the thread was
+     * interrupted in a wait, or Script.lua() reported the agent run as
+     * interrupted after forwarding it to the script thread.
+     */
+    private static boolean isInterrupted(Throwable error, String message) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof InterruptedException) {
+                return true;
+            }
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+        return "agent run interrupted".equals(message);
+    }
+
     /** One chunk, on its own thread so the HTTP handler can join it. */
     private static final class Worker implements Runnable {
 
@@ -166,10 +202,25 @@ public final class LinkLua {
         }
 
         public void run() {
+            long started = System.currentTimeMillis();
             try {
                 result = (String) method("lua", String.class).invoke(null, source);
             } catch (Throwable t) {
                 error = t;
+            }
+            long ms = System.currentTimeMillis() - started;
+            // Recorded here, where every outcome is known exactly once --
+            // success, Lua error, or an interrupt that reached the script
+            // thread. The HTTP handler may already have gone away; the log
+            // must not depend on it still being there.
+            if (error == null) {
+                LinkActivity.record(started, LinkActivity.OK, source,
+                        result == null ? "" : result, "", ms);
+            } else {
+                String message = messageOf(error);
+                String status = isInterrupted(error, message)
+                        ? LinkActivity.INTERRUPTED : LinkActivity.ERROR;
+                LinkActivity.record(started, status, source, "", message, ms);
             }
         }
     }

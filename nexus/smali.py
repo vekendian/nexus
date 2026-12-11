@@ -88,6 +88,17 @@ CONFIG_LINK_CASE = '''    :sswitch_nexus_link_server
 
     '''
 
+CONFIG_LINK_ACTIVITY_CASE = '''    :sswitch_nexus_link_activity
+    invoke-virtual/range {p2 .. p2}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-static {v1}, Landroid/ext/r;->nexusLinkActivityOpen(Landroid/content/Context;)V
+
+    goto/16 :goto_b
+
+    '''
+
 CONFIG_ONITEM_METHOD = ".method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V"
 
 
@@ -1521,12 +1532,14 @@ def transform_config_adapter(smali: str, ids) -> str:
     rows = [
         ("nexus_row_permissions", "sswitch_nexus_permissions"),
         ("nexus_row_link_server", "sswitch_nexus_link_server"),
+        ("nexus_row_link_activity", "sswitch_nexus_link_activity"),
     ]
     payload = "".join(
         f"        {ids.hex(name)} -> :{label}\n" for name, label in rows)
     body = body[:data_end] + payload + body[data_end:]
     body = body.replace(CONFIG_PERMISSIONS_CASE_ANCHOR,
-                        CONFIG_LINK_CASE + CONFIG_PERMISSIONS_CASE_NEW, 1)
+                        CONFIG_LINK_CASE + CONFIG_LINK_ACTIVITY_CASE
+                        + CONFIG_PERMISSIONS_CASE_NEW, 1)
     return smali[:start] + body + smali[end:]
 
 
