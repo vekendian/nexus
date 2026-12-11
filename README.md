@@ -76,10 +76,11 @@ Use `--out <dir>` to write somewhere else.
 
 `nexus_mcp.py` is an MCP server that drives **Nexus Link**, the loopback
 listener this patch adds (Settings > Nexus Link > Server), so an agent can read
-and write game memory without writing Lua by hand. Its main tool is `nexus_run`: one Lua chunk with
-the full `gg.*` environment, its return value back. The memory tools
-(`nexus_memory_read`, `nexus_memory_write`, `nexus_memory_search`) are thin
-generators over `gg.getValues` / `gg.setValues` / `gg.searchNumber`.
+and write game memory. Its main tool is `nexus_run`: one Lua chunk with
+the full `gg.*` environment, its return value back. Memory operations are
+ordinary Lua in those chunks (`gg.getValues`, `gg.setValues`,
+`gg.searchNumber`, ...); there are deliberately no per-call memory tools,
+because one chunk can search, read and write in a single run.
 
 ```bash
 # Nexus > Settings > Nexus Link > Server > Turn on, then:

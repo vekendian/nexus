@@ -226,32 +226,18 @@ to it as `${NEXUS_LINK_TOKEN}`.
 |---|---|---|
 | `nexus_run` | `source` | One Lua chunk with full `gg.*`; returns its value |
 | `nexus_run_file` | `path` | Same, with the source read from a local `.lua` file (needs a filesystem; see below) |
-| `nexus_memory_read` | `address`, `type`, `count` | `gg.getValues`; `count` reads consecutive addresses |
-| `nexus_memory_write` | `address`, `type`, `value` | `gg.setValues` |
-| `nexus_memory_search` | `value`, `type`, `ranges`, `limit` | `gg.clearResults` + `gg.searchNumber` + `gg.getResults` |
 | `nexus_target` | none | Attached package plus `gg.getTargetInfo()` |
 | `nexus_health` | none | Liveness, no token needed |
 | `nexus_help` | none | The link's `/v1/help` text |
 | `nexus_rules` | none | The link's `/v1/rules` text |
 
-`type` is one of `auto`, `byte`, `word`, `dword` (default), `qword`, `float`,
-`double`, `xor`. `ranges` is the preset `game` (default) or `all`, or a
-comma-separated region list such as `anonymous,java_heap`.
-
-The memory tools return JSON, so an agent can read them without a parser for
-Lua tables:
-
-```json
-{"ok":true,"count":3,"shown":3,"results":[
-  {"address":"140234567890","value":"1337"},
-  {"address":"140234567894","value":"1337"},
-  {"address":"140234567898","value":"1337"}]}
-```
-
-`nexus_run` returns whatever the chunk returned, as Link serialized it. That is
-a string for a string, a number for a number, and a table rendered by
-GameGuardian's own `tojstring`, which is why the memory tools build their own
-JSON instead.
+There are deliberately no per-call memory tools: memory work is Lua in a
+`nexus_run` chunk (`gg.getValues`, `gg.setValues`, `gg.searchNumber`,
+`gg.getResults`, ...), so a search, a read and a write can happen in one run
+instead of three round trips. `nexus_run` returns whatever the chunk returned,
+as Link serialized it: a string for a string, a number for a number, and a
+table rendered by GameGuardian's own `tojstring`. Build JSON in Lua when you
+want JSON back.
 
 ---
 
@@ -279,8 +265,8 @@ nexus_run(source="gg.clearResults(); gg.setRanges(gg.REGION_ANONYMOUS); "
                  "return gg.getResultsCount()")
 ```
 
-That second one is the shape to use for anything the memory tools do not cover:
-build the search in Lua, return the answer, and read it from the JSON string.
+That second one is the shape of every search: build it in Lua, return the
+answer, and read it from the serialized result.
 
 ---
 
@@ -290,14 +276,18 @@ build the search in Lua, return the answer, and read it from the JSON string.
 nexus_target()
   -> {"package":"com.example.game","info":{...}}
 
-nexus_memory_search(value="1337", type="dword")
-  -> {"ok":true,"count":412,"shown":50,"results":[{"address":"140234567890",...}]}
+nexus_run(source="gg.clearResults(); gg.setRanges(gg.REGION_ANONYMOUS); "
+                 "gg.searchNumber('1337', gg.TYPE_DWORD, false); "
+                 "return gg.getResultsCount()")
+  -> "412"
 
-nexus_memory_read(address="140234567890", type="dword", count=4)
-  -> {"ok":true,"values":[{"address":"140234567890","value":"1337"},...]}
+nexus_run(source="return gg.getResults(50)")
+  -> "{ -- table(...)\n\t[1] = {['address'] = 140234567890, ['value'] = 1337, ...}, ...}"
 
-nexus_memory_write(address="140234567890", type="dword", value=9999)
-  -> {"ok":true}
+nexus_run(source="gg.setValues({{address = 140234567890, flags = gg.TYPE_DWORD, "
+                 "value = 9999}}); return gg.getValues({{address = 140234567890, "
+                 "flags = gg.TYPE_DWORD}})[1].value")
+  -> "9999"
 ```
 
 When the tools are not enough, drop to Lua. One chunk per call, and return what

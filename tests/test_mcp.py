@@ -148,7 +148,7 @@ def test_tools_list_is_complete_and_described(link):
 def test_every_schema_requires_what_its_handler_needs(link):
     tools = {tool["name"]: tool for tool in mcp.TOOLS}
     assert tools["nexus_run"]["inputSchema"]["required"] == ["source"]
-    assert tools["nexus_memory_write"]["inputSchema"]["required"] == ["address", "value"]
+    assert tools["nexus_run_file"]["inputSchema"]["required"] == ["path"]
     assert tools["nexus_health"]["inputSchema"]["properties"] == {}
 
 
@@ -240,71 +240,18 @@ def test_run_file_missing_is_a_clear_error(link, tmp_path):
     assert failed and "not a file" in text
 
 
-# --------------------------------------------------------------- memory ---
+# ------------------------------------------------------------ script only ---
 
-def test_memory_read_builds_one_getvalues_table(link):
-    _call(link, "nexus_memory_read", address="0x1000", type="dword", count=3)
-    body = _last(link)["body"]
-    assert "gg.getValues" in body
-    assert "{address = 0x1000, flags = gg.TYPE_DWORD}" in body
-    assert "{address = 0x1004, flags = gg.TYPE_DWORD}" in body, "dword steps by 4"
-    assert "{address = 0x1008, flags = gg.TYPE_DWORD}" in body
-
-
-def test_memory_read_accepts_decimal_and_bare_hex_addresses(link):
-    _call(link, "nexus_memory_read", address=4096, type="byte")
-    assert "address = 0x1000" in _last(link)["body"]
-    _call(link, "nexus_memory_read", address="7f001000", type="byte")
-    assert "address = 0x7f001000" in _last(link)["body"]
-
-
-def test_memory_read_rejects_a_non_address(link):
-    text, failed = _call(link, "nexus_memory_read", address="the health bar")
-    assert failed and "0x hex" in text
-    assert link.requests == []
-
-
-def test_memory_write_keeps_numbers_unquoted(link):
-    _call(link, "nexus_memory_write", address="0x1000", type="dword", value=999)
-    assert "value = 999" in _last(link)["body"]
-
-
-def test_memory_write_quotes_text_and_escapes_it(link):
-    _call(link, "nexus_memory_write", address="0x1000", type="byte", value="it's")
-    assert r"value = 'it\'s'" in _last(link)["body"]
-
-
-def test_memory_write_keeps_big_qwords_exact(link):
-    big = 2 ** 60 + 7
-    _call(link, "nexus_memory_write", address="0x1000", type="qword", value=big)
-    assert f"value = '{big}'" in _last(link)["body"], \
-        "a double would round this; gg takes the digits as a string"
-
-
-def test_memory_search_expands_the_game_preset(link):
-    _call(link, "nexus_memory_search", value="1337", type="dword", limit=10)
-    body = _last(link)["body"]
-    assert "gg.clearResults()" in body
-    assert "gg.REGION_ANONYMOUS" in body and "gg.REGION_JAVA_HEAP" in body
-    assert "gg.REGION_STACK" not in body, "the game preset is not every region"
-    assert "gg.searchNumber('1337', gg.TYPE_DWORD, false)" in body
-    assert "gg.getResults(10)" in body
-
-
-def test_memory_search_takes_an_explicit_region_list(link):
-    _call(link, "nexus_memory_search", value="1~99", ranges="anonymous, code_app")
-    assert "gg.REGION_ANONYMOUS | gg.REGION_CODE_APP" in _last(link)["body"]
-
-
-def test_memory_search_names_an_unknown_region(link):
-    text, failed = _call(link, "nexus_memory_search", value="1", ranges="heap")
-    assert failed and "heap" in text
-    assert link.requests == []
-
-
-def test_memory_search_rejects_an_unknown_type(link):
-    text, failed = _call(link, "nexus_memory_search", value="1", type="quad")
-    assert failed and "dword" in text
+def test_there_are_no_memory_tools(link):
+    """Memory work is Lua in nexus_run; per-call generators stay removed."""
+    names = {tool["name"] for tool in mcp.TOOLS}
+    assert not any(name.startswith("nexus_memory") for name in names)
+    assert names == set(mcp.HANDLERS)
+    answer = mcp.handle({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                         "params": {"name": "nexus_memory_read",
+                                    "arguments": {"address": "0x1000"}}}, link)
+    assert answer["error"]["code"] == -32602
+    assert link.requests == [], "a removed tool must not reach the wire"
 
 
 def test_target_asks_for_package_and_info(link):

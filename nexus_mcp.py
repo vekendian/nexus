@@ -11,10 +11,11 @@ same ``python3`` that runs the patcher:
 
     python3 nexus_mcp.py --url http://127.0.0.1:43128 --token <token>
 
-The workhorse is ``nexus_run``: one chunk in, its return value out. The memory
-tools are thin Lua generators over ``gg.getValues`` / ``gg.setValues`` /
-``gg.searchNumber``, so an agent does not have to remember the signatures for
-the three things it does most.
+The workhorse is ``nexus_run``: one chunk in, its return value out. Memory
+work is ordinary Lua in that chunk -- ``gg.getValues``, ``gg.setValues``,
+``gg.searchNumber`` and friends -- because an agent that can write the chunk
+does not need a generator for each signature, and a long search is one chunk
+the agent can shape (and time out) itself.
 
 Two rules from Link's own ``/v1/rules`` are baked into the wording of errors,
 because an agent that guesses them gets it wrong every time:
@@ -76,11 +77,12 @@ HINT_UNCONFIGURED = (
 
 INSTRUCTIONS = (
     "Nexus Link runs Lua inside GameGuardian on the user's device. Use "
-    "nexus_run for anything the memory tools do not cover: one chunk per call, "
-    "and the chunk's return value is the result; print() output is dropped, "
-    "so return a value. If a run reports a script already running, ask the "
-    "user to stop it rather than retrying in a loop. A run has full gg.* "
-    "access, so keep writes deliberate.")
+    "nexus_run for everything, memory work included: gg.getValues, "
+    "gg.setValues and gg.searchNumber are ordinary calls inside the chunk. "
+    "One chunk per call, and the chunk's return value is the result; "
+    "print() output is dropped, so return a value. If a run reports a script "
+    "already running, ask the user to stop it rather than retrying in a loop. "
+    "A run has full gg.* access, so keep writes deliberate.")
 
 
 # --------------------------------------------------------------- failures ---
@@ -262,187 +264,7 @@ class Link:
         return result if isinstance(result, str) else json.dumps(result)
 
 
-# ------------------------------------------------------------- Lua pieces ---
-
-GG_TYPES = {
-    "auto": "TYPE_AUTO", "byte": "TYPE_BYTE", "word": "TYPE_WORD",
-    "dword": "TYPE_DWORD", "qword": "TYPE_QWORD", "float": "TYPE_FLOAT",
-    "double": "TYPE_DOUBLE", "xor": "TYPE_XOR",
-}
-TYPE_SIZES = {
-    "auto": 4, "byte": 1, "word": 2, "dword": 4, "qword": 8, "float": 4,
-    "double": 8, "xor": 4,
-}
-
-REGIONS = {
-    name.lower(): f"REGION_{name}"
-    for name in ("ANONYMOUS", "ASHMEM", "BAD", "CODE_APP", "CODE_SYS", "C_ALLOC",
-                 "C_BSS", "C_DATA", "C_HEAP", "JAVA", "JAVA_HEAP", "OTHER",
-                 "PPSSPP", "STACK", "VIDEO")
-}
-# What GameGuardian's own search starts with ("Other" plus the C++ and Java
-# heaps) is the sane default; "all" is everything the user can select.
-RANGE_PRESETS = {
-    "game": ["anonymous", "c_alloc", "c_bss", "c_data", "c_heap", "java_heap"],
-    "all": ["anonymous", "ashmem", "bad", "code_app", "code_sys", "c_alloc",
-            "c_bss", "c_data", "c_heap", "java", "java_heap", "other", "ppsspp",
-            "stack", "video"],
-}
-
-NUMBER = re.compile(r"^-?(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)$")
-
-
-def _lua_string(text: str) -> str:
-    """A single-quoted Lua literal; backslash first or the escapes double."""
-    body = (text.replace("\\", "\\\\").replace("'", "\\'")
-                .replace("\n", "\\n").replace("\r", "\\r"))
-    return f"'{body}'"
-
-
-def _lua_address(value) -> str:
-    """An address as a Lua number literal. Hex is exact and reads back as one."""
-    if isinstance(value, bool):
-        raise LinkError("bad", "address must be a number, not a boolean.")
-    if isinstance(value, int):
-        number = value
-    else:
-        text = str(value).strip().replace("_", "").lower()
-        if text.startswith("0x"):
-            text = text[2:]
-            base = 16
-        # Bare digits are decimal; anything with an a-f digit in it can only be
-        # hex, so 7f001000 means what the user meant by it.
-        else:
-            base = 16 if re.search(r"[a-f]", text) else 10
-        try:
-            number = int(text, base)
-        except ValueError:
-            raise LinkError(
-                "bad", f"address {value!r} is not an integer or 0x hex value.") from None
-    if number <= 0:
-        raise LinkError("bad", f"address {value!r} must be positive.")
-    return f"0x{number:x}"
-
-
-def _lua_value(value, type_: str) -> str:
-    """A value literal for setValues: numbers unquoted, strings quoted."""
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, (int, float)):
-        if type_ in ("qword", "xor") and abs(value) > 2 ** 53:
-            return _lua_string(str(int(value)))  # beyond a double's exact range
-        return repr(value) if isinstance(value, float) else str(value)
-    text = str(value).strip()
-    if not text:
-        raise LinkError("bad", "value is empty.")
-    if NUMBER.match(text):
-        return text  # gg reads numeric strings, and this keeps qwords exact
-    return _lua_string(text)
-
-
-def _gg_type(name) -> str:
-    key = str(name or "dword").strip().lower()
-    if key not in GG_TYPES:
-        raise LinkError(
-            "bad", f"type {name!r} is not one of: {', '.join(sorted(GG_TYPES))}.")
-    return f"gg.{GG_TYPES[key]}"
-
-
-def _gg_ranges(spec) -> str:
-    """A setRanges() argument from a preset name or a comma-separated list."""
-    if spec is None or str(spec).strip() == "":
-        spec = "game"
-    names = [part for part in re.split(r"[,\s]+", str(spec).strip().lower()) if part]
-    if len(names) == 1 and names[0] in RANGE_PRESETS:
-        names = RANGE_PRESETS[names[0]]
-    unknown = [name for name in names if name not in REGIONS]
-    if unknown:
-        raise LinkError(
-            "bad",
-            f"unknown memory region(s): {', '.join(unknown)}. Use a preset "
-            f"({', '.join(sorted(RANGE_PRESETS))}) or any of: "
-            f"{', '.join(sorted(REGIONS))}.")
-    return " | ".join(f"gg.{REGIONS[name]}" for name in names)
-
-
-def _count(value, name: str, limit: int = 4096) -> int:
-    try:
-        number = int(value)
-    except (TypeError, ValueError):
-        raise LinkError("bad", f"{name} must be a whole number.") from None
-    if number < 1 or number > limit:
-        raise LinkError("bad", f"{name} must be between 1 and {limit}.")
-    return number
-
-
 # ------------------------------------------------------------------ tools ---
-
-def tool_read(args: dict, link: Link) -> str:
-    type_key = str(args.get("type") or "dword").strip().lower()
-    type_ = _gg_type(type_key)
-    address = args.get("address")
-    if address is None:
-        raise LinkError("bad", "address is required (decimal or 0x hex).")
-    count = _count(args.get("count", 1), "count")
-    step = TYPE_SIZES.get(type_key, 4)
-    first = int(_lua_address(address), 16)
-    rows = ", ".join(
-        f"{{address = 0x{first + index * step:x}, flags = {type_}}}"
-        for index in range(count))
-    source = f"""local req = {{{rows}}}
-local values = gg.getValues(req)
-if type(values) ~= 'table' then return '{{"ok":false,"error":"' .. tostring(values) .. '"}}' end
-local out = {{}}
-for i = 1, #values do
-  out[#out + 1] = '{{"address":"' .. tostring(values[i].address) ..
-    '","value":"' .. tostring(values[i].value) .. '"}}'
-end
-return '{{"ok":true,"values":[' .. table.concat(out, ',') .. ']}}'"""
-    return link.run(source)
-
-
-def tool_write(args: dict, link: Link) -> str:
-    type_key = str(args.get("type") or "dword").strip().lower()
-    type_ = _gg_type(type_key)
-    address = args.get("address")
-    if address is None:
-        raise LinkError("bad", "address is required (decimal or 0x hex).")
-    if "value" not in args:
-        raise LinkError("bad", "value is required.")
-    literal = _lua_value(args["value"], type_key)
-    target = _lua_address(address)
-    source = f"""local ok = gg.setValues({{{{address = {target},
-  flags = {type_}, value = {literal}}}}})
-if ok == true then return '{{"ok":true}}' end
-return '{{"ok":false,"error":"' .. tostring(ok) .. '"}}'"""
-    return link.run(source)
-
-
-def tool_search(args: dict, link: Link) -> str:
-    value = args.get("value")
-    if value is None or str(value).strip() == "":
-        raise LinkError(
-            "bad",
-            "value is required: gg's search text, e.g. '100', '1~99', '100;200::5'.")
-    type_ = _gg_type(args.get("type"))
-    ranges = _gg_ranges(args.get("ranges"))
-    limit = _count(args.get("limit", 50), "limit", limit=1000)
-    source = f"""gg.clearResults()
-gg.setRanges({ranges})
-local ok = gg.searchNumber({_lua_string(str(value))}, {type_}, false)
-if ok ~= true then return '{{"ok":false,"error":"' .. tostring(ok) .. '"}}' end
-local total = gg.getResultsCount()
-local results = gg.getResults({limit})
-if type(results) ~= 'table' then return '{{"ok":false,"error":"' .. tostring(results) .. '"}}' end
-local out = {{}}
-for i = 1, #results do
-  out[#out + 1] = '{{"address":"' .. tostring(results[i].address) ..
-    '","value":"' .. tostring(results[i].value) .. '"}}'
-end
-return '{{"ok":true,"count":' .. tostring(total) .. ',"shown":' .. tostring(#results) ..
-  ',"results":[' .. table.concat(out, ',') .. ']}}'"""
-    return link.run(source)
-
 
 def tool_target(args: dict, link: Link) -> str:
     source = """local package = gg.getTargetPackage()
@@ -541,63 +363,6 @@ TOOLS = [
         },
     },
     {
-        "name": "nexus_memory_read",
-        "description": (
-            "Read one or more values from game memory with gg.getValues. "
-            "count reads consecutive addresses, stepping by the type's width."),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "address": {"type": "string", "description": "Decimal or 0x hex address."},
-                "type": {"type": "string", "enum": sorted(GG_TYPES),
-                         "description": "Value type (default dword)."},
-                "count": {"type": "integer", "minimum": 1, "maximum": 4096,
-                          "description": "How many consecutive values (default 1)."},
-            },
-            "required": ["address"],
-        },
-    },
-    {
-        "name": "nexus_memory_write",
-        "description": (
-            "Write a value to game memory with gg.setValues. The write is "
-            "immediate and permanent for the session; read the address first if "
-            "you are not certain what lives there."),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "address": {"type": "string", "description": "Decimal or 0x hex address."},
-                "type": {"type": "string", "enum": sorted(GG_TYPES),
-                         "description": "Value type (default dword)."},
-                "value": {"type": ["string", "number"], "description": "The value to write."},
-            },
-            "required": ["address", "value"],
-        },
-    },
-    {
-        "name": "nexus_memory_search",
-        "description": (
-            "Search memory for a value with gg.searchNumber and return the first "
-            "results with their addresses. Clears previous results first. The "
-            "search text is GameGuardian's own syntax: '100', '1~99', "
-            "'100;200::5'."),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "value": {"type": "string", "description": "GameGuardian search text."},
-                "type": {"type": "string", "enum": sorted(GG_TYPES),
-                         "description": "Value type (default dword)."},
-                "ranges": {"type": "string",
-                           "description": "Preset ('game' or 'all') or a comma-"
-                                          "separated region list such as "
-                                          "'anonymous,java_heap'. Default game."},
-                "limit": {"type": "integer", "minimum": 1, "maximum": 1000,
-                          "description": "How many addresses to return (default 50)."},
-            },
-            "required": ["value"],
-        },
-    },
-    {
         "name": "nexus_target",
         "description": (
             "Report the process Nexus is attached to: package name, target info "
@@ -629,9 +394,6 @@ TOOLS = [
 HANDLERS = {
     "nexus_run": tool_run,
     "nexus_run_file": tool_run_file,
-    "nexus_memory_read": tool_read,
-    "nexus_memory_write": tool_write,
-    "nexus_memory_search": tool_search,
     "nexus_target": tool_target,
     "nexus_health": tool_health,
     "nexus_help": tool_help,
