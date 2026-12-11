@@ -233,19 +233,24 @@ public final class LinkServer {
             send(out, 200, text, null, "text/plain; charset=utf-8");
             return;
         }
-        if ("/v1/run".equals(path)) {
+        if ("/v1/run".equals(path) || "/v1/run-file".equals(path)) {
             if (!"POST".equals(method)) {
                 send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
                 return;
             }
-            run(headers, in, out);
+            run(headers, in, out, "/v1/run-file".equals(path));
             return;
         }
         send(out, 404, "{\"ok\":false,\"error\":\"not-found\"}", null);
     }
 
-    private void run(Map<String, String> headers, InputStream in, OutputStream out)
-            throws IOException {
+    /**
+     * One run request. For {@code /v1/run} the body is the chunk; for
+     * {@code /v1/run-file} it is a device path the listener opens itself,
+     * so the file's bytes never cross this socket at all.
+     */
+    private void run(Map<String, String> headers, InputStream in, OutputStream out,
+                     boolean file) throws IOException {
         String raw = headers.get("content-length");
         if (raw == null) {
             send(out, 400, "{\"ok\":false,\"error\":\"content-length-required\"}", null);
@@ -276,7 +281,7 @@ public final class LinkServer {
         }
         long started = System.currentTimeMillis();
         try {
-            String result = lua.run(source);
+            String result = file ? lua.runFile(source) : lua.run(source);
             send(out, 200, "{\"ok\":true,\"result\":" + quote(result)
                     + ",\"ms\":" + (System.currentTimeMillis() - started) + "}", null);
         } catch (LinkBusy busy) {

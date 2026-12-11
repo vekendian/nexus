@@ -58,6 +58,11 @@ public final class LinkLua {
             }
             return runMethod;
         }
+        if ("luaFile".equals(name)) {
+            // Not cached in a field of its own: one call per run, and the
+            // reflective lookup is noise next to a script execution.
+            return Class.forName(SCRIPT).getMethod("luaFile", args);
+        }
         if (labelMethod == null) {
             labelMethod = Class.forName(SCRIPT).getMethod("luaBusyLabel");
         }
@@ -82,6 +87,24 @@ public final class LinkLua {
 
     /** Run one chunk, or throw {@link LinkBusy}. */
     public String run(String source) throws LinkBusy {
+        return runInternal(source, false);
+    }
+
+    /**
+     * Run a script file already on this device, or throw {@link LinkBusy}.
+     *
+     * <p>The path never travels as source: the patched {@code Script.luaFile}
+     * builds a real {@code Script(File)} -- the same object GG's Execute
+     * dialog creates -- so compiled/binary chunks, files past the
+     * {@code /v1/run} body cap, and scripts that read their own path
+     * ({@code gg.getFile()}, relative requires) all behave exactly as they
+     * do from the dialog.
+     */
+    public String runFile(String path) throws LinkBusy {
+        return runInternal(path, true);
+    }
+
+    private String runInternal(String source, boolean file) throws LinkBusy {
         String label = busyLabel();
         if (label != null) {
             // A refused run is activity too: the dialog should show the
@@ -91,7 +114,7 @@ public final class LinkLua {
                             ? "script running" : "script running: " + label, 0L);
             throw new LinkBusy(LinkBusy.SCRIPT, label);
         }
-        Worker work = new Worker(source);
+        Worker work = new Worker(source, file);
         Thread next = new Thread(work, "nexus-link");
         next.setDaemon(true);
         Thread previous;
@@ -194,17 +217,20 @@ public final class LinkLua {
     private static final class Worker implements Runnable {
 
         private final String source;
+        private final boolean file;
         String result;
         Throwable error;
 
-        Worker(String source) {
+        Worker(String source, boolean file) {
             this.source = source;
+            this.file = file;
         }
 
         public void run() {
             long started = System.currentTimeMillis();
             try {
-                result = (String) method("lua", String.class).invoke(null, source);
+                result = (String) method(file ? "luaFile" : "lua", String.class)
+                        .invoke(null, source);
             } catch (Throwable t) {
                 error = t;
             }

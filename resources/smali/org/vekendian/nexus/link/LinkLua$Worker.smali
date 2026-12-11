@@ -20,20 +20,25 @@
 # instance fields
 .field error:Ljava/lang/Throwable;
 
+.field private final file:Z
+
 .field result:Ljava/lang/String;
 
 .field private final source:Ljava/lang/String;
 
 
 # direct methods
-.method constructor <init>(Ljava/lang/String;)V
-    .registers 2
+.method constructor <init>(Ljava/lang/String;Z)V
+    .registers 3
 
-    .line 200
+    .line 224
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 201
+    .line 225
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->source:Ljava/lang/String;
+
+    .line 226
+    iput-boolean p2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->file:Z
 
     return-void
 .end method
@@ -43,19 +48,29 @@
 .method public run()V
     .registers 9
 
-    .line 205
+    .line 230
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v0
 
+    .line 232
     :try_start_4
+    iget-boolean v2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->file:Z
+
+    if-eqz v2, :cond_b
+
+    const-string v2, "luaFile"
+
+    goto :goto_d
+
+    :cond_b
     const-string v2, "lua"
 
+    :goto_d
     const/4 v3, 0x1
 
     new-array v4, v3, [Ljava/lang/Class;
 
-    .line 207
     const-class v5, Ljava/lang/String;
 
     const/4 v6, 0x0
@@ -74,6 +89,7 @@
 
     aput-object v5, v3, v6
 
+    .line 233
     invoke-virtual {v2, v4, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v2
@@ -81,82 +97,82 @@
     check-cast v2, Ljava/lang/String;
 
     iput-object v2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->result:Ljava/lang/String;
-    :try_end_21
-    .catchall {:try_start_4 .. :try_end_21} :catchall_22
+    :try_end_28
+    .catchall {:try_start_4 .. :try_end_28} :catchall_29
 
-    goto :goto_25
+    goto :goto_2c
 
-    :catchall_22
+    :catchall_29
     move-exception v2
 
-    .line 209
+    .line 235
     iput-object v2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->error:Ljava/lang/Throwable;
 
-    .line 211
-    :goto_25
+    .line 237
+    :goto_2c
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v2
 
     sub-long v6, v2, v0
 
-    .line 216
+    .line 242
     iget-object v2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->error:Ljava/lang/Throwable;
 
-    if-nez v2, :cond_40
+    if-nez v2, :cond_47
 
-    .line 217
+    .line 243
     iget-object v3, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->source:Ljava/lang/String;
 
-    .line 218
+    .line 244
     iget-object v2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->result:Ljava/lang/String;
 
-    if-nez v2, :cond_37
+    if-nez v2, :cond_3e
 
     const-string v2, ""
 
-    :cond_37
+    :cond_3e
     move-object v4, v2
 
     const-string v2, "ok"
 
     const-string v5, ""
 
-    .line 217
+    .line 243
     invoke-static/range {v0 .. v7}, Lorg/vekendian/nexus/link/LinkActivity;->record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
 
-    goto :goto_58
+    goto :goto_5f
 
-    .line 220
-    :cond_40
+    .line 246
+    :cond_47
     invoke-static {v2}, Lorg/vekendian/nexus/link/LinkLua;->access$100(Ljava/lang/Throwable;)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 221
+    .line 247
     iget-object v2, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->error:Ljava/lang/Throwable;
 
     invoke-static {v2, v5}, Lorg/vekendian/nexus/link/LinkLua;->access$200(Ljava/lang/Throwable;Ljava/lang/String;)Z
 
     move-result v2
 
-    if-eqz v2, :cond_4f
+    if-eqz v2, :cond_56
 
     const-string v2, "interrupted"
 
-    goto :goto_51
+    goto :goto_58
 
-    :cond_4f
+    :cond_56
     const-string v2, "error"
 
-    .line 223
-    :goto_51
+    .line 249
+    :goto_58
     iget-object v3, p0, Lorg/vekendian/nexus/link/LinkLua$Worker;->source:Ljava/lang/String;
 
     const-string v4, ""
 
     invoke-static/range {v0 .. v7}, Lorg/vekendian/nexus/link/LinkActivity;->record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
 
-    :goto_58
+    :goto_5f
     return-void
 .end method

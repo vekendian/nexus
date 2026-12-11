@@ -27,8 +27,10 @@ from .labels import GG_LABELS as BAND_LABELS
 from .link import (LINK_ACTIVITY_MARK, LINK_ACTIVITY_ROW_MARK,
                    LINK_DELEGATES_MARK, LINK_ROW_MARK, LINK_STRINGS)
 from .luapatch import (HELP_ANCHOR as LUA_HELP_ANCHOR,
-                       LINK_BUSY_MARK, LINK_BUSY_SIG, LINK_LUA_MARK,
-                       LINK_LUA_SIG, LINK_LUAJ_ANCHORS, LINK_SCRIPT_ANCHORS,
+                       LINK_BUSY_MARK, LINK_BUSY_SIG, LINK_FILE_SIG,
+                       LINK_LUA_MARK, LINK_LUA_SIG, LINK_LUAJ_ANCHORS,
+                       LINK_SCRIPT_ANCHORS,
+                       M3_CAPTURE_ANCHOR, M3_CAPTURE_MARK,
                        HELP_REL as LUA_HELP_REL,
                        SCRIPT_ANCHOR as LUA_SCRIPT_ANCHOR, SCRIPT_CALL_RE,
                        SCRIPT_HELPER_MARK, SCRIPT_REL as LUA_SCRIPT_REL,
@@ -219,6 +221,13 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         _n = anchor_count(_script, W3_ENTRY_ANCHOR)
         if _n != 1:
             errors.append(f"Script.smali: W3 entry anchor found {_n}x "
+                          f"(expected 1x)")
+        if M3_CAPTURE_MARK in _script:
+            errors.append("Script.smali: M3 chunk capture already present "
+                          "(already patched?)")
+        _n = anchor_count(_script, M3_CAPTURE_ANCHOR)
+        if _n != 1:
+            errors.append(f"Script.smali: M3 chunk-call anchor found {_n}x "
                           f"(expected 1x)")
 
     # ScriptThread.run() must carry the :goto_e -> k3() convergence point so
@@ -1377,22 +1386,30 @@ def _link_problems(tree: Path) -> list:
     # string script) to the agent principal.
     if 'const-string v8, "agent"' not in script:
         errors.append("Script.smali: lua() must run as the agent principal")
-    # lua() runs the chunk as a real script on its own thread, registered as
-    # MainService.b: BusyApiFunction completions (search, getResults) are
-    # delivered to the current script only, so a bespoke compile-and-call
-    # runner parks forever in ApiFunction.b3 ("notifyScript no script").
+    # lua()/luaFile() run through luaExec: the script registers as current
+    # (MainService.b) and runs on its own thread, because BusyApiFunction
+    # completions (search, getResults) are delivered to the current script
+    # only -- a bespoke compile-and-call runner parks forever there. The
+    # chunk's return value arrives via nexusCapture() at M3's call site.
     _lua = script[script.find(LINK_LUA_MARK):script.find(LINK_BUSY_MARK)]
-    if "pcall(__nexus_link_f)" not in _lua or "__nexus_link_r" not in _lua:
-        errors.append("Script.smali: lua() does not capture the chunk result "
-                      "through its pcall wrapper")
+    if script.count(LINK_FILE_SIG) != 1:
+        errors.append(f"Script.smali: luaFile() declared "
+                      f"{script.count(LINK_FILE_SIG)}x (expected 1x)")
     if "MainService;->b:Landroid/ext/Script;" not in _lua:
-        errors.append("Script.smali: lua() does not register as the current "
+        errors.append("Script.smali: luaExec does not register as the current "
                       "script (MainService.b)")
-    if "Thread;->start()V" not in _lua:
-        errors.append("Script.smali: lua() does not start the script thread")
+    if "Script;->R3()Landroid/ext/Script;" not in _lua:
+        errors.append("Script.smali: luaExec does not start the script thread "
+                      "via R3()")
+    if "nexusResult:Lluaj/LuaValue;" not in _lua:
+        errors.append("Script.smali: luaExec does not read the captured "
+                      "chunk result (nexusResult)")
+    if M3_CAPTURE_MARK not in script:
+        errors.append("Script.smali: M3 chunk result is not captured "
+                      "(nexusCapture missing at the call site)")
     if "LuaNil;->P" in _lua or "LuaValue;->call(" in _lua:
-        errors.append("Script.smali: lua() still executes the chunk itself "
-                      "instead of through its script thread")
+        errors.append("Script.smali: lua()/luaFile() still execute the chunk "
+                      "themselves instead of through the script thread")
     _busy = script[script.find(LINK_BUSY_MARK):]
     if 'const-string v2, "agent"' not in _busy:
         errors.append("Script.smali: luaBusyLabel() does not exempt the "

@@ -26,10 +26,12 @@ from nexus.layout import (SERVICE_SEPARATOR_COUNT, SERVICE_SEPARATOR_TOTAL,
 from nexus.link import (LINK_ACTIVITY_ROW, LINK_ACTIVITY_ROW_MARK, LINK_BAND,
                         LINK_DELEGATES_MARK, LINK_ROW, LINK_ROW_MARK,
                         LINK_STRINGS, transform_r, transform_service_config)
-from nexus.luapatch import (LINK_BUSY_MARK, LINK_BUSY_SIG, LINK_LUA_MARK,
-                            LINK_LUA_SIG, LINK_METHODS, LINK_SCRIPT_ANCHORS,
-                            SCRIPT_END_ANCHOR, SCRIPT_END_MARK,
-                            transform_agent_end_dialog, transform_link_lua)
+from nexus.luapatch import (LINK_BUSY_MARK, LINK_BUSY_SIG, LINK_FILE_SIG,
+                            LINK_LUA_MARK, LINK_LUA_SIG, LINK_METHODS,
+                            LINK_SCRIPT_ANCHORS, M3_CAPTURE_ANCHOR,
+                            M3_CAPTURE_MARK, SCRIPT_END_ANCHOR, SCRIPT_END_MARK,
+                            transform_agent_end_dialog, transform_link_lua,
+                            transform_m3_capture)
 from nexus.tree import RES_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -156,6 +158,7 @@ def test_the_delegates_are_static_so_the_adapter_can_call_them():
 def test_the_runner_declares_both_methods_once():
     out = transform_link_lua(_script_smali())
     assert out.count(LINK_LUA_SIG) == 1
+    assert out.count(LINK_FILE_SIG) == 1
     assert out.count(LINK_BUSY_SIG) == 1
     assert LINK_LUA_MARK in out
 
@@ -173,14 +176,14 @@ def test_the_runner_runs_as_the_agent_principal():
 
 
 def test_the_runner_builds_the_environment_the_way_gg_does():
-    """Script constructor, compile-check, register as current, thread, read."""
+    """Script constructor, compile-check, register as current, R3, read."""
     out = transform_link_lua(_script_smali())
     lua = out[out.index(LINK_LUA_MARK):out.index(LINK_BUSY_MARK)]
     order = ["<init>(Ljava/lang/String;ILjava/lang/String;)V",
              "Globals;->O3(",
+             "nexusResult:Lluaj/LuaValue;",
              "MainService;->b:Landroid/ext/Script;",
-             "Thread;->start()V",
-             "LuaValue;->T0("]
+             "Script;->R3()Landroid/ext/Script;"]
     positions = [lua.index(step) for step in order]
     assert positions == sorted(positions)
 
@@ -189,17 +192,40 @@ def test_the_runner_executes_as_a_script_not_a_call():
     """BusyApiFunction completions go to MainService.b's script only, so a
     bespoke compile-and-call runner parks getResults/search forever in
     ApiFunction.b3 ("notifyScript no script"). lua() must run on the
-    Script's own thread and capture the result through its pcall wrapper --
-    and never read LuaNil.P (nil's metatable, nulled by K3) as an argument.
+    Script's own thread, registered as current (luaExec), and never read
+    LuaNil.P (nil's metatable, nulled by K3) as an argument. The chunk's
+    return value is M3's, captured into nexusResult by nexusCapture().
     """
     out = transform_link_lua(_script_smali())
     lua = out[out.index(LINK_LUA_MARK):out.index(LINK_BUSY_MARK)]
-    assert "pcall(__nexus_link_f)" in lua
-    assert "__nexus_link_r" in lua
-    assert "LuaValue;->T0(" in lua
+    assert "Script;->R3()Landroid/ext/Script;" in lua
+    assert "MainService;->b:Landroid/ext/Script;" in lua
+    assert "nexusResult:Lluaj/LuaValue;" in lua
     assert "LuaNil;->P" not in lua
     assert "LuaValue;->call(" not in lua
+    assert "loadfile" not in lua, "the file path runs a real Script(File)"
     assert "Script;->K3(" not in lua, "M3() owns K3 and the chunk call"
+
+
+def test_run_file_builds_a_file_script_not_a_loader():
+    """luaFile mirrors GG's Execute dialog: Script(File) on its own thread,
+    so binary chunks and gg.getFile() behave exactly as from the dialog."""
+    out = transform_link_lua(_script_smali())
+    lua = out[out.index(LINK_LUA_MARK):out.index(LINK_BUSY_MARK)]
+    assert "<init>(Ljava/io/File;ILjava/lang/String;)V" in lua
+    assert "luaFile" in lua and "luaExec" in lua
+    assert "no such file: " in lua
+
+
+def test_m3_capture_keeps_the_chunk_result():
+    patched = transform_m3_capture(M3_CAPTURE_ANCHOR)
+    assert M3_CAPTURE_MARK in patched
+    assert "LuaValue;->call()Lluaj/LuaValue;" not in patched
+    with pytest.raises(PatchError):
+        transform_m3_capture(patched)
+    with pytest.raises(PatchError):
+        transform_m3_capture(M3_CAPTURE_ANCHOR.replace(
+            "Script;->K3(", "Script;->K9("))
 
 
 def test_a_second_apply_is_a_no_op():
@@ -226,7 +252,8 @@ def test_the_busy_label_separates_free_from_unnamed():
     let an agent run on top of the user's script."""
     assert "const/4 v1, 0x0" in LINK_METHODS
     assert 'const-string v1, ""' in LINK_METHODS
-    assert LINK_METHODS.count("return-object v1") == 6
+    # Five busy-label returns in v1; lua()/luaFile()/luaExec return in v0.
+    assert LINK_METHODS.count("return-object v1") == 5
     # ...but our own agent script reads as free, so the next agent run can
     # interrupt this one instead of being refused as "script-running".
     busy = LINK_METHODS[LINK_METHODS.index(LINK_BUSY_MARK):]
@@ -260,12 +287,12 @@ def test_agent_scripts_skip_the_script_ended_dialog():
     assert SCRIPT_END_MARK in patched
     assert 'const-string v9, "agent"' in patched
     assert "if-nez v8, :goto_e" in patched
-    assert "Script$ScriptThread$2" in patched
+    assert "Script;->L3()V" in patched and ":cond_c" in patched
     with pytest.raises(PatchError):
         transform_agent_end_dialog(patched)
     with pytest.raises(PatchError):
         transform_agent_end_dialog(SCRIPT_END_ANCHOR.replace(
-            "Script$ScriptThread$2;", "Script$ScriptThread$9;"))
+            "Script;->L3()V", "Script;->L9()V"))
 
 
 # ------------------------------------------------------------------ policy ---
@@ -288,6 +315,14 @@ def test_the_policy_short_circuit_reached_the_generated_smali():
 
 def _server_source() -> str:
     return (JAVA / "link/LinkServer.java").read_text()
+
+
+def test_the_run_file_route_reaches_the_file_runner():
+    src = _server_source()
+    assert '"/v1/run-file".equals(path)' in src
+    assert "lua.runFile(source)" in src
+    lua_src = (JAVA / "link/LinkLua.java").read_text()
+    assert '"luaFile"' in lua_src
 
 
 def test_the_listener_is_loopback_only():

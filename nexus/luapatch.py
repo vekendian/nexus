@@ -78,21 +78,25 @@ SCRIPT_HELPER_MARK = ".method private static nexusInstall(Landroid/ext/Script;Ll
 LINK_LUA_MARK = "nexus_link_lua"
 LINK_BUSY_MARK = "nexus_link_busy"
 LINK_LUA_SIG = ".method public static lua(Ljava/lang/String;)Ljava/lang/String;"
+LINK_FILE_SIG = ".method public static luaFile(Ljava/lang/String;)Ljava/lang/String;"
 LINK_BUSY_SIG = ".method public static luaBusyLabel()Ljava/lang/String;"
 
 # What Script.lua() depends on, checked before the append so the failure names
 # the member rather than arriving as a runtime NoSuchMethodError.
 LINK_SCRIPT_ANCHORS = (
     ".method public constructor <init>(Ljava/lang/String;ILjava/lang/String;)V",
+    ".method public constructor <init>(Ljava/io/File;ILjava/lang/String;)V",
     ".method public static K3(Lluaj/Globals;)V",
+    ".method public R3()Landroid/ext/Script;",
     ".field final T:Lluaj/Globals;",
     ".field final U:Ljava/lang/Object;",
     ".field final V:Ljava/lang/Thread;",
+    ".field final W:Landroid/ext/Script$Logger;",
     ".field final Y:Ljava/lang/String;",
 )
 
 # The runner also calls out of Script: Globals compiles the chunk, LuaValue
-# renders the result and reads it back, and MainService.b is where the script
+# renders the captured result, and MainService.b is where the script
 # registers as current. They are separate files, so they are checked separately
 # rather than pretending Script owns them.
 LINK_LUAJ_ANCHORS = (
@@ -100,67 +104,43 @@ LINK_LUAJ_ANCHORS = (
      ".method public O3(Ljava/io/InputStream;Ljava/lang/String;Ljava/lang/String;"
      "Lluaj/LuaValue;)Lluaj/LuaValue;"),
     ("smali/luaj/LuaValue.smali", ".method public g0()Ljava/lang/String;"),
-    ("smali/luaj/LuaValue.smali",
-     ".method public T0(Ljava/lang/String;)Lluaj/LuaValue;"),
     ("smali/android/ext/MainService.smali",
      ".field b:Landroid/ext/Script;"),
 )
 
 # The agent runs as a real Script through GG's own thread (see LINK_METHODS),
-# so its U is the chunk text. nexusInstall therefore derives the principal as
-# "agent" for a string script named Y="agent" instead of hashing the source,
-# which would change on every request and could never be remembered.
+# so a string script's U is the chunk text. nexusInstall therefore derives the
+# principal as "agent" for a script named Y="agent" instead of hashing the
+# source, which would change on every request and could never be remembered.
 LINK_METHODS = r"""
 # nexus_link_lua - runs one agent chunk with the full script environment.
-# Built here, not in resources/smali: it reaches GG's own constructor, T, V,
-# O3, T0 and g0, so it is an edit to a class this project does not own.
+# Built here, not in resources/smali: it reaches GG's own constructors, T, V,
+# R3, O3 and g0, so it is an edit to a class this project does not own.
 .method public static lua(Ljava/lang/String;)Ljava/lang/String;
     .locals 10
 
-    # Wrap the chunk so its outcome lands in a global the thread's Globals
-    # can be read back from: M3() discards a chunk's return value, so the
-    # script way needs this hand-off. pcall keeps a Lua error readable
-    # instead of losing it in the script log.
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v1, "local __nexus_link_f = function(...) "
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    const-string v1, "\nend\nlocal __nexus_link_ok, __nexus_link_v = pcall(__nexus_link_f)\nif __nexus_link_ok then __nexus_link_r = {value = __nexus_link_v} else __nexus_link_r = {error = tostring(__nexus_link_v)} end\nreturn __nexus_link_r"
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    # The agent is a real Script, principal "agent" (see nexusInstall).
     new-instance v2, Landroid/ext/Script;
 
     const-string v8, "agent"
 
     const/4 v4, 0x0
 
-    invoke-direct {v2, v1, v4, v8}, Landroid/ext/Script;-><init>(Ljava/lang/String;ILjava/lang/String;)V
+    invoke-direct {v2, p0, v4, v8}, Landroid/ext/Script;-><init>(Ljava/lang/String;ILjava/lang/String;)V
 
-    iget-object v3, v2, Landroid/ext/Script;->T:Lluaj/Globals;
-
-    # Compile-check the wrapped source first, so a syntax error is reported
-    # as-is instead of dying inside the script thread's log.
+    # Compile-check first, so a syntax error is reported as-is instead of
+    # dying inside the script thread's log. The thread compiles it again;
+    # the check is cheap and the error text is not.
     new-instance v4, Ljava/io/ByteArrayInputStream;
 
     const-string v8, "UTF-8"
 
-    invoke-virtual {v1, v8}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+    invoke-virtual {p0, v8}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
 
-    move-result-object v8
+    move-result-object v5
 
-    invoke-direct {v4, v8}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+    invoke-direct {v4, v5}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+
+    iget-object v3, v2, Landroid/ext/Script;->T:Lluaj/Globals;
 
     const-string v8, "@nexus-link"
 
@@ -170,115 +150,168 @@ LINK_METHODS = r"""
 
     move-result-object v4
 
-    # Register as the current script, as MainService.x() does for a file.
-    # BusyApiFunction completions (search, getResults, ...) are delivered by
-    # MainService.X() to MainService.b only; without this the chunk parks in
-    # ApiFunction.b3's wait forever and logcat says "notifyScript no script".
-    sget-object v4, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+    invoke-static {v2}, Landroid/ext/Script;->luaExec(Landroid/ext/Script;)Ljava/lang/String;
 
-    if-eqz v4, :nexus_link_no_svc
+    move-result-object v0
 
-    iput-object v2, v4, Landroid/ext/MainService;->b:Landroid/ext/Script;
+    return-object v0
+.end method
 
-    :nexus_link_no_svc
-    # Run it the way GG runs any script: on the Script's own thread (M3).
-    iget-object v5, v2, Landroid/ext/Script;->V:Ljava/lang/Thread;
+# nexus_link_lua_file - run a script file from the device, the way GG's
+# "Execute script" dialog does: a real Script(File) on its own thread.
+# The file never travels as text, so compiled/binary chunks, files past the
+# /v1/run body cap, and scripts that read their own path (gg.getFile(),
+# relative requires -- M3 points package.path at the file's directory) all
+# work exactly as they do from the dialog.
+.method public static luaFile(Ljava/lang/String;)Ljava/lang/String;
+    .locals 6
 
-    invoke-virtual {v5}, Ljava/lang/Thread;->start()V
+    new-instance v0, Ljava/io/File;
 
-    :nexus_link_join
-    invoke-virtual {v5}, Ljava/lang/Thread;->isAlive()Z
+    invoke-direct {v0, p0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    move-result v0
+    invoke-virtual {v0}, Ljava/io/File;->isFile()Z
 
-    if-eqz v0, :nexus_link_done
+    move-result v1
 
-    const-wide/16 v8, 0x32
+    if-eqz v1, :nexus_file_missing
 
-    :nexus_link_try
-    invoke-virtual {v5, v8, v9}, Ljava/lang/Thread;->join(J)V
+    new-instance v2, Landroid/ext/Script;
 
-    :nexus_link_try_end
-    goto :nexus_link_join
+    const-string v3, "agent"
 
-    .catch Ljava/lang/InterruptedException; {:nexus_link_try .. :nexus_link_try_end} :nexus_link_interrupted
+    const/4 v4, 0x0
 
-    :nexus_link_interrupted
-    invoke-virtual {v5}, Ljava/lang/Thread;->interrupt()V
+    invoke-direct {v2, v0, v4, v3}, Landroid/ext/Script;-><init>(Ljava/io/File;ILjava/lang/String;)V
 
+    invoke-static {v2}, Landroid/ext/Script;->luaExec(Landroid/ext/Script;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :nexus_file_missing
     new-instance v0, Ljava/lang/RuntimeException;
 
-    const-string v1, "agent run interrupted"
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "no such file: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
 
     invoke-direct {v0, v1}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
 
     throw v0
+.end method
 
-    :nexus_link_done
-    sget-object v4, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
-
-    if-eqz v4, :nexus_link_no_svc2
-
-    iget-object v0, v4, Landroid/ext/MainService;->b:Landroid/ext/Script;
-
-    if-ne v0, v2, :nexus_link_no_svc2
+# nexus_link_exec - register the agent Script as the current script, run it
+# on its own thread, and hand back its captured return value. Registering
+# matters: BusyApiFunction completions (search, getResults, ...) are
+# delivered by MainService.X() to MainService.b only, so an unregistered
+# script parks in ApiFunction.b3's wait forever ("notifyScript no script").
+# A run that produces no captured value died (compile error, Lua error,
+# os.exit): its script log is the error text, read exactly once here.
+.method private static luaExec(Landroid/ext/Script;)Ljava/lang/String;
+    .locals 8
 
     const/4 v0, 0x0
 
-    iput-object v0, v4, Landroid/ext/MainService;->b:Landroid/ext/Script;
+    sput-object v0, Landroid/ext/Script;->nexusResult:Lluaj/LuaValue;
 
-    :nexus_link_no_svc2
-    iget-object v3, v2, Landroid/ext/Script;->T:Lluaj/Globals;
+    sget-object v0, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
 
-    const-string v0, "__nexus_link_r"
+    if-eqz v0, :nexus_exec_no_svc
 
-    invoke-virtual {v3, v0}, Lluaj/LuaValue;->T0(Ljava/lang/String;)Lluaj/LuaValue;
+    iput-object p0, v0, Landroid/ext/MainService;->b:Landroid/ext/Script;
 
-    move-result-object v6
+    :nexus_exec_no_svc
+    invoke-virtual {p0}, Landroid/ext/Script;->R3()Landroid/ext/Script;
 
-    sget-object v0, Lluaj/LuaValue;->c:Lluaj/LuaValue;
+    iget-object v1, p0, Landroid/ext/Script;->V:Ljava/lang/Thread;
 
-    if-ne v6, v0, :nexus_link_have
+    :nexus_exec_join
+    invoke-virtual {v1}, Ljava/lang/Thread;->isAlive()Z
+
+    move-result v0
+
+    if-eqz v0, :nexus_exec_done
+
+    const-wide/16 v3, 0x32
+
+    :nexus_exec_try
+    invoke-virtual {v1, v3, v4}, Ljava/lang/Thread;->join(J)V
+
+    :nexus_exec_try_end
+    goto :nexus_exec_join
+
+    .catch Ljava/lang/InterruptedException; {:nexus_exec_try .. :nexus_exec_try_end} :nexus_exec_interrupted
+
+    :nexus_exec_interrupted
+    invoke-virtual {v1}, Ljava/lang/Thread;->interrupt()V
 
     new-instance v0, Ljava/lang/RuntimeException;
 
-    const-string v1, "agent script ended without a result"
+    const-string v2, "agent run interrupted"
 
-    invoke-direct {v0, v1}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v2}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
 
     throw v0
 
-    :nexus_link_have
-    const-string v0, "error"
+    :nexus_exec_done
+    sget-object v0, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
 
-    invoke-virtual {v6, v0}, Lluaj/LuaValue;->T0(Ljava/lang/String;)Lluaj/LuaValue;
+    if-eqz v0, :nexus_exec_no_svc2
 
-    move-result-object v7
+    iget-object v2, v0, Landroid/ext/MainService;->b:Landroid/ext/Script;
 
-    sget-object v0, Lluaj/LuaValue;->c:Lluaj/LuaValue;
+    if-ne v2, p0, :nexus_exec_no_svc2
 
-    if-ne v7, v0, :nexus_link_err
+    const/4 v2, 0x0
 
-    const-string v0, "value"
+    iput-object v2, v0, Landroid/ext/MainService;->b:Landroid/ext/Script;
 
-    invoke-virtual {v6, v0}, Lluaj/LuaValue;->T0(Ljava/lang/String;)Lluaj/LuaValue;
+    :nexus_exec_no_svc2
+    sget-object v5, Landroid/ext/Script;->nexusResult:Lluaj/LuaValue;
 
-    move-result-object v6
+    if-eqz v5, :nexus_exec_error
 
-    invoke-virtual {v6}, Lluaj/LuaValue;->g0()Ljava/lang/String;
+    invoke-virtual {v5}, Lluaj/LuaValue;->g0()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v0
 
-    return-object v1
+    return-object v0
 
-    :nexus_link_err
-    invoke-virtual {v7}, Lluaj/LuaValue;->g0()Ljava/lang/String;
+    :nexus_exec_error
+    iget-object v2, p0, Landroid/ext/Script;->W:Landroid/ext/Script$Logger;
 
-    move-result-object v1
+    invoke-virtual {v2}, Landroid/ext/Script$Logger;->toString()Ljava/lang/String;
 
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-nez v0, :nexus_exec_throw_log
+
+    const-string v2, "agent script ended without a result"
+
+    :nexus_exec_throw_log
     new-instance v0, Ljava/lang/RuntimeException;
 
-    invoke-direct {v0, v1}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v2}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
 
     throw v0
 .end method
@@ -404,7 +437,12 @@ def transform_link_lua(smali: str) -> str:
 SCRIPT_FIELD_ANCHOR = '.field static w0:Landroid/ext/Script$DebugLog;'
 SCRIPT_FIELD_NEW = (SCRIPT_FIELD_ANCHOR
                     + '\n.field static volatile s1:Ljava/util/ArrayList;'
-                    + '\n.field static volatile s2:Ljava/util/ArrayList;')
+                    + '\n.field static volatile s2:Ljava/util/ArrayList;'
+                    # Written by nexusCapture() from M3's chunk call, read by
+                    # Script.luaExec() once the script thread has ended. Null
+                    # (Java null, cleared before each agent run) means the
+                    # chunk never produced a value.
+                    + '\n.field static volatile nexusResult:Lluaj/LuaValue;')
 
 SCRIPT_THREAD_REL = "smali/android/ext/Script$ScriptThread.smali"
 # :goto_e is the convergence point every ScriptThread.run() exit path reaches
@@ -536,6 +574,22 @@ NEXUS_JAVA_CLEANUP = '''\
 #     starting. The Lua side reports "module system is not running" instead.
 SCRIPT_HELPER = '''\
 
+# M3() runs every chunk through this at its one call site and discards the
+# return value. Capturing it here is what lets Nexus Link hand a chunk's
+# result back to the agent, for agent scripts and user scripts alike; the
+# stored value is only ever read after an agent run clears it first.
+.method private static nexusCapture(Lluaj/LuaValue;)Lluaj/LuaValue;
+    .locals 1
+
+    invoke-virtual {p0}, Lluaj/LuaValue;->call()Lluaj/LuaValue;
+
+    move-result-object v0
+
+    sput-object v0, Landroid/ext/Script;->nexusResult:Lluaj/LuaValue;
+
+    return-object v0
+.end method
+
 .method private static nexusInstall(Landroid/ext/Script;Lluaj/LuaValue;)V
     .locals 3
 
@@ -548,14 +602,11 @@ SCRIPT_HELPER = '''\
 
     if-eqz v0, :nexus_install_end
 
-    # Nexus Link's agent is a string script named "agent": its U is the chunk
-    # text, which changes every run, so the principal is the fixed name --
-    # that is what LuaBridge.policy short-circuits. A file script keeps its
-    # path, and any other string script keeps its text, exactly as before.
-    instance-of v1, v0, Ljava/lang/String;
-
-    if-eqz v1, :nexus_principal_valueof
-
+    # Nexus Link's agent scripts are named "agent": a string script's U is
+    # the chunk text and a file script's U is its path, both of which change
+    # between runs, so the principal is the fixed name -- that is what
+    # LuaBridge.policy short-circuits. Every other script keeps U as its
+    # principal, exactly as before.
     iget-object v1, p0, Landroid/ext/Script;->Y:Ljava/lang/String;
 
     if-eqz v1, :nexus_principal_valueof
@@ -931,6 +982,37 @@ def install(tree: Path, ids) -> None:
         dest.write_text(text, encoding="utf-8")
 
 
+# --- M3 chunk-result capture -------------------------------------------------
+# M3() is where every script chunk runs: K3(globals) then chunk.call(), with
+# the return value dropped. Routing that one call through nexusCapture()
+# stores the chunk's first return value where Script.luaExec() can read it
+# after the script thread ends. User scripts are unaffected beyond the
+# store: nexusCapture returns exactly what call() returned, and M3 ignores
+# it either way.
+M3_CAPTURE_ANCHOR = '''\
+    invoke-static {v4}, Landroid/ext/Script;->K3(Lluaj/Globals;)V
+
+    invoke-virtual {v8}, Lluaj/LuaValue;->call()Lluaj/LuaValue;'''
+
+M3_CAPTURE_NEW = '''\
+    invoke-static {v4}, Landroid/ext/Script;->K3(Lluaj/Globals;)V
+
+    invoke-static {v8}, Landroid/ext/Script;->nexusCapture(Lluaj/LuaValue;)Lluaj/LuaValue;'''
+
+# The call site, not the method definition (SCRIPT_HELPER also carries the
+# definition's signature into the same file, just later in apply()).
+M3_CAPTURE_MARK = "invoke-static {v8}, Landroid/ext/Script;->nexusCapture(Lluaj/LuaValue;)Lluaj/LuaValue;"
+
+
+def transform_m3_capture(smali: str) -> str:
+    """Route M3's chunk call through nexusCapture() so its result is kept."""
+    if M3_CAPTURE_MARK in smali:
+        raise PatchError("Script.smali: M3 chunk capture already present "
+                         "(already patched?)")
+    return replace_once(smali, M3_CAPTURE_ANCHOR, M3_CAPTURE_NEW,
+                        "M3 chunk result capture")
+
+
 def transform_script(smali: str) -> str:
     """Splice the nexusInstall() call into Script.call and append the helper.
 
@@ -953,26 +1035,31 @@ def transform_script(smali: str) -> str:
 
 # --- agent scripts skip the "Script ended" dialog ---------------------------
 # Every ScriptThread completion (normal, Lua error, interrupt, os.exit)
-# converges on :cond_c, which builds a ScriptThread$2 dialog ("Script ended"
-# plus the script log) and posts it through MainService.d1(). An agent run
-# ends like that dozens of times a session, and each one buries the game
-# screen under a dialog whose only content the agent already has. Agent
-# scripts (Y == "agent", the name Script.lua() gives its Script) branch to
-# :goto_e instead -- the same convergence point the Java-GUI cleanup uses --
-# and user scripts keep their dialog, restart button included.
+# converges on :cond_c, which builds a "Script ended" dialog (message plus
+# the script log, read once via Script$Logger.toString()). An agent run ends
+# like that dozens of times a session, and each one buries the game screen
+# under a dialog whose only content the agent already has. Agent scripts
+# (Y == "agent", the name Script.lua()/luaFile() give their Script) branch
+# to :goto_e instead -- the same convergence point the Java-GUI cleanup
+# uses. Branching at :cond_c, before the log is read, also leaves the
+# logger unread so luaExec() can read the error text from it exactly once.
 SCRIPT_END_ANCHOR = '''\
-    new-instance v8, Landroid/ext/Script$ScriptThread$2;
+    :cond_c
+    iget-object v3, p0, Landroid/ext/Script$ScriptThread;->a:Landroid/ext/Script;
 
-    move-object v2, v8
+    invoke-virtual {v3}, Landroid/ext/Script;->L3()V
 
-    move-object v3, p0
+    iget-object v3, p0, Landroid/ext/Script$ScriptThread;->a:Landroid/ext/Script;
 
-    move v5, v0
-'''
+    iget-object v3, v3, Landroid/ext/Script;->U:Ljava/lang/Object;'''
 
 SCRIPT_END_NEW = '''\
-    # nexus_agent_no_end_dialog: see the SCRIPT_END comment in luapatch --
-    # an agent run must not show GG's "Script ended" dialog.
+    :cond_c
+    iget-object v3, p0, Landroid/ext/Script$ScriptThread;->a:Landroid/ext/Script;
+
+    invoke-virtual {v3}, Landroid/ext/Script;->L3()V
+
+    # nexus_agent_no_end_dialog: agent scripts skip the dialog (see above).
     iget-object v8, p0, Landroid/ext/Script$ScriptThread;->a:Landroid/ext/Script;
 
     iget-object v8, v8, Landroid/ext/Script;->Y:Ljava/lang/String;
@@ -988,14 +1075,9 @@ SCRIPT_END_NEW = '''\
     if-nez v8, :goto_e
 
     :nexus_end_dialog_user
-    new-instance v8, Landroid/ext/Script$ScriptThread$2;
+    iget-object v3, p0, Landroid/ext/Script$ScriptThread;->a:Landroid/ext/Script;
 
-    move-object v2, v8
-
-    move-object v3, p0
-
-    move v5, v0
-'''
+    iget-object v3, v3, Landroid/ext/Script;->U:Ljava/lang/Object;'''
 
 SCRIPT_END_MARK = ":nexus_end_dialog_user"
 
@@ -1003,9 +1085,9 @@ SCRIPT_END_MARK = ":nexus_end_dialog_user"
 def transform_agent_end_dialog(smali: str) -> str:
     """Skip GG's "Script ended" dialog for agent scripts only.
 
-    v8/v9 are dead at the anchor (v8 was the message builder's scratch, v9
-    its constant holder) and v0..v7 -- the dialog arguments -- are left
-    untouched. User scripts fall through to the stock construction.
+    v8/v9 are dead at :cond_c (the dialog builder below reassigns both) and
+    v0..v7 are left untouched, so the branch to :goto_e -- and the fall
+    through for user scripts -- sees exactly the registers stock would.
     """
     if SCRIPT_END_MARK in smali:
         raise PatchError("ScriptThread.smali: agent end-dialog skip already "
@@ -1139,6 +1221,7 @@ def apply(tree: Path, ids) -> None:
     if not (tree / BASEIMPORT_CLASS_REL).is_file():
         raise PatchError(f"{BASEIMPORT_CLASS_REL} missing: cannot wire import")
     write(tree, SCRIPT_REL, transform_luajava(read(tree, SCRIPT_REL)))
+    write(tree, SCRIPT_REL, transform_m3_capture(read(tree, SCRIPT_REL)))
     write(tree, SCRIPT_REL, transform_script(read(tree, SCRIPT_REL)))
     write(tree, SCRIPT_THREAD_REL,
           transform_script_thread(read(tree, SCRIPT_THREAD_REL)))
