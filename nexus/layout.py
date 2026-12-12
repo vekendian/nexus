@@ -103,7 +103,7 @@ PANEL_HOME_HEAD = '''\
                             android:letterSpacing="0.3"
                             android:text="@string/nexus_str_header_nexus"
                             android:textColor="@color/nexus_orange"
-                            android:textSize="18.0sp"
+                            android:textSize="16.0sp"
                             android:textStyle="bold" />
                         <android.fix.TextView
                             android:layout_width="wrap_content"
@@ -121,80 +121,165 @@ PANEL_HOME_HEAD = '''\
                     <android.fix.FrameLayout
                         android:id="@id/nexus_power_card"
                         android:layout_width="fill_parent"
-                        android:layout_height="160.0dip"
+                        android:layout_height="108.0dip"
                         android:layout_marginTop="16.0dip"
                         android:background="@drawable/nexus_bg_ring_off">
                         <android.fix.ImageView
                             android:id="@id/nexus_power_icon"
-                            android:layout_width="96.0dip"
-                            android:layout_height="96.0dip"
-                            android:layout_gravity="right|bottom"
-                            android:layout_marginRight="18.0dip"
-                            android:layout_marginBottom="14.0dip"
-                            android:alpha="0.6"
+                            android:layout_width="60.0dip"
+                            android:layout_height="60.0dip"
+                            android:layout_gravity="right|center_vertical"
+                            android:layout_marginRight="20.0dip"
+                            android:alpha="0.8"
                             android:src="@drawable/nexus_ic_power"
                             android:tint="@color/nexus_text2" />
                         <android.fix.LinearLayout
                             android:layout_width="fill_parent"
                             android:layout_height="fill_parent"
-                            android:gravity="top"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="22.0dip">
                             <android.fix.TextView
                                 android:id="@id/nexus_power_title"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/nexus_str_power_title"
+                                android:text="@string/nexus_str_iface_stopped"
                                 android:textColor="@color/nexus_text"
-                                android:textSize="28.0sp"
+                                android:textSize="22.0sp"
                                 android:textStyle="bold" />
                             <android.fix.TextView
                                 android:id="@id/nexus_power_sub"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4.0dip"
-                                android:text="@string/nexus_str_power_sub"
-                                android:textColor="@color/nexus_text2"
-                                android:textSize="16.0sp" />
+                                android:alpha="0.85"
+                                android:text="@string/nexus_str_float_hidden"
+                                android:textColor="@color/nexus_on_container"
+                                android:textSize="14.0sp" />
                         </android.fix.LinearLayout>
                     </android.fix.FrameLayout>
 '''
 
-ENV_CARDS = [
-    ("@string/nexus_str_env_android", "nexus_env_android"),
-    ("@string/nexus_str_env_abi", "nexus_env_abi"),
-    ("@string/nexus_str_env_vspace", "nexus_env_vspace"),
-    ("@string/nexus_str_env_root", "nexus_env_root"),
+SHORTCUTS = [
+    ("nexus_shortcut_start", "@string/start", "@drawable/nexus_ic_play", False),
+    ("nexus_shortcut_exit", "@string/exit", "@drawable/nexus_ic_exit", True),
 ]
 
 
-def _env_card(label: str, value_id: str, left: bool) -> str:
+def _shortcut_card(rid: str, label: str, icon: str, right: bool) -> str:
     margin = ('android:layout_marginLeft="6.0dip"'
-              if left else 'android:layout_marginRight="6.0dip"')
+              if right else 'android:layout_marginRight="6.0dip"')
+    return f'''\
+                        <android.fix.LinearLayout
+                            android:id="@id/{rid}"
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            {margin}
+                            android:background="@drawable/nexus_bg_card_click"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="16.0dip">
+                            <android.fix.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="{icon}"
+                                android:tint="@color/nexus_orange" />
+                            <android.fix.TextView
+                                android:layout_width="0.0dip"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:text="{label}"
+                                android:textColor="@color/nexus_text"
+                                android:textSize="14.0sp"
+                                android:textStyle="bold" />
+                            <android.fix.ImageView
+                                android:layout_width="18.0dip"
+                                android:layout_height="18.0dip"
+                                android:src="@drawable/nexus_ic_chevron"
+                                android:tint="@color/nexus_text2" />
+                        </android.fix.LinearLayout>'''
+
+
+QUICK_SECTION = '''\
+                    <android.fix.TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:layout_marginTop="24.0dip"
+                        android:layout_marginBottom="14.0dip"
+                        android:letterSpacing="0.1"
+                        android:text="@string/nexus_str_header_quick"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+                    <android.fix.LinearLayout
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+''' + "\n".join(
+    f"{_shortcut_card(*SHORTCUTS[0])}\n"
+    f"{_shortcut_card(*SHORTCUTS[1])}"
+    for _ in [0]
+) + '''
+                    </android.fix.LinearLayout>'''
+
+ENV_CARDS = [
+    ("@string/nexus_str_env_device", "nexus_env_device",
+     "@drawable/nexus_ic_phone", False),
+    ("@string/nexus_str_env_android", "nexus_env_android",
+     "@drawable/nexus_ic_android", True),
+    ("@string/nexus_str_env_root_status", "nexus_env_root",
+     "@drawable/nexus_ic_shield", False),
+    ("@string/nexus_str_env_abi", "nexus_env_abi",
+     "@drawable/nexus_ic_chip", True),
+]
+
+
+def _env_card(label: str, value_id: str, icon: str, right: bool) -> str:
+    margin = ('android:layout_marginLeft="6.0dip"'
+              if right else 'android:layout_marginRight="6.0dip"')
     return f'''\
                         <android.fix.LinearLayout
                             android:layout_width="0.0dip"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
                             {margin}
-                            android:background="@drawable/nexus_bg_card_sm"
-                            android:orientation="vertical"
+                            android:background="@drawable/nexus_bg_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
                             android:padding="16.0dip">
-                            <android.fix.TextView
-                                android:layout_width="wrap_content"
+                            <android.fix.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="{icon}"
+                                android:tint="@color/nexus_orange" />
+                            <android.fix.LinearLayout
+                                android:layout_width="0.0dip"
                                 android:layout_height="wrap_content"
-                                android:text="{label}"
-                                android:textColor="@color/nexus_text2"
-                                android:textSize="12.0sp" />
-                            <android.fix.TextView
-                                android:id="@id/{value_id}"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2.0dip"
-                                android:text="--"
-                                android:textColor="@color/nexus_text"
-                                android:textSize="15.0sp"
-                                android:textStyle="bold" />
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:orientation="vertical">
+                                <android.fix.TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="{label}"
+                                    android:textColor="@color/nexus_text2"
+                                    android:textSize="11.0sp" />
+                                <android.fix.TextView
+                                    android:id="@id/{value_id}"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2.0dip"
+                                    android:text="--"
+                                    android:textColor="@color/nexus_text"
+                                    android:textSize="14.0sp"
+                                    android:textStyle="bold" />
+                            </android.fix.LinearLayout>
                         </android.fix.LinearLayout>'''
 
 
@@ -203,8 +288,8 @@ ENV_SECTION = '''\
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="6.0dip"
-                        android:layout_marginTop="28.0dip"
-                        android:layout_marginBottom="16.0dip"
+                        android:layout_marginTop="24.0dip"
+                        android:layout_marginBottom="14.0dip"
                         android:letterSpacing="0.1"
                         android:text="@string/nexus_str_header_env"
                         android:textColor="@color/nexus_text2"
@@ -216,26 +301,26 @@ ENV_SECTION = '''\
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 ''' + "\n".join(
-    f"{_env_card(ENV_CARDS[0][0], ENV_CARDS[0][1], False)}\n"
-    f"{_env_card(ENV_CARDS[1][0], ENV_CARDS[1][1], True)}"
+    f"{_env_card(*ENV_CARDS[0])}\n"
+    f"{_env_card(*ENV_CARDS[1])}"
     for _ in [0]
 ) + '''
                     </android.fix.LinearLayout>
                     <android.fix.LinearLayout
                         android:layout_width="fill_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16.0dip"
+                        android:layout_marginTop="12.0dip"
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 ''' + "\n".join(
-    f"{_env_card(ENV_CARDS[2][0], ENV_CARDS[2][1], False)}\n"
-    f"{_env_card(ENV_CARDS[3][0], ENV_CARDS[3][1], True)}"
+    f"{_env_card(*ENV_CARDS[2])}\n"
+    f"{_env_card(*ENV_CARDS[3])}"
     for _ in [0]
 ) + '''
                     </android.fix.LinearLayout>
                 </android.fix.LinearLayout>'''
 
-PANEL_HOME = PANEL_HOME_HEAD + ENV_SECTION
+PANEL_HOME = PANEL_HOME_HEAD + QUICK_SECTION + ENV_SECTION
 
 
 PANEL_EXTENSIONS = '''\

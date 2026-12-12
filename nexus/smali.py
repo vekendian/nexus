@@ -31,7 +31,7 @@ COUNT_ANCHOR = '''\
 
     new-array v2, v1, [I'''
 COUNT_NEW = '''\
-    const/16 v1, 0x10
+    const/16 v1, 0x11
 
     new-array v2, v1, [I'''
 
@@ -51,7 +51,8 @@ ARRAY_ANCHOR = '''\
 _ARRAY_GG = ("btn_stop_service", "btn_start_usage", "check", "fix_it",
              "language", "help")
 _ARRAY_NEXUS = ("nexus_tab_home", "nexus_tab_extensions", "nexus_tab_settings",
-                "nexus_power_card", "nexus_row_exit", "nexus_row_check",
+                "nexus_shortcut_start", "nexus_shortcut_exit",
+                "nexus_row_exit", "nexus_row_check",
                 "nexus_row_language", "nexus_row_help", "nexus_row_fix",
                 "nexus_extensions_add")
 
@@ -346,7 +347,8 @@ def _sparse_switch(ids) -> str:
     nexus = [("nexus_tab_home", "sswitch_nexus_tab_home"),
              ("nexus_tab_extensions", "sswitch_nexus_tab_extensions"),
              ("nexus_tab_settings", "sswitch_nexus_tab_settings"),
-             ("nexus_power_card", "sswitch_nexus_power"),
+             ("nexus_shortcut_start", "sswitch_nexus_shortcut_start"),
+             ("nexus_shortcut_exit", "sswitch_nexus_shortcut_exit"),
              ("nexus_row_exit", "sswitch_4"), ("nexus_row_check", "sswitch_3"),
              ("nexus_row_language", "sswitch_0"), ("nexus_row_help", "sswitch_1"),
              ("nexus_row_fix", "sswitch_2"),
@@ -373,21 +375,28 @@ def _switch_new(ids) -> str:
                 "    goto :goto_1"]
         parts.append("\n".join(case))
 
-    # Power card: the sole authority for the float interface. The tap flips the
-    # nexusPower:Z static; nexusPowerApply() then force-enforces the new state
-    # (e1() to show / j.e() to hide) and re-syncs the card UI. Stop never calls
-    # n(), which sets sticky m=true and would block re-show forever.
+    # Quick shortcuts. The status card is view-only now, so START/EXIT are the
+    # only ways to move the interface. START flips the flag and repaints the
+    # card, then falls into GG's own Start case (minimise + show the float);
+    # EXIT clears the flag and falls into GG's own Exit case (finish + stop).
+    # goto/16, not goto: GG's cases sit earlier in the method than this block.
     parts.append('''\
-    :sswitch_nexus_power
-    sget-boolean v1, Landroid/ext/r;->nexusPower:Z
-
-    xor-int/lit8 v1, v1, 0x1
+    :sswitch_nexus_shortcut_start
+    const/4 v1, 0x1
 
     sput-boolean v1, Landroid/ext/r;->nexusPower:Z
 
-    invoke-direct {p0}, Landroid/ext/r;->nexusPowerApply()V
+    invoke-direct {p0}, Landroid/ext/r;->nexusPowerOn()V
 
-    goto :goto_1''')
+    goto/16 :sswitch_5''')
+
+    parts.append('''\
+    :sswitch_nexus_shortcut_exit
+    const/4 v1, 0x0
+
+    sput-boolean v1, Landroid/ext/r;->nexusPower:Z
+
+    goto/16 :sswitch_4''')
 
     # Add button: opens the SAF picker. The result comes back through the
     # onActivityResult hook in modules.py.
@@ -604,6 +613,39 @@ POWER_METHODS_NEW_RAW = r'''.field public static nexusTab:I
 .method private nexusEnv()V
     .registers 6
 
+    const v2, @@ID:nexus_env_device@@
+
+    invoke-virtual {p0, v2}, Landroid/ext/r;->findViewById(I)Landroid/view/View;
+
+    move-result-object v2
+
+    check-cast v2, Landroid/widget/TextView;
+
+    if-eqz v2, :ne_device_done
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    sget-object v4, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v4, " "
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    sget-object v4, Landroid/os/Build;->MODEL:Ljava/lang/String;
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    :ne_device_done
     sget-object v0, Landroid/os/Build$VERSION;->RELEASE:Ljava/lang/String;
 
     if-eqz v0, :ne_android_done
@@ -644,46 +686,13 @@ POWER_METHODS_NEW_RAW = r'''.field public static nexusTab:I
     invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
     :ne_abi_done
-    sget-boolean v0, Landroid/ext/Config;->vSpaceReal:Z
-
-    if-eqz v0, :ne_vs_no
-
-    const v0, @@ID:nexus_str_yes@@
-
-    invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
-
-    move-result-object v0
-
-    goto :ne_vs_set
-
-    :ne_vs_no
-    const v0, @@ID:nexus_str_no@@
-
-    invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
-
-    move-result-object v0
-
-    :ne_vs_set
-    const v1, @@ID:nexus_env_vspace@@
-
-    invoke-virtual {p0, v1}, Landroid/ext/r;->findViewById(I)Landroid/view/View;
-
-    move-result-object v1
-
-    check-cast v1, Landroid/widget/TextView;
-
-    if-eqz v1, :ne_root_go
-
-    invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
-
-    :ne_root_go
     invoke-direct {p0}, Landroid/ext/r;->nexusHasPrivPerms()Z
 
     move-result v0
 
-    if-eqz v0, :ne_root_no
+    if-eqz v0, :ne_access_vspace
 
-    const v0, @@ID:nexus_str_yes@@
+    const v0, @@ID:nexus_str_access_root@@
 
     invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
@@ -691,8 +700,21 @@ POWER_METHODS_NEW_RAW = r'''.field public static nexusTab:I
 
     goto :ne_root_set
 
-    :ne_root_no
-    const v0, @@ID:nexus_str_no@@
+    :ne_access_vspace
+    sget-boolean v2, Landroid/ext/Config;->vSpaceReal:Z
+
+    if-eqz v2, :ne_access_none
+
+    const v0, @@ID:nexus_str_access_vspace@@
+
+    invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :ne_root_set
+
+    :ne_access_none
+    const v0, @@ID:nexus_str_access_none@@
 
     invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
@@ -789,7 +811,7 @@ POWER_METHODS_NEW_RAW = r'''.field public static nexusTab:I
 
     check-cast v0, Landroid/widget/TextView;
 
-    const v1, @@ID:nexus_str_tap_stop@@
+    const v1, @@ID:nexus_str_float_active@@
 
     invoke-virtual {p0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
@@ -891,7 +913,7 @@ POWER_METHODS_NEW_RAW = r'''.field public static nexusTab:I
 
     check-cast v0, Landroid/widget/TextView;
 
-    const v1, @@ID:nexus_str_power_sub@@
+    const v1, @@ID:nexus_str_float_hidden@@
 
     invoke-virtual {p0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 

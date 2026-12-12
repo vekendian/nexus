@@ -10,6 +10,7 @@
     <color name="nexus_on_container">#FFE3CC</color>
     <color name="nexus_indicator">#5C3A1E</color>
     <color name="nexus_ring_on">#9A5A2B</color>
+    <color name="nexus_power_highlight">#B0692E</color>
     <color name="nexus_text">#FFFFFF</color>
     <color name="nexus_text2">#A8A8B0</color>
     <color name="nexus_scrim">#C0000000</color>

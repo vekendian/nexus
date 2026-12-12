@@ -1060,7 +1060,7 @@ def test_the_permissions_row_moved_to_the_floating_settings():
     assert row not in _array_new(ids)
     assert f"{row} -> :sswitch_nexus_permissions" not in _sparse_switch(ids)
     assert ":sswitch_nexus_permissions" not in switch_new(ids)
-    assert "const/16 v1, 0x10" in COUNT_NEW, "16 main-panel click targets now"
+    assert "const/16 v1, 0x11" in COUNT_NEW, "17 main-panel click targets now"
 
     # ...and ConfigListAdapter dispatches the floating row.
     src = GG_TREE / "smali/android/ext/ConfigListAdapter.smali"

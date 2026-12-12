@@ -51,7 +51,6 @@
       "nexus_power_icon": "0x7f050178",
       "nexus_env_android": "0x7f050179",
       "nexus_env_abi": "0x7f05017a",
-      "nexus_env_vspace": "0x7f05017b",
       "nexus_env_root": "0x7f05017c",
       "nexus_extensions_list": "0x7f05017d",
       "nexus_extensions_empty": "0x7f05017e",
@@ -66,7 +65,10 @@
       "nexus_saf_file_label": "0x7f050187",
       "nexus_saf_folder": "0x7f050188",
       "nexus_saf_folder_text": "0x7f050189",
-      "nexus_saf_script_text": "0x7f05018a"
+      "nexus_saf_script_text": "0x7f05018a",
+      "nexus_shortcut_start": "0x7f05018c",
+      "nexus_shortcut_exit": "0x7f05018d",
+      "nexus_env_device": "0x7f05018e"
     },
     "drawable": {
       "nexus_bg_pill": "0x7f040070",
@@ -79,13 +81,8 @@
       "nexus_ic_close": "0x7f040077"
     },
     "string": {
-      "nexus_str_power_title": "0x7f09035e",
-      "nexus_str_power_sub": "0x7f09035f",
       "nexus_str_iface_running": "0x7f090360",
       "nexus_str_iface_stopped": "0x7f090361",
-      "nexus_str_tap_stop": "0x7f090362",
-      "nexus_str_yes": "0x7f090363",
-      "nexus_str_no": "0x7f090364",
       "nexus_str_extensions_add": "0x7f090365",
       "nexus_str_extensions_picker_title": "0x7f090366",
       "nexus_str_extension_remove_title": "0x7f090367",
@@ -140,7 +137,12 @@
       "nexus_str_link_activity_clear": "0x7f0903a1",
       "nexus_str_link_activity_input": "0x7f0903a2",
       "nexus_str_link_activity_output": "0x7f0903a3",
-      "nexus_str_link_activity_error": "0x7f0903a4"
+      "nexus_str_link_activity_error": "0x7f0903a4",
+      "nexus_str_float_active": "0x7f0903a5",
+      "nexus_str_float_hidden": "0x7f0903a6",
+      "nexus_str_access_root": "0x7f0903a7",
+      "nexus_str_access_vspace": "0x7f0903a8",
+      "nexus_str_access_none": "0x7f0903a9"
     },
     "layout": {
       "nexus_extension_card": "0x7f06002f"

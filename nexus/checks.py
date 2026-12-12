@@ -683,17 +683,17 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
             errors.append(f"main.xml: settings row label {_label} missing")
     for _str in ("@string/nexus_str_header_nexus", "@string/nexus_str_header_extensions",
                  "@string/nexus_str_header_settings", "@string/nexus_str_no_extensions",
-                 "@string/nexus_str_tab_home", "@string/nexus_str_env_android",
-                 "@string/nexus_str_env_abi", "@string/nexus_str_env_vspace",
-                 "@string/nexus_str_env_root", "@string/nexus_str_power_title",
-                 "@string/nexus_str_power_sub"):
+                 "@string/nexus_str_tab_home", "@string/nexus_str_header_quick",
+                 "@string/nexus_str_env_device", "@string/nexus_str_env_android",
+                 "@string/nexus_str_env_abi", "@string/nexus_str_env_root_status",
+                 "@string/nexus_str_iface_stopped", "@string/nexus_str_float_hidden"):
         if _str not in main:
             errors.append(f"main.xml: missing {_str}")
     # Strings used only from XML or from Java (never set from smali). Kept out
     # of the smali-reference check below; assert they are defined in the
     # resource file. A name here is a promise that the string exists and that
     # something reads it, so the set is the place to add a new one.
-    _xml_only = {"nexus_str_power_title", "nexus_str_extensions_add",
+    _xml_only = {"nexus_str_extensions_add",
                  "nexus_str_extensions_picker_title", "nexus_str_permissions",
                  "nexus_str_permissions_section", "nexus_str_extension_autostart",
                  "nexus_str_perm_default_note", "nexus_str_perm_script_override"}
@@ -726,9 +726,9 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
                           f"the lua classes, or the help dialog")
     # The module status strings are passed to the engine as ints and turned into
     # text there, so they no longer add getString() calls here.
-    if smali.count("Landroid/content/Context;->getString(I)Ljava/lang/String;") != 8:
-        errors.append("r.smali: expected 8 Context.getString() calls "
-                      "(the module cards resolve their strings in Java)")
+    if smali.count("Landroid/content/Context;->getString(I)Ljava/lang/String;") != 7:
+        errors.append("r.smali: expected 7 Context.getString() calls "
+                      "(device label, access mode and power copy are the rest)")
     for _row_id in ("0x7f050167", "0x7f050168", "0x7f050169", "0x7f05016a",
                     "0x7f05016b"):
         if smali.count(_row_id) != 2:
@@ -917,7 +917,7 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("r.smali: nexusHasPrivPerms() missing")
     if smali.count("invoke-direct {p0}, Landroid/ext/r;->nexusEnv()V") != 2:
         errors.append("r.smali: nexusEnv() must be called 2x (onPostResume, z())")
-    for _name in ("nexus_env_android", "nexus_env_abi", "nexus_env_vspace", "nexus_env_root"):
+    for _name in ("nexus_env_device", "nexus_env_android", "nexus_env_abi", "nexus_env_root"):
         if f"@id/{_name}" not in main:
             errors.append(f"main.xml: missing ENVIRONMENT value {_name}")
         if f'name="{_name}"' not in public:
@@ -928,12 +928,20 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("main.xml: old SYSTEM header still present")
     if smali.count(".method private nexusApplyTab()V") != 1:
         errors.append("r.smali: nexusApplyTab() missing")
-    if ":sswitch_nexus_power" not in smali:
-        errors.append("r.smali: :sswitch_nexus_power case missing")
-    if "0x7f050166 -> :sswitch_nexus_power" not in smali:
-        errors.append("r.smali: power card id 0x7f050166 not wired to power case")
-    if smali.count("invoke-direct {p0}, Landroid/ext/r;->nexusPowerApply()V") != 3:
-        errors.append("r.smali: nexusPowerApply() must be called 3x (switch, onPostResume, z)")
+    _sc_start = ids.hex("nexus_shortcut_start")
+    _sc_exit = ids.hex("nexus_shortcut_exit")
+    if ":sswitch_nexus_shortcut_start" not in smali:
+        errors.append("r.smali: START shortcut case missing")
+    if f"{_sc_start} -> :sswitch_nexus_shortcut_start" not in smali:
+        errors.append(f"r.smali: START shortcut id {_sc_start} not wired")
+    if ":sswitch_nexus_shortcut_exit" not in smali:
+        errors.append("r.smali: EXIT shortcut case missing")
+    if f"{_sc_exit} -> :sswitch_nexus_shortcut_exit" not in smali:
+        errors.append(f"r.smali: EXIT shortcut id {_sc_exit} not wired")
+    if "goto/16 :sswitch_5" not in smali or "goto/16 :sswitch_4" not in smali:
+        errors.append("r.smali: shortcuts must fall into GG's Start/Exit cases")
+    if smali.count("invoke-direct {p0}, Landroid/ext/r;->nexusPowerApply()V") != 2:
+        errors.append("r.smali: nexusPowerApply() must be called 2x (onPostResume, z)")
     if smali.count("invoke-direct {p0}, Landroid/ext/r;->nexusApplyTab()V") != 5:
         errors.append("r.smali: nexusApplyTab() must be called 5x (3 switch cases, onPostResume, z())")
     if smali.count(".method private nexusFadeIn()V") != 1:
@@ -975,8 +983,8 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("r.smali: nexusTab static field missing")
     if ".field public static nexusPower:Z" not in smali:
         errors.append("r.smali: nexusPower static field missing")
-    if smali.count("sput-boolean v1, Landroid/ext/r;->nexusPower:Z") != 1:
-        errors.append("r.smali: power card must toggle the nexusPower flag")
+    if smali.count("sput-boolean v1, Landroid/ext/r;->nexusPower:Z") != 2:
+        errors.append("r.smali: START/EXIT shortcuts must set the nexusPower flag")
     if ".method protected onRestoreInstanceState(Landroid/os/Bundle;)V" in smali:
         errors.append("r.smali: onRestoreInstanceState should be gone (in-memory tab only)")
     if "nexusPowerRefresh" in smali:
@@ -985,8 +993,8 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("r.smali: z() hooks missing")
     if smali.count("sput v0, Landroid/ext/r;->nexusTab:I") != 3:
         errors.append("r.smali: expected 3 tab-save sput writes")
-    if smali.count("const/16 v1, 0x10") != 1:
-        errors.append("r.smali: button count not updated to 0x10 for 16-entry array")
+    if smali.count("const/16 v1, 0x11") != 1:
+        errors.append("r.smali: button count not updated to 0x11 for 17-entry array")
     if ":sswitch_nexus_extensions_add" not in smali:
         errors.append("r.smali: module add-button case missing")
     # r.smali keeps four entry points into the engine and nothing else. The old

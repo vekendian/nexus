@@ -32,20 +32,21 @@
     <string name="nexus_str_float_time_jump">Time jump</string>
     <string name="nexus_str_float_time_jump_last">Previous time jump</string>
 
-    <string name="nexus_str_env_android">ANDROID</string>
+    <string name="nexus_str_header_quick">INTERFACE</string>
+    <string name="nexus_str_env_device">Device</string>
+    <string name="nexus_str_env_android">Android</string>
     <string name="nexus_str_env_abi">ABI</string>
-    <string name="nexus_str_env_vspace">VSPACE</string>
-    <string name="nexus_str_env_root">ROOT</string>
+    <string name="nexus_str_env_root_status">Access Mode</string>
 
-    <!-- The seven below are pinned to explicit ids in public.xml (NEW_STRING_IDS)
+    <!-- The six below are pinned to explicit ids in public.xml (NEW_STRING_IDS)
          because SMALI reads them via Context.getString(). -->
-    <string name="nexus_str_power_title">Start interface</string>
-    <string name="nexus_str_power_sub">Tap to start</string>
     <string name="nexus_str_iface_running">Interface running</string>
-    <string name="nexus_str_iface_stopped">Interface stopped</string>
-    <string name="nexus_str_tap_stop">Tap to stop</string>
-    <string name="nexus_str_yes">Yes</string>
-    <string name="nexus_str_no">No</string>
+    <string name="nexus_str_iface_stopped">Interface not started</string>
+    <string name="nexus_str_float_active">Floating icon active</string>
+    <string name="nexus_str_float_hidden">Floating icon hidden</string>
+    <string name="nexus_str_access_root">ROOT</string>
+    <string name="nexus_str_access_vspace">VirtualSpace</string>
+    <string name="nexus_str_access_none">None</string>
     <string name="nexus_str_extensions_add">Add module</string>
     <string name="nexus_str_extensions_picker_title">Choose a module (.lua, .jar or .dex)</string>
     <string name="nexus_str_extension_remove_title">Remove this module?</string>

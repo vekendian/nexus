@@ -110,30 +110,52 @@ final class ModuleStore {
             }
             ModuleType type = ModuleType.LUA;
             String[] dependsOn = new String[0];
-            if (fields.length > 1 && fields[1].length() > 0) {
-                try {
-                    type = ModuleType.valueOf(fields[1]);
-                } catch (IllegalArgumentException e) {
-                    // default to LUA
-                }
-            }
-            if (fields.length > 2 && fields[2].length() > 0) {
-                dependsOn = fields[2].split(",");
-            }
             String name = "";
             String description = "";
             int version = 0;
-            if (fields.length > 3) {
+            if (fields.length >= 6) {
+                if (fields[1].length() > 0) {
+                    try {
+                        type = ModuleType.valueOf(fields[1]);
+                    } catch (IllegalArgumentException e) {
+                        // default to LUA
+                    }
+                }
+                if (fields[2].length() > 0) {
+                    dependsOn = fields[2].split(",");
+                }
                 name = unescapeField(fields[3]);
-            }
-            if (fields.length > 4) {
                 description = unescapeField(fields[4]);
-            }
-            if (fields.length > 5) {
                 try {
                     version = Integer.parseInt(fields[5].trim());
                 } catch (NumberFormatException e) {
                     version = 0;
+                }
+            } else {
+                // Legacy record written when saveEntries() omitted an empty
+                // dependsOn field: path|TYPE|name|description|version. Parsing
+                // it with the six-field layout shifted everything by one, so a
+                // module's title came back as its description ("nil") after a
+                // restart. Five fields can only mean the legacy no-deps shape.
+                if (fields.length > 1 && fields[1].length() > 0) {
+                    try {
+                        type = ModuleType.valueOf(fields[1]);
+                    } catch (IllegalArgumentException e) {
+                        // default to LUA
+                    }
+                }
+                if (fields.length > 2) {
+                    name = unescapeField(fields[2]);
+                }
+                if (fields.length > 3) {
+                    description = unescapeField(fields[3]);
+                }
+                if (fields.length > 4) {
+                    try {
+                        version = Integer.parseInt(fields[4].trim());
+                    } catch (NumberFormatException e) {
+                        version = 0;
+                    }
                 }
             }
             out.add(new Entry(path, type, dependsOn, name, description, version));
@@ -157,12 +179,13 @@ final class ModuleStore {
             Entry e = entries.get(i);
             if (i > 0) sb.append('\n');
             sb.append(e.path).append('|').append(e.type.name());
-            if (e.dependsOn.length > 0) {
-                sb.append('|');
-                for (int j = 0; j < e.dependsOn.length; j++) {
-                    if (j > 0) sb.append(',');
-                    sb.append(e.dependsOn[j]);
-                }
+            // Always emit the dependsOn field, even when empty: skipping it
+            // used to shift name/description/version by one on the next read,
+            // which turned a module's title into "nil" after a restart.
+            sb.append('|');
+            for (int j = 0; j < e.dependsOn.length; j++) {
+                if (j > 0) sb.append(',');
+                sb.append(e.dependsOn[j]);
             }
             sb.append('|').append(escapeField(e.name));
             sb.append('|').append(escapeField(e.description));

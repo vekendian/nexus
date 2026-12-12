@@ -375,7 +375,12 @@ def test_real_gg_tree_layouts():
 
 
 def test_flat_ui_has_no_gradients():
+    # The status card is the one deliberate exception: the reference design
+    # gives it a warm gradient, so it is exempt from the flat-surface rule.
+    allowed = {"nexus_bg_ring_on.xml"}
     for p in (RES_DIR / "res/drawable").glob("*.xml"):
+        if p.name in allowed:
+            continue
         assert "<gradient" not in p.read_text(encoding="utf-8"), p.name
 
 

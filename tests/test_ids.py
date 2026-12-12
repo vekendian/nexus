@@ -113,7 +113,7 @@ def test_public_id_lines_emits_all_three_kinds(ids):
     assert len(lines) == len(ids.pinned_table())
     assert any('type="id" name="nexus_tab_home"' in l for l in lines)
     assert any('type="drawable" name="nexus_bg_pill"' in l for l in lines)
-    assert any('type="string" name="nexus_str_yes"' in l for l in lines)
+    assert any('type="string" name="nexus_str_float_active"' in l for l in lines)
 
 
 def test_pinned_ids_are_unique_across_kinds(ids):
