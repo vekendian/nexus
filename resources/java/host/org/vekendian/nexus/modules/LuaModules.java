@@ -137,7 +137,14 @@ final class LuaModules {
             return null;
         }
         try {
-            return executor.loadLibrary(id);
+            Object loader = executor.loadLibrary(id);
+            // Tag the loader with the thread importing it: a module's Java
+            // code adds its own windows directly, so end-of-script teardown
+            // sweeps anything created from these classes (JavaGuiCleanup).
+            if (loader instanceof ClassLoader) {
+                JavaGuiCleanup.registerModuleLoader((ClassLoader) loader);
+            }
+            return loader;
         } catch (Throwable t) {
             return ModuleLoader.describe(t);
         }

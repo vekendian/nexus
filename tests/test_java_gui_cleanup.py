@@ -175,8 +175,51 @@ def test_module_thread_cleans_up_its_views_on_exit():
     assert '"begin"' in src
 
 
+def test_module_loader_is_recorded_when_a_script_imports_it():
+    """A module's Java code adds its own windows; the import is the one hook
+    Nexus sees, so the loader is tagged with the importing thread there."""
+    src = (JAVA / "modules/LuaModules.java").read_text(encoding="utf-8")
+    assert "Object loader = executor.loadLibrary(id);" in src
+    assert "JavaGuiCleanup.registerModuleLoader((ClassLoader) loader);" in src
+    # Only a JAR/DEX import has a loader; a .lua import keeps returning null.
+    assert "loader instanceof ClassLoader" in src
+
+
+def test_module_owned_windows_are_swept_by_classloader_on_exit():
+    """Eclipse's window is added inside Java (wm.addView from the module), so
+    JavaMethod.invokeMethod never sees it and Script.s2 stays empty. Teardown
+    must therefore look at WindowManagerGlobal.mViews and remove the windows
+    whose view classes came from a loader imported by this script."""
+    src = _cleanup()
+    # Registration is owner-tagged, partitioned like s2, and safe to repeat.
+    assert "registerModuleLoader(ClassLoader loader)" in src
+    assert "Object owner = currentOwner();" in src
+    assert "moduleLoaders.add(new Object[]{loader, null, owner});" in src
+    assert "ownedBy(entry, script, thread)" in src
+    assert "loaders.add((ClassLoader) entry[0]);" in src
+    # Empty tracked lists must not skip the module sweep.
+    assert "views.isEmpty() && dialogs.isEmpty() && loaders.isEmpty()" in src
+    assert "sweepModuleWindows(loaders);" in src
+    # The window list and the public removal path.
+    assert '"android.view.WindowManagerGlobal"' in src
+    assert '"mViews"' in src
+    assert '"getInstance"' in src
+    assert "removeViewImmediate(window)" in src
+    # A root can be a plain FrameLayout with module children.
+    assert "fromModule((View) item, loaders, 0)" in src
+    assert "view.getClass().getClassLoader()" in src
+    # Only imports of this run, never Nexus/GG/game windows: they carry the
+    # app or boot loader, not the module's DexClassLoader.
+    assert "cl == loaders.get(i)" in src
+
+
 def test_generated_smali_is_committed_for_the_cleanup_class():
     rel = "smali/org/vekendian/nexus/modules/JavaGuiCleanup.smali"
     assert (RES_DIR / rel).is_file(), "run bash build-engine.sh"
     body = (RES_DIR / rel).read_text(encoding="utf-8")
     assert "cleanupForThread" in body and "currentOwner" in body
+    assert "registerModuleLoader" in body
+    assert "WindowManagerGlobal" in body and '"mViews"' in body
+    lua_modules = (RES_DIR / "smali/org/vekendian/nexus/modules/LuaModules.smali")
+    assert "JavaGuiCleanup;->registerModuleLoader(Ljava/lang/ClassLoader;)V" in (
+        lua_modules.read_text(encoding="utf-8"))

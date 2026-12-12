@@ -20,22 +20,26 @@
 # instance fields
 .field final synthetic val$dialogs:Ljava/util/ArrayList;
 
+.field final synthetic val$loaders:Ljava/util/ArrayList;
+
 .field final synthetic val$views:Ljava/util/ArrayList;
 
 
 # direct methods
-.method constructor <init>(Ljava/util/ArrayList;Ljava/util/ArrayList;)V
-    .registers 3
+.method constructor <init>(Ljava/util/ArrayList;Ljava/util/ArrayList;Ljava/util/ArrayList;)V
+    .registers 4
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 151
+    .line 199
     iput-object p1, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$dialogs:Ljava/util/ArrayList;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$views:Ljava/util/ArrayList;
+
+    iput-object p3, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$loaders:Ljava/util/ArrayList;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,7 +51,7 @@
 .method public run()V
     .registers 5
 
-    .line 153
+    .line 201
     iget-object v0, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$dialogs:Ljava/util/ArrayList;
 
     invoke-virtual {v0}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
@@ -66,13 +70,13 @@
 
     move-result-object v1
 
-    .line 155
+    .line 203
     :try_start_10
     instance-of v2, v1, Landroid/app/Dialog;
 
     if-eqz v2, :cond_6
 
-    .line 156
+    .line 204
     check-cast v1, Landroid/app/Dialog;
 
     invoke-virtual {v1}, Landroid/app/Dialog;->dismiss()V
@@ -86,7 +90,7 @@
 
     goto :goto_6
 
-    .line 162
+    .line 210
     :cond_1c
     iget-object v0, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$views:Ljava/util/ArrayList;
 
@@ -109,7 +113,7 @@
 
     const/4 v2, 0x0
 
-    .line 163
+    .line 211
     aget-object v2, v1, v2
 
     const/4 v3, 0x1
@@ -120,6 +124,11 @@
 
     goto :goto_22
 
+    .line 213
     :cond_38
+    iget-object v0, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$loaders:Ljava/util/ArrayList;
+
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->access$100(Ljava/util/List;)V
+
     return-void
 .end method

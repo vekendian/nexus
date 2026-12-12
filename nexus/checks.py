@@ -1114,6 +1114,19 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
                 or "MainService;->d:Landroid/view/View;" in _jc):
             errors.append("Script.smali: nexusJavaCleanup still touches MainService "
                           "instance fields with static access (throws before cleanup)")
+    # A module's Java code adds its own windows, so import-time loader
+    # tracking plus the WindowManagerGlobal sweep must be in the installed
+    # host. Without them an interrupted module GUI (Eclipse) stays on screen.
+    _jgc = read(tree, "smali/org/vekendian/nexus/modules/JavaGuiCleanup.smali")
+    if "registerModuleLoader" not in _jgc:
+        errors.append("JavaGuiCleanup.smali: module loader tracking missing")
+    if ('"android.view.WindowManagerGlobal"' not in _jgc
+            or '"mViews"' not in _jgc
+            or "removeViewImmediate" not in _jgc):
+        errors.append("JavaGuiCleanup.smali: module window sweep missing")
+    _lm = read(tree, "smali/org/vekendian/nexus/modules/LuaModules.smali")
+    if "JavaGuiCleanup;->registerModuleLoader(Ljava/lang/ClassLoader;)V" not in _lm:
+        errors.append("LuaModules.smali: import does not register the module loader")
     # f$k.onDismiss() must carry the instanceof guard so a corrupted listener
     # list cannot ClassCastException the main looper during script teardown.
     _fk = read(tree, FK_REL)

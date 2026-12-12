@@ -265,6 +265,12 @@ A chunk that returns nothing gives `nil` — that is not an error.
 
 A jar/dex with no `@Export` methods still imports: you get the class table.
 
+Windows a module's **Java** code adds itself are removed when the importing
+script ends, including an interrupt: the loader returned by the import is
+tagged with that script, and teardown removes windows whose view classes came
+from it. The module needs no exit hook. Views the module exposes to Lua are
+covered by the ordinary `luajava` tracking as well.
+
 Classes in another package stay reachable with
 `luajava.bindClass('com.example.Probe')`.
 

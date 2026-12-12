@@ -1,6 +1,7 @@
 package org.vekendian.nexus.modules;
 
 import android.app.Dialog;
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -63,6 +64,17 @@ public final class JavaGuiCleanup {
     private static volatile Object activeOwner;
 
     /**
+     * Module classloaders imported while a script ran, as
+     * {@code Object[]{ClassLoader, null, owner}}. Java code inside a module
+     * adds its windows itself ({@code WindowManager.addView} called from Java,
+     * not through luajava), so the tracking site in
+     * {@code JavaMethod.invokeMethod} never sees them. At teardown the windows
+     * whose view class came from one of these loaders are removed instead:
+     * that catches a module-owned GUI without needing the module to cooperate.
+     */
+    private static final ArrayList<Object[]> moduleLoaders = new ArrayList<Object[]>();
+
+    /**
      * Registers the owner for luajava views created from main-thread
      * callbacks while {@code owner} runs. Called from {@code nexusInstall}
      * for scripts and from {@code LuaModuleLoader} for module threads;
@@ -97,6 +109,29 @@ public final class JavaGuiCleanup {
         }
     }
 
+    /**
+     * Records a module classloader imported by the running script, so windows
+     * created inside that module are removed when the script ends. Called by
+     * {@code LuaModules.loader} on the thread that imported the module: the
+     * owner is that thread (or the active script when the import came from a
+     * main-thread callback), exactly like a luajava {@code addView}.
+     */
+    public static void registerModuleLoader(ClassLoader loader) {
+        if (loader == null) {
+            return;
+        }
+        Object owner = currentOwner();
+        synchronized (JavaGuiCleanup.class) {
+            for (int i = 0; i < moduleLoaders.size(); i++) {
+                Object[] entry = moduleLoaders.get(i);
+                if (entry[0] == loader && entry[2] == owner) {
+                    return;
+                }
+            }
+            moduleLoaders.add(new Object[]{loader, null, owner});
+        }
+    }
+
     /** Teardown for a module thread, which has no Script of its own. */
     public static void cleanupForThread(Thread thread) {
         cleanup(null, thread);
@@ -112,6 +147,7 @@ public final class JavaGuiCleanup {
             Class<?> s = Class.forName("android.ext.Script");
             final ArrayList<Object[]> views = new ArrayList<Object[]>();
             final ArrayList<Object> dialogs = new ArrayList<Object>();
+            final ArrayList<ClassLoader> loaders = new ArrayList<ClassLoader>();
             // The tracking sites lock on Script.class; hold the same monitor
             // while partitioning so no addView can slip between read and
             // write-back and vanish from both lists.
@@ -141,11 +177,23 @@ public final class JavaGuiCleanup {
                     ((ArrayList<?>) raw1).clear();
                 }
             }
+            // Module loaders are keyed by the same owner as the tracked
+            // views. Partition under our own monitor; unlike Script.s2 no
+            // other code writes this list.
+            synchronized (JavaGuiCleanup.class) {
+                for (int i = moduleLoaders.size() - 1; i >= 0; i--) {
+                    Object[] entry = moduleLoaders.get(i);
+                    if (ownedBy(entry, script, thread)) {
+                        loaders.add((ClassLoader) entry[0]);
+                        moduleLoaders.remove(i);
+                    }
+                }
+            }
             Object active = activeOwner;
             if (active == script || active == thread) {
                 activeOwner = null;
             }
-            if (views.isEmpty() && dialogs.isEmpty()) {
+            if (views.isEmpty() && dialogs.isEmpty() && loaders.isEmpty()) {
                 return;
             }
             Runnable remove = new Runnable() {
@@ -162,6 +210,7 @@ public final class JavaGuiCleanup {
                     for (Object[] pair : views) {
                         removeView(pair[0], pair[1]);
                     }
+                    sweepModuleWindows(loaders);
                 }
             };
             if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -211,6 +260,105 @@ public final class JavaGuiCleanup {
             // Unattached already, wrong window, detached parent: per-entry
             // failures are expected and must not stop the sweep.
         }
+    }
+
+    /**
+     * Removes the top-level windows whose view tree contains a class from one
+     * of {@code loaders}. Runs on the main thread (the caller posts there),
+     * because {@code WindowManager.removeViewImmediate} checks the thread.
+     *
+     * <p>{@code WindowManagerGlobal.mViews} is the only list that sees a
+     * window regardless of which {@code WindowManager} instance added it, and
+     * a module reaches the window manager itself. Removal goes through the
+     * public {@code removeViewImmediate}, not the hidden global method, so
+     * this does not depend on a greylisted API. A missing field on an OEM
+     * build just means no sweep; the tracked luajava views still go.
+     */
+    private static void sweepModuleWindows(List<ClassLoader> loaders) {
+        if (loaders.isEmpty()) {
+            return;
+        }
+        try {
+            Context context = application();
+            if (context == null) {
+                return;
+            }
+            WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+            if (wm == null) {
+                return;
+            }
+            for (View window : moduleWindows(loaders)) {
+                try {
+                    wm.removeViewImmediate(window);
+                } catch (Throwable ignored) {
+                    // Already detached, or another owner won the race.
+                }
+            }
+        } catch (Throwable ignored) {
+            // Best-effort, like every other step here.
+        }
+    }
+
+    /** A snapshot of attached window roots that contain a module view. */
+    private static List<View> moduleWindows(List<ClassLoader> loaders) {
+        List<View> found = new ArrayList<View>();
+        try {
+            Class<?> global = Class.forName("android.view.WindowManagerGlobal");
+            Object instance = global.getMethod("getInstance").invoke(null);
+            Field f = global.getDeclaredField("mViews");
+            f.setAccessible(true);
+            Object raw = f.get(instance);
+            if (!(raw instanceof List)) {
+                return found;
+            }
+            // Copy before removing: removeViewImmediate mutates the list.
+            List<?> snapshot = new ArrayList<Object>((List<?>) raw);
+            for (Object item : snapshot) {
+                if (item instanceof View && fromModule((View) item, loaders, 0)) {
+                    found.add((View) item);
+                }
+            }
+        } catch (Throwable ignored) {
+            // No global list on this build: nothing to sweep.
+        }
+        return found;
+    }
+
+    /** True when the view, or a child, was created by one of the modules. */
+    private static boolean fromModule(View view, List<ClassLoader> loaders, int depth) {
+        if (view == null || depth > 64) {
+            return false;
+        }
+        ClassLoader cl = view.getClass().getClassLoader();
+        for (int i = 0; i < loaders.size(); i++) {
+            if (cl == loaders.get(i)) {
+                return true;
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (fromModule(group.getChildAt(i), loaders, depth + 1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The application context, which owns no Activity and outlives scripts. */
+    private static Context application() {
+        try {
+            Object app = Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication")
+                    .invoke(null);
+            if (app instanceof Context) {
+                return (Context) app;
+            }
+        } catch (Throwable ignored) {
+            // No application (or the reflection is blocked): skip the sweep.
+        }
+        return null;
     }
 
     private static Object field(Class<?> cls, String name) {
