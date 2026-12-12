@@ -1122,8 +1122,14 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("JavaGuiCleanup.smali: module loader tracking missing")
     if ('"android.view.WindowManagerGlobal"' not in _jgc
             or '"mViews"' not in _jgc
-            or "removeViewImmediate" not in _jgc):
+            or '"hide"' not in _jgc):
         errors.append("JavaGuiCleanup.smali: module window sweep missing")
+    # removeViewImmediate lives in the posted fallback Runnable, an inner
+    # class whose number depends on javac's anonymous-class order.
+    _jgc_dir = tree / "smali/org/vekendian/nexus/modules"
+    if not any("removeViewImmediate" in _p.read_text(encoding="utf-8")
+               for _p in _jgc_dir.glob("JavaGuiCleanup*.smali")):
+        errors.append("JavaGuiCleanup: module window fallback removal missing")
     _lm = read(tree, "smali/org/vekendian/nexus/modules/LuaModules.smali")
     if "JavaGuiCleanup;->registerModuleLoader(Ljava/lang/ClassLoader;)V" not in _lm:
         errors.append("LuaModules.smali: import does not register the module loader")

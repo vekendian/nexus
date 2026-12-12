@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -262,17 +263,35 @@ public final class JavaGuiCleanup {
         }
     }
 
+    /** Teardown methods a module object is asked for, most specific first. */
+    private static final String[] TEARDOWN = {
+            "hide", "dismiss", "close", "shutdown", "stop", "dispose", "destroy", "release", "exit",
+    };
+
     /**
-     * Removes the top-level windows whose view tree contains a class from one
-     * of {@code loaders}. Runs on the main thread (the caller posts there),
+     * Ends the top-level windows whose view tree contains a class from one of
+     * {@code loaders}. Runs on the main thread (the caller posts there),
      * because {@code WindowManager.removeViewImmediate} checks the thread.
      *
      * <p>{@code WindowManagerGlobal.mViews} is the only list that sees a
      * window regardless of which {@code WindowManager} instance added it, and
-     * a module reaches the window manager itself. Removal goes through the
-     * public {@code removeViewImmediate}, not the hidden global method, so
-     * this does not depend on a greylisted API. A missing field on an OEM
-     * build just means no sweep; the tracked luajava views still go.
+     * a module reaches the window manager itself.
+     *
+     * <p>A window is not removed behind the module's back first. The module's
+     * handlers keep running after the Lua that started them is gone (Eclipse's
+     * config watcher, for example), and a later
+     * {@code WindowManager.updateViewLayout} on a force-detached view throws
+     * {@code IllegalArgumentException} on the main looper -- a process crash.
+     * So the enclosing module object is asked to hide/close the window, which
+     * lets it cancel its callbacks and clear its own flags; only windows left
+     * attached after that are removed directly, one main-loop turn later so a
+     * teardown that posts its own removal gets to run first.
+     *
+     * <p>The candidates are the window's own module-class views and the
+     * objects their synthetic {@code this$0} fields point at, and only when
+     * those classes come from a module loader. A module that exposes no such
+     * method still loses its window -- at the cost of a possible stale-view
+     * exception in the module, which is why the graceful path comes first.
      */
     private static void sweepModuleWindows(List<ClassLoader> loaders) {
         if (loaders.isEmpty()) {
@@ -283,19 +302,140 @@ public final class JavaGuiCleanup {
             if (context == null) {
                 return;
             }
-            WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+            final WindowManager wm =
+                    (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
             if (wm == null) {
                 return;
             }
-            for (View window : moduleWindows(loaders)) {
-                try {
-                    wm.removeViewImmediate(window);
-                } catch (Throwable ignored) {
-                    // Already detached, or another owner won the race.
-                }
+            final List<View> windows = moduleWindows(loaders);
+            if (windows.isEmpty()) {
+                return;
             }
+            List<Object> owners = new ArrayList<Object>();
+            for (View window : windows) {
+                collectModuleObjects(window, loaders, 0, owners);
+            }
+            for (Object owner : owners) {
+                teardown(owner);
+            }
+            // Let a teardown that posts its removal run before we decide what
+            // is still attached.
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                public void run() {
+                    for (View window : windows) {
+                        if (!attached(window)) {
+                            continue;
+                        }
+                        try {
+                            wm.removeViewImmediate(window);
+                        } catch (Throwable ignored) {
+                            // Already detached, or another owner won the race.
+                        }
+                    }
+                }
+            });
         } catch (Throwable ignored) {
             // Best-effort, like every other step here.
+        }
+    }
+
+    /**
+     * Adds the module objects around {@code view}: the view itself and every
+     * enclosing instance its synthetic {@code this$N} fields expose. Only
+     * module-loader classes qualify, so a plain Android view or the app's own
+     * Activity can never be a teardown target.
+     */
+    private static void collectModuleObjects(View view, List<ClassLoader> loaders,
+                                             int depth, List<Object> out) {
+        if (view == null || depth > 64) {
+            return;
+        }
+        if (isModuleClass(view.getClass(), loaders)) {
+            addIdentity(out, view);
+            for (Class<?> type = view.getClass(); type != null; type = type.getSuperclass()) {
+                Field[] fields;
+                try {
+                    fields = type.getDeclaredFields();
+                } catch (Throwable ignored) {
+                    continue;
+                }
+                for (Field field : fields) {
+                    String name = field.getName();
+                    if (!field.isSynthetic() && !name.startsWith("this$")) {
+                        continue;
+                    }
+                    try {
+                        field.setAccessible(true);
+                        Object outer = field.get(view);
+                        if (outer != null && isModuleClass(outer.getClass(), loaders)) {
+                            addIdentity(out, outer);
+                        }
+                    } catch (Throwable ignored) {
+                        // Inaccessible outer field: skip that candidate.
+                    }
+                }
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectModuleObjects(group.getChildAt(i), loaders, depth + 1, out);
+            }
+        }
+    }
+
+    /** Identity-based add: the same outer object may be reached twice. */
+    private static void addIdentity(List<Object> list, Object value) {
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i) == value) {
+                return;
+            }
+        }
+        list.add(value);
+    }
+
+    private static boolean isModuleClass(Class<?> type, List<ClassLoader> loaders) {
+        ClassLoader cl = type.getClassLoader();
+        for (int i = 0; i < loaders.size(); i++) {
+            if (cl == loaders.get(i)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Invokes the first no-arg teardown method the object has. */
+    private static boolean teardown(Object target) {
+        for (String name : TEARDOWN) {
+            Method method;
+            try {
+                method = target.getClass().getMethod(name);
+            } catch (NoSuchMethodException ignored) {
+                try {
+                    method = target.getClass().getDeclaredMethod(name);
+                } catch (NoSuchMethodException missing) {
+                    continue;
+                }
+            }
+            try {
+                if (method.getParameterTypes().length != 0) {
+                    continue;
+                }
+                method.setAccessible(true);
+                method.invoke(target);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean attached(View view) {
+        try {
+            return view.isAttachedToWindow();
+        } catch (Throwable ignored) {
+            return view.getWindowToken() != null;
         }
     }
 

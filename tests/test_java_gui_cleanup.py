@@ -213,6 +213,27 @@ def test_module_owned_windows_are_swept_by_classloader_on_exit():
     assert "cl == loaders.get(i)" in src
 
 
+def test_module_windows_are_hidden_before_they_are_force_removed():
+    """Force-removing a module window crashes the process later: Eclipse's
+    config watcher calls applySize -> updateViewLayout on the detached view
+    and the main looper throws IllegalArgumentException. Ask the enclosing
+    module object to hide first, and force-remove only what remains."""
+    src = _cleanup()
+    # Conventional no-arg teardown methods, hide first.
+    assert '"hide", "dismiss", "close", "shutdown", "stop", "dispose"' in src
+    assert 'target.getClass().getMethod(name)' in src
+    assert "method.getParameterTypes().length != 0" in src
+    # Eclipse's window is an inner LiquidFrame: this$0 -> EclipseOverlay.hide().
+    assert 'name.startsWith("this$")' in src
+    assert "field.get(view)" in src
+    # Only module-loader objects are candidates (never the GG Activity).
+    assert "isModuleClass(outer.getClass(), loaders)" in src
+    # A teardown that posts its own removal must run before the fallback.
+    assert "new Handler(Looper.getMainLooper()).post(new Runnable()" in src
+    assert "if (!attached(window))" in src
+    assert "view.isAttachedToWindow()" in src
+
+
 def test_generated_smali_is_committed_for_the_cleanup_class():
     rel = "smali/org/vekendian/nexus/modules/JavaGuiCleanup.smali"
     assert (RES_DIR / rel).is_file(), "run bash build-engine.sh"

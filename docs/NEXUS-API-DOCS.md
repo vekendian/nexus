@@ -265,11 +265,14 @@ A chunk that returns nothing gives `nil` — that is not an error.
 
 A jar/dex with no `@Export` methods still imports: you get the class table.
 
-Windows a module's **Java** code adds itself are removed when the importing
+Windows a module's **Java** code adds itself are closed when the importing
 script ends, including an interrupt: the loader returned by the import is
-tagged with that script, and teardown removes windows whose view classes came
-from it. The module needs no exit hook. Views the module exposes to Lua are
-covered by the ordinary `luajava` tracking as well.
+tagged with that script. Teardown first asks the enclosing module object for a
+no-arg `hide()`, `dismiss()`, `close()`, `shutdown()`, `stop()`, `dispose()`,
+`destroy()`, `release()` or `exit()` so the module can cancel its own
+callbacks, then removes anything left attached. A module can therefore offer
+no exit hook at all, though one of those methods is the clean path. Views the
+module exposes to Lua are covered by the ordinary `luajava` tracking as well.
 
 Classes in another package stay reachable with
 `luajava.bindClass('com.example.Probe')`.

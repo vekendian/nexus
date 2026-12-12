@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 199
+    .line 200
     iput-object p1, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$dialogs:Ljava/util/ArrayList;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$views:Ljava/util/ArrayList;
@@ -51,7 +51,7 @@
 .method public run()V
     .registers 5
 
-    .line 201
+    .line 202
     iget-object v0, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$dialogs:Ljava/util/ArrayList;
 
     invoke-virtual {v0}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
@@ -70,13 +70,13 @@
 
     move-result-object v1
 
-    .line 203
+    .line 204
     :try_start_10
     instance-of v2, v1, Landroid/app/Dialog;
 
     if-eqz v2, :cond_6
 
-    .line 204
+    .line 205
     check-cast v1, Landroid/app/Dialog;
 
     invoke-virtual {v1}, Landroid/app/Dialog;->dismiss()V
@@ -90,7 +90,7 @@
 
     goto :goto_6
 
-    .line 210
+    .line 211
     :cond_1c
     iget-object v0, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$views:Ljava/util/ArrayList;
 
@@ -113,7 +113,7 @@
 
     const/4 v2, 0x0
 
-    .line 211
+    .line 212
     aget-object v2, v1, v2
 
     const/4 v3, 0x1
@@ -124,7 +124,7 @@
 
     goto :goto_22
 
-    .line 213
+    .line 214
     :cond_38
     iget-object v0, p0, Lorg/vekendian/nexus/modules/JavaGuiCleanup$1;->val$loaders:Ljava/util/ArrayList;
 
