@@ -1230,14 +1230,12 @@ DIALOG_PRIMARY = '''\
 def _dialog_new(ids) -> str:
     """t() with the surface and primary-button blocks spliced around show().
 
-    After show() the dialog is registered in Script.s1 so Nexus can drop the
-    reference when the script stops. The dialog itself is intentionally NOT
-    dismissed here: GG's f$k OnDismissListener wrapper can ClassCastException
-    on a corrupted listener entry, crashing the main looper asynchronously
-    after dismiss() returns. Dropping the reference lets the dialog be GC'd
-    with the script's Lua state instead. v0 is dead here (only v1/v2 are
-    live), so it is reused to load Script.s1; :nexus_reg_done is unique to
-    this insertion.
+    After show() the dialog is registered in Script.s1 so Nexus can dismiss
+    it when the owning script or module ends (JavaGuiCleanup, on the main
+    thread). Dismissing is safe now that f$k.onDismiss is hardened against
+    corrupted listener entries. v0 is dead here (only v1/v2 are live), so
+    it is reused to load Script.s1; :nexus_reg_done is unique to this
+    insertion.
     """
     register = (
         "    sget-object v0, Landroid/ext/Script;->s1:Ljava/util/ArrayList;\n"

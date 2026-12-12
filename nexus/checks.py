@@ -35,7 +35,8 @@ from .luapatch import (HELP_ANCHOR as LUA_HELP_ANCHOR,
                        SCRIPT_ANCHOR as LUA_SCRIPT_ANCHOR, SCRIPT_CALL_RE,
                        SCRIPT_HELPER_MARK, SCRIPT_REL as LUA_SCRIPT_REL,
                        SCRIPT_END_ANCHOR, SCRIPT_END_MARK,
-                       SCRIPT_THREAD_ANCHOR, SCRIPT_THREAD_REL,
+                       SCRIPT_THREAD_ANCHOR, SCRIPT_THREAD_CATCHALL_ANCHOR,
+                       SCRIPT_THREAD_CATCHALL_MARK, SCRIPT_THREAD_REL,
                        template_tokens, templates as lua_templates,
                        tree_files as lua_tree_files,
                        W3_ENTRY_ANCHOR, W3_GUARD_MARK)
@@ -78,6 +79,7 @@ ENGINE_SMALI = (
     "smali/org/vekendian/nexus/modules/ModuleLoader.smali",
     "smali/org/vekendian/nexus/modules/PermRules.smali",
     "smali/org/vekendian/nexus/modules/LuaPerms.smali",
+    "smali/org/vekendian/nexus/modules/JavaGuiCleanup.smali",
     "smali/org/vekendian/nexus/modules/LuaBridge.smali",
     "smali/org/vekendian/nexus/modules/LuaModules.smali",
     # Nexus Link. Its runner (LinkLua) and the dialog are generated like the
@@ -237,12 +239,19 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         errors.append(f"ScriptThread.smali missing: {SCRIPT_THREAD_REL}")
     else:
         _st = _stp.read_text(encoding="utf-8")
-        if "Landroid/ext/Script;->nexusJavaCleanup()V" in _st:
+        if "Landroid/ext/Script;->nexusJavaCleanup(Landroid/ext/Script;Ljava/lang/Thread;)V" in _st:
             errors.append("ScriptThread.smali: nexusJavaCleanup already present "
                           "(already patched?)")
         _n = anchor_count(_st, SCRIPT_THREAD_ANCHOR)
         if _n != 1:
             errors.append(f"ScriptThread.smali: Java-cleanup anchor found "
+                          f"{_n}x (expected 1x)")
+        if SCRIPT_THREAD_CATCHALL_MARK in _st:
+            errors.append("ScriptThread.smali: catchall cleanup already "
+                          "present (already patched?)")
+        _n = anchor_count(_st, SCRIPT_THREAD_CATCHALL_ANCHOR)
+        if _n != 1:
+            errors.append(f"ScriptThread.smali: catchall anchor found "
                           f"{_n}x (expected 1x)")
         if SCRIPT_END_MARK in _st:
             errors.append("ScriptThread.smali: agent end-dialog skip already "
@@ -1041,6 +1050,14 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("Script.smali: nexusInstall call not exactly 1x")
     if _script.count(SCRIPT_HELPER_MARK) != 1:
         errors.append("Script.smali: nexusInstall helper missing")
+    # The luajava tracking site is in another package, so the lists it writes
+    # must be public; package-private raises IllegalAccessError at runtime
+    # (swallowed by the tracking catch, so nothing ever gets tracked).
+    for _field in ("s1", "s2"):
+        if f".field public static volatile {_field}:Ljava/util/ArrayList;" not in _script:
+            errors.append(f"Script.smali: tracking field {_field} is not public")
+    if "JavaGuiCleanup;->begin(Ljava/lang/Object;)V" not in _script:
+        errors.append("Script.smali: nexusInstall does not register the GUI owner")
     # Script.W3() main-looper guard: landed once, and the off-main wait() plus
     # InterruptedException handling preserved exactly.
     if _script.count(W3_GUARD_MARK) != 1:
@@ -1056,6 +1073,9 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
     if '"Nexus: deadlock prevented"' not in _script:
         errors.append("Script.smali: W3 toast message missing")
     _st_post = read(tree, SCRIPT_THREAD_REL)
+    if SCRIPT_THREAD_CATCHALL_MARK not in _st_post:
+        errors.append("ScriptThread.smali: double-fault exit does not clean "
+                      "up Java views/dialogs (catchall hook missing)")
     if SCRIPT_END_MARK not in _st_post:
         errors.append("ScriptThread.smali: agent scripts still show the "
                       "'Script ended' dialog")
@@ -1072,6 +1092,28 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
             errors.append("luajava: JavaMethod.addView tracking missing (Script.s2 ref)")
         if ":nexus_jm_track_list" not in _jm_text:
             errors.append("luajava: JavaMethod.addView tracking missing (track label)")
+        # ArrayList.add is a class method; invoke-interface raises
+        # IncompatibleClassChangeError, swallowed by the tracking catch, so
+        # the list stays empty and nothing is ever cleaned up.
+        if "invoke-interface {v6, v5}, Ljava/util/ArrayList;->add" in _jm_text:
+            errors.append("luajava: tracking calls ArrayList.add with "
+                          "invoke-interface (must be invoke-virtual)")
+    # The script-end helper must reach the host cleanup. A dead first step
+    # (sget-object on MainService's instance fields l/d) used to throw inside
+    # the helper's try and the catch skipped cleanup entirely.
+    _jc_src = read(tree, LUA_SCRIPT_REL)
+    _jc_start = _jc_src.find(".method public static nexusJavaCleanup")
+    if _jc_start < 0:
+        errors.append("Script.smali: nexusJavaCleanup helper missing")
+    else:
+        _jc = _jc_src[_jc_start:_jc_src.find(".end method", _jc_start)]
+        if ("JavaGuiCleanup;->cleanupForScript(Ljava/lang/Object;Ljava/lang/Thread;)V"
+                not in _jc):
+            errors.append("Script.smali: nexusJavaCleanup does not call the host cleanup")
+        if ("MainService;->l:Landroid/view/WindowManager;" in _jc
+                or "MainService;->d:Landroid/view/View;" in _jc):
+            errors.append("Script.smali: nexusJavaCleanup still touches MainService "
+                          "instance fields with static access (throws before cleanup)")
     # f$k.onDismiss() must carry the instanceof guard so a corrupted listener
     # list cannot ClassCastException the main looper during script teardown.
     _fk = read(tree, FK_REL)

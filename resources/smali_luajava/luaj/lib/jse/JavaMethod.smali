@@ -275,11 +275,16 @@
     move-result-object v0
 
     # Track Java-side GUI created through luajava: record every
-    # addView(receiver, view) so Nexus can removeView() it when the script
-    # stops (the Lua VM tears down but WindowManager/ViewGroup keep showing
-    # the view). Inserted before Method.invoke so the references are captured
-    # even if the underlying call later throws. Outside every try range, so it
-    # can never be skipped by a catch block and never alters normal behaviour.
+    # addView(receiver, view) with its owner so Nexus can removeView() it
+    # when the owning script or module thread ends (the Lua VM tears down
+    # but WindowManager/ViewGroup keep showing the view). The owner (see
+    # JavaGuiCleanup.currentOwner) is the calling thread, except on the
+    # main thread -- luajava callbacks run there -- where it is the current
+    # script, because that is the script the callback belongs to. List
+    # mutation is locked on
+    # Script.class, the same monitor JavaGuiCleanup partitions under, and
+    # the whole block is failure-proof: tracking must never break the
+    # script's own addView call.
     iget-object v3, p0, Lluaj/lib/jse/JavaMethod;->method:Ljava/lang/reflect/Method;
 
     invoke-virtual {v3}, Ljava/lang/reflect/Method;->getName()Ljava/lang/String;
@@ -296,35 +301,58 @@
 
     if-eqz v0, :nexus_jm_skip_track
 
-    const/4 v4, 0x0
+    const-class v3, Landroid/ext/Script;
 
-    aget-object v4, v0, v4                  # arg0 = the view being added
+    monitor-enter v3
 
-    sget-object v3, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
+    :nexus_jm_try
+    sget-object v6, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
 
-    if-nez v3, :nexus_jm_track_list
+    if-nez v6, :nexus_jm_track_list
 
-    new-instance v3, Ljava/util/ArrayList;
+    new-instance v6, Ljava/util/ArrayList;
 
-    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+    invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
 
-    sput-object v3, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
+    sput-object v6, Landroid/ext/Script;->s2:Ljava/util/ArrayList;
 
     :nexus_jm_track_list
-
-    const/4 v5, 0x2
-
-    new-array v6, v5, [Ljava/lang/Object;
-
     const/4 v5, 0x0
 
-    aput-object p1, v6, v5                  # [0] = receiver (wm / parent)
+    aget-object v4, v0, v5                  # arg0 = the view being added
 
-    const/4 v5, 0x1
+    # Owner resolution lives in the host: MainService.b is package-private
+    # to android.ext, which this class cannot read directly.
+    invoke-static {}, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->currentOwner()Ljava/lang/Object;
 
-    aput-object v4, v6, v5                  # [1] = view
+    move-result-object v1
+    const/4 v5, 0x3
 
-    invoke-interface {v3, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    new-array v5, v5, [Ljava/lang/Object;
+
+    const/4 v2, 0x0
+
+    aput-object p1, v5, v2                  # [0] = receiver (wm / parent)
+
+    const/4 v2, 0x1
+
+    aput-object v4, v5, v2                  # [1] = view
+
+    const/4 v2, 0x2
+
+    aput-object v1, v5, v2                  # [2] = owner (thread or Script)
+
+    invoke-virtual {v6, v5}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    monitor-exit v3
+
+    goto :nexus_jm_skip_track
+
+    :nexus_jm_try_end
+    .catch Ljava/lang/Throwable; {:nexus_jm_try .. :nexus_jm_try_end} :nexus_jm_track_failed
+
+    :nexus_jm_track_failed
+    monitor-exit v3
 
     :nexus_jm_skip_track
 

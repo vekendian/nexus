@@ -71,16 +71,55 @@ final class LuaModuleLoader {
         Thread t = new Thread(new Runnable() {
             public void run() {
                 try {
-                    runChunk(rec);
-                } catch (Throwable e) {
-                    host.failed(rec, e);
-                    return;
+                    // Main-thread callbacks this module installs run while
+                    // its Lua does; they carry this thread as their owner.
+                    beginViews();
+                    try {
+                        runChunk(rec);
+                    } catch (Throwable e) {
+                        host.failed(rec, e);
+                        return;
+                    }
+                    host.finished(rec, rec.stopRequested);
+                } finally {
+                    // A module thread never passes through ScriptThread's
+                    // exit path, so nothing else would ever remove the
+                    // views it added through luajava. This thread is their
+                    // recorded owner; end-of-thread is their end too.
+                    cleanupViews();
                 }
-                host.finished(rec, rec.stopRequested);
             }
         }, "NexusModule:" + rec.name);
         rec.thread = t;
         t.start();
+    }
+
+    /**
+     * Registers this thread as the owner of the luajava views its Lua adds
+     * from main-thread callbacks. Reached reflectively like every other
+     * cross-dex call here; a missing host must never stop the module.
+     */
+    private static void beginViews() {
+        try {
+            Class.forName("org.vekendian.nexus.modules.JavaGuiCleanup")
+                    .getMethod("begin", Object.class)
+                    .invoke(null, Thread.currentThread());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Removes this thread's luajava views via the host cleanup, reached
+     * reflectively like every other cross-dex call here. Best-effort: a
+     * missing host must never mask the module's own terminal state.
+     */
+    private static void cleanupViews() {
+        try {
+            Class.forName("org.vekendian.nexus.modules.JavaGuiCleanup")
+                    .getMethod("cleanupForThread", Thread.class)
+                    .invoke(null, Thread.currentThread());
+        } catch (Throwable ignored) {
+        }
     }
 
     /**

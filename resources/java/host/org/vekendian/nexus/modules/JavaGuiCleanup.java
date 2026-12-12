@@ -1,0 +1,236 @@
+package org.vekendian.nexus.modules;
+
+import android.app.Dialog;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Removes the Java views and dialogs a finished script or module created
+ * through luajava, so they cannot outlive the Lua that made them.
+ *
+ * <p>Tracking lives at the two creation sites, both in smali this project
+ * patches: {@code JavaMethod.invokeMethod} records every
+ * {@code addView(receiver, view)} into {@code Script.s2} as
+ * {@code Object[]{receiver, view, owner}}, and {@code f.t} records every
+ * dialog it shows into {@code Script.s1}. Both fields are public static: the
+ * tracking site is in {@code luaj.lib.jse}, a different package, so a
+ * package-private field raises {@code IllegalAccessError} on the very first
+ * write and the entry is silently lost. That was the first version's bug.
+ *
+ * <p>The owner is the calling thread, except on the main thread -- where
+ * luajava callbacks run -- where it is the script currently executing,
+ * registered by {@link #begin(Object)} from {@code Script.nexusInstall}.
+ * {@code MainService.b} is only a fallback: agent runs do not populate it,
+ * so relying on it would tag main-thread views with the thread that never
+ * dies and they would stick forever.
+ *
+ * <p>Cleanup is scoped by that owner: a script ending removes entries owned
+ * by it or by its thread, plus a sweep of entries owned by dead threads and
+ * by other (stale) scripts. Module threads never pass through
+ * {@code ScriptThread}'s exit path, so {@code LuaModuleLoader} registers its
+ * thread with {@link #begin(Object)} and calls
+ * {@link #cleanupForThread(Thread)} from its own thread's end as well.
+ *
+ * <p>Removal is posted to the main thread: {@code ViewGroup.removeView}
+ * requires it, and the script thread is usually already dying. Each entry is
+ * removed in its own try/catch -- one unattached view must not strand the
+ * rest, which is how the old smali loop behaved (a ViewGroup receiver hit
+ * {@code WindowManager.removeView}, threw, and the outer catch aborted the
+ * whole sweep).
+ *
+ * <p>The tracked dialogs in {@code s1} are dismissed rather than merely
+ * dropped; that is only safe because {@code f$k.onDismiss} is hardened
+ * against corrupted listener lists, so a dismiss cannot crash the main looper
+ * asynchronously the way it once could.
+ *
+ * <p>Everything is reflective (the host is compiled without GG's classes)
+ * and everything is swallowed: cleanup runs inside script teardown, and a
+ * failure here must never abort it.
+ */
+public final class JavaGuiCleanup {
+
+    private JavaGuiCleanup() {
+    }
+
+    /** The script (or module thread) whose Lua is running right now. */
+    private static volatile Object activeOwner;
+
+    /**
+     * Registers the owner for luajava views created from main-thread
+     * callbacks while {@code owner} runs. Called from {@code nexusInstall}
+     * for scripts and from {@code LuaModuleLoader} for module threads;
+     * cleared by the matching cleanup.
+     */
+    public static void begin(Object owner) {
+        activeOwner = owner;
+    }
+
+    /**
+     * The owner tag for a view being added right now, called from the
+     * luajava tracking site: the calling thread off the main thread, or the
+     * active script on it (luajava callbacks run on the main thread, and
+     * {@code MainService.b} is package-private to {@code android.ext}, which
+     * is why this read lives here and not in the tracking smali).
+     */
+    public static Object currentOwner() {
+        Thread thread = Thread.currentThread();
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            return thread;
+        }
+        Object active = activeOwner;
+        if (active != null) {
+            return active;
+        }
+        try {
+            Class<?> service = Class.forName("android.ext.MainService");
+            Object current = field(service, "b");
+            return current != null ? current : thread;
+        } catch (Throwable t) {
+            return thread;
+        }
+    }
+
+    /** Teardown for a module thread, which has no Script of its own. */
+    public static void cleanupForThread(Thread thread) {
+        cleanup(null, thread);
+    }
+
+    /** Teardown for a script: its own views and its thread's views. */
+    public static void cleanupForScript(Object script, Thread thread) {
+        cleanup(script, thread);
+    }
+
+    private static void cleanup(Object script, Thread thread) {
+        try {
+            Class<?> s = Class.forName("android.ext.Script");
+            final ArrayList<Object[]> views = new ArrayList<Object[]>();
+            final ArrayList<Object> dialogs = new ArrayList<Object>();
+            // The tracking sites lock on Script.class; hold the same monitor
+            // while partitioning so no addView can slip between read and
+            // write-back and vanish from both lists.
+            synchronized (s) {
+                Object raw2 = field(s, "s2");
+                if (raw2 instanceof ArrayList) {
+                    ArrayList<?> src = (ArrayList<?>) raw2;
+                    ArrayList<Object> keep = new ArrayList<Object>(src.size());
+                    for (Object entry : src) {
+                        Object[] pair = entry instanceof Object[] ? (Object[]) entry : null;
+                        if (pair != null && pair.length >= 2 && ownedBy(pair, script, thread)) {
+                            views.add(pair);
+                        } else if (pair != null && pair.length < 3) {
+                            // A legacy two-slot entry predates owner tags:
+                            // it belongs to no living owner we can name, so
+                            // treat it as garbage and remove it now.
+                            views.add(pair);
+                        } else {
+                            keep.add(entry);
+                        }
+                    }
+                    setField(s, "s2", keep);
+                }
+                Object raw1 = field(s, "s1");
+                if (raw1 instanceof ArrayList) {
+                    dialogs.addAll((List<?>) raw1);
+                    ((ArrayList<?>) raw1).clear();
+                }
+            }
+            Object active = activeOwner;
+            if (active == script || active == thread) {
+                activeOwner = null;
+            }
+            if (views.isEmpty() && dialogs.isEmpty()) {
+                return;
+            }
+            Runnable remove = new Runnable() {
+                public void run() {
+                    for (Object dialog : dialogs) {
+                        try {
+                            if (dialog instanceof Dialog) {
+                                ((Dialog) dialog).dismiss();
+                            }
+                        } catch (Throwable ignored) {
+                            // One bad dialog must not strand the views.
+                        }
+                    }
+                    for (Object[] pair : views) {
+                        removeView(pair[0], pair[1]);
+                    }
+                }
+            };
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                remove.run();
+            } else {
+                new Handler(Looper.getMainLooper()).post(remove);
+            }
+        } catch (Throwable ignored) {
+            // Cleanup is best-effort by contract: teardown continues either way.
+        }
+    }
+
+    /** One entry's owner against the script and thread being torn down. */
+    private static boolean ownedBy(Object[] pair, Object script, Thread thread) {
+        Object owner = pair.length >= 3 ? pair[2] : null;
+        if (owner == null || owner == script || owner == thread) {
+            return true;
+        }
+        if (owner instanceof Thread) {
+            Thread t = (Thread) owner;
+            if (!t.isAlive()) {
+                return true;
+            }
+            // A main-thread owner with no script identity can only come from
+            // a callback that ran while nothing was active; nothing will ever
+            // claim it, so remove it now. Cleanup never runs on the main
+            // looper, so this cannot match the thread doing the sweep.
+            return t == Looper.getMainLooper().getThread();
+        }
+        // A Script: stale unless it is the one running right now.
+        return owner != activeOwner;
+    }
+
+    private static void removeView(Object receiver, Object view) {
+        try {
+            if (!(view instanceof View)) {
+                return;
+            }
+            View v = (View) view;
+            if (receiver instanceof WindowManager) {
+                ((WindowManager) receiver).removeView(v);
+            } else if (receiver instanceof ViewGroup) {
+                ((ViewGroup) receiver).removeView(v);
+            }
+            // Any other receiver type cannot remove a child; nothing to do.
+        } catch (Throwable ignored) {
+            // Unattached already, wrong window, detached parent: per-entry
+            // failures are expected and must not stop the sweep.
+        }
+    }
+
+    private static Object field(Class<?> cls, String name) {
+        try {
+            Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(null);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static void setField(Class<?> cls, String name, Object value) {
+        try {
+            Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            f.set(null, value);
+        } catch (Throwable ignored) {
+            // Best-effort: a failed write-back leaves the old list, whose
+            // already-removed entries are harmless no-ops next cleanup.
+        }
+    }
+}
