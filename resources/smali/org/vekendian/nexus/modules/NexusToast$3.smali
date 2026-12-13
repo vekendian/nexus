@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusToast;->present(Landroid/content/Context;Ljava/lang/String;I)V
+    value = Lorg/vekendian/nexus/modules/NexusToast;->dismissWithAnimation(Landroid/view/View;Landroid/view/WindowManager;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -24,7 +24,7 @@
 
 
 # direct methods
-.method constructor <init>(Landroid/view/View;Landroid/view/WindowManager;)V
+.method constructor <init>(Landroid/view/WindowManager;Landroid/view/View;)V
     .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +32,10 @@
         }
     .end annotation
 
-    .line 129
-    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$pill:Landroid/view/View;
+    .line 137
+    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$wm:Landroid/view/WindowManager;
 
-    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$wm:Landroid/view/WindowManager;
+    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$pill:Landroid/view/View;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,12 +47,42 @@
 .method public run()V
     .registers 3
 
-    .line 131
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$pill:Landroid/view/View;
+    .line 140
+    :try_start_0
+    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$wm:Landroid/view/WindowManager;
 
-    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$wm:Landroid/view/WindowManager;
+    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$pill:Landroid/view/View;
 
-    invoke-static {v0, v1}, Lorg/vekendian/nexus/modules/NexusToast;->access$200(Landroid/view/View;Landroid/view/WindowManager;)V
+    invoke-interface {v0, v1}, Landroid/view/WindowManager;->removeView(Landroid/view/View;)V
+    :try_end_7
+    .catchall {:try_start_0 .. :try_end_7} :catchall_8
 
+    goto :goto_9
+
+    :catchall_8
+    nop
+
+    .line 142
+    :goto_9
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusToast;->access$200()Landroid/view/View;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusToast$3;->val$pill:Landroid/view/View;
+
+    if-ne v0, v1, :cond_1b
+
+    const/4 v0, 0x0
+
+    .line 143
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusToast;->access$202(Landroid/view/View;)Landroid/view/View;
+
+    .line 144
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusToast;->access$302(Landroid/os/Handler;)Landroid/os/Handler;
+
+    .line 145
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusToast;->access$402(Ljava/lang/Runnable;)Ljava/lang/Runnable;
+
+    :cond_1b
     return-void
 .end method

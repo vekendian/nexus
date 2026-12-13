@@ -330,6 +330,24 @@ public final class SafMode implements View.OnClickListener {
         if (id != 0) {
             view.setBackgroundResource(id);
         }
+        // The icon alone (straight vs bent arrow) is the only state cue;
+        // name it, or a screen-reader user gets an unnamed button.
+        Context ctx = view.getContext();
+        view.setContentDescription(label(ctx, saf ? "nexus_str_saf_mode_saf"
+                : "nexus_str_saf_mode_normal", saf ? "SAF mode" : "Normal mode"));
+    }
+
+    private static String label(Context ctx, String name, String fallback) {
+        try {
+            int id = ctx.getResources().getIdentifier(name, "string",
+                    ctx.getPackageName());
+            if (id != 0) {
+                return ctx.getString(id);
+            }
+        } catch (Throwable ignored) {
+            // fall through to the English wording
+        }
+        return fallback;
     }
 
     private static void showFolder() {
@@ -472,6 +490,9 @@ public final class SafMode implements View.OnClickListener {
         if (view instanceof TextView) {
             ((TextView) view).setText("");
         }
+        // Text cleared for the glyph background: give the button its name back.
+        view.setContentDescription(label(view.getContext(), "nexus_str_saf_browse",
+                "Browse for a script"));
     }
 
     /** The "..." browser: the child after the folder button in the File row. */

@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 53
+    .line 59
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusToast$1;->val$app:Landroid/content/Context;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusToast$1;->val$message:Ljava/lang/String;
@@ -51,7 +51,7 @@
 .method public run()V
     .registers 4
 
-    .line 55
+    .line 61
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusToast$1;->val$app:Landroid/content/Context;
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusToast$1;->val$message:Ljava/lang/String;

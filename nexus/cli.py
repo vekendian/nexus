@@ -19,26 +19,34 @@ from .checks import delta_audits_skipped, is_patched, postflight, preflight
 from .ids import KINDS, Ids
 from .layout import (GG_SURFACE_LAYOUTS, transform_dialog_empty_state,
                      transform_gg_surface, transform_hot_point,
-                     transform_main, transform_searcher_space,
+                     transform_main, transform_searcher_parallel,
+                     transform_searcher_space,
                      transform_service_config, transform_styles,
+                     wrap_service_value_rows,
                      transform_time_jump)
 from .labels import apply as apply_labels
+from .debugtab import (transform_main_service as debug_transform_main_service,
+                        transform_main_service_h,
+                        transform_service_dialog as debug_transform_service_dialog)
 from .link import apply as apply_link
 from .luapatch import apply as apply_lua
-from .manifest import NEW_VERSION_NAME, rebrand
+from .manifest import NEW_VERSION_NAME, PKG_NEW, rebrand
 from .profile import Profile, gg_version_from_tree
 from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW, KBD_LAYOUT_ANCHOR,
                     KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, HOT_POINT_ICON_REL,
                     HOT_POINT_SIZE_REL, ROW_TINT_FILES, UPDATE_CHECK_REL,
                     transform_config_adapter, transform_dialogs,
+                    transform_floatpanel_cutout, transform_hotpoint_cutout,
+                    transform_i1_cutout,
+                    transform_j2_search_hooks,
                     transform_dialog_builder, transform_empty_views,
                     transform_execute_dialog, transform_fk_onDismiss,
                     transform_hot_point_icon, transform_hot_point_size,
                     transform_path_selector,
                     transform_row_tints, transform_settings_highlight,
                     transform_smali, transform_update_check)
-from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
+from .tree import (LOCK_PATH, OUTPUT_SUFFIX, copy_native, copy_resources, copy_smali, default_output, detect_version, ui_enabled,
                    ensure_apktool_yml, make_output, read, resolve_tree, write)
 
 TRACK = "smali/android/ext/r.smali"
@@ -105,8 +113,16 @@ def cmd_apply(args) -> int:
     except (PatchError, OSError) as e:
         print(f"FAIL: {e}", file=sys.stderr)
         return 2
+    package = getattr(args, "package", None)
+    label = getattr(args, "label", None)
+    if package is not None and not __import__("re").fullmatch(
+            r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+", package):
+        print(f"FAIL: bad --package {package!r} (want dotted application id)",
+              file=sys.stderr)
+        shutil.rmtree(out, ignore_errors=True)
+        return 2
     try:
-        _patch(out, ids, profile)
+        _patch(out, ids, profile, package, label)
     except (PatchError, OSError) as e:
         shutil.rmtree(out, ignore_errors=True)
         print(f"APPLY ABORTED: {e}", file=sys.stderr)
@@ -125,17 +141,20 @@ def cmd_apply(args) -> int:
     return 0
 
 
-def _patch(tree: Path, ids: Ids, profile) -> None:
+def _patch(tree: Path, ids: Ids, profile,
+           package: str | None = None,
+           label: str | None = None) -> None:
     """Apply every edit to ``tree`` (always the output copy, never the source)."""
     ensure_apktool_yml(tree)
     copy_resources(tree)
+    copy_native(tree)
     write(tree, "res/values/public.xml",
           transform_public(read(tree, "res/values/public.xml"), ids))
     if not ui_enabled():
         # Everything below edits a file GG owns. Skipping all of it leaves a
         # rebranded GG that still has its own UI, which is the only build that
         # can separate "the UI injection" from "everything else".
-        rebrand(tree)
+        rebrand(tree, package or PKG_NEW, label or "Nexus")
         copy_smali(tree)
         return
     write(tree, "res/values/styles.xml",
@@ -191,15 +210,27 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
                          "resized")
     write(tree, HOT_POINT_SIZE_REL,
           transform_hot_point_size(read(tree, HOT_POINT_SIZE_REL)))
+    # Display cutout: float windows draw behind the notch (content keeps
+    # its existing inset padding, so buttons stay below it).
+    write(tree, "smali/android/ext/i1.smali",
+          transform_i1_cutout(read(tree, "smali/android/ext/i1.smali")))
+    write(tree, "smali/android/ext/HotPoint.smali",
+          transform_hotpoint_cutout(read(tree, "smali/android/ext/HotPoint.smali")))
+    write(tree, "smali/android/ext/FloatPanel.smali",
+          transform_floatpanel_cutout(read(tree, "smali/android/ext/FloatPanel.smali")))
     write(tree, profile.layout("time_jump_panel"),
           transform_time_jump(read(tree, profile.layout("time_jump_panel"))))
     # The search and value-changed dialogs' spacing pass. The surface recolour
     # below this only carries colours, so the two passes never undo each other.
     write(tree, profile.layout("service_searcher"),
           transform_searcher_space(read(tree, profile.layout("service_searcher"))))
+    write(tree, profile.layout("service_searcher"),
+          transform_searcher_parallel(read(tree, profile.layout("service_searcher"))))
     config_adapter = transform_settings_highlight(read(tree, profile.file("config_adapter")))
     config_adapter = transform_config_adapter(config_adapter, ids)
     write(tree, profile.file("config_adapter"), config_adapter)
+    write(tree, "smali/android/ext/j2.smali",
+          transform_j2_search_hooks(read(tree, "smali/android/ext/j2.smali")))
     # Execute script dialog: the Help button becomes the SAF picker and the
     # "Extract the help" action goes away. The layout half lives in
     # transform_gg_surface; this is the smali that listens to it.
@@ -235,6 +266,14 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
           transform_empty_views(read(tree, profile.file("main_service")), ids))
     write(tree, profile.layout("service_dialog"),
           transform_dialog_empty_state(read(tree, profile.layout("service_dialog"))))
+    # Debug tab (fifth tab): template + page in service_dialog, the fifth
+    # N() call and clone-loop branch in MainService, and the $h hook.
+    write(tree, profile.layout("service_dialog"),
+          debug_transform_service_dialog(read(tree, profile.layout("service_dialog"))))
+    write(tree, profile.file("main_service"),
+          debug_transform_main_service(read(tree, profile.file("main_service")), ids))
+    write(tree, "smali/android/ext/MainService$h.smali",
+          transform_main_service_h(read(tree, "smali/android/ext/MainService$h.smali")))
     write(tree, profile.layout("keyboard"),
           transform_keyboard_layout(read(tree, profile.layout("keyboard"))))
     write(tree, profile.layout("keyboard_selector"),
@@ -244,7 +283,7 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     for _rel in GG_SURFACE_LAYOUTS:
         _p = f"res/layout/{_rel}"
         write(tree, _p, transform_gg_surface(read(tree, _p), _rel))
-    rebrand(tree)
+    rebrand(tree, package or PKG_NEW, label or "Nexus")
     # Our own smali classes target the rebranded package, so they land after it.
     copy_smali(tree)
     # Lua namespace: rendered templates plus the one Script.smali call that
@@ -257,6 +296,10 @@ def _patch(tree: Path, ids: Ids, profile) -> None:
     # Nexus Link last: it adds a band and a row to the layout an earlier stage
     # rewrote, and two delegates to the r.smali that stage produced.
     apply_link(tree, ids, profile)
+    # Value rows last: wrap every settings row into label | value columns
+    # now that the Link rows exist too (see layout.wrap_service_value_rows).
+    write(tree, profile.layout("service_config"),
+          wrap_service_value_rows(read(tree, profile.layout("service_config"))))
 
 
 def _source_of(tree: Path) -> Path | None:
@@ -361,6 +404,12 @@ def main(argv=None) -> int:
                     "(default: <tree>_nexus_output, next to the source)")
     ap.add_argument("--force", action="store_true",
                     help="apply only: replace an existing output folder")
+    ap.add_argument("--package",
+                    help="apply only: application id for the output build "
+                         "(default org.vekendian.nexus; use "
+                         "org.vekendian.nexusw2 etc. for fleet workers)")
+    ap.add_argument("--label",
+                    help="apply only: launcher label (default Nexus)")
     args = ap.parse_args(argv)
     return {"check": cmd_check, "apply": cmd_apply,
             "ids": cmd_ids}[args.command](args)

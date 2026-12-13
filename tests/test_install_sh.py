@@ -63,6 +63,24 @@ def test_the_no_files_flag_is_baked_into_the_config(prefix):
     assert entry["args"][-1] == "--no-files"
 
 
+def test_the_printed_install_prompt_is_remote_and_one_line():
+    out = run("--print-prompt", "--url", "http://127.0.0.1:43128", "--token", "tok")
+    line = out.stdout.strip()
+    assert "\n" not in line
+    assert line.startswith("Install and verify the Nexus Link MCP server from its remote installer")
+    assert "curl -fsSL https://raw.githubusercontent.com/vekendian/nexus/main/install-mcp.sh" in line
+    assert "--from-url https://raw.githubusercontent.com/vekendian/nexus/main/nexus_mcp.py" in line
+    assert "--token tok" in line and line.endswith("--check")
+
+
+def test_the_printed_usage_prompt_carries_no_token():
+    out = run("--print-usage-prompt", "--url", "http://127.0.0.1:43128")
+    line = out.stdout.strip()
+    assert "nexus_run" in line and "nexus_run_async" in line
+    assert "never retry in a loop" in line
+    assert "--token" not in line and "do not print it" in line
+
+
 def test_a_second_run_is_a_no_op(prefix):
     args = ("--from", str(ROOT), "--prefix", str(prefix), "--client", "json",
             "--url", "http://127.0.0.1:43128", "--token", "tok")

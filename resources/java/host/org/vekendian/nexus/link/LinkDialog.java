@@ -16,7 +16,6 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.vekendian.nexus.modules.NexusHost;
 
@@ -47,7 +46,9 @@ final class LinkDialog {
     private TextView portValue;
     private TextView tokenValue;
     private TextView promptValue;
+    private TextView usageValue;
     private LinearLayout promptBlock;
+    private LinearLayout usageBlock;
     private TextView hint;
     private TextView feedback;
     private Button action;
@@ -56,7 +57,8 @@ final class LinkDialog {
     private final Runnable hideFeedback = new Runnable() {
         public void run() {
             if (feedback != null) {
-                feedback.setVisibility(View.GONE);
+                org.vekendian.nexus.modules.NexusAnim.fadeOutHide(
+                        feedback, activity, org.vekendian.nexus.modules.NexusAnim.SHORT_MS);
             }
         }
     };
@@ -113,6 +115,7 @@ final class LinkDialog {
         dot = new TextView(ui);
         dot.setText("\u25cf");
         dot.setTextSize(16f);
+        dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         dot.setPadding(0, 0, dp(8), 0);
         head.addView(dot);
 
@@ -137,13 +140,24 @@ final class LinkDialog {
             }
         });
 
-        addressValue = addRow(root, "nexus_str_link_address", "Address", null, null, null);
+        addressValue = addRow(root, "nexus_str_link_address", "Address",
+                "nexus_str_link_copy", "Copy", new Runnable() {
+                    public void run() {
+                        copy(addressValue.getText().toString(),
+                                "nexus_str_link_address_copied", "Address copied");
+                    }
+                });
         portValue = addRow(root, "nexus_str_link_port", "Port",
                 "nexus_str_link_port_new", "New port", new Runnable() {
                     public void run() {
-                        LinkHost.newPort(activity.getApplicationContext());
+                        if (LinkHost.running()) {
+                            LinkHost.newPort(activity.getApplicationContext());
+                        } else {
+                            LinkHost.pickPort(activity.getApplicationContext());
+                        }
                         refresh();
-                        int now = LinkHost.port();
+                        int now = LinkHost.running() ? LinkHost.port()
+                                : LinkHost.rememberedPort(activity.getApplicationContext());
                         flash(now > 0
                                 ? String.format(text("nexus_str_link_port_changed",
                                         "New port: %1$s"), String.valueOf(now))
@@ -153,13 +167,14 @@ final class LinkDialog {
         tokenValue = addToken(root);
 
         promptValue = addPrompt(root);
+        usageValue = addUsagePrompt(root);
 
         // Copy confirmations land here, not in a Toast: Nexus draws its own
         // window above the app, and a Toast is painted underneath it, so the
         // "copied" was invisible exactly where the user was looking.
         feedback = new TextView(ui);
         feedback.setTextSize(12f);
-        feedback.setTextColor(colorValue("nexus_orange", 0xffff7a1a));
+        feedback.setTextColor(colorValue("nexus_orange", 0xffff7a00));
         feedback.setVisibility(View.GONE);
         LinearLayout.LayoutParams feedbackParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -176,12 +191,26 @@ final class LinkDialog {
         hintParams.topMargin = dp(12);
         root.addView(hint, hintParams);
 
+        // Content scrolls; the footer stays pinned. Without this the Close
+        // button falls off-screen on short/landscape/font-scaled displays
+        // (the Activity dialog already does it this way).
+        android.widget.ScrollView scroll = new android.widget.ScrollView(ui);
+        scroll.addView(root);
+        LinearLayout outer = new LinearLayout(ui);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root = outer;
+
         LinearLayout footer = new LinearLayout(ui);
         footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.END);
         LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         footerParams.topMargin = dp(8);
+        footerParams.leftMargin = pad;
+        footerParams.rightMargin = pad;
+        footerParams.bottomMargin = dp(4);
         root.addView(footer, footerParams);
 
         Button close = new Button(ui);
@@ -190,6 +219,7 @@ final class LinkDialog {
         close.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
         close.setBackground(quietPill());
         close.setPadding(dp(14), 0, dp(14), 0);
+        close.setMinimumHeight(dp(48));
         close.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (dialog != null) {
@@ -271,6 +301,14 @@ final class LinkDialog {
                 copy(value.getText().toString());
             }
         }));
+        line.addView(actionButton("nexus_str_link_rotate_token", "Rotate token",
+                new Runnable() {
+                    public void run() {
+                        LinkHost.rotateToken(activity.getApplicationContext());
+                        refresh();
+                        flash(text("nexus_str_link_rotated", "Token rotated"));
+                    }
+                }));
         block.addView(line);
         parent.addView(block);
         return value;
@@ -318,20 +356,61 @@ final class LinkDialog {
         return value;
     }
 
+    /**
+     * The after-install usage prompt: how to drive the nexus_* tools.
+     * No token in it — the client config already carries one.
+     */
+    private TextView addUsagePrompt(LinearLayout parent) {
+        Context ui = activity;
+
+        LinearLayout block = new LinearLayout(ui);
+        block.setOrientation(LinearLayout.VERTICAL);
+        block.setPadding(0, dp(12), 0, 0);
+
+        TextView label = new TextView(ui);
+        label.setText(text("nexus_str_link_usage_prompt", "Usage prompt"));
+        label.setTextSize(13f);
+        label.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        block.addView(label);
+
+        LinearLayout line = new LinearLayout(ui);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, dp(2), 0, 0);
+
+        final TextView value = new TextView(ui);
+        value.setTextSize(11f);
+        value.setTypeface(Typeface.MONOSPACE);
+        value.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        value.setTextIsSelectable(true);
+        line.addView(value, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        line.addView(actionButton("nexus_str_link_copy", "Copy", new Runnable() {
+            public void run() {
+                copy(value.getText().toString(), "nexus_str_link_usage_copied",
+                        "Usage prompt copied");
+            }
+        }));
+        block.addView(line);
+        parent.addView(block);
+        usageBlock = block;
+        return value;
+    }
+
     private Button actionButton(String key, String fallback, final Runnable action) {
         Context ui = activity;
         Button button = new Button(ui);
         button.setText(text(key, fallback));
         button.setAllCaps(false);
         button.setTextSize(12f);
-        button.setTextColor(colorValue("nexus_orange", 0xffff7a1a));
+        button.setTextColor(colorValue("nexus_orange", 0xffff7a00));
         // Outline pill, not the theme's filled button: this is a secondary
         // action and it must not read as the primary one.
         button.setBackground(actionPill());
         button.setMinWidth(0);
         button.setMinimumWidth(0);
-        button.setMinHeight(0);
-        button.setMinimumHeight(0);
+        button.setMinimumHeight(dp(48));
         button.setPadding(dp(12), dp(2), dp(12), dp(2));
         button.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -370,48 +449,53 @@ final class LinkDialog {
         String problem = LinkHost.problem();
 
         if (on) {
-            dot.setTextColor(0xff43a047);
+            dot.setTextColor(colorValue("nexus_ok", 0xff4ade80));
             status.setText(String.format(text("nexus_str_link_listening",
                     "Listening on %1$s"), address + ":" + port));
             action.setText(text("nexus_str_link_turn_off", "Turn off"));
             styleQuiet(action);
         } else if (problem != null) {
-            dot.setTextColor(0xffe53935);
+            dot.setTextColor(colorValue("nexus_bad", 0xffff5c5c));
             status.setText(text("nexus_str_link_bind_failed", "Could not start")
                     + ": " + problem);
             action.setText(text("nexus_str_link_turn_on", "Turn on"));
             stylePrimary(action);
         } else {
-            dot.setTextColor(0xff8a8a92);
+            dot.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
             status.setText(text("nexus_str_link_not_listening", "Not listening"));
             action.setText(text("nexus_str_link_turn_on", "Turn on"));
             stylePrimary(action);
         }
 
-        // The address and port are what the socket actually holds, never a
-        // constant: the row and the status line must agree.
-        addressValue.setText(on ? address + ":" + port : "-");
-        portValue.setText(on ? String.valueOf(port) : "-");
+        // While listening the rows show the bound socket exactly. While off
+        // they show the remembered port the next start will bind (the status
+        // line above carries the off state) — never "-" next to a prompt
+        // that names a port, and never a constant.
+        int shown = on ? port : LinkHost.rememberedPort(context);
+        addressValue.setText(shown > 0 ? address + ":" + shown : "-");
+        portValue.setText(shown > 0 ? String.valueOf(shown) : "-");
         tokenValue.setText(token);
 
         // Nothing to paste before a port exists: a prompt naming port 0 would
         // be the same kind of lie as printing an address we are not bound to.
-        int shown = on ? port : LinkHost.rememberedPort(context);
         promptBlock.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
         promptValue.setText(LinkPrompt.line(LinkHost.address(), shown, token));
+        usageBlock.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
+        usageValue.setText(LinkPrompt.usage(LinkHost.address(), shown));
     }
 
     private void stylePrimary(Button button) {
         Drawable primary = drawable("nexus_bg_primary");
         button.setBackground(primary != null ? primary : primaryPill());
-        button.setTextColor(0xff1a1a1c);
+        button.setTextColor(colorValue("nexus_on_orange", 0xff1a1a1c));
         button.setPadding(dp(14), 0, dp(14), 0);
     }
 
     private void styleQuiet(Button button) {
-        Drawable surface = drawable("nexus_bg_button");
-        button.setBackground(surface != null ? surface : quietPill());
-        button.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        // The outline pill, always: nexus_bg_button is the filled orange
+        // primary, which made "Turn off" indistinguishable from "Turn on".
+        button.setBackground(quietPill());
+        button.setTextColor(colorValue("nexus_text", 0xffffffff));
         button.setPadding(dp(14), 0, dp(14), 0);
     }
 
@@ -445,7 +529,7 @@ final class LinkDialog {
     }
 
     private Drawable primaryPill() {
-        return stateful(0xffff7a1a, 0, 0xffffa04d);
+        return stateful(0xffff7a00, 0, 0xffffa04d);
     }
 
     private Drawable quietPill() {
@@ -481,6 +565,8 @@ final class LinkDialog {
         if (feedback == null) {
             return;
         }
+        feedback.animate().cancel();
+        feedback.setAlpha(1f);
         feedback.setText(message);
         feedback.setVisibility(View.VISIBLE);
         ui.removeCallbacks(hideFeedback);
@@ -488,8 +574,11 @@ final class LinkDialog {
     }
 
     private void toast(String text) {
+        // NexusToast, not a stock Toast: a stock toast is painted under
+        // Nexus's overlay windows and would be invisible exactly here.
         try {
-            Toast.makeText(activity, text, Toast.LENGTH_SHORT).show();
+            org.vekendian.nexus.modules.NexusToast.show(
+                    activity, text, org.vekendian.nexus.modules.NexusToast.ERROR);
         } catch (Throwable ignored) {
             // A toast is never worth an exception in a dialog.
         }

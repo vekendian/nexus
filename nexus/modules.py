@@ -140,7 +140,7 @@ MODULES_METHODS = r'''
 .method public static nexusPermissionsOpen(Landroid/content/Context;)V
     .registers 5
 
-    const/16 v3, 0xc
+    const/16 v3, 0xd
 
     new-array v0, v3, [I
 
@@ -213,6 +213,12 @@ MODULES_METHODS = r'''
     const/16 v1, 0xb
 
     const v2, @@ID:nexus_str_perm_import@@
+
+    aput v2, v0, v1
+
+    const/16 v1, 0xc
+
+    const v2, @@ID:nexus_str_perm_watch@@
 
     aput v2, v0, v1
 

@@ -27,7 +27,7 @@
 
     if-nez p0, :cond_3
 
-    return-void
+    goto :goto_29
 
     .line 33
     :cond_3
@@ -80,5 +80,6 @@
     goto :goto_19
 
     :cond_29
+    :goto_29
     return-void
 .end method

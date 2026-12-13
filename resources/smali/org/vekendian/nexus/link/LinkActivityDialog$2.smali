@@ -24,8 +24,16 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkActivityDialog;)V
     .registers 2
+    .annotation system Ldalvik/annotation/MethodParameters;
+        accessFlags = {
+            0x8010
+        }
+        names = {
+            null
+        }
+    .end annotation
 
-    .line 122
+    .line 123
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkActivityDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkActivityDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +46,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 2
 
-    .line 124
+    .line 125
     iget-object p1, p0, Lorg/vekendian/nexus/link/LinkActivityDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkActivityDialog;
 
     invoke-static {p1}, Lorg/vekendian/nexus/link/LinkActivityDialog;->access$100(Lorg/vekendian/nexus/link/LinkActivityDialog;)Landroid/app/AlertDialog;
@@ -47,7 +55,7 @@
 
     if-eqz p1, :cond_11
 
-    .line 125
+    .line 126
     iget-object p1, p0, Lorg/vekendian/nexus/link/LinkActivityDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkActivityDialog;
 
     invoke-static {p1}, Lorg/vekendian/nexus/link/LinkActivityDialog;->access$100(Lorg/vekendian/nexus/link/LinkActivityDialog;)Landroid/app/AlertDialog;

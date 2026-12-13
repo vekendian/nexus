@@ -135,6 +135,10 @@ public final class ModuleRegistry implements NexusExecutor {
                 if (entry.version > 0) {
                     rec.version = entry.version;
                 }
+                if (entry.hasAutostart) {
+                    rec.autostart = entry.autostart;
+                    rec.autostartSet = true;
+                }
                 if (err == null) {
                     fresh.add(rec);
                 } else {
@@ -487,6 +491,21 @@ public final class ModuleRegistry implements NexusExecutor {
                 Log.e(TAG, "autostart " + rec.path);
             }
         }
+    }
+
+    @Override
+    public boolean setAutostart(String id, boolean autostart) {
+        ModuleRecord rec = find(id);
+        if (rec == null) {
+            return false;
+        }
+        rec.autostart = autostart;
+        rec.autostartSet = true;
+        if (store != null) {
+            store.updateAutostart(rec.path, autostart);
+        }
+        changed();
+        return true;
     }
 
     @Override

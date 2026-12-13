@@ -57,6 +57,9 @@ final class ModuleStore {
         final String name;
         final String description;
         final int version;
+        /** User's autostart choice, when they made one (7th field). */
+        boolean hasAutostart;
+        boolean autostart;
 
         Entry(String path, ModuleType type, String[] dependsOn,
               String name, String description, int version) {
@@ -103,7 +106,7 @@ final class ModuleStore {
         for (int i = 0; i < parts.length; i++) {
             String line = parts[i].trim();
             if (line.length() == 0) continue;
-            String[] fields = line.split("\\|", 6);
+            String[] fields = line.split("\\|", 7);
             String path = fields[0];
             if (path.length() == 0 || !new File(path).isFile()) {
                 continue; // drop missing files
@@ -158,7 +161,12 @@ final class ModuleStore {
                     }
                 }
             }
-            out.add(new Entry(path, type, dependsOn, name, description, version));
+            Entry parsed = new Entry(path, type, dependsOn, name, description, version);
+            if (fields.length >= 7 && fields[6].trim().length() > 0) {
+                parsed.hasAutostart = true;
+                parsed.autostart = "1".equals(fields[6].trim());
+            }
+            out.add(parsed);
         }
         return out;
     }
@@ -190,6 +198,10 @@ final class ModuleStore {
             sb.append('|').append(escapeField(e.name));
             sb.append('|').append(escapeField(e.description));
             sb.append('|').append(e.version);
+            // 7th field: the user's autostart choice (empty = follow the
+            // manifest/default). Trailing empty fields are dropped by
+            // split() on read, which parses back as hasAutostart=false.
+            sb.append('|').append(e.hasAutostart ? (e.autostart ? "1" : "0") : "");
         }
         prefs().edit().putString(KEY_ENTRIES, sb.toString()).commit();
     }
@@ -261,6 +273,20 @@ final class ModuleStore {
     }
 
     /** True when a persisted record already owns {@code path}. */
+    /** Persist the user's autostart choice for one module. */
+    synchronized boolean updateAutostart(String path, boolean autostart) {
+        List<Entry> entries = entries();
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).path.equals(path)) {
+                entries.get(i).hasAutostart = true;
+                entries.get(i).autostart = autostart;
+                saveEntries(entries);
+                return true;
+            }
+        }
+        return false;
+    }
+
     synchronized boolean hasEntry(String path) {
         List<Entry> entries = entries();
         for (int i = 0; i < entries.size(); i++) {

@@ -76,6 +76,15 @@ public interface NexusExecutor {
     /** Starts every autostart module that is not running. */
     void runAll();
 
+    /**
+     * Set the user's autostart choice for one module. Persisted: survives
+     * restarts and wins over the manifest/default until changed again.
+     * Does not start or stop the module now.
+     *
+     * @return false when the id is unknown.
+     */
+    boolean setAutostart(String id, boolean autostart);
+
     /** Interrupts every running module. Used when Nexus powers the interface off. */
     void stopAll();
 

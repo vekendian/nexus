@@ -216,3 +216,85 @@ def test_highlight_applied_twice_fails_loudly():
     once = transform_settings_highlight(SMALI_STOCK)
     with pytest.raises(PatchError):
         transform_settings_highlight(once)
+
+
+def test_every_mapped_row_gets_its_icon():
+    """The rows present in the fixture carry their mapped drawableStart;
+    separators and unmapped rows stay icon-free, ids/text untouched."""
+    from nexus.layout import SERVICE_ROW_ICONS
+    out = transform_service_config(_one_band(PRETTY))
+    for row_id in ("help",):
+        assert row_id in SERVICE_ROW_ICONS
+        assert f'android:drawableStart="@drawable/{SERVICE_ROW_ICONS[row_id]}"' in out
+    assert 'android:id="@id/help"' in out
+    assert 'android:text="@string/help"' in out
+    # The separator band gained no icon.
+    band = out.split("@id/help")[0]
+    assert "drawableStart" not in band
+
+
+def test_config_icon_row_gets_a_leading_image():
+    xml = _one_band(PRETTY) + (
+        '<android.fix.LinearLayout android:id="@id/config_icon" '
+        'android:layout_width="fill_parent">\n'
+        '    <android.fix.TextView android:id="@id/config_icon_text" '
+        'android:text="@string/config_icon_text" />\n'
+        '</android.fix.LinearLayout>\n')
+    out = transform_service_config(xml)
+    assert 'android:src="@drawable/nexus_set_tune"' in out
+    assert out.index("nexus_set_tune") < out.index("config_icon_text")
+
+
+def test_the_permissions_row_carries_the_shield_icon():
+    out = transform_service_config(_one_band(PRETTY))
+    row = out[out.rindex("<android.fix.TextView", 0, out.index("nexus_row_permissions")):]
+    assert 'android:drawableStart="@drawable/nexus_set_shield"' in row.split("/>")[0]
+
+
+def test_every_mapped_icon_file_exists_and_is_well_formed():
+    import xml.etree.ElementTree as ET
+    from nexus.layout import SERVICE_ROW_ICONS
+    from nexus.tree import RES_DIR
+    for icon in sorted(set(SERVICE_ROW_ICONS.values())):
+        path = RES_DIR / "res" / "drawable" / f"{icon}.xml"
+        assert path.is_file(), icon
+        ET.fromstring(path.read_text(encoding="utf-8"))
+    for extra in ("nexus_set_link", "nexus_set_activity", "nexus_set_shield"):
+        path = RES_DIR / "res" / "drawable" / f"{extra}.xml"
+        assert path.is_file(), extra
+        ET.fromstring(path.read_text(encoding="utf-8"))
+
+
+def test_value_rows_wrap_label_and_value():
+    """Each mapped row becomes [label | value]: wrapper carries the id
+    (dispatch), label keeps the id too (adapter casts), value is the
+    second child. Separators and the special config_icon row keep
+    their shape (config_icon only gains the tune icon from before)."""
+    from nexus.layout import wrap_service_value_rows
+    xml = _one_band(PRETTY) + (
+        '<android.fix.LinearLayout android:id="@id/config_icon">\n'
+        '    <android.fix.TextView android:id="@id/config_icon_text" />\n'
+        '</android.fix.LinearLayout>\n')
+    # Icons first, as cli does (layout transform, then link, then wrap).
+    from nexus.layout import transform_service_config as _layer
+    out = wrap_service_value_rows(_layer(xml))
+    assert '<android.fix.LinearLayout android:id="@id/help"' in out
+    help_block = out[out.index('android:id="@id/help"'):]
+    help_block = help_block[:help_block.index("</android.fix.LinearLayout>")]
+    assert help_block.count("android.fix.TextView") == 2
+    assert 'android:drawableStart="@drawable/nexus_set_help"' in help_block
+    assert 'android:layout_weight="1.0"' in help_block
+    assert 'android:gravity="end"' in help_block
+    # Separator band did not gain a wrapper/value.
+    assert "drawableStart" not in out.split("@id/help")[0].split("\n")[-2]
+    # Idempotent.
+    assert wrap_service_value_rows(out) == out
+
+
+def test_link_rows_are_wrappers_with_icons():
+    from nexus.link import LINK_ACTIVITY_ROW, LINK_ROW
+    for row, icon in ((LINK_ROW, "nexus_set_link"),
+                     (LINK_ACTIVITY_ROW, "nexus_set_activity")):
+        assert row.count("android.fix.TextView") == 2, row
+        assert f'android:drawableStart="@drawable/{icon}"' in row
+        assert row.startswith("<android.fix.LinearLayout")

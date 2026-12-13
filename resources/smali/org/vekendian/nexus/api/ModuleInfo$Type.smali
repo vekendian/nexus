@@ -38,9 +38,9 @@
 
     const/4 v0, 0x3
 
+    .line 20
     new-array v0, v0, [Lorg/vekendian/nexus/api/ModuleInfo$Type;
 
-    .line 20
     sget-object v1, Lorg/vekendian/nexus/api/ModuleInfo$Type;->LUA:Lorg/vekendian/nexus/api/ModuleInfo$Type;
 
     const/4 v2, 0x0
@@ -110,6 +110,17 @@
 
 .method private constructor <init>(Ljava/lang/String;I)V
     .registers 3
+    .annotation system Ldalvik/annotation/MethodParameters;
+        accessFlags = {
+            0x1000,
+            0x1000
+        }
+        names = {
+            null,
+            null
+        }
+    .end annotation
+
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
@@ -124,6 +135,14 @@
 
 .method public static valueOf(Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo$Type;
     .registers 2
+    .annotation system Ldalvik/annotation/MethodParameters;
+        accessFlags = {
+            0x8000
+        }
+        names = {
+            null
+        }
+    .end annotation
 
     .line 20
     const-class v0, Lorg/vekendian/nexus/api/ModuleInfo$Type;

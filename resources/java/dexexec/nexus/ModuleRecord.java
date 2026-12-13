@@ -21,6 +21,8 @@ final class ModuleRecord {
     String description = "";
     int version;
     boolean autostart = true;
+    /** True when the user chose autostart in the UI (persisted in store). */
+    boolean autostartSet;
 
     volatile int state = ModuleInfo.STATE_IDLE;
     volatile String message;

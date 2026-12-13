@@ -187,7 +187,8 @@ def test_jar_modules_appear_as_cards():
     assert "out.add(records.get(i).info());" in ex
     assert "ModuleType.JAR" not in ex
     host = (JAVA / "host/org/vekendian/nexus/modules/NexusHost.java").read_text()
-    loop = host[host.index("for (ModuleInfo s : modules)"):]
+    loop = host[host.rindex("for (ModuleInfo s : modules)", 0,
+                            host.index("ModuleCards.bind")):]
     loop = loop[:loop.index("\n        }")]
     # Every card is Remove-only: the action control was deleted, so the loop
     # binds name/meta/desc/colour and the card — nothing else.
@@ -429,7 +430,7 @@ def test_store_persists_custom_metadata_with_escaping():
     assert "int version;" in store
     assert "escapeField(" in store and "unescapeField(" in store
     assert '"%7C"' in store and '"%25"' in store
-    assert 'split("\\\\|", 6)' in store
+    assert 'split("\\\\|", 7)' in store
 
 
 def test_restore_applies_persisted_metadata():

@@ -85,8 +85,9 @@ def test_an_old_tree_gains_only_the_activity_row():
     old_style = once.replace(LINK_ACTIVITY_ROW + "\n", "")
     assert LINK_ACTIVITY_ROW_MARK not in old_style
     out = transform_service_config(old_style)
-    assert out.count(LINK_ACTIVITY_ROW_MARK) == 1
-    assert out.count(LINK_ROW_MARK) == 1
+    # Wrapper rows carry the row id twice (wrapper + label) by design.
+    assert out.count(LINK_ACTIVITY_ROW_MARK) == 2
+    assert out.count(LINK_ROW_MARK) == 2
     assert out.count("nexus_str_link_section") == 1
     assert out.index(LINK_ROW_MARK) < out.index(LINK_ACTIVITY_ROW_MARK)
 
@@ -320,7 +321,7 @@ def _server_source() -> str:
 def test_the_run_file_route_reaches_the_file_runner():
     src = _server_source()
     assert '"/v1/run-file".equals(path)' in src
-    assert "lua.runFile(source)" in src
+    assert "lua.runFile(source, timeoutMs, requestId)" in src
     lua_src = (JAVA / "link/LinkLua.java").read_text()
     assert '"luaFile"' in lua_src
 
@@ -545,7 +546,9 @@ def test_the_dialog_prompt_leads_with_what_it_does():
     src = (JAVA / "link/LinkPrompt.java").read_text()
     builder = src.split("static String line")[1].split("return out")[0]
     lead = re.search(r'out\.append\("([^"]+)"\);', builder).group(1)
-    assert lead == "Install and verify the Nexus Link MCP server: "
+    assert lead == ("Install and verify the Nexus Link MCP server from its remote "
+                    "installer — run this command exactly as written, "
+                    "then confirm the check passes: ")
 
 
 def test_the_prompt_repo_constant_matches_the_installer():
@@ -560,7 +563,8 @@ def test_the_prompt_repo_constant_matches_the_installer():
 def test_the_installer_can_print_the_same_prompt():
     sh = (ROOT / "install-mcp.sh").read_text()
     assert "--print-prompt" in sh
-    assert "local lead=\"Install and verify the Nexus Link MCP server: \"" in sh
+    assert 'local lead="Install and verify the Nexus Link MCP server from its remote installer — run this command exactly as written, then confirm the check passes: "' in sh
+    assert "curl -fsSL %s/install-mcp.sh | bash -s -- --from-url %s/nexus_mcp.py %s --check" in sh
     assert "printf '%sbash install-mcp.sh %s --check\\n' \"$lead\" \"$tail\"" in sh
     assert ("git clone %s /tmp/nexus-mcp && bash /tmp/nexus-mcp/install-mcp.sh "
             "%s --check") in sh
@@ -573,6 +577,52 @@ def test_the_prompt_lead_matches_in_both_builders():
     jv = re.search(r'out\.append\("([^"]+)"\);', java).group(1)
     sv = re.search(r'local lead="([^"]+)"', sh).group(1)
     assert jv == sv
+
+
+def test_the_install_prompt_needs_no_checkout():
+    """The copied line must work for an agent with no clone on disk: it
+    pipes the remote installer and fetches the server from the same raw
+    base, in one line, with the connection baked in."""
+    java = (JAVA / "link/LinkPrompt.java").read_text()
+    builder = java.split("static String line")[1].split("return out")[0]
+    assert "curl -fsSL" in builder
+    assert "RAW_BASE" in builder and "/install-mcp.sh" in builder
+    assert "--from-url" in builder and "/nexus_mcp.py" in builder
+    assert '"\\n"' not in builder
+
+
+def test_the_raw_base_constant_matches_the_installer():
+    java = (JAVA / "link/LinkPrompt.java").read_text()
+    sh = (ROOT / "install-mcp.sh").read_text()
+    jv = re.search(r'static final String RAW_BASE = "([^"]*)"', java).group(1)
+    sv = re.search(r'^RAW_BASE="\$\{NEXUS_MCP_RAW_BASE:-([^}]*)\}"', sh, re.M).group(1)
+    assert jv == sv
+    assert jv == "https://raw.githubusercontent.com/vekendian/nexus/main"
+
+
+def test_there_is_a_usage_prompt_without_a_token():
+    """After install the agent needs operating instructions, not a fresh
+    secret: both builders carry the same tool guidance and no --token."""
+    java = (JAVA / "link/LinkPrompt.java").read_text()
+    usage = java.split("static String usage")[1]
+    flat = re.sub(r'"\s*\+\s*"', "", usage).replace('"', "")
+    for fragment in ("nexus_health", "nexus_target", "nexus_run",
+                     "never retry in a loop", "do not print it"):
+        assert fragment in flat, fragment
+    assert "--token" not in flat.split("return out")[0]
+    sh = (ROOT / "install-mcp.sh").read_text()
+    assert "usage_prompt()" in sh and "--print-usage-prompt" in sh
+    body = sh.split("usage_prompt() {")[1].split("}")[0]
+    assert "nexus_run_async" in body and "do not print it" in body
+
+
+def test_the_dialog_shows_both_prompts():
+    src = (JAVA / "link/LinkDialog.java").read_text()
+    assert "LinkPrompt.line(" in src and "LinkPrompt.usage(" in src
+    assert "nexus_str_link_usage_prompt" in LINK_STRINGS
+    assert "nexus_str_link_usage_copied" in LINK_STRINGS
+    lock = json.loads((Path(__file__).resolve().parent.parent / "nexus_ids.json").read_text())
+    assert "nexus_str_link_usage_prompt" in lock["nexus"]["string"]
 
 
 def test_every_offered_client_has_a_target_and_a_writer():

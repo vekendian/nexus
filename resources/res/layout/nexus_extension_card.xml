@@ -1,36 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Inflated into nexus_extensions_list once per persisted module.
-     Root is a card matching nexus_bg_card_sm, with the remove control in its
-     top-right corner. -->
+<!-- One module: type tile, title + version chip, meta, description, status
+     pill, remove control. Root is the 24dp clickable card (same family as
+     the Home cards); tap opens the detail dialog (ModuleCards.bind). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8.0dp"
-    android:background="@drawable/nexus_bg_card_sm"
+    android:background="@drawable/nexus_bg_card_click"
+    android:clickable="true"
+    android:focusable="true"
     android:orientation="horizontal"
-    android:padding="18.0dp">
+    android:padding="16.0dp">
 
-    <!-- Content column. weight=1 so a long name/description cannot push the
-         remove control out of the card. -->
+    <FrameLayout
+        android:layout_width="44.0dp"
+        android:layout_height="44.0dp"
+        android:background="@drawable/nexus_bg_tag"
+        android:gravity="center">
+
+        <ImageView
+            android:id="@+id/nexus_extension_icon"
+            android:layout_width="24.0dp"
+            android:layout_height="24.0dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/nexus_ic_code"
+            android:tint="@color/nexus_orange" />
+    </FrameLayout>
+
     <LinearLayout
         android:layout_width="0.0dp"
         android:layout_height="wrap_content"
+        android:layout_marginLeft="12.0dp"
         android:layout_weight="1.0"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/nexus_extension_title"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="fill_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/nexus_text"
-            android:textSize="16.0sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/nexus_extension_title"
+                android:layout_width="0.0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/nexus_text"
+                android:textSize="16.0sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/nexus_extension_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8.0dp"
+                android:background="@drawable/nexus_bg_tag"
+                android:paddingLeft="8.0dp"
+                android:paddingRight="8.0dp"
+                android:paddingTop="2.0dp"
+                android:paddingBottom="2.0dp"
+                android:textColor="@color/nexus_text2"
+                android:textSize="11.0sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/nexus_extension_meta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2.0dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/nexus_text2"
             android:textSize="12.0sp" />
 
@@ -38,17 +81,32 @@
             android:id="@+id/nexus_extension_desc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10.0dp"
+            android:layout_marginTop="6.0dp"
+            android:ellipsize="end"
+            android:maxLines="2"
             android:textColor="@color/nexus_text2"
             android:textSize="13.0sp" />
+
+        <TextView
+            android:id="@+id/nexus_extension_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8.0dp"
+            android:background="@drawable/nexus_bg_tag"
+            android:paddingLeft="10.0dp"
+            android:paddingRight="10.0dp"
+            android:paddingTop="3.0dp"
+            android:paddingBottom="3.0dp"
+            android:textSize="11.0sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/nexus_extension_remove"
-        android:layout_width="32.0dp"
-        android:layout_height="32.0dp"
+        android:layout_width="48.0dp"
+        android:layout_height="48.0dp"
         android:layout_marginLeft="8.0dp"
-        android:background="@drawable/nexus_bg_tag"
+        android:background="@drawable/nexus_bg_icon_btn"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center">
@@ -56,6 +114,7 @@
         <ImageView
             android:layout_width="16.0dp"
             android:layout_height="16.0dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/nexus_ic_close"
             android:tint="@color/nexus_text2" />
     </LinearLayout>

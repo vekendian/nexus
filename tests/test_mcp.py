@@ -49,7 +49,36 @@ class FakeLink(BaseHTTPRequestHandler):
             "body": body,
         })
 
+    def store(self):
+        if not hasattr(self.server, "jobs"):
+            self.server.jobs = {}
+            self.server.job_seq = 0
+            self.server.watches = {}
+            self.server.watch_seq = 0
+        return self.server
+
+    def do_DELETE(self):
+        self.store()
+        self._record()
+        path = self.path.split("?")[0]
+        if path.startswith("/v1/runs/"):
+            job_id = path[len("/v1/runs/"):]
+            job = self.server.jobs.get(job_id)
+            if job is None:
+                self._send(404, json.dumps({"error": "unknown-run"}))
+            else:
+                job["status"] = "cancelled"
+                self._send(200, json.dumps({"ok": True, "id": job_id, "status": "cancelled"}))
+            return
+        if path.startswith("/v1/watch/"):
+            watch_id = path[len("/v1/watch/"):]
+            self.server.watches.pop(watch_id, None)
+            self._send(200, json.dumps({"ok": True, "cleared": True}))
+            return
+        self._send(404, json.dumps({"error": "not found"}))
+
     def do_GET(self):
+        self.store()
         self._record()
         if self.path == "/v1/health":
             self._send(200, json.dumps({"ok": True, "link": "nexus", "version": 1,
@@ -59,6 +88,35 @@ class FakeLink(BaseHTTPRequestHandler):
             self._send(200, "Nexus Link v1\nPOST /v1/run", "text/plain")
         elif self.path == "/v1/rules" and self.headers.get("Authorization") == "Bearer tok":
             self._send(200, "1. One command per request.", "text/plain")
+        elif self.path.split("?")[0] == "/v1/runs" and self.headers.get("Authorization") == "Bearer tok":
+            runs = [dict(j) for j in self.server.jobs.values()]
+            self._send(200, json.dumps({"ok": True, "runs": runs}))
+        elif self.path.split("?")[0].startswith("/v1/runs/") and self.headers.get("Authorization") == "Bearer tok":
+            rest = self.path.split("?")[0][len("/v1/runs/"):]
+            if rest.endswith("/result"):
+                job = self.server.jobs.get(rest[:-len("/result")])
+                if job is None:
+                    self._send(404, json.dumps({"error": "unknown-run"}))
+                else:
+                    self._send(200, json.dumps({"ok": True, "result": "42", "ms": 5}))
+            else:
+                job = self.server.jobs.get(rest)
+                if job is None:
+                    self._send(404, json.dumps({"error": "unknown-run"}))
+                else:
+                    self._send(200, json.dumps({"ok": True, **job}))
+        elif self.path.split("?")[0] == "/v1/watch" and self.headers.get("Authorization") == "Bearer tok":
+            self._send(200, json.dumps({"ok": True, "watches": list(self.server.watches.values())}))
+        elif self.path.split("?")[0].startswith("/v1/watch/") and self.headers.get("Authorization") == "Bearer tok":
+            rest = self.path.split("?")[0][len("/v1/watch/"):]
+            if rest.endswith("/events"):
+                self._send(200, json.dumps({"ok": True, "events": [], "cursor": 0, "hits": 0, "lost": 0, "status": "running"}))
+            else:
+                watch = self.server.watches.get(rest)
+                if watch is None:
+                    self._send(404, json.dumps({"error": "unknown-watch"}))
+                else:
+                    self._send(200, json.dumps({"ok": True, "watch": watch}))
         else:
             self._send(401, json.dumps({"ok": False, "error": "token-required"}))
 
@@ -66,7 +124,33 @@ class FakeLink(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length).decode("utf-8") if length else ""
         self._record(body)
-        if self.path not in ("/v1/run", "/v1/run-file"):
+        self.store()
+        bare = self.path.split("?")[0]
+        if bare == "/v1/cancel":
+            if self.headers.get("Authorization") != "Bearer tok":
+                self._send(401, json.dumps({"ok": False, "error": "token-required"}))
+            else:
+                self._send(200, json.dumps({"ok": True, "interrupted": True}))
+            return
+        if bare == "/v1/runs":
+            if self.headers.get("Authorization") != "Bearer tok":
+                self._send(401, json.dumps({"ok": False, "error": "token-required"}))
+                return
+            self.server.job_seq += 1
+            job_id = f"run-{self.server.job_seq}"
+            self.server.jobs[job_id] = {"id": job_id, "status": "ok", "kind": "run", "ms": 5}
+            self._send(202, json.dumps({"ok": True, "id": job_id, "status": "queued"}))
+            return
+        if bare == "/v1/watch":
+            if self.headers.get("Authorization") != "Bearer tok":
+                self._send(401, json.dumps({"ok": False, "error": "token-required"}))
+                return
+            self.server.watch_seq += 1
+            watch = {"id": self.server.watch_seq, "status": "running", "type": "w", "len": 4}
+            self.server.watches[str(self.server.watch_seq)] = watch
+            self._send(201, json.dumps({"ok": True, "watch": watch}))
+            return
+        if bare not in ("/v1/run", "/v1/run-file"):
             self._send(404, json.dumps({"error": "not found"}))
             return
         if self.headers.get("Authorization") != "Bearer tok":
@@ -149,7 +233,7 @@ def test_every_schema_requires_what_its_handler_needs(link):
     tools = {tool["name"]: tool for tool in mcp.TOOLS}
     assert tools["nexus_run"]["inputSchema"]["required"] == ["source"]
     assert tools["nexus_run_file"]["inputSchema"]["required"] == ["path"]
-    assert tools["nexus_health"]["inputSchema"]["properties"] == {}
+    assert set(tools["nexus_health"]["inputSchema"]["properties"]) == {"instance"}
 
 
 def test_unknown_tool_is_an_invalid_params_error(link):
@@ -376,3 +460,92 @@ def test_no_files_mode_is_a_cli_flag_and_an_env_var(monkeypatch, capsys):
     seen.clear()
     assert mcp.main([]) == 0
     assert seen["allow_files"] is True
+
+
+def test_cancel_tool_reports_the_interrupt(link):
+    text, failed = _call(link, "nexus_cancel")
+    assert not failed, text
+    assert "Interrupted" in text
+    assert _last(link)["path"] == "/v1/cancel"
+
+
+def test_async_job_round_trip(link):
+    text, failed = _call(link, "nexus_run_async", source="return 42")
+    assert not failed, text
+    job_id = json.loads(text)["id"]
+    assert job_id.startswith("run-")
+    status, failed = _call(link, "nexus_run_status", id=job_id)
+    assert not failed and '"ok"' in status, status
+    result, failed = _call(link, "nexus_run_result", id=job_id)
+    assert not failed and result == "42", result
+    cancelled, failed = _call(link, "nexus_run_cancel", id=job_id)
+    assert not failed and "cancelled" in cancelled, cancelled
+
+
+def test_watch_tools_round_trip(link):
+    text, failed = _call(link, "nexus_watch_set", address="0x1000", type="w", len=4)
+    assert not failed, text
+    watch = json.loads(text)
+    assert watch["status"] == "running" and watch["id"] == 1
+    listed, failed = _call(link, "nexus_watch_list")
+    assert not failed and '"running"' in listed, listed
+    events, failed = _call(link, "nexus_watch_events", id=1, since=0)
+    assert not failed and '"events"' in events, events
+    cleared, failed = _call(link, "nexus_watch_clear", id=1)
+    assert not failed and "cleared" in cleared, cleared
+
+
+def test_run_accepts_timeout_ms_and_format(link):
+    text, failed = _call(link, "nexus_run", source="return 1",
+                         timeout_ms=5000, format="json")
+    assert not failed, text
+    req = _last(link)
+    assert req["path"] == "/v1/run?format=json", req
+
+
+def test_fleet_routing_sends_calls_to_the_named_instance(tmp_path):
+    """Two fake Links: a call with instance=w2 must land on w2's server,
+    the default (no instance) on the primary, and an unknown name fails
+    with the known list. Routing rides the existing tools — no new
+    Lua/Link API for parallel search."""
+    servers = []
+    links = {}
+    for name in ("primary", "w2"):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), FakeLink)
+        server.requests = []
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        servers.append(server)
+        links[name] = mcp.Link(f"http://127.0.0.1:{server.server_address[1]}", "tok")
+    try:
+        fleet = mcp.Fleet(links)
+        def call(arguments):
+            msg = {"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                   "params": {"name": "nexus_run", "arguments": arguments}}
+            answer = mcp.handle(msg, links["primary"], fleet=fleet)
+            return answer["result"]["content"][0]["text"], answer["result"].get("isError", False)
+
+        text, failed = call({"source": "return 1", "instance": "w2"})
+        assert not failed, text
+        assert servers[1].requests and servers[1].requests[-1]["path"] == "/v1/run"
+        assert not servers[0].requests or servers[0].requests[-1]["path"] != "/v1/run"
+        text, failed = call({"source": "return 2"})
+        assert not failed, text
+        assert servers[0].requests[-1]["path"] == "/v1/run"
+        text, failed = call({"source": "return 3", "instance": "nope"})
+        assert failed and "primary" in text and "w2" in text, text
+    finally:
+        for server in servers:
+            server.shutdown()
+            server.server_close()
+
+
+def test_load_fleet_from_file(tmp_path):
+    path = tmp_path / "fleet.json"
+    path.write_text(json.dumps({"instances": [
+        {"name": "primary", "url": "http://127.0.0.1:43128", "token": "t1"},
+        {"name": "w2", "url": "http://127.0.0.1:43129", "tokenFile": str(tmp_path / "tok")},
+    ]}), encoding="utf-8")
+    (tmp_path / "tok").write_text("t2\n", encoding="utf-8")
+    fleet = mcp.load_fleet(str(path))
+    assert fleet.names() == ["primary", "w2"]
+    assert fleet.get("w2").token == "t2"

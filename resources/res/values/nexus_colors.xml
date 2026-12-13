@@ -1,34 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Light palette (base). The dark palette lives in values-night/ with the
+     same token names, so every @color/nexus_* reference follows the system
+     day/night mode with no layout changes (UI-AUDIT §8.3). Values here are
+     the light-scheme choices; contrast figures are in the plan doc. -->
 <resources>
-    <color name="nexus_bg">#141416</color>
-    <color name="nexus_surface">#1F1F22</color>
-    <color name="nexus_surface_high">#2A2A2E</color>
-    <color name="nexus_surface_alt">#34343A</color>
-    <color name="nexus_divider">#2E2E33</color>
+    <color name="nexus_bg">#F5F5F7</color>
+    <color name="nexus_surface">#FFFFFF</color>
+    <color name="nexus_surface_high">#ECECF1</color>
+    <color name="nexus_surface_alt">#DDE0E6</color>
+    <color name="nexus_divider">#D4D6DD</color>
     <color name="nexus_orange">#FF7A00</color>
     <color name="nexus_on_orange">#1A1A1C</color>
-    <color name="nexus_on_container">#FFE3CC</color>
-    <color name="nexus_indicator">#5C3A1E</color>
-    <color name="nexus_ring_on">#9A5A2B</color>
-    <color name="nexus_power_highlight">#B0692E</color>
-    <color name="nexus_text">#FFFFFF</color>
-    <color name="nexus_text2">#A8A8B0</color>
+    <color name="nexus_on_container">#8A4A00</color>
+    <color name="nexus_indicator">#B45309</color>
+    <color name="nexus_ring_on">#FF8A1E</color>
+    <color name="nexus_power_highlight">#F56E00</color>
+    <color name="nexus_text">#17171A</color>
+    <color name="nexus_text2">#5C5E66</color>
     <color name="nexus_scrim">#C0000000</color>
-    <color name="nexus_ok">#4ADE80</color>
-    <color name="nexus_bad">#FF5C5C</color>
+    <color name="nexus_ok">#1E7B34</color>
+    <color name="nexus_bad">#C62828</color>
+    <color name="nexus_ripple">#1F000000</color>
 
-    <!-- Floating interface. The float sits over a game screen, not over the
-         Nexus background, so it carries its own contrast: an almost-opaque
-         dark surface for everything it draws, and a hairline edge that reads
-         over both a dark game and a bright one. -->
+    <!-- Floating interface: deliberately dark in BOTH modes (it sits over a
+         game frame, not over the Nexus background). Defined only here so
+         values-night does not need to repeat them. The ring accent is its
+         own token so Material You overrides (values-v31*) cannot wash the
+         float's outline out over arbitrary game frames. -->
     <color name="nexus_float_badge">#F21F1F22</color>
     <color name="nexus_float_badge_edge">#40FFFFFF</color>
-    <!-- The shade under the float's orange ring. The float sits over an
-         arbitrary game frame, so the ring cannot rely on the backdrop for
-         contrast: a black edge on both sides of the orange keeps the line
-         readable over a white sky and over a dark cave alike. Semi-opaque
-         rather than solid so it reads as shadow, not as a second outline. -->
     <color name="nexus_float_shadow">#CC000000</color>
     <color name="nexus_float_readout">#FA141416</color>
-    <color name="nexus_orange_dim">#FFB366</color>
+    <color name="nexus_float_accent">#FF7A00</color>
+    <color name="nexus_orange_dim">#D95D00</color>
 </resources>

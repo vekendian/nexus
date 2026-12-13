@@ -186,7 +186,8 @@ def _shortcut_card(rid: str, label: str, icon: str, right: bool) -> str:
                                 android:layout_width="22.0dip"
                                 android:layout_height="22.0dip"
                                 android:src="{icon}"
-                                android:tint="@color/nexus_orange" />
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
                             <android.fix.TextView
                                 android:layout_width="0.0dip"
                                 android:layout_height="wrap_content"
@@ -257,7 +258,8 @@ def _env_card(label: str, value_id: str, icon: str, right: bool) -> str:
                                 android:layout_width="22.0dip"
                                 android:layout_height="22.0dip"
                                 android:src="{icon}"
-                                android:tint="@color/nexus_orange" />
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
                             <android.fix.LinearLayout
                                 android:layout_width="0.0dip"
                                 android:layout_height="wrap_content"
@@ -347,6 +349,16 @@ PANEL_EXTENSIONS = '''\
                         android:layout_height="wrap_content"
                         android:orientation="vertical" />
                     <android.fix.TextView
+                        android:id="@+id/nexus_extensions_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:layout_marginBottom="12.0dip"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                    <android.fix.TextView
                         android:id="@+id/nexus_extensions_empty"
                         android:layout_width="fill_parent"
                         android:layout_height="wrap_content"
@@ -357,6 +369,13 @@ PANEL_EXTENSIONS = '''\
                         android:text="@string/nexus_str_no_extensions"
                         android:textColor="@color/nexus_text2"
                         android:textSize="13.0sp" />
+                    <android.fix.Button
+                        android:id="@+id/nexus_extensions_retry"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12.0dip"
+                        android:text="@string/nexus_str_extensions_retry"
+                        android:visibility="gone" />
 
                 </android.fix.LinearLayout>'''
 
@@ -375,6 +394,7 @@ EXTENSIONS_FAB = '''\
             android:layout_marginRight="20.0dip"
             android:layout_marginBottom="20.0dip"
             android:background="@drawable/nexus_bg_fab"
+            android:stateListAnimator="@animator/nexus_press_scale"
             android:clickable="true"
             android:contentDescription="@string/nexus_str_extensions_add"
             android:focusable="true"
@@ -385,18 +405,20 @@ EXTENSIONS_FAB = '''\
 # shipped locales for free. Note @string/check renders "Verification" in
 # English (that is GG's own wording for the button).
 SETTINGS_ROWS = [
-    ("nexus_row_check", "@string/check"),
-    ("nexus_row_language", "@string/language"),
-    ("nexus_row_help", "@string/help"),
-    ("nexus_row_fix", "@string/fix_it"),
-    ("nexus_row_exit", "@string/exit"),
+    ("nexus_row_check", "@string/check", "@drawable/nexus_ic_check"),
+    ("nexus_row_language", "@string/language", "@drawable/nexus_ic_language"),
+    ("nexus_row_help", "@string/help", "@drawable/nexus_ic_help"),
+    ("nexus_row_fix", "@string/fix_it", "@drawable/nexus_ic_build"),
 ]
 
 
 def _settings_panel() -> str:
     rows = []
-    for i, (rid, label) in enumerate(SETTINGS_ROWS):
+    for i, (rid, label, icon) in enumerate(SETTINGS_ROWS):
         margin = "" if i == 0 else f'android:layout_marginTop="12.0dip"\n                        '
+        # Same anatomy as the shortcut/env cards: leading orange icon,
+        # label, trailing chevron. Every row carries all three — a row
+        # with only some of them reads as broken next to its siblings.
         rows.append(f'''\
                     <android.fix.LinearLayout
                         android:id="@id/{rid}"
@@ -405,14 +427,29 @@ def _settings_panel() -> str:
                         android:background="@drawable/nexus_bg_card_click"
                         android:clickable="true"
                         android:focusable="true"
-                        android:orientation="vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:padding="16.0dip">
+                        <android.fix.ImageView
+                            android:layout_width="22.0dip"
+                            android:layout_height="22.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="{icon}"
+                            android:tint="@color/nexus_orange" />
                         <android.fix.TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0.0dip"
                             android:layout_height="wrap_content"
+                            android:layout_marginLeft="12.0dip"
+                            android:layout_weight="1.0"
                             android:text="{label}"
                             android:textColor="@color/nexus_text"
                             android:textSize="15.0sp" />
+                        <android.fix.ImageView
+                            android:layout_width="18.0dip"
+                            android:layout_height="18.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_chevron"
+                            android:tint="@color/nexus_text2" />
                     </android.fix.LinearLayout>''')
     body = "\n".join(rows)
     return f'''\
@@ -461,6 +498,7 @@ def _nav_tab(tab_id: str, icon: str, label: str, active: bool) -> str:
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:contentDescription="{label}"
                 android:orientation="vertical">
                 <android.fix.LinearLayout
                     android:id="@id/nexus_pill_{key}"
@@ -923,6 +961,8 @@ NEXUS_EXTENSIONS_SEPARATOR = ('<android.fix.TextView android:textAppearance="@st
 
 PERMISSIONS_ROW = ('<android.fix.TextView android:textAppearance="@style/MediumText" '
                    'android:layout_gravity="center_vertical" '
+                   'android:drawableStart="@drawable/nexus_set_shield" '
+                   'android:drawablePadding="12.0dip" '
                    'android:id="@id/nexus_row_permissions" android:paddingLeft="20.0dip" '
                    'android:paddingTop="10.0dip" android:paddingBottom="10.0dip" '
                    'android:layout_width="fill_parent" android:layout_height="wrap_content" '
@@ -950,6 +990,118 @@ def _patch_root(xml: str, what: str, attrs: list) -> str:
         m = re.search(r"<android\.(?:fix\.|widget\.)?" + _tag + r"\b[^>]*>", xml)
         if m:
             return xml[:m.start()] + _insert_attrs(m.group(0), attrs) + xml[m.end():]
+    return xml
+
+
+# Row icons for the floating settings screen, by row id. Every non-separator
+# row carries one (the special config_icon row prepends an ImageView instead
+# — its TextView child keeps the id the adapter reads). Icons are compound
+# drawables on the existing TextViews on purpose: ConfigListAdapter casts
+# rows to TextView and setText()s values into them, and a compound drawable
+# survives setText untouched — restructuring rows into layouts would break
+# those casts. Fills are @color/nexus_text so icons adapt to light/dark.
+SERVICE_ROW_ICONS = {
+    "help": "nexus_set_help",
+    "config_reset": "nexus_set_refresh",
+    "config_exit": "nexus_set_exit",
+    "config_kill_game": "nexus_set_close",
+    "config_ranges": "nexus_set_layers",
+    "config_speedhack_intercept": "nexus_set_speed",
+    "config_speedhack_functions": "nexus_set_speed",
+    "config_time_jump_panel": "nexus_set_clock",
+    "config_unrandomizer_intercept": "nexus_set_dice",
+    "config_unrandomizer": "nexus_set_dice",
+    "config_hide_from_game": "nexus_set_eyeoff",
+    "config_ptrace_bypass_mode": "nexus_set_shield",
+    "config_skip_memory": "nexus_set_skip",
+    "config_fast_freeze": "nexus_set_snow",
+    "config_freeze_interval": "nexus_set_timer",
+    "config_autopause": "nexus_set_pause",
+    "config_search_helper": "nexus_set_search",
+    "config_saved_list_updates_interval": "nexus_set_timer",
+    "config_speeds": "nexus_set_speed",
+    "config_speeds_params": "nexus_set_tune",
+    "config_reset_on_exit": "nexus_set_refresh",
+    "config_check_libs": "nexus_set_check",
+    "config_ram": "nexus_set_chip",
+    "config_memory_access": "nexus_set_memory",
+    "config_deep_read": "nexus_set_deep",
+    "config_calls": "nexus_set_call",
+    "config_waitpid": "nexus_set_wait",
+    "config_path": "nexus_set_folder",
+    "config_su": "nexus_set_terminal",
+    "config_vspace_root": "nexus_set_space",
+    "config_prevent_unload": "nexus_set_lock",
+    "config_use_notification": "nexus_set_bell",
+    "config_hot_key": "nexus_set_bolt",
+    "config_history_limit": "nexus_set_clock",
+    "config_keyboard": "nexus_set_keyboard",
+    "config_suggestions": "nexus_set_bulb",
+    "config_ignore_unknown_chars": "nexus_set_text",
+    "config_indent": "nexus_set_indent",
+    "config_visible_type": "nexus_set_eye",
+    "config_use_small_list_items": "nexus_set_list",
+    "config_backgrounds": "nexus_set_image",
+    "config_toolbars": "nexus_set_toolbar",
+    "config_toolbar_buttons": "nexus_set_buttons",
+    "config_fill_toolbar": "nexus_set_drop",
+    "config_icons_size": "nexus_set_resize",
+    "hide_icons": "nexus_set_eyeoff",
+    "config_acceleration": "nexus_set_fast",
+    "config_use_sound_effects": "nexus_set_sound",
+    "config_language": "nexus_set_language",
+    "config_number_locale": "nexus_set_hash",
+    "config_disable_protection": "nexus_set_unlock",
+    "config_clear_history": "nexus_set_trash",
+    "config_clear_defaults": "nexus_set_refresh",
+    "config_last_stats": "nexus_set_chart",
+    "show_logcat": "nexus_set_log",
+    "config_region_log": "nexus_set_log",
+    "screenshot": "nexus_set_camera",
+    "about": "nexus_set_info",
+    "changelog": "nexus_set_clock",
+}
+
+CONFIG_ICON_ROW_RE = re.compile(
+    r'<android\.fix\.LinearLayout\b[^>]*android:id="@id/config_icon"[^>]*>')
+
+
+def _add_service_row_icons(xml: str) -> str:
+    """Give every floating-settings row its leading icon.
+
+    Tolerant of absent rows (unit fixtures are fragments); completeness on
+    a real tree is enforced by preflight (every mapped id present) and
+    postflight (every mapped row carries its icon) in checks.py. A row
+    found twice is always an error — that would mean a duplicated id.
+    """
+    for row_id, icon in SERVICE_ROW_ICONS.items():
+        pat = re.compile(
+            r'<android\.fix\.TextView\b[^>]*android:id="@id/'
+            + re.escape(row_id) + r'"[^>]*>')
+        matches = list(pat.finditer(xml))
+        if not matches:
+            continue
+        if len(matches) != 1:
+            raise PatchError(
+                f"service_config: row {row_id} found {len(matches)}x "
+                "(expected at most 1x) — cannot place its icon")
+        m = matches[0]
+        tag = _insert_attrs(m.group(0), [
+            f'android:drawableStart="@drawable/{icon}"',
+            'android:drawablePadding="12.0dip"'])
+        xml = xml[:m.start()] + tag + xml[m.end():]
+    if len(CONFIG_ICON_ROW_RE.findall(xml)) > 1:
+        raise PatchError(
+            "service_config: config_icon row found >1x — cannot place its icon")
+    icon_tag = (
+        '\n        <android.fix.ImageView android:layout_gravity="center_vertical" '
+        'android:layout_width="24.0dip" android:layout_height="24.0dip" '
+        'android:layout_marginRight="12.0dip" '
+        'android:importantForAccessibility="no" '
+        'android:src="@drawable/nexus_set_tune" />')
+    xml, _n = CONFIG_ICON_ROW_RE.subn(
+        lambda m: m.group(0) + icon_tag,
+        xml, count=1)
     return xml
 
 
@@ -987,7 +1139,99 @@ def transform_service_config(xml: str, bands: int = SERVICE_SEPARATOR_COUNT) -> 
             f"service_config: game_section row found {n}x (expected 1x)")
     xml = _patch_root(xml, "service_config", [
         'android:background="@color/nexus_surface"'])
+    return _add_service_row_icons(xml)
+
+
+
+
+# ------------------------------------------------- settings value rows ---
+
+# Rows that gain a right-aligned value slot after the icon pass. The
+# wrapper (LinearLayout) carries the row id for onItemClick dispatch;
+# the label TextView inside keeps the same id so the adapter's
+# findViewById/casts (it casts to TextView) keep working, and the
+# patched l() descent localises/icons the label child. The value
+# TextView is populated by NexusHost.populateSettingsValues.
+VALUE_ROW_IDS = list(SERVICE_ROW_ICONS) + [
+    "nexus_row_permissions", "nexus_row_link_server",
+    "nexus_row_link_activity"]
+
+
+def _wrap_service_value_rows(xml: str) -> str:
+    """Split each settings row into [label | value] columns.
+
+    Runs as the last service_config step in cli (after the Link pass
+    has inserted its rows), so every row — GG's and Nexus's — is
+    wrapped uniformly. Tolerant of absent rows (unit fixtures are
+    fragments); duplicated ids are always an error.
+    """
+    for row_id in VALUE_ROW_IDS:
+        # Already wrapped? (wrapper carries the id on a LinearLayout)
+        if re.search(r'<android\.fix\.LinearLayout\b[^>]*android:id="@id/'
+                     + re.escape(row_id) + r'"', xml):
+            continue
+        pat = re.compile(r'<android\.fix\.TextView\b[^>]*android:id="@id/'
+                         + re.escape(row_id) + r'"[^>]*?/>', re.S)
+        matches = list(pat.finditer(xml))
+        if not matches:
+            continue
+        if len(matches) != 1:
+            raise PatchError(
+                f"service_config: value row {row_id} found {len(matches)}x "
+                "(expected at most 1x)")
+        m = matches[0]
+        attrs = re.findall(r'([\w:]+)="([^"]*)"', m.group(0))
+        def get(name, default=""):
+            for k, v in attrs:
+                if k == name:
+                    return v
+            return default
+        pad_left = get("android:paddingLeft", "20.0dip")
+        pad_top = get("android:paddingTop", "10.0dip")
+        pad_bottom = get("android:paddingBottom", "10.0dip")
+        label_attrs = []
+        saw_width = False
+        for k, v in attrs:
+            if k in ("android:paddingLeft", "android:paddingTop",
+                     "android:paddingBottom", "android:layout_gravity"):
+                continue
+            if k == "android:layout_width":
+                saw_width = True
+                label_attrs.append((k, "0.0dip"))
+                label_attrs.append(("android:layout_weight", "1.0"))
+                continue
+            label_attrs.append((k, v))
+        if not saw_width:
+            label_attrs.append(("android:layout_width", "0.0dip"))
+            label_attrs.append(("android:layout_weight", "1.0"))
+        label = ("<android.fix.TextView "
+                 + " ".join(f'{k}="{v}"' for k, v in label_attrs) + " />")
+        wrapper = (
+            f'<android.fix.LinearLayout android:id="@id/{row_id}" '
+            f'android:layout_gravity="center_vertical" '
+            f'android:layout_width="fill_parent" '
+            f'android:layout_height="wrap_content" '
+            f'android:orientation="horizontal" '
+            f'android:paddingLeft="{pad_left}" '
+            f'android:paddingTop="{pad_top}" '
+            f'android:paddingBottom="{pad_bottom}">\n'
+            f"        {label}\n"
+            '        <android.fix.TextView '
+            'android:layout_width="wrap_content" '
+            'android:layout_height="wrap_content" '
+            'android:layout_gravity="center_vertical" '
+            'android:layout_marginLeft="12.0dip" '
+            'android:gravity="end" '
+            'android:textColor="@color/nexus_text2" '
+            'android:textSize="13.0sp" />\n'
+            '    </android.fix.LinearLayout>')
+        xml = xml[:m.start()] + wrapper + xml[m.end():]
     return xml
+
+
+def wrap_service_value_rows(xml: str) -> str:
+    """Public entry for cli: wrap rows (see _wrap_service_value_rows)."""
+    return _wrap_service_value_rows(xml)
 
 
 # ------------------------------------------------------- floating interface ---
@@ -1115,6 +1359,7 @@ FLOAT_ICON_ATTRS = [
 FLOAT_SPEED_ATTRS = [
     'android:background="@drawable/nexus_bg_float_button"',
     'android:padding="12.0dp"',
+    'android:stateListAnimator="@animator/nexus_press_scale"',
 ]
 
 # The readout that covers the icon during a scan: a dense disc the same shape
@@ -1297,6 +1542,44 @@ def _patch_enclosing_row(xml: str, anchor: str, attr: str, what: str) -> str:
     marker = "<android.fix.LinearLayout "
     start = xml.rindex(marker, 0, i) + len(marker)
     return xml[:start] + attr + " " + xml[start:]
+
+
+# ------------------------------------------------- search parallel mode ---
+
+SEARCH_MODE_ROW_RE = re.compile(
+    r'^([ \t]*)<android\.fix\.LinearLayout\b[^>]*android:id="@id/mode_hacking_row"',
+    re.M)
+
+SEARCH_PARALLEL_ROW = """{indent}<android.fix.LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:id="@id/nexus_search_mode_row" android:paddingTop="12.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:visibility="gone">
+{indent}    <android.fix.TextView android:textAppearance="@style/SmallText" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:layout_marginRight="12.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nexus_str_search_mode" />
+{indent}    <android.fix.Button android:textSize="@dimen/button_text_size" android:id="@id/nexus_search_mode_single" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_weight="1.0" android:text="@string/nexus_str_search_single" android:textAllCaps="false" />
+{indent}    <android.fix.Button android:textSize="@dimen/button_text_size" android:id="@id/nexus_search_mode_parallel" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dip" android:layout_weight="1.0" android:text="@string/nexus_str_search_parallel" android:textAllCaps="false" />
+{indent}</android.fix.LinearLayout>
+{indent}<android.fix.TextView android:textAppearance="@style/SmallText" android:id="@id/nexus_search_workers" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="4.0dip" android:textColor="@color/nexus_text2" android:visibility="gone" />
+{indent}<android.fix.TextView android:textAppearance="@style/SmallText" android:id="@id/nexus_search_progress" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:textColor="@color/nexus_text2" android:visibility="gone" />
+"""
+
+
+def transform_searcher_parallel(xml: str) -> str:
+    """Insert the Single/Parallel mode row into the search dialog.
+
+    Runs between the spacing pass and the generic surface recolour, so
+    the new buttons take the Nexus pill treatment like every sibling.
+    Visibility is managed in Java (NexusHost.installSearchParallel)
+    per dialog variant; the row starts gone.
+    """
+    if 'android:id="@id/nexus_search_mode_row"' in xml:
+        return xml
+
+    def insert(match: re.Match) -> str:
+        return SEARCH_PARALLEL_ROW.format(indent=match.group(1)) + match.group(0)
+
+    xml, n = SEARCH_MODE_ROW_RE.subn(insert, xml, count=1)
+    if n != 1:
+        raise PatchError(
+            f"service_searcher: mode_hacking_row found {n}x (expected 1x) "
+            "— the parallel mode row anchors on it")
+    return xml
 
 
 def transform_searcher_space(xml: str) -> str:

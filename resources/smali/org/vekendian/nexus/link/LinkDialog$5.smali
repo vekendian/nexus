@@ -3,12 +3,12 @@
 .source "LinkDialog.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/link/LinkDialog;->addToken(Landroid/widget/LinearLayout;)Landroid/widget/TextView;
+    value = Lorg/vekendian/nexus/link/LinkDialog;->build()Landroid/widget/LinearLayout;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,22 +20,21 @@
 # instance fields
 .field final synthetic this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-.field final synthetic val$value:Landroid/widget/TextView;
-
 
 # direct methods
-.method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;Landroid/widget/TextView;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
+.method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/MethodParameters;
+        accessFlags = {
+            0x8010
+        }
+        names = {
+            null
         }
     .end annotation
 
-    .line 269
+    .line 223
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
-
-    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->val$value:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,23 +43,27 @@
 
 
 # virtual methods
-.method public run()V
-    .registers 3
+.method public onClick(Landroid/view/View;)V
+    .registers 2
 
-    .line 271
-    iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
+    .line 225
+    iget-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-    iget-object v1, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->val$value:Landroid/widget/TextView;
+    invoke-static {p1}, Lorg/vekendian/nexus/link/LinkDialog;->access$800(Lorg/vekendian/nexus/link/LinkDialog;)Landroid/app/AlertDialog;
 
-    invoke-virtual {v1}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
+    move-result-object p1
 
-    move-result-object v1
+    if-eqz p1, :cond_11
 
-    invoke-interface {v1}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+    .line 226
+    iget-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$5;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-    move-result-object v1
+    invoke-static {p1}, Lorg/vekendian/nexus/link/LinkDialog;->access$800(Lorg/vekendian/nexus/link/LinkDialog;)Landroid/app/AlertDialog;
 
-    invoke-static {v0, v1}, Lorg/vekendian/nexus/link/LinkDialog;->access$700(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/String;)V
+    move-result-object p1
 
+    invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
+
+    :cond_11
     return-void
 .end method

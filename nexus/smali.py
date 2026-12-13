@@ -31,7 +31,7 @@ COUNT_ANCHOR = '''\
 
     new-array v2, v1, [I'''
 COUNT_NEW = '''\
-    const/16 v1, 0x11
+    const/16 v1, 0x10
 
     new-array v2, v1, [I'''
 
@@ -52,7 +52,7 @@ _ARRAY_GG = ("btn_stop_service", "btn_start_usage", "check", "fix_it",
              "language", "help")
 _ARRAY_NEXUS = ("nexus_tab_home", "nexus_tab_extensions", "nexus_tab_settings",
                 "nexus_shortcut_start", "nexus_shortcut_exit",
-                "nexus_row_exit", "nexus_row_check",
+                "nexus_row_check",
                 "nexus_row_language", "nexus_row_help", "nexus_row_fix",
                 "nexus_extensions_add")
 
@@ -101,6 +101,70 @@ CONFIG_LINK_ACTIVITY_CASE = '''    :sswitch_nexus_link_activity
     '''
 
 CONFIG_ONITEM_METHOD = ".method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V"
+
+# Settings label/value rows: ConfigListAdapter.l() localises each row and
+# applies GG's runtime icons (p()) only when the row child itself is a
+# TextView. Wrapped rows (LinearLayout[label, value]) would be skipped, so
+# the not-a-TextView branch descends into child 0 and runs the same two
+# steps on the label. The row id lives on the wrapper (dispatch) and is
+# duplicated on the label (p()'s icon switch reads the label's id).
+SETTINGS_WRAP_CHECK_ANCHOR = """    instance-of v4, v3, Landroid/widget/TextView;
+
+    if-eqz v4, :cond_2"""
+
+SETTINGS_WRAP_CHECK_NEW = """    instance-of v4, v3, Landroid/widget/TextView;
+
+    if-eqz v4, :cond_nexus_wrap"""
+
+SETTINGS_WRAP_DESCENT_ANCHOR = """    invoke-direct {p0, v4}, Landroid/ext/ConfigListAdapter;->p(Landroid/widget/TextView;)V
+
+    :cond_2
+    new-instance v4, Landroid/widget/AbsListView$LayoutParams;"""
+
+SETTINGS_WRAP_DESCENT_NEW = """    invoke-direct {p0, v4}, Landroid/ext/ConfigListAdapter;->p(Landroid/widget/TextView;)V
+
+    goto :cond_2
+
+    :cond_nexus_wrap
+    instance-of v4, v3, Landroid/view/ViewGroup;
+
+    if-eqz v4, :cond_2
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v3, v4}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v4
+
+    instance-of v5, v4, Landroid/widget/TextView;
+
+    if-eqz v5, :cond_2
+
+    check-cast v4, Landroid/widget/TextView;
+
+    invoke-virtual {v4}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
+
+    move-result-object v5
+
+    invoke-interface {v5}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v5}, Landroid/ext/b2;->g(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-direct {p0, v4}, Landroid/ext/ConfigListAdapter;->p(Landroid/widget/TextView;)V
+
+    :cond_2
+    new-instance v4, Landroid/widget/AbsListView$LayoutParams;"""
+
 
 
 def _array_new(ids) -> str:
@@ -187,7 +251,11 @@ def _state_on(pill: str, lbl: str, icon: str, tag: str, ids) -> str:
 
     move-result-object v6
 
-    const-wide/16 v0, 0x96
+    const/16 v0, 0x96
+
+    invoke-static {{p0, v0}}, Lorg/vekendian/nexus/modules/NexusAnim;->durationMs(Landroid/content/Context;I)J
+
+    move-result-wide v0
 
     invoke-virtual {{v6, v0, v1}}, Landroid/view/ViewPropertyAnimator;->setDuration(J)Landroid/view/ViewPropertyAnimator;
 
@@ -349,7 +417,7 @@ def _sparse_switch(ids) -> str:
              ("nexus_tab_settings", "sswitch_nexus_tab_settings"),
              ("nexus_shortcut_start", "sswitch_nexus_shortcut_start"),
              ("nexus_shortcut_exit", "sswitch_nexus_shortcut_exit"),
-             ("nexus_row_exit", "sswitch_4"), ("nexus_row_check", "sswitch_3"),
+             ("nexus_row_check", "sswitch_3"),
              ("nexus_row_language", "sswitch_0"), ("nexus_row_help", "sswitch_1"),
              ("nexus_row_fix", "sswitch_2"),
              ("nexus_extensions_add", "sswitch_nexus_extensions_add")]
@@ -497,6 +565,26 @@ def _fade_in_method(ids) -> str:
         "",
         "    invoke-virtual {v1, v2}, Landroid/view/View;->setAlpha(F)V",
         "",
+        "    invoke-virtual {p0}, Landroid/ext/r;->getResources()Landroid/content/res/Resources;",
+        "",
+        "    move-result-object v2",
+        "",
+        "    invoke-virtual {v2}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;",
+        "",
+        "    move-result-object v2",
+        "",
+        "    iget v2, v2, Landroid/util/DisplayMetrics;->density:F",
+        "",
+        "    const/high16 v3, 0x41000000",
+        "",
+        "    mul-float v2, v3, v2",
+        "",
+        "    float-to-int v2, v2",
+        "",
+        "    int-to-float v2, v2",
+        "",
+        "    invoke-virtual {v1, v2}, Landroid/view/View;->setTranslationY(F)V",
+        "",
         "    invoke-virtual {v1}, Landroid/view/View;->animate()Landroid/view/ViewPropertyAnimator;",
         "",
         "    move-result-object v2",
@@ -507,7 +595,17 @@ def _fade_in_method(ids) -> str:
         "",
         "    move-result-object v2",
         "",
-        "    const-wide/16 v3, 0x96",
+        "    const/4 v3, 0x0",
+        "",
+        "    invoke-virtual {v2, v3}, Landroid/view/ViewPropertyAnimator;->translationY(F)Landroid/view/ViewPropertyAnimator;",
+        "",
+        "    move-result-object v2",
+        "",
+        "    const/16 v3, 0x96",
+        "",
+        "    invoke-static {p0, v3}, Lorg/vekendian/nexus/modules/NexusAnim;->durationMs(Landroid/content/Context;I)J",
+        "",
+        "    move-result-wide v3",
         "",
         "    invoke-virtual {v2, v3, v4}, Landroid/view/ViewPropertyAnimator;->setDuration(J)Landroid/view/ViewPropertyAnimator;",
         "",
@@ -1511,6 +1609,106 @@ HOT_POINT_ICON_NEW = '''\
 .end method'''
 
 
+# ---------------------------------------------------------- display cutout ---
+
+# The floating windows never opted into cutout layout, so on notch devices
+# the window (and its background) stops at the cutout instead of drawing
+# behind it. i1 (the service dialog) already pads its content for the
+# cutout inset — it just never receives one. Setting
+# layoutInDisplayCutoutMode=SHORT_EDGES (1) on API 28+ lets the window
+# extend behind the cutout while existing inset padding keeps the tab
+# buttons below it. HotPoint/FloatPanel get the same flag so the icon
+# window can be dragged over the notch area like any other edge.
+
+I1_CUTOUT_ANCHOR = """    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->dimAmount:F
+
+    return-object v0"""
+
+I1_CUTOUT_NEW = """    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->dimAmount:F
+
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v2, 0x1c
+
+    if-lt v1, v2, :cond_nexus_cutout
+
+    const/4 v1, 0x1
+
+    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
+
+    :cond_nexus_cutout
+    return-object v0"""
+
+
+def transform_i1_cutout(smali: str) -> str:
+    """Let the service dialog window draw behind the display cutout."""
+    if "layoutInDisplayCutoutMode" in smali:
+        return smali
+    return replace_once(smali, I1_CUTOUT_ANCHOR, I1_CUTOUT_NEW,
+                        "i1 cutout mode")
+
+
+HOTPOINT_CUTOUT_ANCHOR = """    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->width:I
+
+    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->height:I
+
+    return-void"""
+
+HOTPOINT_CUTOUT_NEW = """    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->width:I
+
+    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->height:I
+
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v2, 0x1c
+
+    if-lt v1, v2, :cond_nexus_cutout
+
+    const/4 v1, 0x1
+
+    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
+
+    :cond_nexus_cutout
+    return-void"""
+
+
+def transform_hotpoint_cutout(smali: str) -> str:
+    """Let the float icon window enter the cutout area when dragged there."""
+    if "layoutInDisplayCutoutMode" in smali:
+        return smali
+    return replace_once(smali, HOTPOINT_CUTOUT_ANCHOR, HOTPOINT_CUTOUT_NEW,
+                        "hotpoint cutout mode")
+
+
+FLOATPANEL_CUTOUT_ANCHOR = """    iget-object v4, p0, Landroid/ext/FloatPanel;->a:Landroid/view/WindowManager$LayoutParams;
+
+    iput v3, v4, Landroid/view/WindowManager$LayoutParams;->width:I
+
+    iput v3, v4, Landroid/view/WindowManager$LayoutParams;->height:I"""
+
+FLOATPANEL_CUTOUT_NEW = FLOATPANEL_CUTOUT_ANCHOR + """
+
+    sget v3, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v5, 0x1c
+
+    if-lt v3, v5, :cond_nexus_cutout_fp
+
+    const/4 v3, 0x1
+
+    iput v3, v4, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
+
+    :cond_nexus_cutout_fp"""
+
+
+def transform_floatpanel_cutout(smali: str) -> str:
+    """Same cutout opt-in for FloatPanel windows (time-jump panel)."""
+    if "layoutInDisplayCutoutMode" in smali:
+        return smali
+    return replace_once(smali, FLOATPANEL_CUTOUT_ANCHOR, FLOATPANEL_CUTOUT_NEW,
+                        "floatpanel cutout mode")
+
+
 def transform_hot_point_icon(smali: str) -> str:
     """Move GG's process icon from the speed readout to the float icon.
 
@@ -1532,8 +1730,57 @@ def transform_row_tints(smali: str, rel: str) -> str:
     return smali
 
 
+J2_REL = "smali/android/ext/j2.smali"
+
+J2_INSTALL_ANCHOR = "    invoke-virtual {p1, v3}, Landroid/ext/Searcher;->G(I)La/e;"
+
+J2_ONCLICK_HEAD_ANCHOR = """    .line 1
+    const/4 v0, -0x1"""
+
+J2_ONCLICK_HEAD_NEW = """    .line 1
+    invoke-static {p0, p2}, Lorg/vekendian/nexus/modules/NexusHost;->tryRunParallelSearch(Ljava/lang/Object;I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_nexus_stock
+
+    return-void
+
+    :cond_nexus_stock
+    const/4 v0, -0x1"""
+
+
+def transform_j2_search_hooks(smali: str) -> str:
+    """Install the parallel-search UI hook + positive-button intercept in j2.
+
+    j2 builds the search dialog (Searcher.G(I) is its last setup call
+    before the builder) and owns the dialog button listener: BUTTON_POSITIVE
+    arrives at onClick(DialogInterface,I) head, where NexusHost gets first
+    refusal only when Parallel mode is on for this dialog instance.
+    """
+    if "tryRunParallelSearch" not in smali:
+        smali = replace_once(smali, J2_ONCLICK_HEAD_ANCHOR, J2_ONCLICK_HEAD_NEW,
+                             "j2 parallel intercept")
+    if "installSearchParallel" not in smali:
+        smali = replace_once(smali, J2_INSTALL_ANCHOR,
+                             J2_INSTALL_ANCHOR + "\n\n"
+                             "    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->installSearchParallel(Ljava/lang/Object;)V",
+                             "j2 parallel install hook")
+    return smali
+
+
 def transform_config_adapter(smali: str, ids) -> str:
-    """Route the floating Settings Permissions row to NexusHost."""
+    """Route the floating Settings Permissions row to NexusHost.
+
+    Also descends into wrapped settings rows in l() (see
+    SETTINGS_WRAP_*): without that, label localisation and GG's runtime
+    icons would silently stop applying to every wrapped row.
+    """
+    if ":cond_nexus_wrap" not in smali:
+        smali = replace_once(smali, SETTINGS_WRAP_CHECK_ANCHOR,
+                             SETTINGS_WRAP_CHECK_NEW, "settings wrap check")
+        smali = replace_once(smali, SETTINGS_WRAP_DESCENT_ANCHOR,
+                             SETTINGS_WRAP_DESCENT_NEW, "settings wrap descent")
     start = smali.find(CONFIG_ONITEM_METHOD)
     if start < 0:
         raise PatchError("ConfigListAdapter: onItemClick method not found")

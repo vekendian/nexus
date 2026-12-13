@@ -140,6 +140,16 @@ def detect_package(tree: Path) -> str:
         "tree declares no package (AndroidManifest.xml / apktool metadata)")
 
 
+NATIVE_LIB_DIR = RES_DIR / "native-lib"
+
+
+def copy_native(tree: Path) -> None:
+    """Copy shipped native libraries (libnexusdis.so) into the tree's lib/."""
+    src = RES_DIR / "native-lib"
+    if src.is_dir():
+        shutil.copytree(src, tree / "lib", dirs_exist_ok=True)
+
+
 def copy_resources(tree: Path) -> None:
     shutil.copytree(RES_DIR / "res", tree / "res", dirs_exist_ok=True)
 

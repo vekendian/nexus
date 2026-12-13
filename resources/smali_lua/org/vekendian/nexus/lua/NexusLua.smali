@@ -59,6 +59,8 @@
 
     invoke-static {p0, v0, p1}, Lorg/vekendian/nexus/lua/NexusLua$Modules;->install(Ljava/lang/String;Lluaj/LuaValue;Lluaj/LuaValue;)V
 
+    invoke-static {p0, v0, p1}, Lorg/vekendian/nexus/lua/NexusLua$Watch;->install(Ljava/lang/String;Lluaj/LuaValue;Lluaj/LuaValue;)V
+
     :done
     return-void
 .end method

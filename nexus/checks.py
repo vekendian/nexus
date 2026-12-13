@@ -22,8 +22,10 @@ from .layout import (DONATE_ROW_RE, FRONT_TEXT_BLOCK, FRONT_TEXT_GONE,
                      ROW_OPEN_NEW, SEARCHER_BLOCK_IDS, SEARCHER_STOCK_PADS,
                      SERVICE_SEPARATOR_BG, SERVICE_SEPARATOR_COUNT,
                      SERVICE_SEPARATOR_NEW, SERVICE_SEPARATOR_TEXT_NEW,
-                     SERVICE_SEPARATOR_TOTAL, START_ANCHOR)
+                     SERVICE_ROW_ICONS, SERVICE_SEPARATOR_TOTAL, START_ANCHOR,
+                     VALUE_ROW_IDS)
 from .labels import GG_LABELS as BAND_LABELS
+from .debugtab import CLONE_LOOP_ANCHOR, DEBUG_H_ANCHOR, DEBUG_N_ANCHOR
 from .link import (LINK_ACTIVITY_MARK, LINK_ACTIVITY_ROW_MARK,
                    LINK_DELEGATES_MARK, LINK_ROW_MARK, LINK_STRINGS)
 from .luapatch import (HELP_ANCHOR as LUA_HELP_ANCHOR,
@@ -40,12 +42,14 @@ from .luapatch import (HELP_ANCHOR as LUA_HELP_ANCHOR,
                        template_tokens, templates as lua_templates,
                        tree_files as lua_tree_files,
                        W3_ENTRY_ANCHOR, W3_GUARD_MARK)
+from .luapatch import DISASM_CONST_ANCHOR, DISASM_PROLOGUE_ANCHOR, DISASM_REL
 from .manifest import (APP_NAME_NEW, APP_NAME_OLD, NEW_VERSION_NAME, PKG_NEW,
                         SMALI_NEW)
 from .modules import ENGINE as ENGINE_HOST
 from .smali import (ARRAY_ANCHOR, CONFIG_ADAPTER, COUNT_ANCHOR, COUNT_NEW,
                     DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD, FK_ONDISMISS_ANCHOR,
-                    FK_REL, HOT_POINT_ICON_ANCHOR, HOT_POINT_ICON_REL,
+                    FK_REL, FLOATPANEL_CUTOUT_ANCHOR, HOTPOINT_CUTOUT_ANCHOR,
+                    HOT_POINT_ICON_ANCHOR, HOT_POINT_ICON_REL, I1_CUTOUT_ANCHOR,
                     HOT_POINT_SIZE_ANCHOR, HOT_POINT_SIZE_MARK,
                     HOT_POINT_SIZE_REL,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW,
@@ -54,6 +58,8 @@ from .smali import (ARRAY_ANCHOR, CONFIG_ADAPTER, COUNT_ANCHOR, COUNT_NEW,
                     POSTRESUME_NEW, POWER_METHODS_ANCHOR,
                     RESUME_ANCHOR, RESUME_NEW,
                     SETTINGS_HIGHLIGHT_ANCHOR, SETTINGS_HIGHLIGHT_NEW,
+                    SETTINGS_WRAP_CHECK_ANCHOR, SETTINGS_WRAP_DESCENT_ANCHOR,
+                    J2_INSTALL_ANCHOR, J2_ONCLICK_HEAD_ANCHOR,
                     SWITCH_ANCHOR, UPDATE_CHECK_ANCHOR, UPDATE_CHECK_MARK,
                     UPDATE_CHECK_REL,
                     Z_ANCHOR, Z_NEW, set_empty_view_pattern)
@@ -81,6 +87,8 @@ ENGINE_SMALI = (
     "smali/org/vekendian/nexus/modules/LuaPerms.smali",
     "smali/org/vekendian/nexus/modules/JavaGuiCleanup.smali",
     "smali/org/vekendian/nexus/modules/LuaBridge.smali",
+    "smali/org/vekendian/nexus/disasm/X86Disasm.smali",
+    "smali/org/vekendian/nexus/fleet/FleetProvider.smali",
     "smali/org/vekendian/nexus/modules/LuaModules.smali",
     # Nexus Link. Its runner (LinkLua) and the dialog are generated like the
     # rest of the host; only their inner classes are left to d8's numbering,
@@ -181,6 +189,13 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
     for _anchor in LINK_SCRIPT_ANCHORS:
         if _anchor not in _script_pre:
             errors.append(f"Script.smali: Nexus Link anchor missing: {_anchor!r}")
+    _disasm_pre = read(tree, DISASM_REL) if (tree / DISASM_REL).is_file() else ""
+    if DISASM_PROLOGUE_ANCHOR not in _disasm_pre:
+        errors.append("Script$disasm.smali: b3 prologue anchor missing — "
+                      "the x86_64 branch anchors on it")
+    if DISASM_CONST_ANCHOR not in _script_pre:
+        errors.append("Script.smali: ASM_ARM64 constant anchor missing — "
+                      "ASM_X86_64 registration anchors on it")
     for _rel, _anchor in LINK_LUAJ_ANCHORS:
         if (tree / _rel).is_file() and _anchor not in (tree / _rel).read_text(encoding="utf-8"):
             errors.append(f"{_rel}: Nexus Link anchor missing: {_anchor!r}")
@@ -383,6 +398,20 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         elif 'android:visibility' in _sl.group(0):
             errors.append("service_dialog.xml: saved_list already carries a "
                           "visibility attr (already patched?)")
+        for _nm in ("memory_tab", "status_bar"):
+            if f'android:id="@id/{_nm}"' not in _sdx:
+                errors.append(f"service_dialog.xml: {_nm} missing — the Debug "
+                              "tab transform anchors on it")
+        if DEBUG_N_ANCHOR not in _mst:
+            errors.append("MainService.smali: stock N(memory) tab call not found "
+                          "— the Debug tab transform anchors on it")
+        if _mst.count(CLONE_LOOP_ANCHOR) != 1:
+            errors.append("MainService.smali: tab clone-loop anchor not found "
+                          "exactly once — the Debug tab transform anchors on it")
+        _hpath = tree / "smali/android/ext/MainService$h.smali"
+        if not _hpath.is_file() or DEBUG_H_ANCHOR not in _hpath.read_text(encoding="utf-8"):
+            errors.append("MainService$h.smali: onTabChanged tail anchor not found "
+                          "— the Debug tab hook anchors on it")
 
     # Searcher spacing: the transform keys on this file's stock structure —
     # one root ScrollView carrying the two 6dip side insets, the two grid
@@ -392,7 +421,19 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         errors.append("service_searcher.xml missing: searcher spacing "
                       "unknowable")
     else:
-        _ssx = _ss.read_text(encoding="utf-8")
+        _ssx_pre = _ss.read_text(encoding="utf-8")
+        if 'android:id="@id/mode_hacking_row"' not in _ssx_pre:
+            errors.append("service_searcher.xml: mode_hacking_row missing — "
+                          "the parallel mode row anchors on it")
+        _j2_pre = read(tree, "smali/android/ext/j2.smali") \
+            if (tree / "smali/android/ext/j2.smali").is_file() else ""
+        if J2_INSTALL_ANCHOR not in _j2_pre:
+            errors.append("j2.smali: Searcher.G install anchor missing — "
+                          "the parallel search hook anchors on it")
+        if J2_ONCLICK_HEAD_ANCHOR not in _j2_pre:
+            errors.append("j2.smali: onClick head anchor missing — "
+                          "the parallel intercept anchors on it")
+        _ssx = _ssx_pre
         if _ssx.count("<android.fix.ScrollView") != 1:
             errors.append("service_searcher.xml: root ScrollView shape changed")
         for _pad in SEARCHER_STOCK_PADS:
@@ -458,6 +499,15 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
     elif anchor_count(_hots, HOT_POINT_SIZE_ANCHOR) != 1:
         errors.append(f"{HOT_POINT_SIZE_REL}: stock getSizePx not found "
                       "exactly once")
+    for _rel, _anchor in (
+            ("smali/android/ext/i1.smali", I1_CUTOUT_ANCHOR),
+            ("smali/android/ext/HotPoint.smali", HOTPOINT_CUTOUT_ANCHOR),
+            ("smali/android/ext/FloatPanel.smali", FLOATPANEL_CUTOUT_ANCHOR)):
+        _txt = read(tree, _rel)
+        if not _txt:
+            errors.append(f"{_rel} missing: cutout patch has no anchor")
+        elif anchor_count(_txt, _anchor) != 1:
+            errors.append(f"{_rel}: cutout params anchor not found exactly once")
     _tj = tree / "res/layout/time_jump_panel.xml"
     if not _tj.is_file():
         errors.append("time_jump_panel.xml missing")
@@ -515,12 +565,21 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
         if len(GAME_SECTION_ROW_RE.findall(_scx)) != 1:
             errors.append(
                 "service_config: game_section row not found exactly once")
+        for _rid in SERVICE_ROW_ICONS:
+            if _scx.count(f'android:id="@id/{_rid}"') != 1:
+                errors.append(
+                    f"service_config: icon row {_rid} not found exactly once")
     _ca = tree / CONFIG_ADAPTER
     if not _ca.is_file():
         errors.append(f"settings highlight: {CONFIG_ADAPTER} missing")
     elif anchor_count(_ca.read_text(encoding="utf-8"),
                       SETTINGS_HIGHLIGHT_ANCHOR) != 1:
         errors.append("settings highlight: yellow const anchor not found")
+        _cax_pre = _ca.read_text(encoding="utf-8")
+        if anchor_count(_cax_pre, SETTINGS_WRAP_CHECK_ANCHOR) != 1 \
+                or anchor_count(_cax_pre, SETTINGS_WRAP_DESCENT_ANCHOR) != 1:
+            errors.append("ConfigListAdapter: settings wrap anchors not found "
+                          "exactly once")
 
     for what, blob, cnt in [
         ("front_text block", FRONT_TEXT_BLOCK, 1),
@@ -729,7 +788,7 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
     if smali.count("Landroid/content/Context;->getString(I)Ljava/lang/String;") != 7:
         errors.append("r.smali: expected 7 Context.getString() calls "
                       "(device label, access mode and power copy are the rest)")
-    for _row_id in ("0x7f050167", "0x7f050168", "0x7f050169", "0x7f05016a",
+    for _row_id in ("0x7f050168", "0x7f050169", "0x7f05016a",
                     "0x7f05016b"):
         if smali.count(_row_id) != 2:
             errors.append(f"r.smali: settings row {_row_id} appears "
@@ -740,7 +799,7 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("public.xml: no string entries emitted")
     for what in ["nexus_panel_home", "nexus_panel_extensions", "nexus_panel_settings",
                  "nexus_power_card", "nexus_navbar", "@id/nexus_tab_home",
-                 "nexus_row_check", "nexus_row_exit"]:
+                 "nexus_row_check"]:
         if what not in main:
             errors.append(f"main.xml: missing {what}")
     if FRONT_TEXT_GONE not in main:
@@ -783,6 +842,23 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         # it is there.
         if "@id/nexus_row_permissions" not in _scx:
             errors.append("service_config: nexus_row_permissions row missing")
+        for _rid in VALUE_ROW_IDS:
+            if len(re.findall(r'<android\.fix\.LinearLayout\b[^>]*android:id="@id/'
+                              + re.escape(_rid) + r'"', _scx)) != 1:
+                errors.append(f"service_config: value row {_rid} not wrapped exactly once")
+        for _rid, _icon in SERVICE_ROW_ICONS.items():
+            _m = re.search(r'<android\.fix\.TextView\b[^>]*android:id="@id/'
+                           + re.escape(_rid) + r'"[^>]*>', _scx)
+            if _m is None or f'android:drawableStart="@drawable/{_icon}"' not in _m.group(0):
+                errors.append(f"service_config: row {_rid} lost its icon")
+        if 'android:src="@drawable/nexus_set_tune"' not in _scx:
+            errors.append("service_config: config_icon row lost its icon")
+        for _rid in ("nexus_row_permissions", "nexus_row_link_server",
+                     "nexus_row_link_activity"):
+            _m = re.search(r'<android\.fix\.TextView\b[^>]*android:id="@id/'
+                           + re.escape(_rid) + r'"[^>]*>', _scx)
+            if _m is None or "android:drawableStart=" not in _m.group(0):
+                errors.append(f"service_config: Nexus row {_rid} lost its icon")
     _ca = tree / CONFIG_ADAPTER
     if not _ca.is_file():
         errors.append(f"settings highlight: {CONFIG_ADAPTER} missing from output")
@@ -837,6 +913,10 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
                       "onto the float icon")
     if HOT_POINT_SIZE_MARK not in read(tree, HOT_POINT_SIZE_REL):
         errors.append(f"{HOT_POINT_SIZE_REL}: the float size is not enlarged")
+    for _rel in ("smali/android/ext/i1.smali", "smali/android/ext/HotPoint.smali",
+                 "smali/android/ext/FloatPanel.smali"):
+        if "layoutInDisplayCutoutMode" not in read(tree, _rel):
+            errors.append(f"{_rel}: display cutout mode not set")
     _tj = tree / "res/layout/time_jump_panel.xml"
     if not _tj.is_file():
         errors.append("time_jump_panel.xml missing from output")
@@ -993,8 +1073,8 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append("r.smali: z() hooks missing")
     if smali.count("sput v0, Landroid/ext/r;->nexusTab:I") != 3:
         errors.append("r.smali: expected 3 tab-save sput writes")
-    if smali.count("const/16 v1, 0x11") != 1:
-        errors.append("r.smali: button count not updated to 0x11 for 17-entry array")
+    if smali.count("const/16 v1, 0x10") != 1:
+        errors.append("r.smali: button count not updated to 0x10 for 16-entry array")
     if ":sswitch_nexus_extensions_add" not in smali:
         errors.append("r.smali: module add-button case missing")
     # r.smali keeps four entry points into the engine and nothing else. The old
@@ -1038,6 +1118,11 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
         errors.append(f"engine asset not copied into the tree: {ENGINE_ASSET}")
     elif not _asset.read_bytes()[:4] == b"dex\n":
         errors.append(f"{ENGINE_ASSET} is not a dex file")
+    # Native sidecar library (x86_64 disassembler), when the repo ships one.
+    _nativelib = RES_DIR / "native-lib/arm64-v8a/libnexusdis.so"
+    if _nativelib.is_file() and not (tree / "lib/arm64-v8a/libnexusdis.so").is_file():
+        errors.append("lib/arm64-v8a/libnexusdis.so missing from output "
+                      "(run build-native.sh --disasm)")
     if f'<public type="raw" name="ydw_nexus_dexexec"' not in public:
         errors.append("public.xml: the Dex Executor asset has no pinned raw id")
     if (tree / "smali/android/ext/r$ModuleRemove.smali").exists():
@@ -1337,9 +1422,31 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
                           f"the wiring cut it is the only thing showing "
                           f"{_what} again")
 
+    # Debug tab results: template + page present once, fifth N() call and
+    # the clone-loop branch landed, $h calls the delegate.
+    for _nm in ("nexus_tab_debug", "nexus_debug_tab_icon", "nexus_panel_debug"):
+        if _sd.count(f'android:id="@id/{_nm}"') != 1:
+            errors.append(f"service_dialog.xml: {_nm} must appear exactly once")
+    _msd = read(tree, "smali/android/ext/MainService.smali")
+    if 'const-string v0, "debug"' not in _msd or "nexusDebugTab" not in _msd:
+        errors.append("MainService.smali: Debug tab delegate/call missing")
+    if ":cond_nexus_debug" not in _msd:
+        errors.append("MainService.smali: Debug clone-loop branch missing")
+    if ":cond_nexus_wrap" not in read(tree, CONFIG_ADAPTER):
+        errors.append("ConfigListAdapter: settings wrap descent missing")
+    if "populateSettingsValues" not in read(tree, "smali/android/ext/MainService.smali"):
+        errors.append("MainService.smali: populateSettingsValues hook missing")
+    if "nexusDebugTab" not in read(tree, "smali/android/ext/MainService$h.smali"):
+        errors.append("MainService$h.smali: Debug tab hook missing")
+
     # searcher spacing results: inset, block rhythm and the button-grid
     # gutters must all have landed.
     _ss = read(tree, "res/layout/service_searcher.xml")
+    if _ss.count('android:id="@id/nexus_search_mode_row"') != 1:
+        errors.append("service_searcher.xml: parallel mode row missing or duplicated")
+    _j2_post = read(tree, "smali/android/ext/j2.smali")
+    if "installSearchParallel" not in _j2_post or "tryRunParallelSearch" not in _j2_post:
+        errors.append("j2.smali: parallel search hooks missing")
     if 'android:paddingTop="12.0dip"' not in _ss or \
             'android:paddingBottom="12.0dip"' not in _ss:
         errors.append("service_searcher.xml: dialog inset did not land")
@@ -1381,22 +1488,28 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
 
     # rebrand assertions
     manifest = read(tree, "AndroidManifest.xml")
-    if f'package="{PKG_NEW}"' not in manifest:
-        errors.append(f"manifest package is not {PKG_NEW}")
+    _pkg_m = re.search(r'package="([^"]+)"', manifest)
+    _pkg = _pkg_m.group(1) if _pkg_m else ""
+    if not re.fullmatch(r"org\.vekendian\.nexus[0-9a-z_]*", _pkg):
+        errors.append(f"manifest package {_pkg!r} is not a Nexus fleet id")
     if old_pkg is not None and old_pkg in manifest:
         errors.append(f"manifest still contains {old_pkg}")
-    if 'android:label="Nexus"' not in manifest:
-        errors.append("manifest application label is not Nexus")
+    _label_m = re.search(r'<application\b[^>]*android:label="([^"]+)"', manifest)
+    _applabel = _label_m.group(1) if _label_m else ""
+    if not _applabel or _applabel == "Game":
+        errors.append("manifest application label is not rebranded")
     if manifest.count('android:label="Game"') != 0:
         errors.append('manifest still has android:label="Game"')
-    if manifest.count('android:label="Nexus"') != 3:
-        errors.append("manifest expected 3 Nexus labels (app + 2 activities)")
+    if _applabel and manifest.count(f'android:label="{_applabel}"') != 3:
+        errors.append("manifest expected 3 app labels (app + 2 activities)")
+    if "FleetProvider" not in manifest:
+        errors.append("manifest: fleet provider missing")
     if manifest.count('android.intent.category.LAUNCHER') != 1:
         errors.append("manifest expected exactly 1 LAUNCHER category")
     if 'android:icon="@mipmap/ic_hw_48dp"' in manifest and 'category.LAUNCHER' in manifest[manifest.index('android:icon="@mipmap/ic_hw_48dp"'):manifest.index('android:icon="@mipmap/ic_hw_48dp"')+400]:
         errors.append("ActivityMain still has a LAUNCHER intent-filter")
-    if not (tree / "smali/org/vekendian/nexus/R.smali").is_file():
-        errors.append("smali/org/vekendian/nexus/R.smali missing (move failed)")
+    if not (tree / ("smali/" + _pkg.replace(".", "/") + "/R.smali")).is_file():
+        errors.append("R.smali missing under the rebranded package (move failed)")
     if old_pkg is not None:
         old_path = old_pkg.replace(".", "/")
         old_descriptor = f"L{old_path}/"
@@ -1409,8 +1522,9 @@ def postflight(tree: Path, ids: Ids, src: Path | None = None, profile=None) -> l
                 errors.append(f"{old_descriptor} still present under {root.name}/")
                 break
     strings = tree / "res/values/strings.xml"
-    if strings.is_file() and APP_NAME_NEW not in strings.read_text(encoding="utf-8"):
-        errors.append("strings.xml app_name is not Nexus")
+    if strings.is_file() and _applabel and \
+            f'<string name="app_name">{_applabel}</string>' not in strings.read_text(encoding="utf-8"):
+        errors.append("strings.xml app_name does not match the manifest label")
     if strings.is_file():
         _s = strings.read_text(encoding="utf-8")
         _m = re.search(r'<string name="version_number">([^<]*)</string>', _s)
@@ -1448,6 +1562,11 @@ def _link_problems(tree: Path) -> list:
     if script.count(LINK_BUSY_SIG) != 1:
         errors.append(f"Script.smali: luaBusyLabel() declared "
                       f"{script.count(LINK_BUSY_SIG)}x (expected 1x)")
+    if "ASM_X86_64" not in script:
+        errors.append("Script.smali: ASM_X86_64 constant missing")
+    _disasm_post = read(tree, DISASM_REL)
+    if _disasm_post.count(":cond_x86") != 2 or "X86Disasm;->disasmHex" not in _disasm_post:
+        errors.append("Script$disasm.smali: x86_64 branch missing")
     if LINK_LUA_MARK not in script or LINK_BUSY_MARK not in script:
         errors.append("Script.smali: Nexus Link markers missing from the runner")
     # The principal is what keeps the agent out of the permission prompt:

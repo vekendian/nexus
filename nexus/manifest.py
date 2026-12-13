@@ -66,7 +66,9 @@ def replace_in_smali(tree: Path, old: str, new: str) -> int:
     return hits
 
 
-def transform_manifest_identity(manifest: str, old_pkg: str) -> str:
+def transform_manifest_identity(manifest: str, old_pkg: str,
+                                new_pkg: str = PKG_NEW,
+                                label: str = "Nexus") -> str:
     if f'package="{old_pkg}"' not in manifest:
         raise PatchError(
             f'manifest package is not "{old_pkg}" (already rebranded?)')
@@ -77,13 +79,14 @@ def transform_manifest_identity(manifest: str, old_pkg: str) -> str:
     manifest = re.sub(
         r'\n?[ \t]*<uses-permission android:name="android\.permission\.READ_LOGS"[^>]*/>',
         "", manifest)
-    manifest = manifest.replace(old_pkg, PKG_NEW)
+    manifest = manifest.replace(old_pkg, new_pkg)
     manifest, cnt = re.subn(
         r'(<application\b[^>]*?android:label=")[^"]*(")',
-        r"\g<1>Nexus\2", manifest, count=1)
+        lambda m: m.group(1) + label + m.group(2), manifest, count=1)
     if cnt != 1:
         raise PatchError(f"application android:label matched {cnt}x (expected 1x)")
-    manifest, cnt = re.subn(r'android:label="Game"', 'android:label="Nexus"', manifest)
+    manifest, cnt = re.subn(r'android:label="Game"',
+                            lambda m: f'android:label="{label}"', manifest)
     if cnt != 2:
         raise PatchError(f'activity android:label="Game" matched {cnt}x (expected 2x)')
     # Drop the TV launcher from the ActivityMain entry so GG ships one icon,
@@ -111,7 +114,7 @@ def transform_manifest_identity(manifest: str, old_pkg: str) -> str:
     # MainActivity keeps its own LEANBACK filter; only ActivityMain's pair goes.
     if manifest.count('android.intent.category.LEANBACK_LAUNCHER') != 1:
         raise PatchError("expected exactly 1 LEANBACK_LAUNCHER category after HW removal")
-    return _add_picker_activity(manifest)
+    return _add_fleet(_add_picker_activity(manifest), new_pkg)
 
 
 # A standard-launch-mode proxy that exists solely to call
@@ -148,10 +151,37 @@ def _add_picker_activity(manifest: str) -> str:
     return manifest[:close] + PICKER_ACTIVITY + manifest[close:]
 
 
-def set_app_name(strings: str) -> str:
+# Fleet discovery: every fleet APK (primary + workers, same signing key)
+# exports a provider under a signature-level permission so sibling
+# instances can find each other's Nexus Link without shared storage.
+# The authority is per-package, so each instance answers for itself.
+FLEET_PERMISSION = "org.vekendian.nexus.FLEET"
+
+
+def _add_fleet(manifest: str, new_pkg: str) -> str:
+    if "FleetProvider" in manifest:
+        raise PatchError("manifest already declares FleetProvider (already patched?)")
+    permission = (
+        f'<permission android:name="{FLEET_PERMISSION}" '
+        'android:protectionLevel="signature" />\n')
+    manifest, cnt = re.subn(
+        r'<application\b', permission + '<application', manifest, count=1)
+    if cnt != 1:
+        raise PatchError(f"manifest <application> matched {cnt}x (expected 1x)")
+    provider = (
+        f'    <provider android:name="org.vekendian.nexus.fleet.FleetProvider" '
+        f'android:authorities="{new_pkg}.fleet" android:exported="true" '
+        f'android:permission="{FLEET_PERMISSION}" />\n')
+    close = manifest.rindex("</application>")
+    return manifest[:close] + provider + manifest[close:]
+
+
+def set_app_name(strings: str, label: str = "Nexus") -> str:
     if APP_NAME_OLD not in strings:
         raise PatchError("strings.xml app_name entry not found")
-    return strings.replace(APP_NAME_OLD, APP_NAME_NEW, 1)
+    from xml.sax.saxutils import escape as _xml_escape
+    new = f'<string name="app_name">{_xml_escape(label)}</string>'
+    return strings.replace(APP_NAME_OLD, new, 1)
 
 
 def set_yml_version(yml: str) -> str:
@@ -164,22 +194,26 @@ def set_yml_version(yml: str) -> str:
     return yml
 
 
-def rebrand(tree: Path) -> None:
+def rebrand(tree: Path, package: str = PKG_NEW,
+            label: str = "Nexus") -> None:
     """<declared package> -> org.vekendian.nexus, label -> Nexus, version -> 1.1.0/2.
 
     The source package is read from the tree: GameGuardian randomizes it per
     build, so a literal here would only work on the release it came from.
     """
     old_pkg = detect_package(tree)
-    if old_pkg == PKG_NEW:
-        raise PatchError(f"tree is already rebranded to {PKG_NEW}")
+    if old_pkg == package:
+        raise PatchError(f"tree is already rebranded to {package}")
+    new_path = package.replace(".", "/")
+    smali_new = f"L{new_path}/"
+    descriptor_new = f'"L{new_path};"' 
     old_path = old_pkg.replace(".", "/")
     moved = 0
     for root in smali_roots(tree):
         src = root / old_path
         if not src.is_dir():
             continue
-        dst = root / PKG_NEW_PATH
+        dst = root / new_path
         if dst.exists():
             raise PatchError(f"{dst} already exists — tree may be rebranded")
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -191,21 +225,21 @@ def rebrand(tree: Path) -> None:
             pass
     if moved == 0:
         raise PatchError(f"smali/{old_path} not found in any smali root")
-    if replace_in_smali(tree, f"L{old_path}/", SMALI_NEW) == 0:
+    if replace_in_smali(tree, f"L{old_path}/", smali_new) == 0:
         raise PatchError(
             f"no smali file contained L{old_path}/ after the move")
     # The descriptor literal is a separate token; see the note at the top.
     # Rewriting it is required for correctness (i.smali's <clinit> length
     # arithmetic) and the count is reported so a GG release that drops the
     # literal is noticed.
-    replace_in_smali(tree, f'"L{old_path};"', DESCRIPTOR_NEW)
+    replace_in_smali(tree, f'"L{old_path};"', descriptor_new)
     write(tree, "AndroidManifest.xml",
           transform_manifest_identity(
-              read(tree, "AndroidManifest.xml"), old_pkg))
+              read(tree, "AndroidManifest.xml"), old_pkg, package, label))
     strings = tree / "res/values/strings.xml"
     if strings.is_file():
         txt = strings.read_text(encoding="utf-8")
-        txt = set_app_name(txt)
+        txt = set_app_name(txt, label)
         txt = set_display_version(txt)
         write(tree, "res/values/strings.xml", txt)
     yml = tree / "apktool.yml"

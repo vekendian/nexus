@@ -81,6 +81,8 @@
         <item name="android:textColorAlertDialogListItem">@color/nexus_text</item>
         <item name="android:colorAccent">@color/nexus_orange</item>
         <item name="android:buttonStyle">@style/NexusDialogContentButton</item>
+        <item name="android:windowEnterAnimation">@anim/nexus_dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/nexus_dialog_out</item>
         <item name="android:buttonBarPositiveButtonStyle">@style/NexusDialogBarButton</item>
         <item name="android:buttonBarNegativeButtonStyle">@style/NexusDialogBarButton</item>
         <item name="android:buttonBarNeutralButtonStyle">@style/NexusDialogBarButton</item>

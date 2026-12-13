@@ -47,6 +47,7 @@ final class PermRules {
             "modules.uninstall",
             "modules.list",
             "modules.import",
+            "watch.use",
     };
 
     private PermRules() {

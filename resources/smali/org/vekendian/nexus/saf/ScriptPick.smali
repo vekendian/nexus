@@ -59,11 +59,11 @@
 
     return-void
 
+    .line 40
     :cond_1e
     :goto_1e
     const-string p0, "Cannot read the picked folder"
 
-    .line 40
     invoke-static {p0}, Lorg/vekendian/nexus/saf/SafMode;->folderFailed(Ljava/lang/String;)V
 
     :cond_23
@@ -76,7 +76,7 @@
 
     const/4 v0, 0x0
 
-    if-eqz p1, :cond_86
+    if-eqz p1, :cond_83
 
     .line 87
     invoke-virtual {p1}, Ljava/lang/String;->length()I
@@ -85,7 +85,7 @@
 
     if-nez v1, :cond_b
 
-    goto/16 :goto_86
+    goto/16 :goto_83
 
     .line 90
     :cond_b
@@ -93,14 +93,14 @@
 
     move-result-object p0
 
+    .line 91
     const-string v1, "com.android.externalstorage.documents"
 
-    .line 91
     invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_70
+    if-eqz v1, :cond_6d
 
     const/16 p0, 0x3a
 
@@ -126,6 +126,7 @@
     :goto_26
     if-gez p0, :cond_2b
 
+    .line 94
     const-string p0, ""
 
     goto :goto_31
@@ -133,7 +134,6 @@
     :cond_2b
     add-int/lit8 p0, p0, 0x1
 
-    .line 94
     invoke-virtual {p1, p0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object p0
@@ -148,29 +148,27 @@
 
     return-object v0
 
+    .line 98
     :cond_38
     const-string p1, "primary"
 
-    .line 98
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
     if-eqz p1, :cond_43
 
+    .line 99
     const-string p1, "/storage/emulated/0"
 
-    goto :goto_54
+    goto :goto_51
 
-    .line 99
     :cond_43
     new-instance p1, Ljava/lang/StringBuilder;
 
-    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v0, "/storage/"
 
-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -179,16 +177,16 @@
     move-result-object p1
 
     .line 100
-    :goto_54
+    :goto_51
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-nez v0, :cond_5b
+    if-nez v0, :cond_58
 
-    goto :goto_6f
+    return-object p1
 
-    :cond_5b
+    :cond_58
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -203,20 +201,19 @@
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object p1
+    move-result-object p0
 
-    :goto_6f
-    return-object p1
-
-    :cond_70
-    const-string v1, "com.android.providers.downloads.documents"
+    return-object p0
 
     .line 102
+    :cond_6d
+    const-string v1, "com.android.providers.downloads.documents"
+
     invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
 
-    if-eqz p0, :cond_86
+    if-eqz p0, :cond_83
 
     const-string p0, "raw:"
 
@@ -224,7 +221,7 @@
 
     move-result p0
 
-    if-eqz p0, :cond_86
+    if-eqz p0, :cond_83
 
     const/4 p0, 0x4
 
@@ -235,8 +232,8 @@
 
     return-object p0
 
-    :cond_86
-    :goto_86
+    :cond_83
+    :goto_83
     return-object v0
 .end method
 
@@ -304,13 +301,13 @@
 
     .line 64
     :cond_9
+    const-string v0, "com.android.externalstorage.documents"
+
     invoke-virtual {p0}, Landroid/net/Uri;->getAuthority()Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object v1
 
-    const-string v1, "com.android.externalstorage.documents"
-
-    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 

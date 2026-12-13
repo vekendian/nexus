@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/ModuleCards;->bind(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;[ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILorg/vekendian/nexus/api/ModuleInfo;)V
+    value = Lorg/vekendian/nexus/modules/ModuleCards;->bind(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;[ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ILorg/vekendian/nexus/api/ModuleInfo;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 57
+    .line 69
     iput-object p1, p0, Lorg/vekendian/nexus/modules/ModuleCards$1;->val$module:Lorg/vekendian/nexus/api/ModuleInfo;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,10 +43,10 @@
 .method public onClick(Landroid/view/View;)V
     .registers 2
 
-    .line 59
+    .line 71
     iget-object p1, p0, Lorg/vekendian/nexus/modules/ModuleCards$1;->val$module:Lorg/vekendian/nexus/api/ModuleInfo;
 
-    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->onRemoveClicked(Lorg/vekendian/nexus/api/ModuleInfo;)V
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->onModuleClicked(Lorg/vekendian/nexus/api/ModuleInfo;)V
 
     return-void
 .end method

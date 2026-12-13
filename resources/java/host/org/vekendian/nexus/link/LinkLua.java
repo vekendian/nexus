@@ -35,6 +35,15 @@ public final class LinkLua {
     private static Method runMethod;
     private static Method labelMethod;
 
+    /** The run exceeded its deadline and was interrupted (HTTP 504). */
+    public static final class LinkTimeout extends RuntimeException {
+        public final long timeoutMs;
+        public LinkTimeout(long timeoutMs) {
+            super("timeout after " + timeoutMs + " ms");
+            this.timeoutMs = timeoutMs;
+        }
+    }
+
     /**
      * Guards the hand-off of {@link #worker} only.
      *
@@ -87,7 +96,18 @@ public final class LinkLua {
 
     /** Run one chunk, or throw {@link LinkBusy}. */
     public String run(String source) throws LinkBusy {
-        return runInternal(source, false);
+        return runInternal(source, false, 0L, "");
+    }
+
+    /** Run with a deadline: 0 means no deadline (the v1 behaviour). */
+    public String run(String source, long timeoutMs) throws LinkBusy {
+        return runInternal(source, false, timeoutMs, "");
+    }
+
+    /** Run with a deadline and a caller request id for the activity log. */
+    public String run(String source, long timeoutMs, String requestId)
+            throws LinkBusy {
+        return runInternal(source, false, timeoutMs, requestId);
     }
 
     /**
@@ -101,20 +121,27 @@ public final class LinkLua {
      * do from the dialog.
      */
     public String runFile(String path) throws LinkBusy {
-        return runInternal(path, true);
+        return runInternal(path, true, 0L, "");
     }
 
-    private String runInternal(String source, boolean file) throws LinkBusy {
+    public String runFile(String path, long timeoutMs, String requestId)
+            throws LinkBusy {
+        return runInternal(path, true, timeoutMs, requestId);
+    }
+
+    private String runInternal(String source, boolean file,
+                             long timeoutMs, String requestId) throws LinkBusy {
         String label = busyLabel();
         if (label != null) {
             // A refused run is activity too: the dialog should show the
             // attempt and what it was refused for, not just the runs that ran.
             LinkActivity.record(System.currentTimeMillis(), LinkActivity.BUSY,
+                    file ? "run-file" : "run", requestId,
                     source, "", label.length() == 0
                             ? "script running" : "script running: " + label, 0L);
             throw new LinkBusy(LinkBusy.SCRIPT, label);
         }
-        Worker work = new Worker(source, file);
+        Worker work = new Worker(source, file, requestId);
         Thread next = new Thread(work, "nexus-link");
         next.setDaemon(true);
         Thread previous;
@@ -135,13 +162,23 @@ public final class LinkLua {
                     }
                 }
                 LinkActivity.record(System.currentTimeMillis(), LinkActivity.STUCK,
+                        file ? "run-file" : "run", requestId,
                         source, "",
                         "previous run ignored its interrupt", 0L);
                 throw new LinkBusy(LinkBusy.STUCK, "");
             }
         }
         next.start();
-        joinFor(next, 0L);
+        if (timeoutMs > 0) {
+            joinFor(next, timeoutMs);
+            if (next.isAlive()) {
+                next.interrupt();
+                joinFor(next, 1000L);
+                throw new LinkTimeout(timeoutMs);
+            }
+        } else {
+            joinFor(next, 0L);
+        }
         if (work.error != null) {
             throw rethrow(work.error);
         }
@@ -155,6 +192,20 @@ public final class LinkLua {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    /**
+     * Interrupt the currently running agent run (POST /v1/cancel, job
+     * cancel). Never touches a user script — the worker gate only ever
+     * holds agent threads. Returns false when nothing is running.
+     */
+    public boolean cancelCurrent() {
+        Thread current = worker;
+        if (current != null && current.isAlive()) {
+            current.interrupt();
+            return true;
+        }
+        return false;
     }
 
     /** Interrupt whatever is running, for {@code stop()} on the listener. */
@@ -218,12 +269,14 @@ public final class LinkLua {
 
         private final String source;
         private final boolean file;
+        private final String requestId;
         String result;
         Throwable error;
 
-        Worker(String source, boolean file) {
+        Worker(String source, boolean file, String requestId) {
             this.source = source;
             this.file = file;
+            this.requestId = requestId == null ? "" : requestId;
         }
 
         public void run() {
@@ -239,14 +292,16 @@ public final class LinkLua {
             // success, Lua error, or an interrupt that reached the script
             // thread. The HTTP handler may already have gone away; the log
             // must not depend on it still being there.
+            String kind = file ? "run-file" : "run";
             if (error == null) {
-                LinkActivity.record(started, LinkActivity.OK, source,
+                LinkActivity.record(started, LinkActivity.OK, kind, requestId, source,
                         result == null ? "" : result, "", ms);
             } else {
                 String message = messageOf(error);
                 String status = isInterrupted(error, message)
                         ? LinkActivity.INTERRUPTED : LinkActivity.ERROR;
-                LinkActivity.record(started, status, source, "", message, ms);
+                LinkActivity.record(started, status, kind, requestId,
+                        source, "", message, ms);
             }
         }
     }

@@ -84,6 +84,40 @@ public final class LinkHost {
         return wasOn && start(context);
     }
 
+    /**
+     * Rotate the token (the deliberate-reset path LinkStore.rotate exists
+     * for) and restart the listener on it when running, so the dialog's
+     * Rotate button is a real control instead of dead code.
+     */
+    public static synchronized String rotateToken(Context context) {
+        if (context == null) {
+            return "";
+        }
+        String token = LinkStore.rotate(context);
+        if (running()) {
+            stop();
+            start(context);
+        }
+        return token;
+    }
+
+    /** Pick and remember a fresh port without listening (New port while off). */
+    public static synchronized int pickPort(Context context) {
+        if (context == null) {
+            return 0;
+        }
+        try {
+            java.net.ServerSocket probe = new java.net.ServerSocket(0);
+            int port = probe.getLocalPort();
+            probe.close();
+            LinkStore.setPort(context, port);
+            return port;
+        } catch (Throwable t) {
+            problem = describe(t);
+            return 0;
+        }
+    }
+
     public static boolean running() {
         LinkServer current = server;
         return current != null && current.running();
@@ -95,7 +129,7 @@ public final class LinkHost {
     }
 
     /** The port the next start will ask for; 0 when none has been chosen. */
-    static int rememberedPort(Context context) {
+    public static int rememberedPort(Context context) {
         return LinkStore.port(context);
     }
 

@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 400
+    .line 443
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$6;->val$dialog:[Landroid/app/AlertDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 402
+    .line 445
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$6;->val$dialog:[Landroid/app/AlertDialog;
 
     const/4 v0, 0x0
@@ -52,7 +52,7 @@
 
     if-eqz p1, :cond_a
 
-    .line 403
+    .line 446
     invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
     :cond_a

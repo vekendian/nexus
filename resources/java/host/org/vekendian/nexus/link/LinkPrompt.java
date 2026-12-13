@@ -1,25 +1,34 @@
 package org.vekendian.nexus.link;
 
 /**
- * The single line the user hands an agent.
+ * The two lines a user hands an agent.
  *
- * <p>One line, because that is what a person pastes into a chat window, and
- * because the same string has to work when it is read out loud: say what the
- * task is, clone or open the checkout, run the installer against this listener,
- * verify. The sentence leads with the intent so a chat model reads it as an
- * instruction rather than a command fragment with no context. The token is in
- * the line on purpose, which is why the dialog labels the block and copies it
- * rather than printing it into a log.
+ * <p>The <b>install prompt</b> ({@link #line}) is what gets the MCP server
+ * installed on a machine with no checkout: it leads with the intent so a
+ * chat model reads it as an instruction rather than a command fragment,
+ * then runs the remote installer by URL — curl-piped with an explicit
+ * {@code --from-url}, so the agent needs neither git nor a clone, and the
+ * copy that lands is the same file the installer itself came from. The
+ * token is in the line on purpose, which is why the dialog labels the
+ * block and copies it rather than printing it into a log.
  *
- * <p>{@link #REPO} mirrors {@code REPO_URL} in {@code install-mcp.sh}. When it
- * is empty the line assumes the checkout is already on the device; point both
- * at a git URL and the line becomes a clone-and-run. {@code tests/test_link.py}
- * asserts the two constants match, so they cannot drift apart.
+ * <p>The <b>usage prompt</b> ({@link #usage}) is for after the install:
+ * how to drive the tools that are now in the agent's client config. It
+ * deliberately carries no token — the config already has it, and a prompt
+ * pasted into a chat is no place to repeat a secret.
+ *
+ * <p>{@link #REPO} and {@link #RAW_BASE} mirror {@code REPO_URL} and
+ * {@code RAW_BASE} in {@code install-mcp.sh}; {@code tests/test_link.py}
+ * asserts the constants and the lead sentence match, so the dialog and
+ * the script cannot drift apart.
  */
 final class LinkPrompt {
 
     /** Keep in sync with REPO_URL in install-mcp.sh. */
-    static final String REPO = "";
+    static final String REPO = "https://github.com/vekendian/nexus.git";
+
+    /** Keep in sync with RAW_BASE in install-mcp.sh. */
+    static final String RAW_BASE = "https://raw.githubusercontent.com/vekendian/nexus/main";
 
     private LinkPrompt() {
     }
@@ -31,9 +40,13 @@ final class LinkPrompt {
      */
     static String line(String address, int port, String token) {
         StringBuilder out = new StringBuilder();
-        // Keep this prefix in sync with prompt_line() in install-mcp.sh.
-        out.append("Install and verify the Nexus Link MCP server: ");
-        if (REPO.length() > 0) {
+        // Keep this lead in sync with prompt_line() in install-mcp.sh.
+        out.append("Install and verify the Nexus Link MCP server from its remote installer — run this command exactly as written, then confirm the check passes: ");
+        if (RAW_BASE.length() > 0) {
+            out.append("curl -fsSL ").append(RAW_BASE).append("/install-mcp.sh")
+               .append(" | bash -s -- --from-url ").append(RAW_BASE)
+               .append("/nexus_mcp.py ");
+        } else if (REPO.length() > 0) {
             out.append("git clone ").append(REPO)
                .append(" /tmp/nexus-mcp && bash /tmp/nexus-mcp/install-mcp.sh ");
         } else {
@@ -42,6 +55,32 @@ final class LinkPrompt {
         out.append("--url http://").append(address).append(':').append(port)
            .append(" --token ").append(token)
            .append(" --check");
+        return out.toString();
+    }
+
+    /**
+     * The after-install prompt: how to use the nexus_* tools. No token —
+     * the MCP client config written by the installer already carries it.
+     *
+     * @param address the bound address, e.g. {@code 127.0.0.1}
+     * @param port    the listening port
+     */
+    static String usage(String address, int port) {
+        StringBuilder out = new StringBuilder();
+        // Keep this wording in sync with usage_prompt() in install-mcp.sh.
+        out.append("Use the installed Nexus MCP server (tools named nexus_*): "
+                + "start with nexus_health, then nexus_target to see the "
+                + "attached process. For memory work call nexus_run with one "
+                + "Lua chunk and return its value (print output is not "
+                + "returned); add timeout_ms for long searches and "
+                + "format=json for structured results. If a run says a user "
+                + "script is running, ask me to stop it: never retry in a "
+                + "loop and never stop it yourself. For long work use "
+                + "nexus_run_async, then nexus_run_status and "
+                + "nexus_run_result. Nexus Link: http://");
+        out.append(address).append(':').append(port);
+        out.append(" — the token is already in your MCP config; do not ask "
+                + "me for it and do not print it.");
         return out.toString();
     }
 }

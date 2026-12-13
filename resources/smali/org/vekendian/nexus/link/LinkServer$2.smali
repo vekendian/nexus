@@ -3,12 +3,12 @@
 .source "LinkServer.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Ljava/util/concurrent/ThreadFactory;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/link/LinkServer;->accept()V
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lorg/vekendian/nexus/link/LinkServer;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,22 +20,21 @@
 # instance fields
 .field final synthetic this$0:Lorg/vekendian/nexus/link/LinkServer;
 
-.field final synthetic val$client:Ljava/net/Socket;
-
 
 # direct methods
-.method constructor <init>(Lorg/vekendian/nexus/link/LinkServer;Ljava/net/Socket;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
+.method constructor <init>(Lorg/vekendian/nexus/link/LinkServer;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/MethodParameters;
+        accessFlags = {
+            0x8010
+        }
+        names = {
+            null
         }
     .end annotation
 
-    .line 128
+    .line 85
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$2;->this$0:Lorg/vekendian/nexus/link/LinkServer;
-
-    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkServer$2;->val$client:Ljava/net/Socket;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,15 +43,20 @@
 
 
 # virtual methods
-.method public run()V
-    .registers 3
+.method public newThread(Ljava/lang/Runnable;)Ljava/lang/Thread;
+    .registers 4
 
-    .line 130
-    iget-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$2;->this$0:Lorg/vekendian/nexus/link/LinkServer;
+    .line 87
+    new-instance v0, Ljava/lang/Thread;
 
-    iget-object v1, p0, Lorg/vekendian/nexus/link/LinkServer$2;->val$client:Ljava/net/Socket;
+    const-string v1, "nexus-link-job"
 
-    invoke-static {v0, v1}, Lorg/vekendian/nexus/link/LinkServer;->access$100(Lorg/vekendian/nexus/link/LinkServer;Ljava/net/Socket;)V
+    invoke-direct {v0, p1, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    return-void
+    const/4 p1, 0x1
+
+    .line 88
+    invoke-virtual {v0, p1}, Ljava/lang/Thread;->setDaemon(Z)V
+
+    return-object v0
 .end method

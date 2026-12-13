@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material You overrides (API 31+, light): accent tokens only, everything
+     else falls through to values/ (light) or values-night-v31/ (dark).
+     Pair integrity: on_orange is the M3 on-primary partner of the primary
+     step (accent1_600 fill / accent1_0 tint) — never mix steps across
+     families. Semantic ok/bad, the scrim and the float accent stay pinned. -->
+<resources>
+    <color name="nexus_orange">@android:color/system_accent1_600</color>
+    <color name="nexus_on_orange">@android:color/system_accent1_0</color>
+    <color name="nexus_orange_dim">@android:color/system_accent1_700</color>
+</resources>

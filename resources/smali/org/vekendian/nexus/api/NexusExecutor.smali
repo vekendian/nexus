@@ -51,6 +51,9 @@
 .method public abstract runAll()V
 .end method
 
+.method public abstract setAutostart(Ljava/lang/String;Z)Z
+.end method
+
 .method public abstract stop(Ljava/lang/String;)V
 .end method
 

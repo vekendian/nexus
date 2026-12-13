@@ -40,6 +40,8 @@ final class LinkActivity {
     static final class Entry {
         final long time;
         final String status;
+        final String kind;
+        final String requestId;
         final String input;
         final String output;
         final String error;
@@ -49,8 +51,15 @@ final class LinkActivity {
 
         Entry(long time, String status, String input, String output,
               String error, long ms) {
+            this(time, status, "run", "", input, output, error, ms);
+        }
+
+        Entry(long time, String status, String kind, String requestId,
+              String input, String output, String error, long ms) {
             this.time = time;
             this.status = status;
+            this.kind = kind == null ? "run" : kind;
+            this.requestId = requestId == null ? "" : requestId;
             this.input = truncate(input);
             this.output = truncate(output);
             this.error = truncate(error);
@@ -64,7 +73,13 @@ final class LinkActivity {
 
     static void record(long time, String status, String input, String output,
                        String error, long ms) {
-        Entry entry = new Entry(time, status, input, output, error, ms);
+        record(time, status, "run", "", input, output, error, ms);
+    }
+
+    static void record(long time, String status, String kind, String requestId,
+                       String input, String output, String error, long ms) {
+        Entry entry = new Entry(time, status, kind, requestId,
+                input, output, error, ms);
         synchronized (ENTRIES) {
             ENTRIES.addLast(entry);
             while (ENTRIES.size() > MAX_ENTRIES) {

@@ -31,7 +31,6 @@
       "nexus_panel_extensions": "0x7f050164",
       "nexus_panel_settings": "0x7f050165",
       "nexus_power_card": "0x7f050166",
-      "nexus_row_exit": "0x7f050167",
       "nexus_row_check": "0x7f050168",
       "nexus_row_language": "0x7f050169",
       "nexus_row_help": "0x7f05016a",
@@ -68,7 +67,20 @@
       "nexus_saf_script_text": "0x7f05018a",
       "nexus_shortcut_start": "0x7f05018c",
       "nexus_shortcut_exit": "0x7f05018d",
-      "nexus_env_device": "0x7f05018e"
+      "nexus_env_device": "0x7f05018e",
+      "nexus_extension_icon": "0x7f05018f",
+      "nexus_extension_version": "0x7f050190",
+      "nexus_extension_status": "0x7f050191",
+      "nexus_extensions_summary": "0x7f050192",
+      "nexus_extensions_retry": "0x7f050193",
+      "nexus_tab_debug": "0x7f050194",
+      "nexus_debug_tab_icon": "0x7f050195",
+      "nexus_panel_debug": "0x7f050196",
+      "nexus_search_mode_row": "0x7f050197",
+      "nexus_search_mode_single": "0x7f050198",
+      "nexus_search_mode_parallel": "0x7f050199",
+      "nexus_search_workers": "0x7f05019a",
+      "nexus_search_progress": "0x7f05019b"
     },
     "drawable": {
       "nexus_bg_pill": "0x7f040070",
@@ -78,7 +90,8 @@
       "nexus_bg_primary": "0x7f040074",
       "nexus_bg_fab": "0x7f040075",
       "nexus_ic_plus": "0x7f040076",
-      "nexus_ic_close": "0x7f040077"
+      "nexus_ic_close": "0x7f040077",
+      "nexus_ic_bug": "0x7f040078"
     },
     "string": {
       "nexus_str_iface_running": "0x7f090360",
@@ -142,7 +155,11 @@
       "nexus_str_float_hidden": "0x7f0903a6",
       "nexus_str_access_root": "0x7f0903a7",
       "nexus_str_access_vspace": "0x7f0903a8",
-      "nexus_str_access_none": "0x7f0903a9"
+      "nexus_str_access_none": "0x7f0903a9",
+      "nexus_str_link_address_copied": "0x7f0903aa",
+      "nexus_str_link_usage_prompt": "0x7f0903ab",
+      "nexus_str_link_usage_copied": "0x7f0903ac",
+      "nexus_str_perm_watch": "0x7f0903ad"
     },
     "layout": {
       "nexus_extension_card": "0x7f06002f"

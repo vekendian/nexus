@@ -37,25 +37,48 @@ LINK_BAND = ('<android.fix.TextView android:textAppearance="@style/Separator" '
              'android:layout_height="wrap_content" '
              'android:text="@string/nexus_str_link_section" />')
 
-LINK_ROW = ('<android.fix.TextView android:textAppearance="@style/MediumText" '
+LINK_ROW = ('<android.fix.LinearLayout android:layout_gravity="center_vertical" '
+            'android:id="@id/nexus_row_link_server" android:orientation="horizontal" '
+            'android:paddingLeft="20.0dip" android:paddingTop="10.0dip" '
+            'android:paddingBottom="10.0dip" android:layout_width="fill_parent" '
+            'android:layout_height="wrap_content">'
+            '\n        <android.fix.TextView android:textAppearance="@style/MediumText" '
             'android:layout_gravity="center_vertical" '
-            'android:id="@id/nexus_row_link_server" android:paddingLeft="20.0dip" '
-            'android:paddingTop="10.0dip" android:paddingBottom="10.0dip" '
-            'android:layout_width="fill_parent" android:layout_height="wrap_content" '
-            'android:text="@string/nexus_str_link_server" />')
+            'android:drawableStart="@drawable/nexus_set_link" '
+            'android:drawablePadding="12.0dip" '
+            'android:id="@id/nexus_row_link_server" android:layout_width="0.0dip" '
+            'android:layout_weight="1.0" android:layout_height="wrap_content" '
+            'android:text="@string/nexus_str_link_server" />'
+            '\n        <android.fix.TextView android:layout_width="wrap_content" '
+            'android:layout_height="wrap_content" android:layout_gravity="center_vertical" '
+            'android:layout_marginLeft="12.0dip" android:gravity="end" '
+            'android:textColor="@color/nexus_text2" android:textSize="13.0sp" />'
+            '\n    </android.fix.LinearLayout>')
 
-LINK_ACTIVITY_ROW = ('<android.fix.TextView android:textAppearance="@style/MediumText" '
-                     'android:layout_gravity="center_vertical" '
-                     'android:id="@id/nexus_row_link_activity" android:paddingLeft="20.0dip" '
-                     'android:paddingTop="10.0dip" android:paddingBottom="10.0dip" '
-                     'android:layout_width="fill_parent" android:layout_height="wrap_content" '
-                     'android:text="@string/nexus_str_link_activity" />')
+LINK_ACTIVITY_ROW = ('<android.fix.LinearLayout android:layout_gravity="center_vertical" '
+            'android:id="@id/nexus_row_link_activity" android:orientation="horizontal" '
+            'android:paddingLeft="20.0dip" android:paddingTop="10.0dip" '
+            'android:paddingBottom="10.0dip" android:layout_width="fill_parent" '
+            'android:layout_height="wrap_content">'
+            '\n        <android.fix.TextView android:textAppearance="@style/MediumText" '
+            'android:layout_gravity="center_vertical" '
+            'android:drawableStart="@drawable/nexus_set_activity" '
+            'android:drawablePadding="12.0dip" '
+            'android:id="@id/nexus_row_link_activity" android:layout_width="0.0dip" '
+            'android:layout_weight="1.0" android:layout_height="wrap_content" '
+            'android:text="@string/nexus_str_link_activity" />'
+            '\n        <android.fix.TextView android:layout_width="wrap_content" '
+            'android:layout_height="wrap_content" android:layout_gravity="center_vertical" '
+            'android:layout_marginLeft="12.0dip" android:gravity="end" '
+            'android:textColor="@color/nexus_text2" android:textSize="13.0sp" />'
+            '\n    </android.fix.LinearLayout>')
 
 # The Permissions row is the anchor: the Link band goes directly under it, so
 # the order is Permissions, Nexus Link, then GG's own sections.
 PERMISSIONS_ROW_RE = re.compile(
-    r'^([ \t]*)<android\.fix\.TextView\b[^>]*android:id="@id/nexus_row_permissions"'
-    r'[^>]*/>[ \t]*\r?\n', re.M)
+    r'^([ \t]*)<android\.fix\.(?:TextView\b[^>]*android:id="@id/nexus_row_permissions"[^>]*/>'
+    r'|LinearLayout\b[^>]*android:id="@id/nexus_row_permissions"[^>]*>(?:(?!</android\.fix\.LinearLayout>).)*</android\.fix\.LinearLayout>)'
+    r'[ \t]*\r?\n', re.S | re.M)
 
 LINK_ROW_MARK = 'android:id="@id/nexus_row_link_server"'
 LINK_ACTIVITY_ROW_MARK = 'android:id="@id/nexus_row_link_activity"'
@@ -77,6 +100,9 @@ LINK_STRINGS = (
     "nexus_str_link_copied",
     "nexus_str_link_prompt",
     "nexus_str_link_prompt_copied",
+    "nexus_str_link_usage_copied",
+    "nexus_str_link_usage_prompt",
+    "nexus_str_link_address_copied",
     "nexus_str_link_token",
     "nexus_str_link_bind_failed",
     "nexus_str_link_hint",

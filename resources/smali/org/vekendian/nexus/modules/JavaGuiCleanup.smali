@@ -31,6 +31,11 @@
 
     sput-object v0, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->moduleLoaders:Ljava/util/ArrayList;
 
+    .line 267
+    const-string v8, "release"
+
+    const-string v9, "exit"
+
     const-string v1, "hide"
 
     const-string v2, "dismiss"
@@ -45,11 +50,6 @@
 
     const-string v7, "destroy"
 
-    const-string v8, "release"
-
-    const-string v9, "exit"
-
-    .line 267
     filled-new-array/range {v1 .. v9}, [Ljava/lang/String;
 
     move-result-object v0
@@ -142,14 +142,14 @@
 .end method
 
 .method private static application()Landroid/content/Context;
-    .registers 5
+    .registers 4
 
     const/4 v0, 0x0
 
+    .line 492
     :try_start_1
     const-string v1, "android.app.ActivityThread"
 
-    .line 492
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v1
@@ -158,34 +158,32 @@
 
     const/4 v3, 0x0
 
-    new-array v4, v3, [Ljava/lang/Class;
+    new-array v3, v3, [Ljava/lang/Class;
 
     .line 493
-    invoke-virtual {v1, v2, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    invoke-virtual {v1, v2, v0}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v1
 
-    new-array v2, v3, [Ljava/lang/Object;
-
     .line 494
-    invoke-virtual {v1, v0, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v1, v0, v0}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v1
 
     .line 495
     instance-of v2, v1, Landroid/content/Context;
 
-    if-eqz v2, :cond_1d
+    if-eqz v2, :cond_1b
 
     .line 496
     check-cast v1, Landroid/content/Context;
-    :try_end_1c
-    .catchall {:try_start_1 .. :try_end_1c} :catchall_1d
+    :try_end_1a
+    .catchall {:try_start_1 .. :try_end_1a} :catchall_1b
 
     return-object v1
 
-    :catchall_1d
-    :cond_1d
+    :catchall_1b
+    :cond_1b
     return-object v0
 .end method
 
@@ -233,10 +231,10 @@
 .method private static cleanup(Ljava/lang/Object;Ljava/lang/Thread;)V
     .registers 13
 
+    .line 148
     :try_start_0
     const-string v0, "android.ext.Script"
 
-    .line 148
     invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v0
@@ -261,10 +259,10 @@
     :try_end_16
     .catchall {:try_start_0 .. :try_end_16} :catchall_e7
 
+    .line 156
     :try_start_16
     const-string v4, "s2"
 
-    .line 156
     invoke-static {v0, v4}, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->field(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v4
@@ -360,16 +358,16 @@
 
     goto :goto_30
 
+    .line 173
     :cond_61
     const-string v4, "s2"
 
-    .line 173
     invoke-static {v0, v4, v5}, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->setField(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Object;)V
 
+    .line 175
     :cond_66
     const-string v4, "s1"
 
-    .line 175
     invoke-static {v0, v4}, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->field(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v4
@@ -489,7 +487,7 @@
 
     if-eqz p0, :cond_c1
 
-    return-void
+    goto :goto_e7
 
     .line 200
     :cond_c1
@@ -511,7 +509,7 @@
     .line 218
     invoke-interface {p0}, Ljava/lang/Runnable;->run()V
 
-    goto :goto_e7
+    return-void
 
     .line 220
     :cond_d4
@@ -527,7 +525,7 @@
     :try_end_e0
     .catchall {:try_start_a6 .. :try_end_e0} :catchall_e7
 
-    goto :goto_e7
+    return-void
 
     :catchall_e1
     move-exception p0
@@ -770,7 +768,7 @@
 
     if-eq v1, v2, :cond_f
 
-    return-object v0
+    goto :goto_23
 
     .line 100
     :cond_f
@@ -780,18 +778,18 @@
 
     return-object v1
 
+    .line 105
     :cond_14
     :try_start_14
     const-string v1, "android.ext.MainService"
 
-    .line 105
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v1
 
+    .line 106
     const-string v2, "b"
 
-    .line 106
     invoke-static {v1, v2}, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->field(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v1
@@ -800,10 +798,11 @@
 
     if-eqz v1, :cond_23
 
-    move-object v0, v1
+    return-object v1
 
     :catchall_23
     :cond_23
+    :goto_23
     return-object v0
 .end method
 
@@ -999,7 +998,7 @@
 .end method
 
 .method private static moduleWindows(Ljava/util/List;)Ljava/util/List;
-    .registers 7
+    .registers 6
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -1017,36 +1016,34 @@
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
+    .line 446
     :try_start_5
     const-string v1, "android.view.WindowManagerGlobal"
 
-    .line 446
     invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v1
 
+    .line 447
     const-string v2, "getInstance"
 
     const/4 v3, 0x0
 
     new-array v4, v3, [Ljava/lang/Class;
 
-    .line 447
+    const/4 v4, 0x0
+
     invoke-virtual {v1, v2, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v2
 
-    const/4 v4, 0x0
-
-    new-array v5, v3, [Ljava/lang/Object;
-
-    invoke-virtual {v2, v4, v5}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v2, v4, v4}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v2
 
+    .line 448
     const-string v4, "mViews"
 
-    .line 448
     invoke-virtual {v1, v4}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 
     move-result-object v1
@@ -1064,12 +1061,12 @@
     .line 451
     instance-of v2, v1, Ljava/util/List;
 
-    if-nez v2, :cond_2e
+    if-nez v2, :cond_2c
 
-    return-object v0
+    goto :goto_54
 
     .line 455
-    :cond_2e
+    :cond_2c
     new-instance v2, Ljava/util/ArrayList;
 
     check-cast v1, Ljava/util/List;
@@ -1081,13 +1078,13 @@
 
     move-result-object v1
 
-    :cond_39
-    :goto_39
+    :cond_37
+    :goto_37
     invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v2
 
-    if-eqz v2, :cond_56
+    if-eqz v2, :cond_54
 
     invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -1096,7 +1093,7 @@
     .line 457
     instance-of v4, v2, Landroid/view/View;
 
-    if-eqz v4, :cond_39
+    if-eqz v4, :cond_37
 
     move-object v4, v2
 
@@ -1106,19 +1103,20 @@
 
     move-result v4
 
-    if-eqz v4, :cond_39
+    if-eqz v4, :cond_37
 
     .line 458
     check-cast v2, Landroid/view/View;
 
     invoke-interface {v0, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-    :try_end_55
-    .catchall {:try_start_5 .. :try_end_55} :catchall_56
+    :try_end_53
+    .catchall {:try_start_5 .. :try_end_53} :catchall_54
 
-    goto :goto_39
+    goto :goto_37
 
-    :catchall_56
-    :cond_56
+    :catchall_54
+    :cond_54
+    :goto_54
     return-object v0
 .end method
 
@@ -1144,13 +1142,13 @@
     :goto_9
     const/4 v0, 0x1
 
-    if-eqz p0, :cond_32
+    if-eqz p0, :cond_31
 
-    if-eq p0, p1, :cond_32
+    if-eq p0, p1, :cond_31
 
     if-ne p0, p2, :cond_11
 
-    goto :goto_32
+    goto :goto_31
 
     .line 233
     :cond_11
@@ -1158,7 +1156,7 @@
 
     const/4 p2, 0x0
 
-    if-eqz p1, :cond_2c
+    if-eqz p1, :cond_2b
 
     .line 234
     check-cast p0, Ljava/lang/Thread;
@@ -1184,27 +1182,24 @@
 
     if-ne p0, p1, :cond_2a
 
-    goto :goto_2b
-
-    :cond_2a
-    const/4 v0, 0x0
-
-    :goto_2b
     return v0
 
+    :cond_2a
+    return p2
+
     .line 245
-    :cond_2c
+    :cond_2b
     sget-object p1, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->activeOwner:Ljava/lang/Object;
 
-    if-eq p0, p1, :cond_31
+    if-eq p0, p1, :cond_30
 
-    goto :goto_32
+    return v0
+
+    :cond_30
+    return p2
 
     :cond_31
-    const/4 v0, 0x0
-
-    :cond_32
-    :goto_32
+    :goto_31
     return v0
 .end method
 
@@ -1272,19 +1267,19 @@
     :cond_28
     const/4 v3, 0x3
 
+    .line 132
     new-array v3, v3, [Ljava/lang/Object;
 
     aput-object p0, v3, v2
 
-    const/4 p0, 0x0
+    const/4 p0, 0x1
 
-    const/4 v2, 0x1
+    const/4 v2, 0x0
 
-    aput-object p0, v3, v2
+    aput-object v2, v3, p0
 
     aput-object v0, v3, v6
 
-    .line 132
     invoke-virtual {v4, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
     .line 133
@@ -1311,7 +1306,7 @@
 
     if-nez v0, :cond_5
 
-    return-void
+    goto :goto_1a
 
     .line 253
     :cond_5
@@ -1327,7 +1322,7 @@
 
     invoke-interface {p0, p1}, Landroid/view/WindowManager;->removeView(Landroid/view/View;)V
 
-    goto :goto_1a
+    return-void
 
     .line 256
     :cond_11
@@ -1401,7 +1396,7 @@
 
     if-eqz v0, :cond_7
 
-    return-void
+    goto :goto_61
 
     .line 301
     :cond_7
@@ -1412,8 +1407,9 @@
 
     if-nez v0, :cond_e
 
-    return-void
+    goto :goto_61
 
+    .line 305
     :cond_e
     const-string v1, "window"
 
@@ -1426,7 +1422,7 @@
 
     if-nez v0, :cond_19
 
-    return-void
+    goto :goto_61
 
     .line 310
     :cond_19
@@ -1441,7 +1437,7 @@
 
     if-eqz v2, :cond_24
 
-    return-void
+    goto :goto_61
 
     .line 314
     :cond_24
@@ -1515,11 +1511,12 @@
     .catchall {:try_start_7 .. :try_end_61} :catchall_61
 
     :catchall_61
+    :goto_61
     return-void
 .end method
 
 .method private static teardown(Ljava/lang/Object;)Z
-    .registers 8
+    .registers 9
 
     .line 409
     sget-object v0, Lorg/vekendian/nexus/modules/JavaGuiCleanup;->TEARDOWN:[Ljava/lang/String;
@@ -1531,78 +1528,78 @@
     const/4 v3, 0x0
 
     :goto_5
-    if-ge v3, v1, :cond_34
+    if-ge v3, v1, :cond_33
 
     aget-object v4, v0, v3
 
+    const/4 v5, 0x0
+
     .line 412
-    :try_start_9
+    :try_start_a
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
-    move-result-object v5
+    move-result-object v6
 
-    new-array v6, v2, [Ljava/lang/Class;
+    new-array v7, v2, [Ljava/lang/Class;
 
-    invoke-virtual {v5, v4, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    invoke-virtual {v6, v4, v5}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v4
-    :try_end_13
-    .catch Ljava/lang/NoSuchMethodException; {:try_start_9 .. :try_end_13} :catch_14
+    :try_end_14
+    .catch Ljava/lang/NoSuchMethodException; {:try_start_a .. :try_end_14} :catch_15
 
-    goto :goto_1e
+    goto :goto_1f
 
     .line 415
-    :catch_14
-    :try_start_14
+    :catch_15
+    :try_start_15
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
-    move-result-object v5
+    move-result-object v6
 
-    new-array v6, v2, [Ljava/lang/Class;
+    new-array v7, v2, [Ljava/lang/Class;
 
-    invoke-virtual {v5, v4, v6}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    invoke-virtual {v6, v4, v5}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v4
-    :try_end_1e
-    .catch Ljava/lang/NoSuchMethodException; {:try_start_14 .. :try_end_1e} :catch_31
+    :try_end_1f
+    .catch Ljava/lang/NoSuchMethodException; {:try_start_15 .. :try_end_1f} :catch_30
 
     .line 421
-    :goto_1e
-    :try_start_1e
+    :goto_1f
+    :try_start_1f
     invoke-virtual {v4}, Ljava/lang/reflect/Method;->getParameterTypes()[Ljava/lang/Class;
 
-    move-result-object v5
+    move-result-object v6
 
-    array-length v5, v5
+    array-length v6, v6
 
-    if-eqz v5, :cond_26
+    if-eqz v6, :cond_27
 
-    goto :goto_31
+    goto :goto_30
 
-    :cond_26
+    :cond_27
     const/4 v0, 0x1
 
     .line 424
     invoke-virtual {v4, v0}, Ljava/lang/reflect/Method;->setAccessible(Z)V
 
-    new-array v1, v2, [Ljava/lang/Object;
-
     .line 425
-    invoke-virtual {v4, p0, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
-    :try_end_2f
-    .catchall {:try_start_1e .. :try_end_2f} :catchall_30
+    invoke-virtual {v4, p0, v5}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    :try_end_2e
+    .catchall {:try_start_1f .. :try_end_2e} :catchall_2f
 
     return v0
 
-    :catchall_30
+    :catchall_2f
     return v2
 
-    :catch_31
-    :goto_31
+    :catch_30
+    :goto_30
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_5
 
-    :cond_34
+    :cond_33
     return v2
 .end method

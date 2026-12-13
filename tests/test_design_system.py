@@ -111,8 +111,8 @@ def test_colours_are_tokens_not_literals():
     for path in NEXUS_RES_FILES:
         if path.suffix != ".xml":
             continue
-        if path == VALUES / "nexus_colors.xml":
-            continue  # the table itself: this is where a literal belongs
+        if path.name == "nexus_colors.xml":
+            continue  # a token table (any qualifier): literals belong here
         for m in re.finditer(r'#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b', _text(path)):
             value = m.group(0).lower()
             if value in LITERAL_COLOURS:
@@ -144,8 +144,22 @@ def test_only_one_orange():
     # The accent, its "on accent" ink, the dimmed stage fill and the edge
     # tint. Anything else orange is a new colour wearing an old name.
     assert set(oranges) <= {"nexus_orange", "nexus_orange_dim",
-                             "nexus_float_badge_edge"}, \
+                             "nexus_float_badge_edge", "nexus_float_accent"}, \
         f"unexpected orange tokens: {sorted(oranges)}"
+
+
+def test_dynamic_colour_overrides_define_the_same_tokens():
+    """values-v31 and values-night-v31 must override exactly the same set,
+    or an API-31 device in one mode silently falls back to a brand token
+    the other mode replaced. Both must also only reference system colours."""
+    def names(rel):
+        text = _text(VALUES.parent / rel / "nexus_colors.xml")
+        return dict(re.findall(r'<color name="([\w]+)">([^<]+)</color>', text))
+    light, dark = names("values-v31"), names("values-night-v31")
+    assert set(light) == set(dark), (sorted(light), sorted(dark))
+    assert light, "v31 overrides must not be empty"
+    for value in list(light.values()) + list(dark.values()):
+        assert value.startswith("@android:color/system_accent"), value
 
 
 # ------------------------------------------------------------------- shape ---

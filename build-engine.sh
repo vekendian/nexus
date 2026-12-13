@@ -164,7 +164,7 @@ if [ "$CHECK_ONLY" = 1 ]; then
             echo "  ORPHAN   $rel"; status=1
         fi
     done < <(cd "$SMALI_OUT" && find org/vekendian/nexus/api org/vekendian/nexus/modules \
-                 org/vekendian/nexus/link org/vekendian/nexus/saf -name '*.smali' 2>/dev/null | sort)
+                 org/vekendian/nexus/link org/vekendian/nexus/saf org/vekendian/nexus/debug org/vekendian/nexus/disasm org/vekendian/nexus/fleet -name '*.smali' 2>/dev/null | sort)
     if [ ! -f "$SMALI_OUT/org/vekendian/nexus/ModulePicker.smali" ]; then
         echo "  MISSING  org/vekendian/nexus/ModulePicker.smali (hand-written; the"
         echo "           install step must not touch it)"; status=1
@@ -187,8 +187,10 @@ echo "==> install into resources/"
 # hand-written and shares the parent directory, so the packages are removed
 # individually instead of wiping org/vekendian/nexus.
 rm -rf "$SMALI_OUT/org/vekendian/nexus/api" "$SMALI_OUT/org/vekendian/nexus/modules" \
-      "$SMALI_OUT/org/vekendian/nexus/link" "$SMALI_OUT/org/vekendian/nexus/saf"
-for pkg in api modules link saf; do
+      "$SMALI_OUT/org/vekendian/nexus/link" "$SMALI_OUT/org/vekendian/nexus/saf" \
+      "$SMALI_OUT/org/vekendian/nexus/debug" "$SMALI_OUT/org/vekendian/nexus/disasm" \
+      "$SMALI_OUT/org/vekendian/nexus/fleet"
+for pkg in api modules link saf debug disasm fleet; do
     [ -d "$WORK/smali/org/vekendian/nexus/$pkg" ] || continue
     mkdir -p "$SMALI_OUT/org/vekendian/nexus"
     cp -r "$WORK/smali/org/vekendian/nexus/$pkg" "$SMALI_OUT/org/vekendian/nexus/"

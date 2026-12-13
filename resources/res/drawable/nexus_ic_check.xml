@@ -2,13 +2,14 @@
 <!--
   The check that marks the option in effect in the permissions dialog.
   
-  White ink, because it sits on the orange fill of the selected side.
+  Dark ink (nexus_on_orange), because it sits on the orange fill of the selected side:
+  white on orange measured 2.61:1, dark ink 6.65:1.
   The glyph is a second channel for the same state the fill already carries:
   the state must not be readable from colour alone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="16dp" android:height="16dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path
-        android:fillColor="@color/nexus_text"
+        android:fillColor="@color/nexus_on_orange"
         android:pathData="M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z" />
 </vector>

@@ -15,7 +15,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.vekendian.nexus.modules.NexusHost;
 
@@ -101,6 +100,7 @@ final class LinkActivityDialog {
         clear.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
         clear.setBackground(quietPill());
         clear.setPadding(dp(14), 0, dp(14), 0);
+        clear.setMinimumHeight(dp(48));
         clear.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 LinkActivity.clear();
@@ -115,6 +115,7 @@ final class LinkActivityDialog {
         close.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
         close.setBackground(quietPill());
         close.setPadding(dp(14), 0, dp(14), 0);
+        close.setMinimumHeight(dp(48));
         LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         closeParams.leftMargin = dp(8);
@@ -159,6 +160,10 @@ final class LinkActivityDialog {
         row.setPadding(0, dp(8), 0, dp(8));
         row.setClickable(true);
         row.setFocusable(true);
+        int rowBg = resourceId("nexus_bg_row", "drawable");
+        if (rowBg != 0) {
+            row.setBackgroundResource(rowBg);
+        }
 
         TextView time = new TextView(ui);
         time.setText(TIME.format(new Date(entry.time)));
@@ -184,12 +189,14 @@ final class LinkActivityDialog {
         preview.setTextSize(12f);
         preview.setTypeface(Typeface.MONOSPACE);
         preview.setSingleLine(true);
+        preview.setEllipsize(android.text.TextUtils.TruncateAt.END);
         preview.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
         middle.addView(preview);
 
         TextView meta = new TextView(ui);
         meta.setText(sizeText(entry.inputBytes) + " in \u00b7 "
-                + sizeText(entry.outputBytes) + " out \u00b7 " + entry.ms + " ms");
+                + sizeText(entry.outputBytes) + " out"
+                + (entry.ms > 0 ? " \u00b7 " + entry.ms + " ms" : ""));
         meta.setTextSize(11f);
         meta.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
         middle.addView(meta);
@@ -215,10 +222,17 @@ final class LinkActivityDialog {
             body.setPadding(pad, dp(8), pad, dp(4));
 
             detailLine(body, DAY.format(new Date(entry.time)), true);
-            detailLine(body, statusWord(entry.status)
-                    + " \u00b7 " + entry.ms + " ms", false);
+            String statusLine = statusWord(entry.status)
+                    + (entry.ms > 0 ? " \u00b7 " + entry.ms + " ms" : "");
+            if (entry.requestId.length() > 0) {
+                statusLine = statusLine + " \u00b7 #" + entry.requestId;
+            }
+            detailLine(body, statusLine, false);
 
-            section(body, text("nexus_str_link_activity_input", "Sent code")
+            boolean fileKind = "run-file".equals(entry.kind);
+            section(body, (fileKind
+                    ? text("nexus_str_link_activity_file", "Script file")
+                    : text("nexus_str_link_activity_input", "Sent code"))
                     + " (" + sizeText(entry.inputBytes) + ")");
             codeBlock(body, entry.input);
 
@@ -262,6 +276,7 @@ final class LinkActivityDialog {
             close.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
             close.setBackground(quietPill());
             close.setPadding(dp(14), 0, dp(14), 0);
+        close.setMinimumHeight(dp(48));
             footer.addView(close);
             close.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -332,15 +347,15 @@ final class LinkActivityDialog {
 
     private int statusColor(String status) {
         if (LinkActivity.OK.equals(status)) {
-            return 0xff43a047;
+            return colorValue("nexus_ok", 0xff4ade80);
         }
         if (LinkActivity.ERROR.equals(status)) {
-            return 0xffe53935;
+            return colorValue("nexus_bad", 0xffff5c5c);
         }
         if (LinkActivity.INTERRUPTED.equals(status)) {
-            return colorValue("nexus_orange", 0xffff7a1a);
+            return colorValue("nexus_orange", 0xffff7a00);
         }
-        return 0xffa8a8b0;
+        return colorValue("nexus_text2", 0xffa8a8b0);
     }
 
     /** The first non-empty line of the chunk, trimmed to one compact row. */
@@ -411,8 +426,11 @@ final class LinkActivityDialog {
     }
 
     private void toast(String text) {
+        // NexusToast, not a stock Toast: a stock toast is painted under
+        // Nexus's overlay windows and would be invisible exactly here.
         try {
-            Toast.makeText(activity, text, Toast.LENGTH_SHORT).show();
+            org.vekendian.nexus.modules.NexusToast.show(
+                    activity, text, org.vekendian.nexus.modules.NexusToast.ERROR);
         } catch (Throwable ignored) {
             // A toast is never worth an exception in a dialog.
         }

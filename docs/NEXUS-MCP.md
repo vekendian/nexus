@@ -87,16 +87,33 @@ chmod 600 ~/.nexus-link-token
 
 ## Install (one command, no prompts)
 
-The Server dialog shows this as one line under **Agent prompt**, with a Copy
-button. Paste it into an agent that has a shell: the line says what the task is
-before the command, then installs, configures and verifies in one go.
-`install-mcp.sh --print-prompt` prints the same text, and `--client` picks where
-the config lands (`json`, `claude`, `claude-code`, `cursor`, `vscode`,
-`opencode`, `codex`, `cline`, `none`).
+The Server dialog shows two one-line prompts with Copy buttons, because
+installing and *using* the link are different pastes:
+
+* **Agent prompt** (before install) — paste into an agent that has a shell.
+  It needs no checkout and no git: it pipes the remote installer from this
+  repo and fetches `nexus_mcp.py` from the same raw base, then verifies.
+  The line says what the task is before the command it runs.
+* **Usage prompt** (after install) — how to drive the `nexus_*` tools.
+  It carries **no token** (the client config already has it), just the
+  address and the operating rules.
+
+`install-mcp.sh --print-prompt` and `--print-usage-prompt` print the same
+texts without a dialog, and `--client` picks where the config lands
+(`json`, `claude`, `claude-code`, `cursor`, `vscode`, `opencode`, `codex`,
+`cline`, `none`). `NEXUS_MCP_REPO` / `NEXUS_MCP_RAW_BASE` override the
+remote URLs the prompts point at (for forks and mirrors).
 
 ```text
-Install and verify the Nexus Link MCP server: bash install-mcp.sh --url http://127.0.0.1:43128 --token <token> --check
+Install and verify the Nexus Link MCP server from its remote installer — run this command exactly as written, then confirm the check passes: curl -fsSL https://raw.githubusercontent.com/vekendian/nexus/main/install-mcp.sh | bash -s -- --from-url https://raw.githubusercontent.com/vekendian/nexus/main/nexus_mcp.py --url http://127.0.0.1:43128 --token <token> --check
 ```
+
+```text
+Use the installed Nexus MCP server (tools named nexus_*): start with nexus_health, then nexus_target to see the attached process. For memory work call nexus_run with one Lua chunk and return its value (print output is not returned); add timeout_ms for long searches and format=json for structured results. If a run says a user script is running, ask me to stop it: never retry in a loop and never stop it yourself. For long work use nexus_run_async, then nexus_run_status and nexus_run_result. Nexus Link: http://127.0.0.1:43128 — the token is already in your MCP config; do not ask me for it and do not print it.
+```
+
+After a successful install the installer also prints the usage prompt, so
+the second paste is in the same terminal output as the first's result.
 
 `install-mcp.sh` does the whole setup: copies the server, writes a `nexus-mcp`
 shim, writes or merges the client config, and can verify the result. It never
@@ -132,6 +149,8 @@ bash install-mcp.sh --uninstall
 | `--client` | `json` | `json`, `claude`, `claude-code`, `cursor`, `vscode`, `none` |
 | `--no-files` | off | drops `nexus_run_file` from the tool list |
 | `--check` | off | exits 5 if the link does not answer |
+| `--print-prompt` | off | print the remote install prompt and exit |
+| `--print-usage-prompt` | off | print the after-install usage prompt and exit |
 | `--json` | off | one JSON object on stdout, warnings on stderr |
 
 Exit codes: `0` ok, `2` bad usage, `3` no source, `4` python older than 3.8,
@@ -230,6 +249,21 @@ to it as `${NEXUS_LINK_TOKEN}`.
 | `nexus_health` | none | Liveness, no token needed |
 | `nexus_help` | none | The link's `/v1/help` text |
 | `nexus_rules` | none | The link's `/v1/rules` text |
+| `nexus_cancel` | none | Interrupt the running agent run (never a user script) |
+| `nexus_run_async` | `source` | Queue a chunk as a job; returns its id (`kind=file` runs a device path) |
+| `nexus_run_status` | `id` | Job status: queued/running/ok/error/timeout/interrupted |
+| `nexus_run_result` | `id` | A finished job's result; says not-ready while it runs |
+| `nexus_run_cancel` | `id` | Cancel one job |
+| `nexus_watch_set` | address or module+offset | Install a hardware watchpoint (pwatch; needs the engine on a rooted device) |
+| `nexus_watch_list` | none | Watchpoints with status, hits and lost counts |
+| `nexus_watch_events` | `id` | Hit events since a cursor |
+| `nexus_watch_clear` | `id` | Remove one watchpoint |
+
+`nexus_run` also accepts `timeout_ms` (a server-side deadline; expiry
+interrupts the run and reports a timeout — never an unbounded join) and
+`format=json` (the chunk's return value as a JSON document instead of
+GameGuardian's text rendering). `/v1/health` now advertises a `features`
+list (`run`, `run-file`, `cancel`, `runs`, `watch`) for capability checks.
 
 There are deliberately no per-call memory tools: memory work is Lua in a
 `nexus_run` chunk (`gg.getValues`, `gg.setValues`, `gg.searchNumber`,

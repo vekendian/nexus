@@ -6,6 +6,7 @@ import org.vekendian.nexus.api.ModuleInfo;
 import org.vekendian.nexus.api.NexusExecutor;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * The Java half of the {@code nexus.*} Lua namespace.
@@ -48,7 +49,148 @@ public final class LuaBridge {
         if ("modules".equals(category)) {
             return callModules(script, op, arg);
         }
+        if ("watch".equals(category)) {
+            return callWatch(script, op, arg);
+        }
         return "unknown function: nexus." + op;
+    }
+
+    /**
+     * The {@code nexus.watch} category. Specs are one string (the Lua Fn
+     * passes a single argument): {@code "<type><len>:<0xaddr|module+0xoff>
+     * [;bt=1] [;mode=count|sampled|full]"}, e.g.
+     * {@code nexus.watch.set("w4:0x7c00001000;bt=1")}. Returns mirror the
+     * modules shapes: null on success (clear), a String[] of tab-separated
+     * records (set/list), an array of JSON strings (events), or a String
+     * error for {@code nil, err}.
+     */
+    static Object callWatch(String script, String op, String arg) {
+        WatchHost host = WatchHost.get();
+        try {
+            String fn = op.substring("watch.".length());
+            String a = arg == null ? "" : arg.trim();
+            if ("set".equals(fn)) {
+                WatchHost.Spec spec = parseWatchSpec(a);
+                spec = host.start(spec.id);
+                if ("running".equals(spec.status)) {
+                    return new String[] { watchRecord(spec) };
+                }
+                return spec.error.length() > 0 ? spec.error
+                        : "watch failed: " + spec.status;
+            }
+            if ("list".equals(fn)) {
+                List<WatchHost.Spec> specs = host.list();
+                String[] records = new String[specs.size()];
+                for (int i = 0; i < specs.size(); i++) {
+                    records[i] = watchRecord(specs.get(i));
+                }
+                return records;
+            }
+            if ("events".equals(fn)) {
+                long id = parseWatchId(a);
+                WatchHost.Spec spec = id < 0 ? null : host.find(id);
+                if (spec == null) {
+                    return "no watch at " + a;
+                }
+                List<String> events = WatchHost.eventsSince(spec, 0);
+                return events.toArray(new String[0]);
+            }
+            if ("clear".equals(fn)) {
+                if (a.length() == 0 || "nil".equals(a)) {
+                    for (WatchHost.Spec spec : host.list()) {
+                        host.clear(spec.id);
+                    }
+                    return null;
+                }
+                long id = parseWatchId(a);
+                return id >= 0 && host.clear(id) ? null : "no watch at " + a;
+            }
+            return "unknown function: nexus." + op;
+        } catch (IllegalArgumentException bad) {
+            return bad.getMessage();
+        } catch (Throwable t) {
+            return ModuleLoader.describe(t);
+        }
+    }
+
+    private static long parseWatchId(String text) {
+        try {
+            return Long.parseLong(text.trim());
+        } catch (Throwable t) {
+            return -1L;
+        }
+    }
+
+    private static WatchHost.Spec parseWatchSpec(String specText) {
+        String core = specText;
+        boolean backtrace = false;
+        String mode = "sampled";
+        int semi = specText.indexOf(';');
+        if (semi >= 0) {
+            core = specText.substring(0, semi).trim();
+            for (String part : specText.substring(semi + 1).split(";")) {
+                String trimmed = part.trim();
+                if (trimmed.startsWith("bt=")) {
+                    String v = trimmed.substring(3);
+                    backtrace = "1".equals(v) || "true".equals(v);
+                } else if (trimmed.startsWith("mode=")) {
+                    mode = trimmed.substring(5).trim();
+                }
+            }
+        }
+        int colon = core.indexOf(':');
+        if (colon <= 0) {
+            throw new IllegalArgumentException("bad watch spec: " + specText);
+        }
+        String typePart = core.substring(0, colon).trim();
+        String target = core.substring(colon + 1).trim();
+        String type = typePart;
+        int len = 4;
+        if (typePart.length() > 0) {
+            char last = typePart.charAt(typePart.length() - 1);
+            if (last >= '0' && last <= '9') {
+                len = last - '0';
+                type = typePart.substring(0, typePart.length() - 1);
+            }
+        }
+        long address = 0;
+        String module = "";
+        long offset = 0;
+        int plus = target.lastIndexOf('+');
+        if (plus > 0) {
+            module = target.substring(0, plus).trim();
+            offset = parseHexLenient(target.substring(plus + 1));
+        } else {
+            address = parseHexLenient(target);
+        }
+        return WatchHost.get().create(address, module, offset, type, len,
+                backtrace, mode);
+    }
+
+    private static long parseHexLenient(String value) {
+        if (value == null || value.length() == 0) {
+            return 0L;
+        }
+        String s = value.trim();
+        try {
+            return Long.parseLong(s.startsWith("0x") || s.startsWith("0X")
+                    ? s.substring(2) : s, 16);
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
+    }
+
+    private static String watchRecord(WatchHost.Spec spec) {
+        return spec.id + "\t" + "0x" + Long.toHexString(spec.address) + "\t"
+                + cleanField(spec.module) + "\t" + "0x" + Long.toHexString(spec.offset)
+                + "\t" + spec.type + "\t" + spec.len + "\t"
+                + (spec.backtrace ? "true" : "false") + "\t" + spec.mode + "\t"
+                + cleanField(spec.status) + "\t" + spec.hits + "\t" + spec.lost
+                + "\t" + cleanField(spec.error);
+    }
+
+    private static String cleanField(String value) {
+        return value == null ? "" : value.replace("\t", " ").replace("\n", " ");
     }
 
     static Object callModules(String script, String op, String arg) {
@@ -166,6 +308,7 @@ public final class LuaBridge {
         if (AGENT_PRINCIPAL.equals(script)) {
             return PermRules.ALLOW;
         }
+        cap = capOf(cap);
         Context context = NexusHost.app();
         if (context == null) {
             return PermRules.ASK;
@@ -175,7 +318,13 @@ public final class LuaBridge {
     }
 
     /** "Always allow": remembered for this script and capability. */
+    /** All watch.* ops share one capability on the Settings screen. */
+    private static String capOf(String cap) {
+        return cap != null && cap.startsWith("watch.") ? "watch.use" : cap;
+    }
+
     public static void remember(String script, String cap) {
+        cap = capOf(cap);
         Context context = NexusHost.app();
         if (context != null) {
             LuaPerms.remember(context, script, cap);

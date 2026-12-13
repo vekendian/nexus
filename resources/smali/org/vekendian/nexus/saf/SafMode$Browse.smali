@@ -21,7 +21,7 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 513
+    .line 534
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -30,7 +30,7 @@
 .method synthetic constructor <init>(Lorg/vekendian/nexus/saf/SafMode$1;)V
     .registers 2
 
-    .line 513
+    .line 534
     invoke-direct {p0}, Lorg/vekendian/nexus/saf/SafMode$Browse;-><init>()V
 
     return-void
@@ -41,7 +41,7 @@
 .method public onTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
     .registers 6
 
-    .line 515
+    .line 536
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->access$300()Z
 
     move-result v0
@@ -52,7 +52,7 @@
 
     return v1
 
-    .line 518
+    .line 539
     :cond_8
     invoke-virtual {p2}, Landroid/view/MotionEvent;->getActionMasked()I
 
@@ -62,7 +62,7 @@
 
     if-nez p2, :cond_13
 
-    .line 520
+    .line 541
     invoke-virtual {p1, v0}, Landroid/view/View;->setPressed(Z)V
 
     return v0
@@ -70,10 +70,10 @@
     :cond_13
     if-ne p2, v0, :cond_1c
 
-    .line 524
+    .line 545
     invoke-virtual {p1, v1}, Landroid/view/View;->setPressed(Z)V
 
-    .line 525
+    .line 546
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->access$400()V
 
     return v0
@@ -83,7 +83,7 @@
 
     if-ne p2, v2, :cond_22
 
-    .line 529
+    .line 550
     invoke-virtual {p1, v1}, Landroid/view/View;->setPressed(Z)V
 
     :cond_22

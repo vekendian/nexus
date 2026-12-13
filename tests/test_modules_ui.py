@@ -75,6 +75,7 @@ def _ids():
                 "nexus_str_perm_uninstall": "0x7f090384",
                 "nexus_str_perm_list": "0x7f090385",
                 "nexus_str_perm_import": "0x7f090389",
+                "nexus_str_perm_watch": "0x7f0903ad",
                 "nexus_str_perm_reset": "0x7f090379",
                 "nexus_str_perm_reset_done": "0x7f09037a",
                 "nexus_bg_dialog": "0x7f040073",
@@ -248,6 +249,20 @@ def test_permissions_dialog_uses_nexus_theme_and_overlay_type():
     assert "NexusToast.show(" in src
 
 
+def test_every_settings_row_carries_icon_and_chevron():
+    """Every Settings row wears the same anatomy as the shortcut cards:
+    leading icon, label, trailing chevron. A row missing any of the three
+    reads as broken next to its siblings."""
+    from nexus.layout import SETTINGS_ROWS, _settings_panel
+    out = _settings_panel()
+    assert len(SETTINGS_ROWS) == 4
+    for rid, _label, icon in SETTINGS_ROWS:
+        assert f'android:id="@id/{rid}"' in out, rid
+        assert f'android:src="{icon}"' in out, (rid, icon)
+    assert out.count("@drawable/nexus_ic_chevron") == len(SETTINGS_ROWS)
+    assert out.count('android:importantForAccessibility="no"') == 2 * len(SETTINGS_ROWS)
+
+
 def test_the_module_action_rows_are_gone():
     """The autostart-start row and the stop-all row were removed: extensions
     manage their own lifecycle, and the settings screen only hosts
@@ -411,12 +426,12 @@ def test_choice_buttons_have_a_selected_highlight():
 def test_the_active_choice_is_the_one_that_looks_active():
     """Orange means "in effect", and nothing else wears it.
 
-    The active option wears orange fill with white text; the inactive option
-    wears surface color with white text. The orange background is the only
-    colour signal, so the active option is unmistakable. """
+    The active option wears orange fill with dark ink; the inactive option
+    wears surface color with the primary text colour. Fill, ink and check
+    all say the same thing, so the active option is unmistakable. """
     colors = (RES_DIR / "res/color/nexus_choice_text.xml").read_text()
     selected = colors.split('android:state_selected="true"')[1]
-    assert "@color/nexus_text" in selected.split("</item>")[0]
+    assert "@color/nexus_on_orange" in selected.split("</item>")[0]
     unselected = colors.split("</item>")[-1]
     assert "@color/nexus_text" in unselected
     assert "@color/nexus_orange" not in unselected
@@ -432,7 +447,7 @@ def test_the_active_choice_is_the_one_that_looks_active():
     assert 'resourceId(ui, "nexus_ic_check", "drawable")' in java
     assert "setCompoundDrawablesRelativeWithIntrinsicBounds" in java
     check = (RES_DIR / "res/drawable/nexus_ic_check.xml").read_text()
-    assert "@color/nexus_text" in check
+    assert "@color/nexus_on_orange" in check
 
 
 def test_the_autostart_flag_is_visible_on_the_card():
@@ -443,8 +458,11 @@ def test_the_autostart_flag_is_visible_on_the_card():
     assert "nexus_str_extension_autostart" in java
     # The status line is coloured by state, not left grey for everything.
     assert "static int statusColor(Context host, ModuleInfo s)" in java
-    assert 'color(host, "nexus_ok")' in java
-    assert 'color(host, "nexus_bad")' in java
+    # Resolved ARGB via colorValue — a bare resource id in setTextColor
+    # reads as half-transparent navy (the P0-1 bug this guards against).
+    assert 'colorValue(host, "nexus_ok"'
+    assert 'colorValue(host, "nexus_bad"' in java
+    assert 'return color(host,' not in java
 
 
 def test_every_gg_dialog_builder_is_themed():

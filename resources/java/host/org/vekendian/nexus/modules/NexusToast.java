@@ -7,7 +7,6 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -30,14 +29,21 @@ import android.widget.TextView;
  * installed would have been invisible exactly when the user needed it. The
  * window here is the same kind of overlay the dialogs use, so it lands on top.
  */
-final class NexusToast {
+public final class NexusToast {
 
     /** Neutral feedback. */
-    static final int NEUTRAL = 0;
+    public static final int NEUTRAL = 0;
     /** Something worked. */
-    static final int OK = 1;
+    public static final int OK = 1;
     /** Something failed. */
-    static final int ERROR = 2;
+    public static final int ERROR = 2;
+
+    // One toast at a time: a second show() replaces the first instead of
+    // stacking identical pills at the same gravity. Main-thread confined
+    // (present/dismiss only run through the main handler), so no locking.
+    private static View current;
+    private static Handler currentHandler;
+    private static Runnable currentDismiss;
 
     private static final long SHORT_MS = 1600L;
     private static final long LONG_MS = 2600L;
@@ -45,7 +51,7 @@ final class NexusToast {
     private NexusToast() {
     }
 
-    static void show(Context context, String message, int kind) {
+    public static void show(Context context, String message, int kind) {
         if (context == null || message == null || message.length() == 0) {
             return;
         }
@@ -64,7 +70,8 @@ final class NexusToast {
             if (wm == null) {
                 return;
             }
-            View pill = build(context, message, kind);
+            dismissCurrent(wm);
+            final View pill = build(context, message, kind);
             WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -82,71 +89,62 @@ final class NexusToast {
             pill.animate()
                     .translationY(0)
                     .alpha(1f)
-                    .setDuration(200)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .setDuration(NexusAnim.durationMs(context, NexusAnim.MEDIUM_MS))
+                    .setInterpolator(NexusAnim.emphasized())
                     .start();
 
-            // Swipe-to-dismiss gesture
-            pill.setOnTouchListener(new View.OnTouchListener() {
-                private float startY;
-                private long startTime;
-
-                @Override
-                public boolean onTouch(View v, android.view.MotionEvent event) {
-                    switch (event.getAction()) {
-                        case android.view.MotionEvent.ACTION_DOWN: {
-                            startY = event.getRawY();
-                            startTime = System.currentTimeMillis();
-                            return true;
-                        }
-                        case android.view.MotionEvent.ACTION_MOVE: {
-                            float deltaY = event.getRawY() - startY;
-                            if (deltaY > 0) {
-                                v.setTranslationY(dp(context, 50) * (deltaY / dp(context, 100)));
-                            }
-                            return true;
-                        }
-                        case android.view.MotionEvent.ACTION_UP:
-                        case android.view.MotionEvent.ACTION_CANCEL: {
-                            float deltaY = event.getRawY() - startY;
-                            long duration = System.currentTimeMillis() - startTime;
-                            if (deltaY > dp(context, 50) || (deltaY > dp(context, 20) && duration < 200)) {
-                                dismissWithAnimation(pill, wm);
-                            } else {
-                                v.animate()
-                                        .translationY(0)
-                                        .setDuration(150)
-                                        .start();
-                            }
-                            return true;
-                        }
-                    }
-                    return false;
-                }
-            });
+            // No swipe-to-dismiss: the window is FLAG_NOT_TOUCHABLE (a toast
+            // must never steal touches from the game under it), so a touch
+            // listener here could never fire. Auto-dismiss only.
 
             final Handler handler = new Handler(Looper.getMainLooper());
-            handler.postDelayed(new Runnable() {
+            Runnable dismiss = new Runnable() {
                 public void run() {
                     dismissWithAnimation(pill, wm);
                 }
-            }, kind == NEUTRAL ? SHORT_MS : LONG_MS);
+            };
+            current = pill;
+            currentHandler = handler;
+            currentDismiss = dismiss;
+            handler.postDelayed(dismiss, kind == NEUTRAL ? SHORT_MS : LONG_MS);
         } catch (Throwable t) {
             NexusHost.log("toast failed: " + ModuleLoader.describe(t));
         }
     }
 
-    private static void dismissWithAnimation(View pill, WindowManager wm) {
+    /** Remove the showing toast instantly (replacement path). */
+    private static void dismissCurrent(WindowManager wm) {
+        if (currentHandler != null && currentDismiss != null) {
+            currentHandler.removeCallbacks(currentDismiss);
+        }
+        if (current != null) {
+            try {
+                wm.removeView(current);
+            } catch (Throwable ignored) {}
+        }
+        current = null;
+        currentHandler = null;
+        currentDismiss = null;
+    }
+
+    private static void dismissWithAnimation(final View pill, final WindowManager wm) {
         if (pill == null || wm == null) return;
         pill.animate()
                 .translationY(dp(pill.getContext(), 100))
                 .alpha(0f)
-                .setDuration(150)
+                .setDuration(NexusAnim.durationMs(pill.getContext(), NexusAnim.SHORT_MS))
                 .setInterpolator(new android.view.animation.AccelerateInterpolator())
-                .withEndAction(() -> {
-                    try {
-                        wm.removeView(pill);
-                    } catch (Throwable ignored) {}
+                .withEndAction(new Runnable() {
+                    public void run() {
+                        try {
+                            wm.removeView(pill);
+                        } catch (Throwable ignored) {}
+                        if (current == pill) {
+                            current = null;
+                            currentHandler = null;
+                            currentDismiss = null;
+                        }
+                    }
                 })
                 .start();
     }
@@ -174,10 +172,18 @@ final class NexusToast {
 
         TextView text = new TextView(context);
         text.setText(message);
-        int colour = NexusHost.resourceId(context, "nexus_text", "color");
-        if (colour != 0) {
-            text.setTextColor(colour);
+        // Resolve the colour ID to ARGB: passing the ID itself to
+        // setTextColor reads 0x7f06xxxx as a half-transparent navy.
+        int colourId = NexusHost.resourceId(context, "nexus_text", "color");
+        int colour = 0xffffffff;
+        if (colourId != 0) {
+            try {
+                colour = context.getResources().getColor(colourId);
+            } catch (Throwable ignored) {
+                // keep the white fallback
+            }
         }
+        text.setTextColor(colour);
         text.setTextSize(14f);
         text.setMaxWidth(dp(context, 280));
         pill.addView(text);

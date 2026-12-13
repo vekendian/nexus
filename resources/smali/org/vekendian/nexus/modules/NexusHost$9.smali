@@ -3,12 +3,12 @@
 .source "NexusHost.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusHost;->rerender()V
+    value = Lorg/vekendian/nexus/modules/NexusHost;->draw(Landroid/app/Activity;[I)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,26 +17,11 @@
 .end annotation
 
 
-# instance fields
-.field final synthetic val$a:Landroid/app/Activity;
-
-.field final synthetic val$r:[I
-
-
 # direct methods
-.method constructor <init>(Landroid/app/Activity;[I)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
+.method constructor <init>()V
+    .registers 1
 
-    .line 938
-    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$9;->val$a:Landroid/app/Activity;
-
-    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$9;->val$r:[I
-
+    .line 930
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -44,20 +29,38 @@
 
 
 # virtual methods
-.method public run()V
+.method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 940
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$9;->val$a:Landroid/app/Activity;
+    const/4 p1, 0x0
 
-    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$302(Landroid/app/Activity;)Landroid/app/Activity;
+    .line 932
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$302(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 941
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$9;->val$a:Landroid/app/Activity;
+    .line 933
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$400()V
 
-    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$9;->val$r:[I
+    .line 934
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$500()Landroid/app/Activity;
 
-    invoke-static {v0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->access$400(Landroid/app/Activity;[I)V
+    move-result-object p1
 
+    if-eqz p1, :cond_1a
+
+    .line 935
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$600()[I
+
+    move-result-object v0
+
+    if-eqz v0, :cond_1a
+
+    .line 936
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$600()[I
+
+    move-result-object v0
+
+    invoke-static {p1, v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$700(Landroid/app/Activity;[I)V
+
+    :cond_1a
     return-void
 .end method

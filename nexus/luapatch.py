@@ -1194,6 +1194,143 @@ def transform_luavalue(smali: str) -> str:
     return smali.rstrip("\n") + "\n" + LUAVALUE_SETUSERVALUE
 
 
+
+# ------------------------------------------------------- x86_64 disasm ---
+
+DISASM_REL = "smali/android/ext/Script$disasm.smali"
+
+# b3() prologue reorder: read the type (arg1) BEFORE the opcode (arg3), so
+# the x86_64 branch can take arg3 as a hex string without the stock D(3)
+# int conversion throwing on a non-numeric string first. Register
+# expectations of the stock branches are preserved: v2 = opcode int,
+# v3 = 1, v4 = type, addr wide in v0/v1.
+DISASM_PROLOGUE_ANCHOR = """    const/4 v2, 0x3
+
+    invoke-virtual {p1, v2}, Lluaj/Varargs;->D(I)I
+
+    move-result v2
+
+    const/4 v3, 0x1
+
+    invoke-virtual {p1, v3}, Lluaj/Varargs;->D(I)I
+
+    move-result v4"""
+
+DISASM_PROLOGUE_NEW = """    const/4 v3, 0x1
+
+    invoke-virtual {p1, v3}, Lluaj/Varargs;->D(I)I
+
+    move-result v4
+
+    const/4 v5, 0x7
+
+    if-eq v4, v5, :cond_x86
+
+    const/4 v2, 0x3
+
+    invoke-virtual {p1, v2}, Lluaj/Varargs;->D(I)I
+
+    move-result v2"""
+
+DISASM_X86_BLOCK = """    :cond_x86
+    sget-object v2, Lluaj/LuaValue;->c:Lluaj/LuaValue;
+
+    const/4 v3, 0x3
+
+    invoke-virtual {p1, v3, v2}, Lluaj/Varargs;->d0(ILluaj/LuaValue;)Lluaj/LuaValue;
+
+    move-result-object v2
+
+    instance-of v3, v2, Lluaj/LuaString;
+
+    if-eqz v3, :x86_int
+
+    check-cast v2, Lluaj/LuaString;
+
+    invoke-virtual {v2}, Lluaj/LuaValue;->g0()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, v1, v2}, Lorg/vekendian/nexus/disasm/X86Disasm;->disasmHex(JLjava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :x86_done
+
+    :x86_int
+    const/4 v3, 0x3
+
+    invoke-virtual {p1, v3}, Lluaj/Varargs;->D(I)I
+
+    move-result v2
+
+    invoke-static {v0, v1, v2}, Lorg/vekendian/nexus/disasm/X86Disasm;->disasmInt(JI)Ljava/lang/String;
+
+    move-result-object v0
+
+    :x86_done
+    if-eqz v0, :x86_unavailable
+
+    invoke-static {v0}, Lluaj/LuaString;->K2(Ljava/lang/String;)Lluaj/LuaString;
+
+    move-result-object p1
+
+    return-object p1
+
+    :x86_unavailable
+    const/4 v3, 0x1
+
+    const-string v0, "gg.disasm"
+
+    const-string v1, "x86_64 disassembler unavailable"
+
+    invoke-static {v3, v0, v1}, Lluaj/LuaValue;->l0(ILjava/lang/String;Ljava/lang/String;)Lluaj/LuaValue;
+
+    move-result-object p1
+
+    return-object p1
+
+    :cond_0
+    new-instance p1, Ljava/lang/StringBuilder;"""
+
+DISASM_COND0_ANCHOR = """    :cond_0
+    new-instance p1, Ljava/lang/StringBuilder;"""
+
+
+def transform_disasm_x86(smali: str) -> str:
+    """Add the ASM_X86_64 (type 7) branch to Script$disasm.b3, once."""
+    if ":cond_x86" in smali:
+        return smali
+    smali = replace_once(smali, DISASM_PROLOGUE_ANCHOR, DISASM_PROLOGUE_NEW,
+                         "disasm x86 prologue")
+    smali = replace_once(smali, DISASM_COND0_ANCHOR, DISASM_X86_BLOCK,
+                         "disasm x86 branch")
+    return smali
+
+
+DISASM_CONST_ANCHOR = """    const-string v0, "ASM_ARM64"
+
+    const/4 v1, 0x6
+
+    invoke-static {p1, p0, v0, v1}, Landroid/ext/Script;->P3(Ljava/util/ArrayList;Lluaj/LuaTable;Ljava/lang/String;I)V"""
+
+DISASM_CONST_NEW = DISASM_CONST_ANCHOR + """
+
+    const-string v0, "ASM_X86_64"
+
+    const/4 v1, 0x7
+
+    invoke-static {p1, p0, v0, v1}, Landroid/ext/Script;->P3(Ljava/util/ArrayList;Lluaj/LuaTable;Ljava/lang/String;I)V"""
+
+
+def transform_disasm_const(smali: str) -> str:
+    """Register gg.ASM_X86_64 = 7 beside the other ASM constants, once."""
+    if "ASM_X86_64" in smali:
+        return smali
+    return replace_once(smali, DISASM_CONST_ANCHOR, DISASM_CONST_NEW,
+                        "ASM_X86_64 constant")
+
+
 def apply(tree: Path, ids) -> None:
     """install() + all smali transforms, the set cli._patch calls.
 
@@ -1217,6 +1354,8 @@ def apply(tree: Path, ids) -> None:
     write(tree, BASELIB_REL, transform_baseimport(read(tree, BASELIB_REL)))
     write(tree, LUAVALUE_REL, transform_luavalue(read(tree, LUAVALUE_REL)))
     write(tree, SCRIPT_REL, transform_link_lua(read(tree, SCRIPT_REL)))
+    write(tree, SCRIPT_REL, transform_disasm_const(read(tree, SCRIPT_REL)))
+    write(tree, DISASM_REL, transform_disasm_x86(read(tree, DISASM_REL)))
     write(tree, HELP_REL, transform_help(read(tree, HELP_REL), ids))
     write(tree, R_HELP_REL, transform_r_help(read(tree, R_HELP_REL), ids))
 

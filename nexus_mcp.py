@@ -32,6 +32,7 @@ Configuration, all optional, all overridable by the flags below:
     NEXUS_LINK_TIMEOUT   seconds to wait for a run (default 30)
     NEXUS_LINK_TOKEN_FILE  a file holding just the token (default
                          ~/.nexus-link-token, read only if it exists)
+    NEXUS_INSTANCES_FILE a fleet JSON file of named Links (parallel workers)
 """
 
 from __future__ import annotations
@@ -134,6 +135,10 @@ def _from_status(status: int, body: str) -> LinkError:
     if status == 409:
         return LinkError("stuck", "The previous agent run would not stop.",
                          _both(hint, HINT_STUCK))
+    if status == 504:
+        return LinkError("timeout", "The Nexus Link run timed out and was interrupted.",
+                         "Retry once with a larger timeout_ms, or split the chunk. "
+                         "Do not loop.")
     if status == 400:
         return LinkError("bad", f"Nexus Link refused the request: {error or 'bad request'}.")
     if status in (404, 405):
@@ -191,11 +196,17 @@ class Link:
 
     # -- transport --------------------------------------------------------
 
-    def _request(self, method: str, path: str, body: str | None = None) -> tuple:
+    def _short_timeout(self) -> float:
+        return self.timeout if self.timeout < 5 else 5.0
+
+    def _request(self, method: str, path: str, body: str | None = None,
+                 timeout: float | None = None, extra_headers: dict | None = None) -> tuple:
         if self.problem:
             raise LinkError("unconfigured", self.problem)
         url = self.url + path
         headers = {"Accept": "application/json"}
+        if extra_headers:
+            headers.update(extra_headers)
         data = None
         if body is not None:
             data = body.encode("utf-8")
@@ -204,7 +215,7 @@ class Link:
             headers["Authorization"] = f"Bearer {self.token}"
         request = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
-            with self._opener.open(request, timeout=self.timeout) as response:
+            with self._opener.open(request, timeout=timeout or self.timeout) as response:
                 return response.status, response.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as error:
             return error.code, error.read().decode("utf-8", "replace")
@@ -234,21 +245,37 @@ class Link:
     # -- routes -----------------------------------------------------------
 
     def health(self) -> dict:
-        return self._json("GET", "/v1/health")
+        status, text = self._request("GET", "/v1/health", timeout=self._short_timeout())
+        if status != 200:
+            raise _from_status(status, text)
+        return json.loads(text)
 
     def help(self) -> str:
-        status, text = self._request("GET", "/v1/help")
+        status, text = self._request("GET", "/v1/help", timeout=self._short_timeout())
         if status != 200:
             raise _from_status(status, text)
         return text
 
     def rules(self) -> str:
-        status, text = self._request("GET", "/v1/rules")
+        status, text = self._request("GET", "/v1/rules", timeout=self._short_timeout())
         if status != 200:
             raise _from_status(status, text)
         return text
 
-    def run(self, source: str) -> str:
+    @staticmethod
+    def _timeout_headers(timeout_ms) -> tuple:
+        if timeout_ms is None:
+            return {}, None
+        try:
+            ms = int(timeout_ms)
+        except (TypeError, ValueError):
+            raise LinkError("bad", "timeout_ms must be an integer number of milliseconds.")
+        if ms < 0 or ms > 600000:
+            raise LinkError("bad", "timeout_ms must be between 0 and 600000.")
+        grace = ms / 1000.0 + 5.0 if ms > 0 else None
+        return {"X-Nexus-Timeout-Ms": str(ms)}, grace
+
+    def run(self, source: str, timeout_ms=None, format: str | None = None) -> str:
         """Run one Lua chunk and return its result as the link serialized it."""
         if not source.strip():
             raise LinkError("bad", "The Lua source is empty.")
@@ -257,9 +284,15 @@ class Link:
                 "bad",
                 f"The chunk is {len(source.encode('utf-8'))} bytes; Nexus Link "
                 f"takes at most {MAX_SOURCE}. Split it into several runs.")
-        return self._result_text(self._json("POST", "/v1/run", source))
+        headers, grace = self._timeout_headers(timeout_ms)
+        path = "/v1/run?format=json" if format == "json" else "/v1/run"
+        status, text = self._request("POST", path, source, timeout=grace,
+                                       extra_headers=headers)
+        if status != 200:
+            raise _from_status(status, text)
+        return self._result_text(json.loads(text))
 
-    def run_file(self, path: str) -> str:
+    def run_file(self, path: str, timeout_ms=None) -> str:
         """Run a script file on the device, by device path.
 
         Only the path crosses the wire: Nexus opens the file itself, so
@@ -271,7 +304,73 @@ class Link:
                 "bad", "path is required: an absolute script path on the device.")
         if len(path.encode("utf-8")) > MAX_SOURCE:
             raise LinkError("bad", "The device path is implausibly long.")
-        return self._result_text(self._json("POST", "/v1/run-file", path.strip()))
+        headers, grace = self._timeout_headers(timeout_ms)
+        status, text = self._request("POST", "/v1/run-file", path.strip(),
+                                       timeout=grace, extra_headers=headers)
+        if status != 200:
+            raise _from_status(status, text)
+        return self._result_text(json.loads(text))
+
+    def cancel(self) -> dict:
+        """Interrupt the running agent run (never a user script)."""
+        return self._json("POST", "/v1/cancel")
+
+    def run_async(self, source: str, kind: str = "run", timeout_ms=None,
+                  format: str | None = None) -> dict:
+        if not source.strip():
+            raise LinkError("bad", "The Lua source is empty.")
+        headers, _grace = self._timeout_headers(timeout_ms)
+        qs = "kind=" + ("file" if kind == "file" else "run")
+        if format == "json":
+            qs += "&format=json"
+        status, text = self._request("POST", f"/v1/runs?{qs}", source,
+                                       timeout=self._short_timeout(),
+                                       extra_headers=headers)
+        if status != 202:
+            raise _from_status(status, text)
+        return json.loads(text)
+
+    def run_status(self, job_id: str) -> dict:
+        return self._json("GET", f"/v1/runs/{job_id}")
+
+    def run_result(self, job_id: str) -> str:
+        status, text = self._request("GET", f"/v1/runs/{job_id}/result",
+                                      timeout=self._short_timeout())
+        if status == 409:
+            detail = {}
+            try:
+                detail = json.loads(text)
+            except ValueError:
+                pass
+            return f"(not ready: {detail.get('status', 'running')})"
+        if status != 200:
+            raise _from_status(status, text)
+        return self._result_text(json.loads(text))
+
+    def run_cancel(self, job_id: str) -> dict:
+        return self._json("DELETE", f"/v1/runs/{job_id}")
+
+    def watch_create(self, spec: dict) -> dict:
+        lines = []
+        for key in ("address", "module", "offset"):
+            if spec.get(key) not in (None, ""):
+                lines.append(f"{key}={spec[key]}")
+        lines.append(f"type={spec.get('type') or 'w'}")
+        lines.append(f"len={spec.get('len') or 4}")
+        lines.append(f"backtrace={'true' if spec.get('backtrace') else 'false'}")
+        lines.append(f"mode={spec.get('mode') or 'sampled'}")
+        status, text = self._request("POST", "/v1/watch", "\n".join(lines))
+        try:
+            parsed = json.loads(text)
+        except ValueError:
+            parsed = {}
+        if status >= 400:
+            watch = parsed.get("watch") if isinstance(parsed, dict) else None
+            reason = (watch or {}).get("error") or parsed.get("error") or text
+            raise LinkError("unavailable", f"Nexus watch failed: {reason}",
+                            "Watchpoints need the pwatch engine on a rooted "
+                            "device; see nexus_watch_list for current state.")
+        return parsed
 
     @staticmethod
     def _result_text(answer: dict) -> str:
@@ -279,6 +378,64 @@ class Link:
         if result is None:
             return "(the chunk returned nothing)"
         return result if isinstance(result, str) else json.dumps(result)
+
+
+# ------------------------------------------------------------------- fleet ---
+
+class Fleet:
+    """Named Nexus Link instances (primary + workers) for parallel work.
+
+    Each worker is a separate Nexus install (own package, own daemon,
+    own Link) — two or more can attach to the same target process, so
+    independent searches genuinely run concurrently, one per instance.
+    Routing is by the optional ``instance`` argument on the existing
+    tools; there is deliberately no new Lua ``nexus.*`` surface and no
+    new Link endpoint for this — workers are driven with plain ``gg.*``
+    chunks over their existing ``/v1/run``.
+    """
+
+    def __init__(self, links: dict) -> None:
+        self.links = dict(links)
+
+    def names(self) -> list:
+        return list(self.links.keys())
+
+    def default(self) -> Link:
+        return next(iter(self.links.values()))
+
+    def get(self, name: str | None) -> Link:
+        if not name:
+            return self.default()
+        link = self.links.get(name)
+        if link is None:
+            raise LinkError(
+                "bad",
+                f"Unknown instance {name!r}. Known instances: "
+                f"{', '.join(self.names()) or '(none)'}")
+        return link
+
+
+def load_fleet(path: str) -> Fleet:
+    """Fleet registry from a JSON file: a list of
+    {"name", "url", "token"|"tokenFile"} entries (or a name->entry map)."""
+    data = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
+    entries = data.get("instances") if isinstance(data, dict) else data
+    if isinstance(entries, dict):
+        entries = [dict(v, name=k) for k, v in entries.items()]
+    links = {}
+    for entry in entries or []:
+        name = str(entry.get("name") or "primary")
+        token = str(entry.get("token") or "").strip()
+        token_file = entry.get("tokenFile") or entry.get("token_file")
+        if not token and token_file:
+            token_path = Path(token_file).expanduser()
+            if token_path.is_file():
+                token = token_path.read_text(encoding="utf-8").strip()
+        links[name] = Link(str(entry.get("url") or ""), token)
+    if not links:
+        raise LinkError("unconfigured",
+                        f"No instances found in fleet file {path!r}.")
+    return Fleet(links)
 
 
 # ------------------------------------------------------------------ tools ---
@@ -318,7 +475,8 @@ def tool_run(args: dict, link: Link) -> str:
     source = args.get("source")
     if not isinstance(source, str) or not source.strip():
         raise LinkError("bad", "source is required: the Lua chunk to run.")
-    return link.run(source)
+    return link.run(source, timeout_ms=args.get("timeout_ms"),
+                    format=args.get("format"))
 
 
 def tool_run_file(args: dict, link: Link) -> str:
@@ -330,6 +488,66 @@ def tool_run_file(args: dict, link: Link) -> str:
     # the file itself. A path that does not exist there comes back as the
     # run's error, which is clearer than a local ENOENT about the wrong disk.
     return link.run_file(raw.strip())
+
+
+def tool_cancel(args: dict, link: Link) -> str:
+    answer = link.cancel()
+    if answer.get("interrupted"):
+        return "Interrupted the running agent run."
+    return f"Nothing interrupted: {answer.get('reason', 'idle')}."
+
+
+def tool_run_async(args: dict, link: Link) -> str:
+    source = args.get("source")
+    if not isinstance(source, str) or not source.strip():
+        raise LinkError("bad", "source is required: the Lua chunk to run.")
+    answer = link.run_async(source, kind=args.get("kind") or "run",
+                            timeout_ms=args.get("timeout_ms"),
+                            format=args.get("format"))
+    return json.dumps(answer)
+
+
+def _job_id(args: dict) -> str:
+    job_id = args.get("id")
+    if not isinstance(job_id, str) or not job_id.strip():
+        raise LinkError("bad", "id is required: the job id from nexus_run_async.")
+    return job_id.strip()
+
+
+def tool_run_status(args: dict, link: Link) -> str:
+    return json.dumps(link.run_status(_job_id(args)))
+
+
+def tool_run_result(args: dict, link: Link) -> str:
+    return link.run_result(_job_id(args))
+
+
+def tool_run_cancel(args: dict, link: Link) -> str:
+    return json.dumps(link.run_cancel(_job_id(args)))
+
+
+def tool_watch_set(args: dict, link: Link) -> str:
+    answer = link.watch_create(args)
+    return json.dumps(answer.get("watch", answer))
+
+
+def tool_watch_list(args: dict, link: Link) -> str:
+    return json.dumps(link._json("GET", "/v1/watch"))
+
+
+def tool_watch_events(args: dict, link: Link) -> str:
+    watch_id = args.get("id")
+    if watch_id is None:
+        raise LinkError("bad", "id is required: the watch id from nexus_watch_set.")
+    since = args.get("since") or 0
+    return json.dumps(link._json("GET", f"/v1/watch/{watch_id}/events?since={since}"))
+
+
+def tool_watch_clear(args: dict, link: Link) -> str:
+    watch_id = args.get("id")
+    if watch_id is None:
+        raise LinkError("bad", "id is required: the watch id from nexus_watch_set.")
+    return json.dumps(link._json("DELETE", f"/v1/watch/{watch_id}"))
 
 
 # The tool that runs a file by path. It is filtered only when the operator
@@ -360,6 +578,12 @@ TOOLS = [
                     "description": "Lua source, at most 65536 bytes. Return a "
                                    "value; tables come back serialized.",
                 },
+                "timeout_ms": {"type": "integer",
+                               "description": "Server-side deadline in ms; "
+                                              "0/absent means no deadline."},
+                "format": {"type": "string", "enum": ["lua", "json"],
+                           "description": "json returns the chunk's value as a "
+                                          "JSON document instead of gg's text rendering."},
             },
             "required": ["source"],
         },
@@ -408,7 +632,99 @@ TOOLS = [
             "request, one run at a time, user scripts have priority."),
         "inputSchema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "nexus_cancel",
+        "description": ("Interrupt the currently running agent run and report "
+                        "whether one was interrupted. Never stops a user script."),
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "nexus_run_async",
+        "description": ("Queue one Lua chunk as a job and return its id immediately. "
+                        "Poll nexus_run_status / nexus_run_result. kind=file runs a "
+                        "device path given as source."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Lua source (or device path when kind=file)."},
+                "kind": {"type": "string", "enum": ["run", "file"]},
+                "timeout_ms": {"type": "integer"},
+                "format": {"type": "string", "enum": ["lua", "json"]},
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "nexus_run_status",
+        "description": "Status of an async job: queued/running/ok/error/timeout/interrupted.",
+        "inputSchema": {"type": "object",
+                        "properties": {"id": {"type": "string"}},
+                        "required": ["id"]},
+    },
+    {
+        "name": "nexus_run_result",
+        "description": "Result of a finished async job; says not-ready while it runs.",
+        "inputSchema": {"type": "object",
+                        "properties": {"id": {"type": "string"}},
+                        "required": ["id"]},
+    },
+    {
+        "name": "nexus_run_cancel",
+        "description": "Cancel one async job (queued jobs are dropped; running jobs are interrupted).",
+        "inputSchema": {"type": "object",
+                        "properties": {"id": {"type": "string"}},
+                        "required": ["id"]},
+    },
+    {
+        "name": "nexus_watch_set",
+        "description": ("Install a hardware watchpoint on the attached process "
+                        "(address hex, or module+offset). Needs the pwatch engine "
+                        "on a rooted device; otherwise reports engine-unavailable."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "address": {"type": "string", "description": "Hex address, e.g. 0x7c00000000."},
+                "module": {"type": "string", "description": "Module name, e.g. libfoo.so (with offset)."},
+                "offset": {"type": "string", "description": "Hex offset within module."},
+                "type": {"type": "string", "enum": ["r", "w", "rw", "x"], "default": "w"},
+                "len": {"type": "integer", "enum": [1, 2, 4, 8], "default": 4},
+                "backtrace": {"type": "boolean", "default": False},
+                "mode": {"type": "string", "enum": ["count", "sampled", "full"],
+                         "default": "sampled"},
+            },
+        },
+    },
+    {
+        "name": "nexus_watch_list",
+        "description": "List watchpoints with status, hits and lost counts.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "nexus_watch_events",
+        "description": "Watchpoint hit events since a stored-events cursor.",
+        "inputSchema": {"type": "object",
+                        "properties": {"id": {"type": "integer"},
+                                       "since": {"type": "integer", "default": 0}},
+                        "required": ["id"]},
+    },
+    {
+        "name": "nexus_watch_clear",
+        "description": "Remove one watchpoint by id.",
+        "inputSchema": {"type": "object",
+                        "properties": {"id": {"type": "integer"}},
+                        "required": ["id"]},
+    },
 ]
+
+# Every tool may be routed to a fleet instance by name. Optional, so
+# single-instance deployments (and their schemas' required lists) are
+# unchanged; unknown names fail with the known list.
+for _tool in TOOLS:
+    _tool["inputSchema"]["properties"]["instance"] = {
+        "type": "string",
+        "description": "Fleet instance name (primary/worker); default is "
+                       "the first entry in the instances file."}
+
 
 HANDLERS = {
     "nexus_run": tool_run,
@@ -417,6 +733,15 @@ HANDLERS = {
     "nexus_health": tool_health,
     "nexus_help": tool_help,
     "nexus_rules": tool_rules,
+    "nexus_cancel": tool_cancel,
+    "nexus_run_async": tool_run_async,
+    "nexus_run_status": tool_run_status,
+    "nexus_run_result": tool_run_result,
+    "nexus_run_cancel": tool_run_cancel,
+    "nexus_watch_set": tool_watch_set,
+    "nexus_watch_list": tool_watch_list,
+    "nexus_watch_events": tool_watch_events,
+    "nexus_watch_clear": tool_watch_clear,
 }
 
 
@@ -458,7 +783,8 @@ def _error(message_id, code: int, message: str) -> dict:
     return {"jsonrpc": "2.0", "id": message_id, "error": {"code": code, "message": message}}
 
 
-def handle(message: dict, link: Link, allow_files: bool = True) -> dict | None:
+def handle(message: dict, link: Link, allow_files: bool = True,
+           fleet: Fleet | None = None) -> dict | None:
     """Answer one JSON-RPC message; None for notifications."""
     method = message.get("method")
     message_id = message.get("id")
@@ -488,13 +814,30 @@ def handle(message: dict, link: Link, allow_files: bool = True) -> dict | None:
         if not isinstance(params, dict):
             return _error(message_id, -32602, "Invalid params")
         name = params.get("name")
+        if name == "nexus_run_async" and not allow_files and \
+                isinstance(params.get("arguments"), dict) and \
+                params["arguments"].get("kind") == "file":
+            return _result(message_id, _content(
+                "This agent has no file access, so nexus_run_async with "
+                "kind=file is off. Send the Lua chunk as source instead.",
+                error=True))
         if name in FILE_TOOLS and not allow_files:
             return _result(message_id, _content(
                 "This agent has no file access, so nexus_run_file is off. Send the "
                 "Lua chunk as nexus_run's source instead; it is the same runner.",
                 error=True))
+        arguments = params.get("arguments")
+        target = link
+        if fleet is not None:
+            wanted = arguments.get("instance") if isinstance(arguments, dict) else None
+            try:
+                target = fleet.get(wanted)
+            except LinkError as error:
+                return _result(message_id, _content(error.text(), error=True))
+            if isinstance(arguments, dict) and "instance" in arguments:
+                arguments = {k: v for k, v in arguments.items() if k != "instance"}
         try:
-            return _result(message_id, call_tool(name, params.get("arguments"), link))
+            return _result(message_id, call_tool(name, arguments, target))
         except KeyError:
             return _error(message_id, -32602, f"Unknown tool: {name}")
     if method == "resources/list":
@@ -505,11 +848,14 @@ def handle(message: dict, link: Link, allow_files: bool = True) -> dict | None:
 
 
 def serve(stdin=None, stdout=None, link: Link | None = None,
-          allow_files: bool = True) -> None:
+          allow_files: bool = True, fleet: Fleet | None = None) -> None:
     """The stdio loop. Nothing but JSON-RPC may reach stdout."""
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
-    link = link or Link.from_env()
+    if fleet is not None:
+        link = fleet.default()
+    else:
+        link = link or Link.from_env()
     for line in stdin:
         line = line.strip()
         if not line:
@@ -522,7 +868,7 @@ def serve(stdin=None, stdout=None, link: Link | None = None,
         if not isinstance(message, dict):
             print(json.dumps(_error(None, -32600, "Invalid Request")), file=stdout, flush=True)
             continue
-        answer = handle(message, link, allow_files)
+        answer = handle(message, link, allow_files, fleet=fleet)
         if answer is not None:
             print(json.dumps(answer), file=stdout, flush=True)
 
@@ -549,6 +895,9 @@ def main(argv: list | None = None) -> int:
     parser.add_argument("--token", help="Link bearer token")
     parser.add_argument("--token-file", help="File holding just the token")
     parser.add_argument("--timeout", type=float, help="Seconds to wait for a run")
+    parser.add_argument("--instances-file",
+                        help="Fleet registry JSON (named Links for parallel "
+                             "workers); env NEXUS_INSTANCES_FILE")
     parser.add_argument("--no-files", action="store_true",
                         help="Do not offer nexus_run_file (running a script "
                              "file by device path)")
@@ -586,7 +935,26 @@ def main(argv: list | None = None) -> int:
         return 0
 
     allow_files = not (args.no_files or os.environ.get("NEXUS_MCP_NO_FILES") == "1")
-    serve(link=link, allow_files=allow_files)
+    fleet = None
+    instances_file = (args.instances_file
+                        or os.environ.get("NEXUS_INSTANCES_FILE", "")
+                        or (str(Path.home() / ".nexus-instances.json")
+                            if (Path.home() / ".nexus-instances.json").is_file() else ""))
+    if instances_file:
+        try:
+            fleet = load_fleet(instances_file)
+        except (OSError, ValueError, LinkError) as error:
+            print(f"instances file not usable: {error}", file=sys.stderr)
+            return 2
+        if args.check:
+            for name in fleet.names():
+                try:
+                    print(f"{name}: {tool_health({}, fleet.get(name))}")
+                except LinkError as error:
+                    print(f"{name}: {error.text()}", file=sys.stderr)
+                    return 1
+            return 0
+    serve(link=link, allow_files=allow_files, fleet=fleet)
     return 0
 
 

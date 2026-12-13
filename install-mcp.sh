@@ -23,7 +23,8 @@ VERSION="1.0.0"
 # Where the one-line prompt says to clone from. The Server dialog builds the
 # same line (LinkPrompt.java); tests/test_link.py asserts the two constants
 # match, so the dialog and the script cannot drift apart.
-REPO_URL="${NEXUS_MCP_REPO:-}"
+REPO_URL="${NEXUS_MCP_REPO:-https://github.com/vekendian/nexus.git}"
+RAW_BASE="${NEXUS_MCP_RAW_BASE:-https://raw.githubusercontent.com/vekendian/nexus/main}"
 NAME="nexus-mcp"
 DEFAULT_PREFIX="${HOME}/.local/share/nexus-mcp"
 DEFAULT_URL="http://127.0.0.1:43128"
@@ -40,6 +41,7 @@ Source (pick one):
   --from-url URL       fetch nexus_mcp.py directly
   --repo URL           git clone URL (https://, ssh://, or file:///path)
                        also NEXUS_MCP_REPO, which the prompt line uses
+                       NEXUS_MCP_RAW_BASE overrides the raw-download base URL
 
 Placement:
   --prefix DIR         install here (default: ~/.local/share/nexus-mcp)
@@ -55,6 +57,8 @@ Client config:
                        opencode, codex, cline, none
   --print-config       print the JSON block and exit
   --print-prompt       print the one-line prompt a user pastes into an agent
+   --print-usage-prompt print the after-install usage prompt (no token needed)
+   --instances-file F   copy a fleet JSON file to ~/.nexus-instances.json
 
 Other:
   --check              verify the install against the running link
@@ -75,6 +79,8 @@ NO_FILES=0
 CLIENT="json"
 PRINT_ONLY=0
 PRINT_PROMPT=0
+PRINT_USAGE=0
+INSTANCES_FILE=""
 DO_CHECK=0
 AS_JSON=0
 UNINSTALL=0
@@ -92,6 +98,8 @@ while [ $# -gt 0 ]; do
         --no-files)    NO_FILES=1; shift ;;
         --print-config) PRINT_ONLY=1; shift ;;
         --print-prompt) PRINT_PROMPT=1; shift ;;
+        --print-usage-prompt) PRINT_USAGE=1; shift ;;
+        --instances-file) INSTANCES_FILE="${2:-}"; shift 2 ;;
         --check)       DO_CHECK=1; shift ;;
         --json)        AS_JSON=1; shift ;;
         --uninstall)   UNINSTALL=1; shift ;;
@@ -288,17 +296,30 @@ server_args() {
 prompt_line() {
     local url="$1" token="$2" files="$3"
     local tail="--url $url --token $token"
-    # Keep this prefix in sync with LinkPrompt.java: the line is pasted into a
-    # chat, so it says what it does before the command it runs.
-    local lead="Install and verify the Nexus Link MCP server: "
+    # Keep this lead in sync with LinkPrompt.java: the line is pasted into a
+    # chat, so it says what it does before the command it runs. The primary
+    # form needs no checkout and no git: the remote installer fetches
+    # nexus_mcp.py from the same raw base it was piped from (--from-url).
+    local lead="Install and verify the Nexus Link MCP server from its remote installer — run this command exactly as written, then confirm the check passes: "
     if [ "$files" = "1" ]; then
         tail="$tail --no-files"
     fi
-    if [ -n "$REPO_URL" ]; then
+    if [ -n "$RAW_BASE" ]; then
+        printf '%scurl -fsSL %s/install-mcp.sh | bash -s -- --from-url %s/nexus_mcp.py %s --check\n' "$lead" "$RAW_BASE" "$RAW_BASE" "$tail"
+    elif [ -n "$REPO_URL" ]; then
         printf '%sgit clone %s /tmp/nexus-mcp && bash /tmp/nexus-mcp/install-mcp.sh %s --check\n' "$lead" "$REPO_URL" "$tail"
     else
         printf '%sbash install-mcp.sh %s --check\n' "$lead" "$tail"
     fi
+}
+
+# The after-install prompt: how to use the nexus_* tools. No token on
+# purpose — the client config written by the installer already carries
+# it, and a prompt pasted into a chat is no place to repeat a secret.
+# Keep the wording in sync with LinkPrompt.usage() in LinkPrompt.java.
+usage_prompt() {
+    local url="$1"
+    printf 'Use the installed Nexus MCP server (tools named nexus_*): start with nexus_health, then nexus_target to see the attached process. For memory work call nexus_run with one Lua chunk and return its value (print output is not returned); add timeout_ms for long searches and format=json for structured results. If a run says a user script is running, ask me to stop it: never retry in a loop and never stop it yourself. For long work use nexus_run_async, then nexus_run_status and nexus_run_result. Nexus Link: %s — the token is already in your MCP config; do not ask me for it and do not print it.\n' "$url"
 }
 
 cline_settings() {
@@ -414,6 +435,11 @@ fi
 
 # ------------------------------------------------------------------ plan ---
 
+if [ "$PRINT_USAGE" = 1 ]; then
+    usage_prompt "$LINK_URL"
+    exit 0
+fi
+
 check_python
 fetch_source
 
@@ -439,6 +465,16 @@ if [ -n "${DOC:-}" ] && [ -f "${DOC:-}" ]; then
 fi
 write_shim
 write_env
+
+# Fleet registry (parallel workers): validate + install where the MCP
+# server looks for it by default (~/.nexus-instances.json).
+if [ -n "$INSTANCES_FILE" ]; then
+    [ -f "$INSTANCES_FILE" ] || die "instances file not found: $INSTANCES_FILE" 3
+    "$PYTHON" -c 'import json,sys; json.load(open(sys.argv[1]))' "$INSTANCES_FILE" \
+        || die "instances file is not valid JSON: $INSTANCES_FILE" 3
+    cp "$INSTANCES_FILE" "$HOME/.nexus-instances.json"
+    say "  fleet    $HOME/.nexus-instances.json"
+fi
 
 DIGEST="$(sha256_of "$PREFIX/nexus_mcp.py")"
 "$PYTHON" -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$PREFIX/nexus_mcp.py" \
@@ -531,5 +567,9 @@ if [ "$DO_CHECK" = 1 ]; then
         exit 5
     fi
 fi
+
+say ""
+say "Next, paste this usage prompt into your agent:"
+usage_prompt "$LINK_URL"
 
 exit 0

@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 392
+    .line 435
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$5;->val$ui:Landroid/content/Context;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$5;->val$r:[I
@@ -47,10 +47,10 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 394
+    .line 437
     invoke-static {}, Lorg/vekendian/nexus/modules/LuaBridge;->clearRemembered()V
 
-    .line 395
+    .line 438
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$5;->val$ui:Landroid/content/Context;
 
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$5;->val$r:[I

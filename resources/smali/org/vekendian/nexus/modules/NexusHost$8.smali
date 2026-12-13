@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 745
+    .line 792
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$8;->val$why:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,18 +43,16 @@
 .method public run()V
     .registers 4
 
-    .line 747
+    .line 794
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$200()Landroid/content/Context;
 
     move-result-object v0
 
     new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v2, "Module not added: "
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     iget-object v2, p0, Lorg/vekendian/nexus/modules/NexusHost$8;->val$why:Ljava/lang/String;
 

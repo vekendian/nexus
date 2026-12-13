@@ -85,16 +85,16 @@
 .method static clear()V
     .registers 2
 
-    .line 86
+    .line 101
     sget-object v0, Lorg/vekendian/nexus/link/LinkActivity;->ENTRIES:Ljava/util/ArrayDeque;
 
     monitor-enter v0
 
-    .line 87
+    .line 102
     :try_start_3
     invoke-virtual {v0}, Ljava/util/ArrayDeque;->clear()V
 
-    .line 88
+    .line 103
     monitor-exit v0
 
     return-void
@@ -112,14 +112,14 @@
 .method static record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
     .registers 18
 
-    .line 67
-    new-instance v0, Lorg/vekendian/nexus/link/LinkActivity$Entry;
+    .line 76
+    const-string v3, "run"
 
-    move-object v1, v0
+    const-string v4, ""
 
-    move-wide v2, p0
+    move-wide v0, p0
 
-    move-object v4, p2
+    move-object v2, p2
 
     move-object v5, p3
 
@@ -129,48 +129,77 @@
 
     move-wide/from16 v8, p6
 
-    invoke-direct/range {v1 .. v9}, Lorg/vekendian/nexus/link/LinkActivity$Entry;-><init>(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
+    invoke-static/range {v0 .. v9}, Lorg/vekendian/nexus/link/LinkActivity;->record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
 
-    .line 68
-    sget-object v1, Lorg/vekendian/nexus/link/LinkActivity;->ENTRIES:Ljava/util/ArrayDeque;
+    return-void
+.end method
 
-    monitor-enter v1
+.method static record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
+    .registers 21
 
-    .line 69
-    :try_start_10
-    invoke-virtual {v1, v0}, Ljava/util/ArrayDeque;->addLast(Ljava/lang/Object;)V
+    .line 81
+    new-instance v0, Lorg/vekendian/nexus/link/LinkActivity$Entry;
 
-    .line 70
-    :goto_13
-    sget-object v0, Lorg/vekendian/nexus/link/LinkActivity;->ENTRIES:Ljava/util/ArrayDeque;
+    move-wide v1, p0
 
-    invoke-virtual {v0}, Ljava/util/ArrayDeque;->size()I
+    move-object v3, p2
 
-    move-result v2
+    move-object v4, p3
 
-    const/16 v3, 0x64
+    move-object v5, p4
 
-    if-le v2, v3, :cond_21
+    move-object/from16 v6, p5
 
-    .line 71
-    invoke-virtual {v0}, Ljava/util/ArrayDeque;->removeFirst()Ljava/lang/Object;
+    move-object/from16 v7, p6
 
-    goto :goto_13
+    move-object/from16 v8, p7
 
-    .line 73
-    :cond_21
-    monitor-exit v1
+    move-wide/from16 v9, p8
+
+    invoke-direct/range {v0 .. v10}, Lorg/vekendian/nexus/link/LinkActivity$Entry;-><init>(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
+
+    .line 83
+    sget-object p0, Lorg/vekendian/nexus/link/LinkActivity;->ENTRIES:Ljava/util/ArrayDeque;
+
+    monitor-enter p0
+
+    .line 84
+    :try_start_14
+    invoke-virtual {p0, v0}, Ljava/util/ArrayDeque;->addLast(Ljava/lang/Object;)V
+
+    .line 85
+    :goto_17
+    sget-object p1, Lorg/vekendian/nexus/link/LinkActivity;->ENTRIES:Ljava/util/ArrayDeque;
+
+    invoke-virtual {p1}, Ljava/util/ArrayDeque;->size()I
+
+    move-result p2
+
+    const/16 p3, 0x64
+
+    if-le p2, p3, :cond_25
+
+    .line 86
+    invoke-virtual {p1}, Ljava/util/ArrayDeque;->removeFirst()Ljava/lang/Object;
+
+    goto :goto_17
+
+    .line 88
+    :cond_25
+    monitor-exit p0
 
     return-void
 
-    :catchall_23
+    :catchall_27
     move-exception v0
 
-    monitor-exit v1
-    :try_end_25
-    .catchall {:try_start_10 .. :try_end_25} :catchall_23
+    move-object p1, v0
 
-    throw v0
+    monitor-exit p0
+    :try_end_2a
+    .catchall {:try_start_14 .. :try_end_2a} :catchall_27
+
+    throw p1
 .end method
 
 .method static snapshot()Ljava/util/List;
@@ -184,21 +213,21 @@
         }
     .end annotation
 
-    .line 78
+    .line 93
     sget-object v0, Lorg/vekendian/nexus/link/LinkActivity;->ENTRIES:Ljava/util/ArrayDeque;
 
     monitor-enter v0
 
-    .line 79
+    .line 94
     :try_start_3
     new-instance v1, Ljava/util/ArrayList;
 
     invoke-direct {v1, v0}, Ljava/util/ArrayList;-><init>(Ljava/util/Collection;)V
 
-    .line 80
+    .line 95
     invoke-static {v1}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
 
-    .line 81
+    .line 96
     monitor-exit v0
 
     return-object v1
@@ -206,7 +235,7 @@
     :catchall_d
     move-exception v1
 
-    .line 82
+    .line 97
     monitor-exit v0
     :try_end_f
     .catchall {:try_start_3 .. :try_end_f} :catchall_d
@@ -219,11 +248,12 @@
 
     if-nez p0, :cond_5
 
+    .line 108
     const-string p0, ""
 
     return-object p0
 
-    .line 95
+    .line 110
     :cond_5
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
@@ -235,7 +265,7 @@
 
     return-object p0
 
-    .line 98
+    .line 113
     :cond_f
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -265,7 +295,7 @@
 
     if-eqz p0, :cond_16
 
-    .line 102
+    .line 117
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -274,11 +304,11 @@
 
     goto :goto_16
 
+    .line 121
     :cond_9
     :try_start_9
     const-string v0, "UTF-8"
 
-    .line 106
     invoke-virtual {p0, v0}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
 
     move-result-object v0
@@ -289,7 +319,7 @@
 
     return p0
 
-    .line 108
+    .line 123
     :catchall_11
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 

@@ -165,6 +165,7 @@ nexus/
 profiles/             one JSON per GG release; gg-101.4.json is the current one
 nexus_ids.json        pinned IDs + observed GG bindings
 docs/NEXUS-API-DOCS.md  the nexus.* Lua API reference
+docs/UI-AUDIT-AND-PLANS.md  UI audit findings + pwatch / better-Link plans
 nexus_mcp.py          MCP server for Nexus Link (stdio; see docs/NEXUS-MCP.md)
 resources/res/        static drawables, values, icons
 tests/                pytest suite + fixtures

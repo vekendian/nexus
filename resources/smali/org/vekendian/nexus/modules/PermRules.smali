@@ -17,18 +17,20 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .registers 4
-
-    const-string v0, "modules.install"
-
-    const-string v1, "modules.uninstall"
-
-    const-string v2, "modules.list"
-
-    const-string v3, "modules.import"
+    .registers 5
 
     .line 45
-    filled-new-array {v0, v1, v2, v3}, [Ljava/lang/String;
+    const-string v0, "modules.import"
+
+    const-string v1, "watch.use"
+
+    const-string v2, "modules.install"
+
+    const-string v3, "modules.uninstall"
+
+    const-string v4, "modules.list"
+
+    filled-new-array {v2, v3, v4, v0, v1}, [Ljava/lang/String;
 
     move-result-object v0
 
@@ -40,7 +42,7 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 52
+    .line 53
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -59,14 +61,14 @@
         }
     .end annotation
 
-    .line 74
+    .line 75
     invoke-virtual {p0, p1}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
 
     move-result v0
 
     if-nez v0, :cond_9
 
-    .line 75
+    .line 76
     invoke-virtual {p0, p1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
     :cond_9
@@ -76,14 +78,14 @@
 .method static candidateKeys(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
     .registers 7
 
-    .line 60
+    .line 61
     new-instance v0, Ljava/util/ArrayList;
 
     const/4 v1, 0x6
 
     invoke-direct {v0, v1}, Ljava/util/ArrayList;-><init>(I)V
 
-    .line 61
+    .line 62
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/PermRules;->scriptKeys(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p0
@@ -99,22 +101,20 @@
 
     aget-object v4, p0, v3
 
-    .line 62
+    .line 63
     invoke-static {v0, v4}, Lorg/vekendian/nexus/modules/PermRules;->add(Ljava/util/ArrayList;Ljava/lang/String;)V
 
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_d
 
-    .line 64
+    .line 65
     :cond_17
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
-
     const-string v1, "g:"
 
-    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {p0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -124,29 +124,27 @@
 
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/PermRules;->add(Ljava/util/ArrayList;Ljava/lang/String;)V
 
-    if-nez p1, :cond_2f
+    if-nez p1, :cond_2c
 
     const/4 p0, -0x1
 
-    goto :goto_35
+    goto :goto_32
 
-    :cond_2f
+    :cond_2c
     const/16 p0, 0x2e
 
-    .line 65
+    .line 66
     invoke-virtual {p1, p0}, Ljava/lang/String;->indexOf(I)I
 
     move-result p0
 
-    :goto_35
-    if-lez p0, :cond_52
+    :goto_32
+    if-lez p0, :cond_4c
 
-    .line 67
+    .line 68
     new-instance v3, Ljava/lang/StringBuilder;
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v3, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {p1, v2, p0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
@@ -164,15 +162,15 @@
 
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/PermRules;->add(Ljava/util/ArrayList;Ljava/lang/String;)V
 
-    :cond_52
+    .line 70
+    :cond_4c
     const-string p0, "g:*"
 
-    .line 69
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/PermRules;->add(Ljava/util/ArrayList;Ljava/lang/String;)V
 
+    .line 71
     new-array p0, v2, [Ljava/lang/String;
 
-    .line 70
     invoke-virtual {v0, p0}, Ljava/util/ArrayList;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 
     move-result-object p0
@@ -185,17 +183,17 @@
 .method static digest(Ljava/lang/String;)Ljava/lang/String;
     .registers 3
 
+    .line 118
     :try_start_0
     const-string v0, "SHA-1"
 
-    .line 117
     invoke-static {v0}, Ljava/security/MessageDigest;->getInstance(Ljava/lang/String;)Ljava/security/MessageDigest;
 
     move-result-object v0
 
+    .line 119
     const-string v1, "UTF-8"
 
-    .line 118
     invoke-virtual {p0, v1}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
 
     move-result-object v1
@@ -212,7 +210,7 @@
 
     return-object p0
 
-    .line 120
+    .line 121
     :catch_15
     invoke-virtual {p0}, Ljava/lang/String;->hashCode()I
 
@@ -228,7 +226,7 @@
 .method private static digestFile(Ljava/lang/String;)Ljava/lang/String;
     .registers 6
 
-    .line 130
+    .line 131
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -239,18 +237,18 @@
 
     return-object v1
 
-    .line 133
+    .line 134
     :cond_8
     new-instance v0, Ljava/io/File;
 
     invoke-direct {v0, p0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    .line 134
+    .line 135
     invoke-virtual {v0}, Ljava/io/File;->isFile()Z
 
     move-result p0
 
-    if-eqz p0, :cond_48
+    if-eqz p0, :cond_49
 
     invoke-virtual {v0}, Ljava/io/File;->canRead()Z
 
@@ -258,18 +256,18 @@
 
     if-nez p0, :cond_1a
 
-    goto :goto_48
+    goto :goto_49
 
+    .line 140
     :cond_1a
     :try_start_1a
     const-string p0, "SHA-1"
 
-    .line 139
     invoke-static {p0}, Ljava/security/MessageDigest;->getInstance(Ljava/lang/String;)Ljava/security/MessageDigest;
 
     move-result-object p0
 
-    .line 140
+    .line 141
     new-instance v2, Ljava/io/FileInputStream;
 
     invoke-direct {v2, v0}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
@@ -278,10 +276,11 @@
 
     const/16 v0, 0x2000
 
+    .line 142
     :try_start_27
     new-array v0, v0, [B
 
-    .line 143
+    .line 144
     :goto_29
     invoke-virtual {v2, v0}, Ljava/io/FileInputStream;->read([B)I
 
@@ -291,12 +290,12 @@
 
     const/4 v4, 0x0
 
-    .line 144
+    .line 145
     invoke-virtual {p0, v0, v4, v3}, Ljava/security/MessageDigest;->update([BII)V
 
     goto :goto_29
 
-    .line 146
+    .line 147
     :cond_34
     invoke-virtual {p0}, Ljava/security/MessageDigest;->digest()[B
 
@@ -308,7 +307,7 @@
     :try_end_3c
     .catchall {:try_start_27 .. :try_end_3c} :catchall_40
 
-    .line 152
+    .line 153
     :try_start_3c
     invoke-virtual {v2}, Ljava/io/FileInputStream;->close()V
     :try_end_3f
@@ -320,22 +319,24 @@
     :catchall_40
     nop
 
-    goto :goto_43
+    goto :goto_44
 
     :catchall_42
+    nop
+
     move-object v2, v1
 
-    :goto_43
-    if-eqz v2, :cond_48
+    :goto_44
+    if-eqz v2, :cond_49
 
-    :try_start_45
+    :try_start_46
     invoke-virtual {v2}, Ljava/io/FileInputStream;->close()V
-    :try_end_48
-    .catchall {:try_start_45 .. :try_end_48} :catchall_48
+    :try_end_49
+    .catchall {:try_start_46 .. :try_end_49} :catchall_49
 
-    :catchall_48
-    :cond_48
-    :goto_48
+    :catchall_49
+    :cond_49
+    :goto_49
     return-object v1
 .end method
 
@@ -354,7 +355,7 @@
         }
     .end annotation
 
-    .line 107
+    .line 108
     invoke-static {p1, p2}, Lorg/vekendian/nexus/modules/PermRules;->candidateKeys(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p1
@@ -370,7 +371,7 @@
 
     aget-object v2, p1, v1
 
-    .line 108
+    .line 109
     sget-object v3, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     invoke-interface {p0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -399,7 +400,7 @@
 .method private static hex([B)Ljava/lang/String;
     .registers 7
 
-    .line 162
+    .line 163
     new-instance v0, Ljava/lang/StringBuilder;
 
     array-length v1, p0
@@ -408,7 +409,7 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 163
+    .line 164
     array-length v1, p0
 
     const/4 v2, 0x0
@@ -424,7 +425,7 @@
 
     const/16 v5, 0x10
 
-    .line 164
+    .line 165
     invoke-static {v4, v5}, Ljava/lang/Character;->forDigit(II)C
 
     move-result v4
@@ -433,7 +434,7 @@
 
     and-int/lit8 v3, v3, 0xf
 
-    .line 165
+    .line 166
     invoke-static {v3, v5}, Ljava/lang/Character;->forDigit(II)C
 
     move-result v3
@@ -444,7 +445,7 @@
 
     goto :goto_a
 
-    .line 167
+    .line 168
     :cond_27
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -456,7 +457,7 @@
 .method static scriptKey(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 2
 
-    .line 81
+    .line 82
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/PermRules;->scriptKeys(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p0
@@ -469,72 +470,81 @@
 .end method
 
 .method static scriptKeys(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
-    .registers 9
+    .registers 6
 
     if-nez p0, :cond_4
 
+    .line 94
     const-string p0, ""
 
-    .line 94
+    .line 95
     :cond_4
     invoke-static {p0}, Lorg/vekendian/nexus/modules/PermRules;->digestFile(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 95
+    .line 96
     invoke-static {p0}, Lorg/vekendian/nexus/modules/PermRules;->digest(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    const/4 v1, 0x0
+    .line 97
+    const-string v1, ":"
 
-    const/4 v2, 0x1
+    const-string v2, "s:"
 
-    const-string v3, ":"
+    if-eqz v0, :cond_41
 
-    const-string v4, "s:"
-
-    if-eqz v0, :cond_4c
-
-    .line 96
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v5
+    move-result v3
 
-    if-nez v5, :cond_4c
+    if-nez v3, :cond_41
 
-    const/4 v5, 0x2
+    .line 98
+    new-instance v3, Ljava/lang/StringBuilder;
 
-    new-array v5, v5, [Ljava/lang/String;
+    invoke-direct {v3, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    .line 97
-    new-instance v6, Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v6, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v6, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v6, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    aput-object v0, v5, v1
+    new-instance v3, Ljava/lang/StringBuilder;
 
+    invoke-direct {v3, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    filled-new-array {v0, p0}, [Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+
+    .line 103
+    :cond_41
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -542,31 +552,9 @@
 
     move-result-object p0
 
-    aput-object p0, v5, v2
-
-    return-object v5
-
-    :cond_4c
-    new-array v0, v2, [Ljava/lang/String;
-
-    .line 102
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    filled-new-array {p0}, [Ljava/lang/String;
 
     move-result-object p0
 
-    aput-object p0, v0, v1
-
-    return-object v0
+    return-object p0
 .end method

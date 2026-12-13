@@ -125,13 +125,13 @@ def test_orange_means_active_and_nothing_else():
     Orange is the accent, so it is the first thing the eye goes to. In the
     permissions dialog it therefore means exactly one thing: this option is
     the one in effect. The active option wears orange fill; the inactive
-    option does not. Text colour is white on both, so the orange background
-    is the only colour signal. """
+    option does not. The selected side carries dark ink on orange and the
+    inactive side the primary text colour, so fill, ink and check agree. """
     colors = (RES_DIR / "res/color/nexus_choice_text.xml").read_text(encoding="utf-8")
     items = re.findall(r"<item\b(.*?)/>", colors, re.S)
     selected = [i for i in items if 'state_selected="true"' in i]
     assert len(selected) == 1
-    assert "@color/nexus_text" in selected[0]
+    assert "@color/nexus_on_orange" in selected[0]
     rest = [i for i in items if 'state_selected="true"' not in i]
     assert rest, "the selector has no default item"
     for item in rest:
@@ -144,7 +144,7 @@ def test_the_check_glyph_exists_and_is_ink_on_orange():
     screen: the fill, the check and the label."""
     check = RES_DIR / "res/drawable/nexus_ic_check.xml"
     assert check.is_file()
-    assert "@color/nexus_text" in check.read_text(encoding="utf-8")
+    assert "@color/nexus_on_orange" in check.read_text(encoding="utf-8")
 
 
 def test_the_allow_ask_pair_is_rebuilt_in_java():

@@ -8,7 +8,19 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.Locale;
 import java.util.Map;
 
@@ -56,6 +68,29 @@ public final class LinkServer {
 
     private final String token;
     private final LinkLua lua = new LinkLua();
+
+    // Bounded connection pool: thread-per-connection let any local client
+    // spawn unbounded handler threads. Jobs run on their own single
+    // thread so runs stay serialized exactly like the sync path.
+    private final ExecutorService httpPool = new ThreadPoolExecutor(
+            2, 4, 30L, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>(16),
+            new java.util.concurrent.ThreadFactory() {
+                public Thread newThread(Runnable r) {
+                    Thread thread = new Thread(r, "nexus-link-http");
+                    thread.setDaemon(true);
+                    return thread;
+                }
+            });
+    private final ExecutorService jobPool =
+            Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
+                public Thread newThread(Runnable r) {
+                    Thread thread = new Thread(r, "nexus-link-job");
+                    thread.setDaemon(true);
+                    return thread;
+                }
+            });
+    private final Map<String, Job> jobs = new ConcurrentHashMap<String, Job>();
+    private final AtomicLong jobSeq = new AtomicLong(1);
 
     private volatile ServerSocket socket;
     private volatile boolean running;
@@ -115,6 +150,8 @@ public final class LinkServer {
             }
         }
         lua.stop();
+        httpPool.shutdownNow();
+        jobPool.shutdownNow();
     }
 
     private void accept() {
@@ -125,13 +162,18 @@ public final class LinkServer {
             }
             try {
                 final Socket client = bound.accept();
-                Thread handler = new Thread(new Runnable() {
-                    public void run() {
-                        serve(client);
+                try {
+                    httpPool.execute(new Runnable() {
+                        public void run() {
+                            serve(client);
+                        }
+                    });
+                } catch (RejectedExecutionException rejected) {
+                    try {
+                        client.close();
+                    } catch (IOException ignored) {
                     }
-                }, "nexus-link-http");
-                handler.setDaemon(true);
-                handler.start();
+                }
             } catch (IOException e) {
                 if (!running) {
                     return;
@@ -196,9 +238,25 @@ public final class LinkServer {
         }
         String method = parts[0].toUpperCase(Locale.US);
         String path = parts[1];
+        Map<String, String> params = new HashMap<String, String>();
         int query = path.indexOf('?');
         if (query >= 0) {
+            String qs = path.substring(query + 1);
             path = path.substring(0, query);
+            for (String pair : qs.split("&")) {
+                int eq = pair.indexOf('=');
+                if (eq > 0) {
+                    params.put(pair.substring(0, eq), pair.substring(eq + 1));
+                } else if (pair.length() > 0) {
+                    params.put(pair, "");
+                }
+            }
+        }
+        String requestId = headers.get("x-request-id");
+        if (requestId == null) requestId = "";
+        if (!hostAllowed(headers.get("host"))) {
+            send(out, 400, "{\"ok\":false,\"error\":\"host-not-allowed\"}", null);
+            return;
         }
         if (headers.containsKey("origin")) {
             send(out, 403, "{\"ok\":false,\"error\":\"origin-not-allowed\"}", null);
@@ -215,7 +273,7 @@ public final class LinkServer {
             }
             send(out, 200, "{\"ok\":true,\"link\":\"nexus\",\"version\":" + VERSION
                     + ",\"help\":\"/v1/help\",\"rules\":\"/v1/rules\""
-                    + ",\"auth\":\"bearer\"}", null);
+                    + ",\"auth\":\"bearer\",\"features\":[\"run\",\"run-file\",\"cancel\",\"runs\",\"watch\"]}", null);
             return;
         }
         if (!authorised(headers)) {
@@ -238,7 +296,23 @@ public final class LinkServer {
                 send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
                 return;
             }
-            run(headers, in, out, "/v1/run-file".equals(path));
+            run(headers, in, out, "/v1/run-file".equals(path), params, requestId);
+            return;
+        }
+        if ("/v1/cancel".equals(path)) {
+            if (!"POST".equals(method)) {
+                send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
+                return;
+            }
+            cancel(out);
+            return;
+        }
+        if ("/v1/runs".equals(path) || path.startsWith("/v1/runs/")) {
+            runs(method, path, headers, in, out, params, requestId);
+            return;
+        }
+        if ("/v1/watch".equals(path) || path.startsWith("/v1/watch/")) {
+            watch(method, path, headers, in, out, params);
             return;
         }
         send(out, 404, "{\"ok\":false,\"error\":\"not-found\"}", null);
@@ -248,42 +322,42 @@ public final class LinkServer {
      * One run request. For {@code /v1/run} the body is the chunk; for
      * {@code /v1/run-file} it is a device path the listener opens itself,
      * so the file's bytes never cross this socket at all.
+     *
+     * <p>Options: {@code ?timeout_ms=} (or {@code X-Nexus-Timeout-Ms})
+     * bounds the run — expiry interrupts the worker and answers 504
+     * instead of leaving the handler thread joined forever; {@code
+     * ?format=json} wraps a {@code /v1/run} chunk so its return value
+     * comes back as a JSON document (see {@link #wrapJsonSource(String)});
+     * {@code X-Request-Id} is echoed and recorded in Activity.
      */
     private void run(Map<String, String> headers, InputStream in, OutputStream out,
-                     boolean file) throws IOException {
-        String raw = headers.get("content-length");
-        if (raw == null) {
-            send(out, 400, "{\"ok\":false,\"error\":\"content-length-required\"}", null);
+                     boolean file, Map<String, String> params, String requestId)
+            throws IOException {
+        String source = readBodyText(headers, in, out);
+        if (source == null) {
             return;
         }
-        int length;
-        try {
-            length = Integer.parseInt(raw.trim());
-        } catch (NumberFormatException e) {
-            send(out, 400, "{\"ok\":false,\"error\":\"content-length-invalid\"}", null);
+        long timeoutMs = timeoutMs(params, headers);
+        if (timeoutMs < 0) {
+            send(out, 400, "{\"ok\":false,\"error\":\"timeout-invalid\"}", null);
             return;
         }
-        if (length < 0 || length > MAX_BODY) {
-            send(out, 400, "{\"ok\":false,\"error\":\"body-too-large\",\"limit\":"
-                    + MAX_BODY + "}", null);
+        boolean json = "json".equals(params.get("format"));
+        if (json && file) {
+            send(out, 400, "{\"ok\":false,\"error\":\"format-not-supported-for-run-file\"}",
+                    null);
             return;
         }
-        byte[] body = readBody(in, length);
-        if (body == null) {
-            send(out, 400, "{\"ok\":false,\"error\":\"body-truncated\"}", null);
-            return;
-        }
-        String source;
-        try {
-            source = new String(body, "UTF-8");
-        } catch (IOException e) {
-            source = new String(body);
-        }
+        String chunk = json ? wrapJsonSource(source) : source;
         long started = System.currentTimeMillis();
         try {
-            String result = file ? lua.runFile(source) : lua.run(source);
-            send(out, 200, "{\"ok\":true,\"result\":" + quote(result)
+            String result = file ? lua.runFile(source, timeoutMs, requestId)
+                    : lua.run(chunk, timeoutMs, requestId);
+            send(out, 200, "{\"ok\":true,\"result\":" + resultJson(result, json)
                     + ",\"ms\":" + (System.currentTimeMillis() - started) + "}", null);
+        } catch (LinkLua.LinkTimeout timeout) {
+            send(out, 504, "{\"ok\":false,\"error\":\"timeout\",\"hint\":\""
+                    + "The run exceeded its deadline and was interrupted.\"}", null);
         } catch (LinkBusy busy) {
             if (LinkBusy.STUCK.equals(busy.kind)) {
                 send(out, 409, "{\"error\":\"stuck\",\"hint\":\"" + HINT_STUCK + "\"}", null);
@@ -294,6 +368,471 @@ public final class LinkServer {
         } catch (Throwable t) {
             send(out, 500, "{\"ok\":false,\"error\":" + quote(message(t)) + "}", null);
         }
+    }
+
+    /** Read a Content-Length body as UTF-8 text, or null after answering. */
+    private String readBodyText(Map<String, String> headers, InputStream in,
+                                OutputStream out) throws IOException {
+        String raw = headers.get("content-length");
+        if (raw == null) {
+            send(out, 400, "{\"ok\":false,\"error\":\"content-length-required\"}", null);
+            return null;
+        }
+        int length;
+        try {
+            length = Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            send(out, 400, "{\"ok\":false,\"error\":\"content-length-invalid\"}", null);
+            return null;
+        }
+        if (length < 0 || length > MAX_BODY) {
+            send(out, 400, "{\"ok\":false,\"error\":\"body-too-large\",\"limit\":"
+                    + MAX_BODY + "}", null);
+            return null;
+        }
+        byte[] body = readBody(in, length);
+        if (body == null) {
+            send(out, 400, "{\"ok\":false,\"error\":\"body-truncated\"}", null);
+            return null;
+        }
+        try {
+            return new String(body, "UTF-8");
+        } catch (IOException e) {
+            return new String(body);
+        }
+    }
+
+    /** Deadline from query first, then header; -1 when invalid. */
+    private static long timeoutMs(Map<String, String> params,
+                                  Map<String, String> headers) {
+        String raw = params.get("timeout_ms");
+        if (raw == null) {
+            raw = headers.get("x-nexus-timeout-ms");
+        }
+        if (raw == null || raw.length() == 0) {
+            return 0L;
+        }
+        try {
+            long value = Long.parseLong(raw.trim());
+            return (value < 0 || value > 600000L) ? -1L : value;
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
+    }
+
+    /** Embed a JSON-format result raw; quote everything else (v1 shape). */
+    private static String resultJson(String result, boolean json) {
+        if (json && result != null) {
+            String trimmed = result.trim();
+            if (trimmed.length() > 0) {
+                char first = trimmed.charAt(0);
+                if (first == '{' || first == '[' || first == '"' || first == '-'
+                        || (first >= '0' && first <= '9')
+                        || trimmed.startsWith("true")
+                        || trimmed.startsWith("false")
+                        || trimmed.startsWith("null")) {
+                    return trimmed;
+                }
+            }
+        }
+        return quote(result);
+    }
+
+    /**
+     * Wrap a chunk so its return value is JSON-encoded in Lua. The chunk
+     * runs as a function body (its {@code return} becomes the function's),
+     * then a small encoder walks the value: depth-capped, cycle-guarded,
+     * integer-looking numbers emitted raw (addresses survive intact in
+     * LuaLong tostring form), strings escaped.
+     */
+    static String wrapJsonSource(String source) {
+        String encoder = "local __seen={}\nlocal function __esc(s) local o='\"' for i=1,#s do local c=string.byte(s,i) if c==34 then o=o..'\\\\\"' elseif c==92 then o=o..'\\\\\\\\' elseif c==10 then o=o..'\\\\n' elseif c==13 then o=o..'\\\\r' elseif c==9 then o=o..'\\\\t' elseif c<32 then o=o..string.format('\\\\u%04x',c) else o=o..string.char(c) end end return o..'\"' end\nlocal __enc\n__enc=function(v,d)\n local t=type(v)\n if t=='nil' then return 'null' end\n if t=='boolean' then return v and 'true' or 'false' end\n if t=='number' then local s=tostring(v) if string.match(s,'^-?%d+$') then return s end local f=string.format('%.17g',v) if string.match(f,'^[%-%d%.eE+]+$') then return f end return s end\n if t=='string' then return __esc(v) end\n if t=='table' then\n  if d>=6 then return '\"...\"' end\n  if __seen[v] then return '\"<cycle>\"' end\n  __seen[v]=true\n  local n=#v local cnt=0 local isarr=true\n  for k in pairs(v) do cnt=cnt+1 if type(k)~='number' or k<1 or k>n or math.floor(k)~=k then isarr=false end end\n  local parts={}\n  if isarr and cnt==n and n>0 then for i=1,n do parts[#parts+1]=__enc(v[i],d+1) end __seen[v]=nil return '['..table.concat(parts,',')..']' end\n  local keys={} for k in pairs(v) do keys[#keys+1]=k end\n  table.sort(keys,function(a,b) return tostring(a)<tostring(b) end)\n  for _,k in ipairs(keys) do parts[#parts+1]=__esc(tostring(k))..':'..__enc(v[k],d+1) end\n  __seen[v]=nil return '{'..table.concat(parts,',')..'}'\n end\n return __esc(tostring(v))\nend\nreturn __enc(__r,0)\n";
+        return "local __r=(function()\n" + source + "\nend)()\n" + encoder;
+    }
+
+    private void cancel(OutputStream out) throws IOException {
+        if (lua.cancelCurrent()) {
+            send(out, 200, "{\"ok\":true,\"interrupted\":true}", null);
+            return;
+        }
+        String label = lua.busyLabel();
+        if (label != null) {
+            send(out, 409, "{\"error\":\"script-running\",\"script\":"
+                    + quote(label) + ",\"hint\":\"" + HINT_BUSY + "\"}", null);
+            return;
+        }
+        send(out, 200, "{\"ok\":true,\"interrupted\":false,\"reason\":\"idle\"}", null);
+    }
+
+    // ------------------------------------------------------------- jobs ---
+
+    private static final class Job {
+        final String id;
+        final String kind;
+        volatile String status = "queued";
+        volatile String result = "";
+        volatile String error = "";
+        volatile long ms;
+        volatile boolean json;
+        String source = "";
+        long timeoutMs;
+        String requestId = "";
+        java.util.concurrent.Future<?> future;
+
+        Job(String id, String kind) {
+            this.id = id;
+            this.kind = kind;
+        }
+    }
+
+    private void runs(String method, String path, Map<String, String> headers,
+                      InputStream in, OutputStream out, Map<String, String> params,
+                      String requestId) throws IOException {
+        if ("/v1/runs".equals(path)) {
+            if ("POST".equals(method)) {
+                String source = readBodyText(headers, in, out);
+                if (source == null) return;
+                long timeoutMs = timeoutMs(params, headers);
+                if (timeoutMs < 0) {
+                    send(out, 400, "{\"ok\":false,\"error\":\"timeout-invalid\"}", null);
+                    return;
+                }
+                boolean file = "file".equals(params.get("kind"));
+                boolean json = "json".equals(params.get("format"));
+                if (json && file) {
+                    send(out, 400,
+                            "{\"ok\":false,\"error\":\"format-not-supported-for-run-file\"}",
+                            null);
+                    return;
+                }
+                final Job job = new Job("run-" + jobSeq.getAndIncrement(),
+                        file ? "run-file" : "run");
+                job.source = source;
+                job.timeoutMs = timeoutMs;
+                job.requestId = requestId;
+                job.json = json;
+                jobs.put(job.id, job);
+                trimJobs();
+                try {
+                    job.future = jobPool.submit(new Runnable() {
+                        public void run() {
+                            executeJob(job);
+                        }
+                    });
+                } catch (RejectedExecutionException rejected) {
+                    job.status = "error";
+                    job.error = "queue-full";
+                }
+                send(out, 202, "{\"ok\":true,\"id\":" + quote(job.id)
+                        + ",\"status\":" + quote(job.status) + "}", null);
+                return;
+            }
+            if ("GET".equals(method)) {
+                List<Job> all = new ArrayList<Job>(jobs.values());
+                Collections.sort(all, new java.util.Comparator<Job>() {
+                    public int compare(Job a, Job b) {
+                        return b.id.compareTo(a.id);
+                    }
+                });
+                StringBuilder body = new StringBuilder("{\"ok\":true,\"runs\":[");
+                int shown = 0;
+                for (Job job : all) {
+                    if (shown++ > 0) body.append(',');
+                    body.append(jobJson(job, false));
+                    if (shown >= 50) break;
+                }
+                body.append("]}");
+                send(out, 200, body.toString(), null);
+                return;
+            }
+            send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
+            return;
+        }
+        String rest = path.substring("/v1/runs/".length());
+        boolean resultRoute = rest.endsWith("/result");
+        String id = resultRoute
+                ? rest.substring(0, rest.length() - "/result".length()) : rest;
+        Job job = jobs.get(id);
+        if (job == null) {
+            send(out, 404, "{\"ok\":false,\"error\":\"unknown-run\"}", null);
+            return;
+        }
+        if ("DELETE".equals(method) && !resultRoute) {
+            cancelJob(job);
+            send(out, 200, "{\"ok\":true,\"id\":" + quote(job.id)
+                    + ",\"status\":" + quote(job.status) + "}", null);
+            return;
+        }
+        if (!"GET".equals(method)) {
+            send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
+            return;
+        }
+        if (resultRoute) {
+            if ("running".equals(job.status) || "queued".equals(job.status)) {
+                send(out, 409, "{\"ok\":false,\"error\":\"not-ready\",\"status\":"
+                        + quote(job.status) + "}", null);
+            } else if ("ok".equals(job.status)) {
+                send(out, 200, "{\"ok\":true,\"id\":" + quote(job.id)
+                        + ",\"result\":" + resultJson(job.result, job.json)
+                        + ",\"ms\":" + job.ms + "}", null);
+            } else {
+                send(out, 500, "{\"ok\":false,\"id\":" + quote(job.id)
+                        + ",\"status\":" + quote(job.status) + ",\"error\":"
+                        + quote(job.error) + ",\"ms\":" + job.ms + "}", null);
+            }
+            return;
+        }
+        send(out, 200, jobJson(job, true), null);
+    }
+
+    private void trimJobs() {
+        while (jobs.size() > 128) {
+            String oldest = null;
+            for (Map.Entry<String, Job> e : jobs.entrySet()) {
+                String status = e.getValue().status;
+                if ("running".equals(status) || "queued".equals(status)) continue;
+                if (oldest == null || e.getKey().compareTo(oldest) < 0) {
+                    oldest = e.getKey();
+                }
+            }
+            if (oldest == null) return;
+            jobs.remove(oldest);
+        }
+    }
+
+    private void cancelJob(Job job) {
+        if ("queued".equals(job.status) && job.future != null) {
+            job.future.cancel(false);
+            job.status = "cancelled";
+        } else if ("running".equals(job.status)) {
+            lua.cancelCurrent();
+            job.status = "interrupted";
+        }
+    }
+
+    private void executeJob(Job job) {
+        job.status = "running";
+        long started = System.currentTimeMillis();
+        boolean file = "run-file".equals(job.kind);
+        String chunk = job.json ? wrapJsonSource(job.source) : job.source;
+        try {
+            job.result = file ? lua.runFile(job.source, job.timeoutMs, job.requestId)
+                    : lua.run(chunk, job.timeoutMs, job.requestId);
+            job.status = "ok";
+        } catch (LinkLua.LinkTimeout timeout) {
+            job.status = "timeout";
+            job.error = "timeout after " + job.timeoutMs + " ms";
+        } catch (LinkBusy busy) {
+            job.status = LinkBusy.STUCK.equals(busy.kind) ? "stuck" : "busy";
+            job.error = busy.kind + (busy.label.length() > 0 ? ": " + busy.label : "");
+        } catch (Throwable t) {
+            String text = message(t);
+            job.error = text;
+            job.status = "agent run interrupted".equals(text) ? "interrupted" : "error";
+        } finally {
+            job.ms = System.currentTimeMillis() - started;
+        }
+    }
+
+    private static String jobJson(Job job, boolean withResult) {
+        StringBuilder body = new StringBuilder();
+        body.append("{\"ok\":true,\"id\":").append(quote(job.id));
+        body.append(",\"status\":").append(quote(job.status));
+        body.append(",\"kind\":").append(quote(job.kind));
+        body.append(",\"ms\":").append(job.ms);
+        if (withResult) {
+            if ("ok".equals(job.status)) {
+                body.append(",\"result\":").append(resultJson(job.result, job.json));
+            } else if (job.error.length() > 0) {
+                body.append(",\"error\":").append(quote(job.error));
+            }
+        }
+        body.append('}');
+        return body.toString();
+    }
+
+    // ------------------------------------------------------------ watch ---
+
+    private void watch(String method, String path, Map<String, String> headers,
+                       InputStream in, OutputStream out, Map<String, String> params)
+            throws IOException {
+        org.vekendian.nexus.modules.WatchHost host =
+                org.vekendian.nexus.modules.WatchHost.get();
+        if ("/v1/watch".equals(path)) {
+            if ("POST".equals(method)) {
+                String body = readBodyText(headers, in, out);
+                if (body == null) return;
+                Map<String, String> kv = parseKv(body);
+                long address = parseHexLenient(kv.get("address"));
+                String module = kvGet(kv, "module", "");
+                long offset = parseHexLenient(kvGet(kv, "offset", "0"));
+                String type = kvGet(kv, "type", "w");
+                int len = (int) parseDecLenient(kvGet(kv, "len", "4"), 4);
+                boolean backtrace = "true".equals(kv.get("backtrace"))
+                        || "1".equals(kv.get("backtrace"));
+                String mode = kvGet(kv, "mode", "sampled");
+                org.vekendian.nexus.modules.WatchHost.Spec spec;
+                try {
+                    spec = host.create(address, module, offset, type, len,
+                            backtrace, mode);
+                } catch (IllegalArgumentException bad) {
+                    send(out, 400, "{\"ok\":false,\"error\":"
+                            + quote(bad.getMessage()) + "}", null);
+                    return;
+                }
+                spec = host.start(spec.id);
+                int code = "running".equals(spec.status) ? 201
+                        : "unavailable".equals(spec.status) ? 503 : 400;
+                send(out, code, "{\"ok\":" + (code == 201) + ",\"watch\":"
+                        + watchJson(spec) + "}", null);
+                return;
+            }
+            if ("GET".equals(method)) {
+                StringBuilder body = new StringBuilder("{\"ok\":true,\"watches\":[");
+                boolean first = true;
+                for (org.vekendian.nexus.modules.WatchHost.Spec spec : host.list()) {
+                    if (!first) body.append(',');
+                    first = false;
+                    body.append(watchJson(spec));
+                }
+                body.append("]}");
+                send(out, 200, body.toString(), null);
+                return;
+            }
+            send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
+            return;
+        }
+        String rest = path.substring("/v1/watch/".length());
+        boolean eventsRoute = rest.endsWith("/events");
+        String idText = eventsRoute
+                ? rest.substring(0, rest.length() - "/events".length()) : rest;
+        long id;
+        try {
+            id = Long.parseLong(idText);
+        } catch (NumberFormatException bad) {
+            send(out, 400, "{\"ok\":false,\"error\":\"bad-watch-id\"}", null);
+            return;
+        }
+        org.vekendian.nexus.modules.WatchHost.Spec spec = host.find(id);
+        if (spec == null) {
+            send(out, 404, "{\"ok\":false,\"error\":\"unknown-watch\"}", null);
+            return;
+        }
+        if ("DELETE".equals(method) && !eventsRoute) {
+            host.clear(id);
+            send(out, 200, "{\"ok\":true,\"cleared\":true}", null);
+            return;
+        }
+        if (!"GET".equals(method)) {
+            send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
+            return;
+        }
+        if (eventsRoute) {
+            long since = parseDecLenient(kvGet(params, "since", "0"), 0);
+            // WatchHost exposes events via the spec snapshot helpers below.
+            List<String> events = watchEvents(spec, since);
+            StringBuilder body = new StringBuilder(
+                    "{\"ok\":true,\"id\":" + spec.id + ",\"events\":[");
+            boolean first = true;
+            for (String event : events) {
+                if (!first) body.append(',');
+                first = false;
+                body.append(event);
+            }
+            body.append("],\"cursor\":").append(since + events.size());
+            body.append(",\"hits\":").append(spec.hits);
+            body.append(",\"lost\":").append(spec.lost);
+            body.append(",\"status\":").append(quote(spec.status));
+            body.append('}');
+            send(out, 200, body.toString(), null);
+            return;
+        }
+        send(out, 200, "{\"ok\":true,\"watch\":" + watchJson(spec) + "}", null);
+    }
+
+    private static List<String> watchEvents(
+            org.vekendian.nexus.modules.WatchHost.Spec spec, long since) {
+        return org.vekendian.nexus.modules.WatchHost.eventsSince(spec, since);
+    }
+
+    private static String watchJson(org.vekendian.nexus.modules.WatchHost.Spec spec) {
+        StringBuilder body = new StringBuilder();
+        body.append("{\"id\":").append(spec.id);
+        body.append(",\"address\":").append(spec.address);
+        if (spec.module.length() > 0) {
+            body.append(",\"module\":").append(quote(spec.module));
+            body.append(",\"offset\":").append(spec.offset);
+        }
+        body.append(",\"type\":").append(quote(spec.type));
+        body.append(",\"len\":").append(spec.len);
+        body.append(",\"backtrace\":").append(spec.backtrace);
+        body.append(",\"mode\":").append(quote(spec.mode));
+        body.append(",\"status\":").append(quote(spec.status));
+        body.append(",\"hits\":").append(spec.hits);
+        body.append(",\"lost\":").append(spec.lost);
+        body.append(",\"pid\":").append(spec.pid);
+        if (spec.error.length() > 0) {
+            body.append(",\"error\":").append(quote(spec.error));
+        }
+        body.append('}');
+        return body.toString();
+    }
+
+    private static String kvGet(Map<String, String> map, String key, String fallback) {
+        String value = map.get(key);
+        return value == null ? fallback : value;
+    }
+
+    private static Map<String, String> parseKv(String body) {
+        Map<String, String> kv = new HashMap<String, String>();
+        for (String pair : body.split("[&\\n]")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0) {
+                kv.put(pair.substring(0, eq).trim(),
+                        pair.substring(eq + 1).trim());
+            }
+        }
+        return kv;
+    }
+
+    private static long parseHexLenient(String value) {
+        if (value == null || value.length() == 0) return 0L;
+        String s = value.trim();
+        try {
+            if (s.startsWith("0x") || s.startsWith("0X")) {
+                return Long.parseLong(s.substring(2), 16);
+            }
+            return Long.parseLong(s, 10);
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
+    }
+
+    private static long parseDecLenient(String value, long fallback) {
+        if (value == null) return fallback;
+        try {
+            return Long.parseLong(value.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /** Loopback Host allowlist: DNS-rebinding defence in depth. */
+    private static boolean hostAllowed(String host) {
+        if (host == null || host.length() == 0) {
+            return true; // HTTP/1.0 clients may omit Host; Origin+auth gate.
+        }
+        String value = host.trim().toLowerCase(Locale.US);
+        String name = value;
+        if (name.startsWith("[")) {
+            int end = name.indexOf(']');
+            name = end > 0 ? name.substring(0, end + 1) : name;
+        } else {
+            int colon = name.indexOf(':');
+            if (colon > 0) name = name.substring(0, colon);
+        }
+        return "127.0.0.1".equals(name) || "localhost".equals(name)
+                || "[::1]".equals(name) || "::1".equals(name);
     }
 
     private boolean authorised(Map<String, String> headers) {
@@ -338,7 +877,7 @@ public final class LinkServer {
      * \\u00XX, which is what keeps a Lua error containing a newline from
      * breaking the document.
      */
-    static String quote(String value) {
+    public static String quote(String value) {
         if (value == null) {
             return "null";
         }

@@ -38,7 +38,7 @@
         android:right="1dp"
         android:bottom="1dp">
         <shape android:shape="rectangle">
-            <stroke android:width="2.3dp" android:color="@color/nexus_orange" />
+            <stroke android:width="2.3dp" android:color="@color/nexus_float_accent" />
             <corners android:radius="8dp" />
         </shape>
     </item>
