@@ -96,6 +96,11 @@ gh release edit v1.1.0 --repo vekendian/nexus --draft=false
 Delete the draft if anything is wrong; the tag is only created when the
 release is published.
 
+`gh` reads a `#` in an attachment path as a label separator, so uploading
+straight from this checkout (`/mnt/sdcard/#Vekendian/…`) fails with
+`read /mnt/sdcard/: is a directory`. The script copies the assets to a
+`mktemp -d` directory first; do the same if you upload by hand.
+
 ## Running the compute on GitHub Actions
 
 The same three compute stages can run on GitHub instead of this device. The
