@@ -28,6 +28,10 @@ need; `nexus` is the API table and the only Nexus-specific global.
 | `nexus.modules.uninstall(path)` | `true` or `nil, err` |
 | `nexus.modules.list()` | table of records, or `nil, err` |
 | `nexus.modules.import(id)` | module value, or `nil, err` |
+| `nexus.watch.set(spec)` | table with one watch record, or `nil, err` |
+| `nexus.watch.list()` | table of watch records, or `nil, err` |
+| `nexus.watch.events(id)` | table of JSON event strings, or `nil, err` |
+| `nexus.watch.clear([id])` | `true`, or `nil, err` |
 
 Every failure returns two values: `nil` and a reason string. Nothing throws, so a
 script can always continue:
@@ -323,6 +327,58 @@ A failed call returns `nil, err`, with the reason from the engine, for example:
 
 ---
 
+## `nexus.watch`
+
+Hardware watchpoints backed by the bundled pwatch sidecar. Every call is gated
+like `nexus.modules.*`: the first call asks Deny / Allow once / Always allow.
+The Debug tab UI is still experimental; these Lua calls use the same strict
+spec validation as `POST /v1/watch`.
+
+### Spec syntax
+
+```text
+<type><len>:<target>[;bt=1][;mode=count|sampled|full]
+```
+
+- **type**: `r`, `w`, `rw` or `x` (case-insensitive; stored lowercase).
+- **len**: `1`, `2`, `4` or `8` (default `4`; `x` always uses effective len
+  `8`, and any other len value is rejected).
+- **target**: either `0xHEX` for an absolute address (non-zero), or
+  `module+0xHEX` for a module offset. Both `0x` and `0X` prefixes are accepted.
+  The offset may be `0x0`; the address may not be zero.
+- **options**: `bt=1` or `bt=true` turns backtrace on (`bt=0`/`bt=false` off);
+  `mode=count|sampled|full` selects the hit mode (default `sampled`). Unknown
+  options and unknown mode values are rejected.
+
+```lua
+local watches = nexus.watch.set('w4:0x7c00001000;bt=1;mode=full')
+local by_name = nexus.watch.set('r8:libFoo.so+0x1a0')
+local events = nexus.watch.events(watches[1]:match('^(%d+)'))
+```
+
+Each record is a tab-separated string with fields:
+`id, address, module, offset, type, len, backtrace, mode, status, hits, lost,
+error`. Tabs and newlines inside text fields are replaced with spaces.
+`list()` returns a table of those records (possibly empty).
+`events(id)` returns a table of JSON hit strings for the watch id.
+`clear([id])` returns `true`; with no id it clears every watch.
+
+### Errors
+
+Every bad spec returns `nil, err` and creates no watch:
+
+- `bad watch spec: <text>` — missing `:` or empty spec
+- `bad watch address: <text> (expected 0xHEX or module+0xHEX)` — missing `0x`,
+  non-hex digits, empty target, zero address, or invalid `module+offset`
+- `bad watch type: <type>` — anything other than `r`, `w`, `rw`, `x`
+- `bad watch len: <len>` — anything other than `1`, `2`, `4`, `8`
+- `bad watch mode: <mode>` — anything other than `count`, `sampled`, `full`
+- `bad watch option: <option>` — malformed option or invalid `bt=` value
+- `no watch at <id>` — `events` or `clear` for an unknown id
+- `permission denied`
+
+---
+
 ## Complete error reference
 
 | Message | Where |
@@ -338,6 +394,12 @@ A failed call returns `nil, err`, with the reason from the engine, for example:
 | `no module at <path or id>` | `uninstall`, `import` |
 | `module could not be removed` | `uninstall` |
 | `nothing importable at <id>` | `import` |
+| `bad watch spec: <text>` | `nexus.watch.set`, malformed spec |
+| `bad watch address: <text> (expected 0xHEX or module+0xHEX)` | `nexus.watch.set`, bad address or module offset |
+| `bad watch type: <type>` | `nexus.watch.set`, unknown type |
+| `bad watch len: <len>` | `nexus.watch.set`, len not 1/2/4/8 |
+| `bad watch mode: <mode>` | `nexus.watch.set`, unknown mode |
+| `no watch at <id>` | `nexus.watch.events`, `nexus.watch.clear` |
 
 ---
 

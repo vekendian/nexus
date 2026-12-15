@@ -26,17 +26,6 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkServer;Lorg/vekendian/nexus/link/LinkServer$Job;)V
     .registers 3
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010,
-            0x1010
-        }
-        names = {
-            null,
-            null
-        }
-    .end annotation
-
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
@@ -44,9 +33,9 @@
     .end annotation
 
     .line 517
-    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkServer$5;->val$job:Lorg/vekendian/nexus/link/LinkServer$Job;
-
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$5;->this$0:Lorg/vekendian/nexus/link/LinkServer;
+
+    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkServer$5;->val$job:Lorg/vekendian/nexus/link/LinkServer$Job;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 

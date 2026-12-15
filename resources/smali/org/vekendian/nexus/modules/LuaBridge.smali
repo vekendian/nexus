@@ -24,7 +24,6 @@
 
     if-nez p1, :cond_5
 
-    .line 290
     const-string p0, "unknown function"
 
     return-object p0
@@ -32,19 +31,21 @@
     :cond_5
     const/16 v0, 0x2e
 
-    .line 292
+    .line 240
     invoke-virtual {p1, v0}, Ljava/lang/String;->indexOf(I)I
 
     move-result v0
 
-    if-gtz v0, :cond_1c
+    if-gtz v0, :cond_1f
 
-    .line 294
+    .line 242
     new-instance p0, Ljava/lang/StringBuilder;
+
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string p2, "unknown function: nexus."
 
-    invoke-direct {p0, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -54,10 +55,10 @@
 
     return-object p0
 
-    :cond_1c
+    :cond_1f
     const/4 v1, 0x0
 
-    .line 296
+    .line 244
     invoke-virtual {p1, v1, v0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v0
@@ -72,9 +73,9 @@
 .method static callCategory(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
     .registers 5
 
-    .line 49
     const-string v0, "modules"
 
+    .line 49
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -88,10 +89,10 @@
 
     return-object p0
 
-    .line 52
     :cond_d
     const-string v0, "watch"
 
+    .line 52
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
@@ -109,9 +110,11 @@
     :cond_1a
     new-instance p0, Ljava/lang/StringBuilder;
 
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p1, "unknown function: nexus."
 
-    invoke-direct {p0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -123,183 +126,183 @@
 .end method
 
 .method static callModules(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
-    .registers 9
+    .registers 7
 
-    const-string p0, "unknown function: nexus."
-
-    const-string v0, "no module at "
-
-    .line 197
+    .line 145
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
+
+    move-result-object p0
+
+    .line 146
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->executor()Lorg/vekendian/nexus/api/NexusExecutor;
+
+    move-result-object v0
+
+    if-eqz p0, :cond_c1
+
+    if-nez v0, :cond_e
+
+    goto/16 :goto_c1
+
+    :cond_e
+    const/16 v1, 0x8
+
+    .line 151
+    :try_start_10
+    invoke-virtual {p1, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 198
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->executor()Lorg/vekendian/nexus/api/NexusExecutor;
+    const-string v2, "list"
+
+    .line 152
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_21
+
+    .line 153
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/LuaModules;->list(Lorg/vekendian/nexus/api/NexusExecutor;)[Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_21
+    if-nez p2, :cond_26
+
+    const-string v2, ""
+
+    goto :goto_2a
+
+    .line 155
+    :cond_26
+    invoke-virtual {p2}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object v2
 
-    if-eqz v1, :cond_ba
+    .line 156
+    :goto_2a
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
 
-    if-nez v2, :cond_12
+    move-result v3
 
-    goto/16 :goto_ba
+    if-eqz v3, :cond_b8
 
-    :cond_12
-    const/16 v3, 0x8
+    const-string v3, "nil"
 
-    .line 203
-    :try_start_14
-    invoke-virtual {p1, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+    invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result-object v3
+    move-result v3
 
-    .line 204
-    const-string v4, "list"
+    if-eqz v3, :cond_3a
 
-    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    goto/16 :goto_b8
 
-    move-result v4
+    :cond_3a
+    const-string v3, "install"
 
-    if-eqz v4, :cond_25
+    .line 159
+    invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    .line 205
-    invoke-static {v2}, Lorg/vekendian/nexus/modules/LuaModules;->list(Lorg/vekendian/nexus/api/NexusExecutor;)[Ljava/lang/String;
+    move-result v3
 
-    move-result-object p0
+    if-eqz v3, :cond_47
 
-    return-object p0
-
-    :cond_25
-    if-nez p2, :cond_2a
-
-    .line 207
-    const-string v4, ""
-
-    goto :goto_2e
-
-    :cond_2a
-    invoke-virtual {p2}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v4
-
-    .line 208
-    :goto_2e
-    invoke-virtual {v4}, Ljava/lang/String;->length()I
-
-    move-result v5
-
-    if-eqz v5, :cond_b1
-
-    const-string v5, "nil"
-
-    invoke-virtual {v5, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_3d
-
-    goto :goto_b1
-
-    .line 211
-    :cond_3d
-    const-string v5, "install"
-
-    invoke-virtual {v5, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_4a
-
-    .line 212
-    invoke-static {v1, v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->install(Landroid/content/Context;Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    .line 160
+    invoke-static {p0, v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->install(Landroid/content/Context;Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
-    .line 216
-    :cond_4a
-    const-string v1, "spec"
+    :cond_47
+    const-string p0, "spec"
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    .line 164
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v1
+    move-result p0
 
-    if-eqz v1, :cond_57
+    if-eqz p0, :cond_54
 
-    .line 217
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->spec(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 219
-    :cond_57
-    const-string v1, "loader"
-
-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_64
-
-    .line 222
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->loader(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    .line 165
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->spec(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
-    .line 224
-    :cond_64
-    const-string v1, "invoke"
+    :cond_54
+    const-string p0, "loader"
 
-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    .line 167
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v1
+    move-result p0
 
-    if-eqz v1, :cond_71
+    if-eqz p0, :cond_61
 
-    .line 227
-    invoke-static {v2, p2}, Lorg/vekendian/nexus/modules/LuaModules;->invoke(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 229
-    :cond_71
-    const-string p2, "source"
-
-    invoke-virtual {p2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p2
-
-    if-eqz p2, :cond_7e
-
-    .line 230
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->source(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+    .line 170
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->loader(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
-    .line 232
-    :cond_7e
-    invoke-static {v2, v4}, Lorg/vekendian/nexus/modules/LuaModules;->find(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo;
+    :cond_61
+    const-string p0, "invoke"
 
-    move-result-object p2
+    .line 172
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    if-nez p2, :cond_91
+    move-result p0
 
-    .line 234
+    if-eqz p0, :cond_6e
+
+    .line 175
+    invoke-static {v0, p2}, Lorg/vekendian/nexus/modules/LuaModules;->invoke(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_6e
+    const-string p0, "source"
+
+    .line 177
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_7b
+
+    .line 178
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->source(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    return-object p0
+
+    .line 180
+    :cond_7b
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/modules/LuaModules;->find(Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo;
+
+    move-result-object p0
+
+    if-nez p0, :cond_93
+
+    .line 182
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {p0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p1, "no module at "
+
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -307,115 +310,115 @@
 
     return-object p0
 
-    .line 236
-    :cond_91
-    const-string v0, "uninstall"
+    :cond_93
+    const-string p2, "uninstall"
 
-    invoke-virtual {v0, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    .line 184
+    invoke-virtual {p2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result v0
+    move-result p2
 
-    if-eqz v0, :cond_a4
+    if-eqz p2, :cond_a6
 
-    .line 237
-    invoke-static {v2, p2}, Lorg/vekendian/nexus/modules/LuaModules;->uninstall(Lorg/vekendian/nexus/api/NexusExecutor;Lorg/vekendian/nexus/api/ModuleInfo;)Z
+    .line 185
+    invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/LuaModules;->uninstall(Lorg/vekendian/nexus/api/NexusExecutor;Lorg/vekendian/nexus/api/ModuleInfo;)Z
 
     move-result p0
 
-    if-eqz p0, :cond_a1
+    if-eqz p0, :cond_a3
 
     const/4 p0, 0x0
 
-    return-object p0
+    goto :goto_a5
 
-    .line 238
-    :cond_a1
+    :cond_a3
     const-string p0, "module could not be removed"
 
+    :goto_a5
     return-object p0
 
-    .line 240
-    :cond_a4
-    new-instance p2, Ljava/lang/StringBuilder;
+    .line 188
+    :cond_a6
+    new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p2, p0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p2, "unknown function: nexus."
 
-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
 
     return-object p0
 
-    .line 209
-    :cond_b1
-    :goto_b1
+    :cond_b8
+    :goto_b8
     const-string p0, "missing module path"
-    :try_end_b3
-    .catchall {:try_start_14 .. :try_end_b3} :catchall_b4
+    :try_end_ba
+    .catchall {:try_start_10 .. :try_end_ba} :catchall_bb
 
     return-object p0
 
-    :catchall_b4
+    :catchall_bb
     move-exception p0
 
-    .line 242
+    .line 190
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
     move-result-object p0
 
     return-object p0
 
-    .line 200
-    :cond_ba
-    :goto_ba
+    :cond_c1
+    :goto_c1
     const-string p0, "module system is not running"
 
     return-object p0
 .end method
 
 .method static callWatch(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
-    .registers 11
-
-    const-string p0, "watch failed: "
-
-    const-string v0, "unknown function: nexus."
+    .registers 10
 
     .line 68
     invoke-static {}, Lorg/vekendian/nexus/modules/WatchHost;->get()Lorg/vekendian/nexus/modules/WatchHost;
 
-    move-result-object v1
+    move-result-object p0
 
-    const/4 v2, 0x6
+    const/4 v0, 0x6
 
     .line 70
-    :try_start_9
-    invoke-virtual {p1, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+    :try_start_5
+    invoke-virtual {p1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
-    move-result-object v2
+    move-result-object v0
 
-    if-nez p2, :cond_12
+    if-nez p2, :cond_e
 
-    .line 71
     const-string p2, ""
 
-    goto :goto_16
+    goto :goto_12
 
-    :cond_12
+    .line 71
+    :cond_e
     invoke-virtual {p2}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p2
 
+    :goto_12
+    const-string v1, "set"
+
     .line 72
-    :goto_16
-    const-string v3, "set"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
 
-    move-result v3
+    const/4 v2, 0x0
 
-    if-eqz v3, :cond_55
+    if-eqz v1, :cond_58
 
     .line 73
     invoke-static {p2}, Lorg/vekendian/nexus/modules/LuaBridge;->parseWatchSpec(Ljava/lang/String;)Lorg/vekendian/nexus/modules/WatchHost$Spec;
@@ -425,76 +428,81 @@
     .line 74
     iget-wide p1, p1, Lorg/vekendian/nexus/modules/WatchHost$Spec;->id:J
 
-    invoke-virtual {v1, p1, p2}, Lorg/vekendian/nexus/modules/WatchHost;->start(J)Lorg/vekendian/nexus/modules/WatchHost$Spec;
+    invoke-virtual {p0, p1, p2}, Lorg/vekendian/nexus/modules/WatchHost;->start(J)Lorg/vekendian/nexus/modules/WatchHost$Spec;
 
-    move-result-object p1
+    move-result-object p0
+
+    const-string p1, "running"
 
     .line 75
-    const-string p2, "running"
+    iget-object p2, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->status:Ljava/lang/String;
 
-    iget-object v0, p1, Lorg/vekendian/nexus/modules/WatchHost$Spec;->status:Ljava/lang/String;
+    invoke-virtual {p1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {p2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p1
 
-    move-result p2
+    if-eqz p1, :cond_39
 
-    if-eqz p2, :cond_3b
+    const/4 p1, 0x1
+
+    new-array p1, p1, [Ljava/lang/String;
 
     .line 76
-    invoke-static {p1}, Lorg/vekendian/nexus/modules/LuaBridge;->watchRecord(Lorg/vekendian/nexus/modules/WatchHost$Spec;)Ljava/lang/String;
+    invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaBridge;->watchRecord(Lorg/vekendian/nexus/modules/WatchHost$Spec;)Ljava/lang/String;
 
     move-result-object p0
 
-    filled-new-array {p0}, [Ljava/lang/String;
+    aput-object p0, p1, v2
 
-    move-result-object p0
-
-    return-object p0
+    return-object p1
 
     .line 78
-    :cond_3b
-    iget-object p2, p1, Lorg/vekendian/nexus/modules/WatchHost$Spec;->error:Ljava/lang/String;
+    :cond_39
+    iget-object p1, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->error:Ljava/lang/String;
 
-    invoke-virtual {p2}, Ljava/lang/String;->length()I
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
 
-    move-result p2
+    move-result p1
 
-    if-lez p2, :cond_46
+    if-lez p1, :cond_44
 
-    iget-object p0, p1, Lorg/vekendian/nexus/modules/WatchHost$Spec;->error:Ljava/lang/String;
+    iget-object p0, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->error:Ljava/lang/String;
 
-    return-object p0
+    goto :goto_57
 
     .line 79
-    :cond_46
-    new-instance p2, Ljava/lang/StringBuilder;
+    :cond_44
+    new-instance p1, Ljava/lang/StringBuilder;
 
-    invoke-direct {p2, p0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
 
-    iget-object p0, p1, Lorg/vekendian/nexus/modules/WatchHost$Spec;->status:Ljava/lang/String;
+    const-string p2, "watch failed: "
 
-    invoke-virtual {p2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    iget-object p0, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->status:Ljava/lang/String;
+
+    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
 
+    :goto_57
     return-object p0
 
+    :cond_58
+    const-string v1, "list"
+
     .line 81
-    :cond_55
-    const-string p0, "list"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {p0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
 
-    move-result p0
-
-    const/4 v3, 0x0
-
-    if-eqz p0, :cond_7e
+    if-eqz v1, :cond_80
 
     .line 82
-    invoke-virtual {v1}, Lorg/vekendian/nexus/modules/WatchHost;->list()Ljava/util/List;
+    invoke-virtual {p0}, Lorg/vekendian/nexus/modules/WatchHost;->list()Ljava/util/List;
 
     move-result-object p0
 
@@ -506,15 +514,15 @@
     new-array p1, p1, [Ljava/lang/String;
 
     .line 84
-    :goto_68
+    :goto_6a
     invoke-interface {p0}, Ljava/util/List;->size()I
 
     move-result p2
 
-    if-ge v3, p2, :cond_7d
+    if-ge v2, p2, :cond_7f
 
     .line 85
-    invoke-interface {p0, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    invoke-interface {p0, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object p2
 
@@ -524,59 +532,61 @@
 
     move-result-object p2
 
-    aput-object p2, p1, v3
+    aput-object p2, p1, v2
 
-    add-int/lit8 v3, v3, 0x1
+    add-int/lit8 v2, v2, 0x1
 
-    goto :goto_68
+    goto :goto_6a
 
-    :cond_7d
+    :cond_7f
     return-object p1
 
+    :cond_80
+    const-string v1, "events"
+
     .line 89
-    :cond_7e
-    const-string p0, "events"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {p0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    :try_end_86
+    .catch Ljava/lang/IllegalArgumentException; {:try_start_5 .. :try_end_86} :catch_120
+    .catchall {:try_start_5 .. :try_end_86} :catchall_11a
 
-    move-result p0
-    :try_end_84
-    .catch Ljava/lang/IllegalArgumentException; {:try_start_9 .. :try_end_84} :catch_113
-    .catchall {:try_start_9 .. :try_end_84} :catchall_10d
+    const-string v3, "no watch at "
 
     const/4 v4, 0x0
 
     const-wide/16 v5, 0x0
 
-    const-string v7, "no watch at "
-
-    if-eqz p0, :cond_b2
+    if-eqz v1, :cond_b7
 
     .line 90
-    :try_start_8b
+    :try_start_8d
     invoke-static {p2}, Lorg/vekendian/nexus/modules/LuaBridge;->parseWatchId(Ljava/lang/String;)J
 
-    move-result-wide p0
+    move-result-wide v0
 
-    cmp-long v0, p0, v5
+    cmp-long p1, v0, v5
 
-    if-gez v0, :cond_94
+    if-gez p1, :cond_96
 
-    goto :goto_98
+    goto :goto_9a
 
     .line 91
-    :cond_94
-    invoke-virtual {v1, p0, p1}, Lorg/vekendian/nexus/modules/WatchHost;->find(J)Lorg/vekendian/nexus/modules/WatchHost$Spec;
+    :cond_96
+    invoke-virtual {p0, v0, v1}, Lorg/vekendian/nexus/modules/WatchHost;->find(J)Lorg/vekendian/nexus/modules/WatchHost$Spec;
 
     move-result-object v4
 
-    :goto_98
-    if-nez v4, :cond_a7
+    :goto_9a
+    if-nez v4, :cond_ac
 
     .line 93
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {p0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -587,131 +597,138 @@
     return-object p0
 
     .line 95
-    :cond_a7
+    :cond_ac
     invoke-static {v4, v5, v6}, Lorg/vekendian/nexus/modules/WatchHost;->eventsSince(Lorg/vekendian/nexus/modules/WatchHost$Spec;J)Ljava/util/List;
 
     move-result-object p0
 
-    .line 96
-    new-array p1, v3, [Ljava/lang/String;
+    new-array p1, v2, [Ljava/lang/String;
 
+    .line 96
     invoke-interface {p0, p1}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
+    :cond_b7
+    const-string v1, "clear"
+
     .line 98
-    :cond_b2
-    const-string p0, "clear"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    invoke-virtual {p0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
 
-    move-result p0
-
-    if-eqz p0, :cond_100
+    if-eqz v0, :cond_108
 
     .line 99
     invoke-virtual {p2}, Ljava/lang/String;->length()I
 
-    move-result p0
+    move-result p1
 
-    if-eqz p0, :cond_e5
+    if-eqz p1, :cond_ed
 
-    const-string p0, "nil"
+    const-string p1, "nil"
 
-    invoke-virtual {p0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {p1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result p0
+    move-result p1
 
-    if-eqz p0, :cond_c9
+    if-eqz p1, :cond_ce
 
-    goto :goto_e5
+    goto :goto_ed
 
     .line 105
-    :cond_c9
+    :cond_ce
     invoke-static {p2}, Lorg/vekendian/nexus/modules/LuaBridge;->parseWatchId(Ljava/lang/String;)J
 
-    move-result-wide p0
+    move-result-wide v0
 
-    cmp-long v0, p0, v5
+    cmp-long p1, v0, v5
 
-    if-ltz v0, :cond_d8
+    if-ltz p1, :cond_dd
 
     .line 106
-    invoke-virtual {v1, p0, p1}, Lorg/vekendian/nexus/modules/WatchHost;->clear(J)Z
+    invoke-virtual {p0, v0, v1}, Lorg/vekendian/nexus/modules/WatchHost;->clear(J)Z
 
     move-result p0
 
-    if-eqz p0, :cond_d8
+    if-eqz p0, :cond_dd
 
-    return-object v4
+    goto :goto_ec
 
-    :cond_d8
+    :cond_dd
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {p0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object p0
+    move-result-object v4
 
-    return-object p0
+    :goto_ec
+    return-object v4
 
     .line 100
-    :cond_e5
-    :goto_e5
-    invoke-virtual {v1}, Lorg/vekendian/nexus/modules/WatchHost;->list()Ljava/util/List;
-
-    move-result-object p0
-
-    invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object p0
-
+    :cond_ed
     :goto_ed
-    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result p1
-
-    if-eqz p1, :cond_ff
-
-    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-virtual {p0}, Lorg/vekendian/nexus/modules/WatchHost;->list()Ljava/util/List;
 
     move-result-object p1
 
-    check-cast p1, Lorg/vekendian/nexus/modules/WatchHost$Spec;
+    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object p1
+
+    :goto_f5
+    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result p2
+
+    if-eqz p2, :cond_107
+
+    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object p2
+
+    check-cast p2, Lorg/vekendian/nexus/modules/WatchHost$Spec;
 
     .line 101
-    iget-wide p1, p1, Lorg/vekendian/nexus/modules/WatchHost$Spec;->id:J
+    iget-wide v0, p2, Lorg/vekendian/nexus/modules/WatchHost$Spec;->id:J
 
-    invoke-virtual {v1, p1, p2}, Lorg/vekendian/nexus/modules/WatchHost;->clear(J)Z
+    invoke-virtual {p0, v0, v1}, Lorg/vekendian/nexus/modules/WatchHost;->clear(J)Z
 
-    goto :goto_ed
+    goto :goto_f5
 
-    :cond_ff
+    :cond_107
     return-object v4
 
     .line 108
-    :cond_100
+    :cond_108
     new-instance p0, Ljava/lang/StringBuilder;
 
-    invoke-direct {p0, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string p2, "unknown function: nexus."
+
+    invoke-virtual {p0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
-    :try_end_10c
-    .catch Ljava/lang/IllegalArgumentException; {:try_start_8b .. :try_end_10c} :catch_113
-    .catchall {:try_start_8b .. :try_end_10c} :catchall_10d
+    :try_end_119
+    .catch Ljava/lang/IllegalArgumentException; {:try_start_8d .. :try_end_119} :catch_120
+    .catchall {:try_start_8d .. :try_end_119} :catchall_11a
 
     return-object p0
 
-    :catchall_10d
+    :catchall_11a
     move-exception p0
 
     .line 112
@@ -721,7 +738,7 @@
 
     return-object p0
 
-    :catch_113
+    :catch_120
     move-exception p0
 
     .line 110
@@ -737,9 +754,9 @@
 
     if-eqz p0, :cond_c
 
-    .line 323
     const-string v0, "watch."
 
+    .line 271
     invoke-virtual {p0, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v0
@@ -755,7 +772,7 @@
 .method public static capabilities()[Ljava/lang/String;
     .registers 1
 
-    .line 336
+    .line 284
     sget-object v0, Lorg/vekendian/nexus/modules/PermRules;->CAPABILITIES:[Ljava/lang/String;
 
     invoke-virtual {v0}, [Ljava/lang/String;->clone()Ljava/lang/Object;
@@ -772,16 +789,16 @@
 
     if-nez p0, :cond_5
 
-    .line 193
     const-string p0, ""
 
-    return-object p0
+    goto :goto_13
 
     :cond_5
     const-string v0, "\t"
 
     const-string v1, " "
 
+    .line 141
     invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
 
     move-result-object p0
@@ -792,20 +809,21 @@
 
     move-result-object p0
 
+    :goto_13
     return-object p0
 .end method
 
 .method public static clearRemembered()V
     .registers 1
 
-    .line 372
+    .line 320
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
     if-eqz v0, :cond_9
 
-    .line 374
+    .line 322
     invoke-static {v0}, Lorg/vekendian/nexus/modules/LuaPerms;->clearRemembered(Landroid/content/Context;)V
 
     :cond_9
@@ -815,14 +833,14 @@
 .method public static global(Ljava/lang/String;)Z
     .registers 2
 
-    .line 340
+    .line 288
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
     if-eqz v0, :cond_e
 
-    .line 341
+    .line 289
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/LuaPerms;->global(Landroid/content/Context;Ljava/lang/String;)Z
 
     move-result p0
@@ -831,23 +849,24 @@
 
     const/4 p0, 0x1
 
-    return p0
+    goto :goto_f
 
     :cond_e
     const/4 p0, 0x0
 
+    :goto_f
     return p0
 .end method
 
 .method public static installBytes([BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
     .registers 12
 
-    .line 267
+    .line 215
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 268
+    .line 216
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->executor()Lorg/vekendian/nexus/api/NexusExecutor;
 
     move-result-object v1
@@ -869,14 +888,13 @@
 
     move-object v6, p4
 
-    .line 272
+    .line 220
     invoke-static/range {v0 .. v6}, Lorg/vekendian/nexus/modules/LuaModules;->installBytes(Landroid/content/Context;Lorg/vekendian/nexus/api/NexusExecutor;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
-    .line 270
     :cond_17
     :goto_17
     const-string p0, "module system is not running"
@@ -887,12 +905,12 @@
 .method public static installPath(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
     .registers 12
 
-    .line 254
+    .line 202
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 255
+    .line 203
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->executor()Lorg/vekendian/nexus/api/NexusExecutor;
 
     move-result-object v1
@@ -914,14 +932,13 @@
 
     move-object v6, p4
 
-    .line 259
+    .line 207
     invoke-static/range {v0 .. v6}, Lorg/vekendian/nexus/modules/LuaModules;->install(Landroid/content/Context;Lorg/vekendian/nexus/api/NexusExecutor;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
     return-object p0
 
-    .line 257
     :cond_17
     :goto_17
     const-string p0, "module system is not running"
@@ -932,82 +949,18 @@
 .method public static migrateBroadGrants()V
     .registers 1
 
-    .line 365
+    .line 313
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
     if-eqz v0, :cond_9
 
-    .line 367
+    .line 315
     invoke-static {v0}, Lorg/vekendian/nexus/modules/LuaPerms;->migrateBroadGrants(Landroid/content/Context;)V
 
     :cond_9
     return-void
-.end method
-
-.method private static parseHexLenient(Ljava/lang/String;)J
-    .registers 4
-
-    const-wide/16 v0, 0x0
-
-    if-eqz p0, :cond_2a
-
-    .line 171
-    invoke-virtual {p0}, Ljava/lang/String;->length()I
-
-    move-result v2
-
-    if-nez v2, :cond_b
-
-    goto :goto_2a
-
-    .line 174
-    :cond_b
-    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object p0
-
-    .line 176
-    :try_start_f
-    const-string v2, "0x"
-
-    invoke-virtual {p0, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v2
-
-    if-nez v2, :cond_1f
-
-    const-string v2, "0X"
-
-    invoke-virtual {p0, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_24
-
-    :cond_1f
-    const/4 v2, 0x2
-
-    .line 177
-    invoke-virtual {p0, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object p0
-
-    :cond_24
-    const/16 v2, 0x10
-
-    .line 176
-    invoke-static {p0, v2}, Ljava/lang/Long;->parseLong(Ljava/lang/String;I)J
-
-    move-result-wide v0
-    :try_end_2a
-    .catch Ljava/lang/NumberFormatException; {:try_start_f .. :try_end_2a} :catch_2a
-
-    :catch_2a
-    :cond_2a
-    :goto_2a
-    return-wide v0
 .end method
 
 .method private static parseWatchId(Ljava/lang/String;)J
@@ -1034,318 +987,43 @@
 .end method
 
 .method private static parseWatchSpec(Ljava/lang/String;)Lorg/vekendian/nexus/modules/WatchHost$Spec;
-    .registers 20
+    .registers 11
 
-    move-object/from16 v0, p0
+    .line 125
+    invoke-static {p0}, Lorg/vekendian/nexus/modules/WatchSpec;->parse(Ljava/lang/String;)Lorg/vekendian/nexus/modules/WatchSpec$Parsed;
 
-    const/16 v1, 0x3b
+    move-result-object p0
 
-    .line 128
-    invoke-virtual {v0, v1}, Ljava/lang/String;->indexOf(I)I
-
-    move-result v1
-
-    const/4 v2, 0x1
-
-    const/4 v3, 0x0
-
-    .line 129
-    const-string v4, "sampled"
-
-    if-ltz v1, :cond_65
-
-    .line 130
-    invoke-virtual {v0, v3, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    move-result-object v5
-
-    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v5
-
-    add-int/2addr v1, v2
-
-    .line 131
-    invoke-virtual {v0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object v1
-
-    const-string v6, ";"
-
-    invoke-virtual {v1, v6}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object v1
-
-    array-length v6, v1
-
-    const/4 v7, 0x0
-
-    const/4 v8, 0x0
-
-    :goto_24
-    if-ge v7, v6, :cond_62
-
-    aget-object v9, v1, v7
-
-    .line 132
-    invoke-virtual {v9}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v9
-
-    .line 133
-    const-string v10, "bt="
-
-    invoke-virtual {v9, v10}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v10
-
-    if-eqz v10, :cond_4e
-
-    const/4 v8, 0x3
-
-    .line 134
-    invoke-virtual {v9, v8}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object v8
-
-    .line 135
-    const-string v9, "1"
-
-    invoke-virtual {v9, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v9
-
-    if-nez v9, :cond_4c
-
-    const-string v9, "true"
-
-    invoke-virtual {v9, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v8
-
-    if-eqz v8, :cond_4a
-
-    goto :goto_4c
-
-    :cond_4a
-    const/4 v8, 0x0
-
-    goto :goto_5f
-
-    :cond_4c
-    :goto_4c
-    const/4 v8, 0x1
-
-    goto :goto_5f
-
-    .line 136
-    :cond_4e
-    const-string v10, "mode="
-
-    invoke-virtual {v9, v10}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v10
-
-    if-eqz v10, :cond_5f
-
-    const/4 v4, 0x5
-
-    .line 137
-    invoke-virtual {v9, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v4
-
-    :cond_5f
-    :goto_5f
-    add-int/lit8 v7, v7, 0x1
-
-    goto :goto_24
-
-    :cond_62
-    move/from16 v17, v8
-
-    goto :goto_68
-
-    :cond_65
-    move-object v5, v0
-
-    const/16 v17, 0x0
-
-    :goto_68
-    move-object/from16 v18, v4
-
-    const/16 v1, 0x3a
-
-    .line 141
-    invoke-virtual {v5, v1}, Ljava/lang/String;->indexOf(I)I
-
-    move-result v1
-
-    if-lez v1, :cond_db
-
-    .line 145
-    invoke-virtual {v5, v3, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v0
-
-    add-int/2addr v1, v2
-
-    .line 146
-    invoke-virtual {v5, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v1
-
-    .line 149
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
-
-    move-result v4
-
-    if-lez v4, :cond_a7
-
-    .line 150
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
-
-    move-result v4
-
-    sub-int/2addr v4, v2
-
-    invoke-virtual {v0, v4}, Ljava/lang/String;->charAt(I)C
-
-    move-result v4
-
-    const/16 v5, 0x30
-
-    if-lt v4, v5, :cond_a7
-
-    const/16 v6, 0x39
-
-    if-gt v4, v6, :cond_a7
-
-    sub-int/2addr v4, v5
-
-    .line 153
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
-
-    move-result v5
-
-    sub-int/2addr v5, v2
-
-    invoke-virtual {v0, v3, v5}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    move-result-object v0
-
-    move/from16 v16, v4
-
-    goto :goto_aa
-
-    :cond_a7
-    const/4 v4, 0x4
-
-    const/16 v16, 0x4
-
-    :goto_aa
-    move-object v15, v0
-
-    const/16 v0, 0x2b
-
-    .line 159
-    invoke-virtual {v1, v0}, Ljava/lang/String;->lastIndexOf(I)I
-
-    move-result v0
-
-    const-wide/16 v4, 0x0
-
-    if-lez v0, :cond_c9
-
-    .line 161
-    invoke-virtual {v1, v3, v0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/lang/String;->trim()Ljava/lang/String;
-
-    move-result-object v3
-
-    add-int/2addr v0, v2
-
-    .line 162
-    invoke-virtual {v1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-static {v0}, Lorg/vekendian/nexus/modules/LuaBridge;->parseHexLenient(Ljava/lang/String;)J
-
-    move-result-wide v0
-
-    move-wide v13, v0
-
-    move-wide v10, v4
-
-    goto :goto_d1
-
-    .line 164
-    :cond_c9
-    invoke-static {v1}, Lorg/vekendian/nexus/modules/LuaBridge;->parseHexLenient(Ljava/lang/String;)J
-
-    move-result-wide v0
-
-    const-string v3, ""
-
-    move-wide v10, v0
-
-    move-wide v13, v4
-
-    :goto_d1
-    move-object v12, v3
-
-    .line 166
+    .line 126
     invoke-static {}, Lorg/vekendian/nexus/modules/WatchHost;->get()Lorg/vekendian/nexus/modules/WatchHost;
 
-    move-result-object v9
-
-    invoke-virtual/range {v9 .. v18}, Lorg/vekendian/nexus/modules/WatchHost;->create(JLjava/lang/String;JLjava/lang/String;IZLjava/lang/String;)Lorg/vekendian/nexus/modules/WatchHost$Spec;
-
     move-result-object v0
 
-    return-object v0
+    iget-wide v1, p0, Lorg/vekendian/nexus/modules/WatchSpec$Parsed;->address:J
 
-    .line 143
-    :cond_db
-    new-instance v1, Ljava/lang/IllegalArgumentException;
+    iget-object v3, p0, Lorg/vekendian/nexus/modules/WatchSpec$Parsed;->module:Ljava/lang/String;
 
-    new-instance v2, Ljava/lang/StringBuilder;
+    iget-wide v4, p0, Lorg/vekendian/nexus/modules/WatchSpec$Parsed;->offset:J
 
-    const-string v3, "bad watch spec: "
+    iget-object v6, p0, Lorg/vekendian/nexus/modules/WatchSpec$Parsed;->type:Ljava/lang/String;
 
-    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    iget v7, p0, Lorg/vekendian/nexus/modules/WatchSpec$Parsed;->len:I
 
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget-boolean v8, p0, Lorg/vekendian/nexus/modules/WatchSpec$Parsed;->backtrace:Z
 
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    iget-object v9, p0, Lorg/vekendian/nexus/modules/WatchSpec$Parsed;->mode:Ljava/lang/String;
 
-    move-result-object v0
+    invoke-virtual/range {v0 .. v9}, Lorg/vekendian/nexus/modules/WatchHost;->create(JLjava/lang/String;JLjava/lang/String;IZLjava/lang/String;)Lorg/vekendian/nexus/modules/WatchHost$Spec;
 
-    invoke-direct {v1, v0}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+    move-result-object p0
 
-    throw v1
+    return-object p0
 .end method
 
 .method public static permMessage(ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 7
 
-    .line 384
+    .line 332
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
@@ -1354,7 +1032,7 @@
 
     return-object p2
 
-    .line 388
+    .line 336
     :cond_7
     new-instance v1, Ljava/io/File;
 
@@ -1376,7 +1054,7 @@
 
     move-result-object v1
 
-    .line 389
+    .line 337
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v3
@@ -1390,7 +1068,7 @@
     :cond_20
     move-object v1, p1
 
-    .line 392
+    .line 340
     :cond_21
     invoke-virtual {v0, p0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
 
@@ -1418,9 +1096,9 @@
 .method public static policy(Ljava/lang/String;Ljava/lang/String;)I
     .registers 3
 
-    .line 308
     const-string v0, "agent"
 
+    .line 256
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -1431,13 +1109,13 @@
 
     return p0
 
-    .line 311
+    .line 259
     :cond_a
     invoke-static {p1}, Lorg/vekendian/nexus/modules/LuaBridge;->capOf(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 312
+    .line 260
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
@@ -1448,7 +1126,7 @@
 
     return p0
 
-    .line 316
+    .line 264
     :cond_16
     invoke-static {v0, p0, p1}, Lorg/vekendian/nexus/modules/LuaPerms;->allowed(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z
 
@@ -1460,7 +1138,7 @@
 .method public static ready()Z
     .registers 1
 
-    .line 278
+    .line 226
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
@@ -1475,30 +1153,31 @@
 
     const/4 v0, 0x1
 
-    return v0
+    goto :goto_f
 
     :cond_e
     const/4 v0, 0x0
 
+    :goto_f
     return v0
 .end method
 
 .method public static remember(Ljava/lang/String;Ljava/lang/String;)V
     .registers 3
 
-    .line 327
+    .line 275
     invoke-static {p1}, Lorg/vekendian/nexus/modules/LuaBridge;->capOf(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 328
+    .line 276
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
     if-eqz v0, :cond_d
 
-    .line 330
+    .line 278
     invoke-static {v0, p0, p1}, Lorg/vekendian/nexus/modules/LuaPerms;->remember(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
 
     :cond_d
@@ -1508,14 +1187,14 @@
 .method public static scriptOverride(Ljava/lang/String;)Z
     .registers 2
 
-    .line 359
+    .line 307
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
     if-eqz v0, :cond_e
 
-    .line 360
+    .line 308
     invoke-static {v0, p0}, Lorg/vekendian/nexus/modules/LuaPerms;->anyScriptOverride(Landroid/content/Context;Ljava/lang/String;)Z
 
     move-result p0
@@ -1524,25 +1203,26 @@
 
     const/4 p0, 0x1
 
-    return p0
+    goto :goto_f
 
     :cond_e
     const/4 p0, 0x0
 
+    :goto_f
     return p0
 .end method
 
 .method public static setGlobal(Ljava/lang/String;Z)V
     .registers 3
 
-    .line 345
+    .line 293
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->app()Landroid/content/Context;
 
     move-result-object v0
 
     if-eqz v0, :cond_9
 
-    .line 347
+    .line 295
     invoke-static {v0, p0, p1}, Lorg/vekendian/nexus/modules/LuaPerms;->setGlobal(Landroid/content/Context;Ljava/lang/String;Z)V
 
     :cond_9
@@ -1552,7 +1232,7 @@
 .method private static watchRecord(Lorg/vekendian/nexus/modules/WatchHost$Spec;)Ljava/lang/String;
     .registers 6
 
-    .line 184
+    .line 132
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -1579,7 +1259,7 @@
 
     iget-object v3, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->module:Ljava/lang/String;
 
-    .line 185
+    .line 133
     invoke-static {v3}, Lorg/vekendian/nexus/modules/LuaBridge;->cleanField(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
@@ -1610,7 +1290,7 @@
 
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 187
+    .line 135
     iget-boolean v1, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->backtrace:Z
 
     if-eqz v1, :cond_4c
@@ -1635,7 +1315,7 @@
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->status:Ljava/lang/String;
 
-    .line 188
+    .line 136
     invoke-static {v1}, Lorg/vekendian/nexus/modules/LuaBridge;->cleanField(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
@@ -1658,7 +1338,7 @@
 
     iget-object p0, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->error:Ljava/lang/String;
 
-    .line 189
+    .line 137
     invoke-static {p0}, Lorg/vekendian/nexus/modules/LuaBridge;->cleanField(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0

@@ -663,18 +663,21 @@ public final class LinkServer {
                 String body = readBodyText(headers, in, out);
                 if (body == null) return;
                 Map<String, String> kv = parseKv(body);
-                long address = parseHexLenient(kv.get("address"));
-                String module = kvGet(kv, "module", "");
-                long offset = parseHexLenient(kvGet(kv, "offset", "0"));
-                String type = kvGet(kv, "type", "w");
-                int len = (int) parseDecLenient(kvGet(kv, "len", "4"), 4);
-                boolean backtrace = "true".equals(kv.get("backtrace"))
-                        || "1".equals(kv.get("backtrace"));
-                String mode = kvGet(kv, "mode", "sampled");
                 org.vekendian.nexus.modules.WatchHost.Spec spec;
                 try {
-                    spec = host.create(address, module, offset, type, len,
-                            backtrace, mode);
+                    org.vekendian.nexus.modules.WatchSpec.Parsed parsed =
+                            org.vekendian.nexus.modules.WatchSpec.parseFields(
+                                    kv.get("address"),
+                                    kvGet(kv, "module", ""),
+                                    kvGet(kv, "offset", "0x0"),
+                                    kvGet(kv, "type", "w"),
+                                    kvGet(kv, "len", "4"),
+                                    "true".equals(kv.get("backtrace"))
+                                            || "1".equals(kv.get("backtrace")),
+                                    kvGet(kv, "mode", "sampled"));
+                    spec = host.create(parsed.address, parsed.module,
+                            parsed.offset, parsed.type, parsed.len,
+                            parsed.backtrace, parsed.mode);
                 } catch (IllegalArgumentException bad) {
                     send(out, 400, "{\"ok\":false,\"error\":"
                             + quote(bad.getMessage()) + "}", null);
@@ -793,19 +796,6 @@ public final class LinkServer {
             }
         }
         return kv;
-    }
-
-    private static long parseHexLenient(String value) {
-        if (value == null || value.length() == 0) return 0L;
-        String s = value.trim();
-        try {
-            if (s.startsWith("0x") || s.startsWith("0X")) {
-                return Long.parseLong(s.substring(2), 16);
-            }
-            return Long.parseLong(s, 10);
-        } catch (NumberFormatException e) {
-            return 0L;
-        }
     }
 
     private static long parseDecLenient(String value, long fallback) {

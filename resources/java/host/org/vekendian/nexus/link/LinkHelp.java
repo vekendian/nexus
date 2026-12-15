@@ -38,6 +38,7 @@ public final class LinkHelp {
             + "  GET  /v1/runs/{id}/result\n"
             + "  DELETE /v1/runs/{id}  cancel one job\n"
             + "  POST /v1/watch      body = key=value lines: address=0x..|module=lib.so&offset=0x.., type=r|w|rw|x, len=1|2|4|8, backtrace=true, mode=count|sampled|full\n"
+            + "                      address/offset require 0x; bad type/len/mode/address -> 400 {\"ok\":false,\"error\":\"bad watch ...\"}\n"
             + "  GET  /v1/watch      watch specs {id,address|module+offset,type,len,status,hits,lost}\n"
             + "  GET  /v1/watch/{id}/events?since=N\n"
             + "  DELETE /v1/watch/{id}\n"

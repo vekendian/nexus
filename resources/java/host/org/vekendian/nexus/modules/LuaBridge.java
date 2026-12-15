@@ -122,62 +122,10 @@ public final class LuaBridge {
     }
 
     private static WatchHost.Spec parseWatchSpec(String specText) {
-        String core = specText;
-        boolean backtrace = false;
-        String mode = "sampled";
-        int semi = specText.indexOf(';');
-        if (semi >= 0) {
-            core = specText.substring(0, semi).trim();
-            for (String part : specText.substring(semi + 1).split(";")) {
-                String trimmed = part.trim();
-                if (trimmed.startsWith("bt=")) {
-                    String v = trimmed.substring(3);
-                    backtrace = "1".equals(v) || "true".equals(v);
-                } else if (trimmed.startsWith("mode=")) {
-                    mode = trimmed.substring(5).trim();
-                }
-            }
-        }
-        int colon = core.indexOf(':');
-        if (colon <= 0) {
-            throw new IllegalArgumentException("bad watch spec: " + specText);
-        }
-        String typePart = core.substring(0, colon).trim();
-        String target = core.substring(colon + 1).trim();
-        String type = typePart;
-        int len = 4;
-        if (typePart.length() > 0) {
-            char last = typePart.charAt(typePart.length() - 1);
-            if (last >= '0' && last <= '9') {
-                len = last - '0';
-                type = typePart.substring(0, typePart.length() - 1);
-            }
-        }
-        long address = 0;
-        String module = "";
-        long offset = 0;
-        int plus = target.lastIndexOf('+');
-        if (plus > 0) {
-            module = target.substring(0, plus).trim();
-            offset = parseHexLenient(target.substring(plus + 1));
-        } else {
-            address = parseHexLenient(target);
-        }
-        return WatchHost.get().create(address, module, offset, type, len,
-                backtrace, mode);
-    }
-
-    private static long parseHexLenient(String value) {
-        if (value == null || value.length() == 0) {
-            return 0L;
-        }
-        String s = value.trim();
-        try {
-            return Long.parseLong(s.startsWith("0x") || s.startsWith("0X")
-                    ? s.substring(2) : s, 16);
-        } catch (NumberFormatException e) {
-            return 0L;
-        }
+        WatchSpec.Parsed parsed = WatchSpec.parse(specText);
+        return WatchHost.get().create(parsed.address, parsed.module,
+                parsed.offset, parsed.type, parsed.len, parsed.backtrace,
+                parsed.mode);
     }
 
     private static String watchRecord(WatchHost.Spec spec) {

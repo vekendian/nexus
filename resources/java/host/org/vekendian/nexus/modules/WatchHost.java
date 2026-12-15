@@ -97,25 +97,15 @@ public final class WatchHost {
 
     public Spec create(long address, String module, long offset, String type,
                        int len, boolean backtrace, String mode) {
-        String t = type == null ? "" : type.trim().toLowerCase();
-        if (!"r".equals(t) && !"w".equals(t) && !"rw".equals(t) && !"x".equals(t)) {
-            throw new IllegalArgumentException("bad-type");
-        }
-        if (!"x".equals(t) && len != 1 && len != 2 && len != 4 && len != 8) {
-            throw new IllegalArgumentException("bad-len");
-        }
-        String m = mode == null || mode.length() == 0 ? "sampled" : mode.trim();
-        if (!"count".equals(m) && !"sampled".equals(m) && !"full".equals(m)) {
-            throw new IllegalArgumentException("bad-mode");
-        }
+        String t = WatchSpec.validateType(type);
+        int effectiveLen = WatchSpec.validateLen(len, t);
+        String m = WatchSpec.validateMode(mode);
+        WatchSpec.validateTarget(address, module, offset);
         String mod = module == null ? "" : module.trim();
-        if (mod.length() == 0 && address <= 0) {
-            throw new IllegalArgumentException("bad-address");
-        }
         Spec spec;
         synchronized (lock) {
-            spec = new Spec(nextId++, address, mod, offset, t,
-                    "x".equals(t) ? 8 : len, backtrace, m);
+            spec = new Spec(nextId++, address, mod, offset, t, effectiveLen,
+                    backtrace, m);
             specs.put(spec.id, spec);
         }
         return spec;
@@ -194,9 +184,10 @@ public final class WatchHost {
             spec.error = "engine-unavailable: no sidecar binary";
             return spec;
         }
+        String typePrefix = "x".equals(spec.type) ? "x" : spec.type + spec.len;
         String specArg = spec.module.length() > 0
-                ? spec.type + spec.len + ":" + spec.module + "+" + Long.toHexString(spec.offset)
-                : spec.type + spec.len + ":0x" + Long.toHexString(spec.address);
+                ? typePrefix + ":" + spec.module + "+0x" + Long.toHexString(spec.offset)
+                : typePrefix + ":0x" + Long.toHexString(spec.address);
         try {
             ProcessBuilder builder = new ProcessBuilder(binary.getAbsolutePath(),
                     "--nexus", String.valueOf(pid), specArg,

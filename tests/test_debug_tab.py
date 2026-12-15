@@ -130,9 +130,16 @@ def test_debug_host_renders_the_panel_and_validates_specs():
     assert "WatchHost" in src and "engineAvailable" in src
     assert "setMinimumHeight(dp(ui, 48))" in src
     watch = (JAVA / "host/org/vekendian/nexus/modules/WatchHost.java").read_text()
-    for bad in ("bad-type", "bad-len", "bad-mode", "bad-address"):
-        assert bad in watch, bad
+    for call in ("WatchSpec.validateType", "WatchSpec.validateLen",
+                 "WatchSpec.validateMode", "WatchSpec.validateTarget"):
+        assert call in watch, call
+    for old in ("bad-type", "bad-len", "bad-mode", "bad-address"):
+        assert old not in watch, old
     assert "engine-unavailable" in watch
+    spec = (JAVA / "host/org/vekendian/nexus/modules/WatchSpec.java").read_text()
+    for message in ("bad watch type: ", "bad watch len: ", "bad watch mode: ",
+                    "bad watch address: ", "bad watch spec: "):
+        assert message in spec, message
 
 
 def test_nexus_anim_scale_math(tmp_path):

@@ -33,14 +33,6 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkServer;)V
     .registers 2
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010
-        }
-        names = {
-            null
-        }
-    .end annotation
 
     .line 532
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$6;->this$0:Lorg/vekendian/nexus/link/LinkServer;
@@ -54,16 +46,6 @@
 # virtual methods
 .method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
     .registers 3
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x1000,
-            0x1000
-        }
-        names = {
-            null,
-            null
-        }
-    .end annotation
 
     .line 532
     check-cast p1, Lorg/vekendian/nexus/link/LinkServer$Job;

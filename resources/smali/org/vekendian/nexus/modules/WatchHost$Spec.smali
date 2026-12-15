@@ -60,56 +60,56 @@
 .method constructor <init>(JJLjava/lang/String;JLjava/lang/String;IZLjava/lang/String;)V
     .registers 14
 
-    .line 60
+    .line 63
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 50
     const-string v0, "new"
 
+    .line 53
     iput-object v0, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->status:Ljava/lang/String;
 
-    .line 51
     const-string v0, ""
 
+    .line 54
     iput-object v0, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->error:Ljava/lang/String;
 
-    .line 56
+    .line 59
     new-instance v1, Ljava/util/ArrayList;
 
     invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
 
     iput-object v1, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->events:Ljava/util/List;
 
-    .line 61
+    .line 64
     iput-wide p1, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->id:J
 
-    .line 62
+    .line 65
     iput-wide p3, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->address:J
 
     if-nez p5, :cond_19
 
     move-object p5, v0
 
-    .line 63
+    .line 66
     :cond_19
     iput-object p5, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->module:Ljava/lang/String;
 
-    .line 64
+    .line 67
     iput-wide p6, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->offset:J
 
-    .line 65
+    .line 68
     iput-object p8, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->type:Ljava/lang/String;
 
-    .line 66
+    .line 69
     iput p9, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->len:I
 
-    .line 67
+    .line 70
     iput-boolean p10, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->backtrace:Z
 
-    .line 68
+    .line 71
     iput-object p11, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->mode:Ljava/lang/String;
 
-    .line 69
+    .line 72
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide p1
@@ -136,7 +136,7 @@
 
     const-wide/16 v0, 0x0
 
-    .line 74
+    .line 77
     :try_start_3
     invoke-static {p1, p2, v0, v1}, Ljava/lang/Math;->max(JJ)J
 
@@ -156,7 +156,7 @@
 
     long-to-int p2, p1
 
-    .line 75
+    .line 78
     new-instance p1, Ljava/util/ArrayList;
 
     iget-object v0, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->events:Ljava/util/List;
@@ -180,10 +180,7 @@
     :catchall_24
     move-exception p1
 
-    :try_start_25
     monitor-exit p0
-    :try_end_26
-    .catchall {:try_start_25 .. :try_end_26} :catchall_24
 
     throw p1
 .end method
@@ -193,7 +190,7 @@
 
     monitor-enter p0
 
-    .line 79
+    .line 82
     :try_start_1
     iget-object v0, p0, Lorg/vekendian/nexus/modules/WatchHost$Spec;->events:Ljava/util/List;
 
@@ -210,10 +207,7 @@
     :catchall_9
     move-exception v0
 
-    :try_start_a
     monitor-exit p0
-    :try_end_b
-    .catchall {:try_start_a .. :try_end_b} :catchall_9
 
     throw v0
 .end method

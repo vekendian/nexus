@@ -52,14 +52,14 @@
     .line 482
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 472
     const-string v0, "queued"
 
+    .line 472
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->status:Ljava/lang/String;
 
-    .line 473
     const-string v0, ""
 
+    .line 473
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->result:Ljava/lang/String;
 
     .line 474
