@@ -44,21 +44,32 @@ if [ "${1:-}" = "--disasm" ]; then
     fi
     CS_SOURCES="$CS_DIR/cs.c $CS_DIR/MCInst.c $CS_DIR/MCInstrDesc.c $CS_DIR/MCRegisterInfo.c $CS_DIR/Mapping.c $CS_DIR/SStream.c $CS_DIR/utils.c $CS_DIR/arch/X86/*.c $CS_DIR/arch/AArch64/*.c"
     CS_FLAGS="-O2 -fPIC -shared -DCAPSTONE_HAS_X86 -DCAPSTONE_HAS_ARM64 -DCAPSTONE_USE_SYS_DYN_MEM -I$CS_DIR/include -I$CS_DIR"
+    mkdir -p "$ROOT/build/native"
     NDK_CLANG=""
     for cand in "${ANDROID_NDK_HOME:-}"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android34-clang \
                 "$HOME"/Android/Sdk/ndk/*/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android34-clang; do
         [ -x "$cand" ] && NDK_CLANG="$cand" && break
     done
-    mkdir -p "$ROOT/build/native" "$ROOT/resources/native-lib/arm64-v8a"
+    NDK_BIN="$(dirname "${NDK_CLANG:-}")"
     if [ -n "$NDK_CLANG" ]; then
-        echo "==> $NDK_CLANG"
-        # shellcheck disable=SC2086
-        "$NDK_CLANG" $CS_FLAGS -Wl,-z,max-page-size=16384 -s \
-            -o "$ROOT/build/native/libnexusdis-arm64.so" \
-            $CS_SOURCES "$ROOT/native/nexusdis_jni.c"
-        cp "$ROOT/build/native/libnexusdis-arm64.so" \
-           "$ROOT/resources/native-lib/arm64-v8a/libnexusdis.so"
-        echo "installed: resources/native-lib/arm64-v8a/libnexusdis.so"
+        for abi_clang in "$NDK_CLANG" "$NDK_BIN/x86_64-linux-android34-clang"; do
+            [ -x "$abi_clang" ] || continue
+            abi_name="$(basename "$abi_clang" | sed 's/-linux-android34-clang//')"
+            case "$abi_name" in
+                aarch64) abi_dir="arm64-v8a" ;;
+                x86_64)  abi_dir="x86_64" ;;
+                *) continue ;;
+            esac
+            echo "==> $abi_clang ($abi_dir)"
+            # shellcheck disable=SC2086
+            "$abi_clang" $CS_FLAGS -Wl,-z,max-page-size=16384 -s \
+                -o "$ROOT/build/native/libnexusdis-$abi_dir.so" \
+                $CS_SOURCES "$ROOT/native/nexusdis_jni.c"
+            mkdir -p "$ROOT/resources/native-lib/$abi_dir"
+            cp "$ROOT/build/native/libnexusdis-$abi_dir.so" \
+               "$ROOT/resources/native-lib/$abi_dir/libnexusdis.so"
+            echo "installed: resources/native-lib/$abi_dir/libnexusdis.so"
+        done
     else
         echo "==> no NDK clang found; host-arch smoke build only" >&2
         JAVA_HOME_DIRS="$(dirname "$(dirname "$(command -v javac)")")"

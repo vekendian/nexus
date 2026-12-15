@@ -103,3 +103,16 @@ def test_the_leftover_audit_uses_the_declared_package(tmp_path):
     assert audit_rebrand_complete(tmp_path, "com.r4nd0m")
     assert not audit_rebrand_complete(tmp_path, "com.other")
     assert not audit_rebrand_complete(tmp_path, None)
+
+
+def test_extract_native_libs_is_flipped_for_the_sidecar_library():
+    """GG ships extractNativeLibs=false (its natives are raw-resource
+    executables it unpacks itself). Nexus ships libnexusdis.so in lib/,
+    and a deflated .so under "false" fails installation outright
+    (INSTALL_FAILED_INVALID_APK / res=-2), so the flag flips to true."""
+    from nexus.manifest import transform_manifest_identity
+    manifest = MANIFEST.replace(
+        "<application ", '<application android:extractNativeLibs="false" ', 1)
+    out = transform_manifest_identity(manifest, "com.r4nd0m")
+    assert 'android:extractNativeLibs="true"' in out
+    assert 'android:extractNativeLibs="false"' not in out

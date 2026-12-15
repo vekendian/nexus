@@ -80,6 +80,25 @@ def transform_manifest_identity(manifest: str, old_pkg: str,
         r'\n?[ \t]*<uses-permission android:name="android\.permission\.READ_LOGS"[^>]*/>',
         "", manifest)
     manifest = manifest.replace(old_pkg, new_pkg)
+    # Native libraries must extract at install time: GG ships
+    # extractNativeLibs="false" because its own natives are raw-resource
+    # executables it unpacks itself, but Nexus ships libnexusdis.so in
+    # lib/, and a deflated .so under "false" fails installation outright
+    # (INSTALL_FAILED_INVALID_APK: Failed to extract native libraries,
+    # res=-2) on newer Android. Flipping the flag lets installd extract
+    # it like any normal app library; GG's raw-resource flow is untouched.
+    if 'android:extractNativeLibs="true"' not in manifest:
+        manifest, cnt = re.subn(r'android:extractNativeLibs="false"',
+                                'android:extractNativeLibs="true"',
+                                manifest, count=1)
+        if cnt != 1:
+            manifest, cnt = re.subn(
+                r'(<application\b)',
+                r'\1 android:extractNativeLibs="true"', manifest, count=1)
+            if cnt != 1:
+                raise PatchError(
+                    "manifest application element not found for "
+                    "extractNativeLibs")
     manifest, cnt = re.subn(
         r'(<application\b[^>]*?android:label=")[^"]*(")',
         lambda m: m.group(1) + label + m.group(2), manifest, count=1)
