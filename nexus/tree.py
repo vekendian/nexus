@@ -152,6 +152,15 @@ def copy_native(tree: Path) -> None:
 
 def copy_resources(tree: Path) -> None:
     shutil.copytree(RES_DIR / "res", tree / "res", dirs_exist_ok=True)
+    # The help string in nexus_strings.xml carries a version placeholder so the
+    # documented nexus.version tracks NEW_VERSION_NAME instead of a stale
+    # literal. Resolve it in the copied tree (never ship the token).
+    from . import manifest
+    strings = tree / "res/values/nexus_strings.xml"
+    if strings.is_file():
+        text = strings.read_text(encoding="utf-8")
+        if manifest.VERSION_TOKEN in text:
+            strings.write_text(manifest.render_version(text), encoding="utf-8")
 
 
 def copy_smali(tree: Path) -> None:

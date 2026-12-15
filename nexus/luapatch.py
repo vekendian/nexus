@@ -913,9 +913,11 @@ def render(ids) -> dict:
     smali still contains it.
     """
     out = {}
+    from . import manifest
     for rel in templates():
         text = (TEMPLATE_DIR / rel).read_text(encoding="utf-8")
         text = TOKEN_RE.sub(lambda m: ids.hex(m.group(1)), text)
+        text = manifest.render_version(text)
         if "@@" in text:
             raise PatchError(f"{rel}: unresolved placeholder after id interpolation")
         out[rel] = text

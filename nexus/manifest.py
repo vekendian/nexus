@@ -33,6 +33,17 @@ APP_NAME_OLD = '<string name="app_name">GameGuardian</string>'
 APP_NAME_NEW = '<string name="app_name">Nexus</string>'
 NEW_VERSION_NAME = "1.1.0"
 NEW_VERSION_CODE = "2"
+# Placeholder used in resources that need to announce the version to users
+# (the Lua help string, the NexusLua table). Resolved from NEW_VERSION_NAME at
+# patch/apply time so there is one source of truth and a bump cannot leave the
+# help text claiming an older release.
+VERSION_TOKEN = "@@NEXUS_VERSION@@"
+
+
+def render_version(text: str, version: str | None = None) -> str:
+    """Substitute :data:`VERSION_TOKEN` with the current release version."""
+    return text.replace(VERSION_TOKEN,
+                        NEW_VERSION_NAME if version is None else version)
 # The version GG actually displays. The manifest is only part of it: the
 # About screen and the float's own status line read
 # `<string name="version_number">` (MainService, Script$prompt, the About

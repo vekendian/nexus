@@ -89,6 +89,16 @@ def test_the_profile_pins_the_official_apk():
     assert "version=9723" in download["url"]
 
 
+def test_api_docs_version_example_matches_the_manifest():
+    docs = (ROOT / "docs" / "NEXUS-API-DOCS.md").read_text(encoding="utf-8")
+    assert f"print(nexus.version)   --> {NEW_VERSION_NAME}" in docs
+
+
+def test_apply_next_step_names_the_current_version():
+    from nexus.cli import _stages
+    assert f"nexus-{NEW_VERSION_NAME}.apk" in _stages(ROOT)
+
+
 def test_release_notes_exist_for_the_current_version():
     notes = ROOT / "docs" / "release-notes" / f"v{NEW_VERSION_NAME}.md"
     assert notes.is_file(), f"missing release notes: {notes}"

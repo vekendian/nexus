@@ -34,6 +34,7 @@ from nexus.luapatch import (HELP_ANCHOR, HELP_REL, SCRIPT_HELPER_MARK,
                             transform_help, transform_script,
     transform_r_help,
 )
+from nexus.manifest import NEW_VERSION_NAME, VERSION_TOKEN
 from nexus.modules import ENGINE, modules_methods as modules_methods
 from nexus.smali import (COUNT_NEW, _array_new, _sparse_switch, switch_new,
                          transform_config_adapter)
@@ -800,6 +801,7 @@ def _help_text() -> str:
             text = el.text or ""
             if text.startswith('"') and text.endswith('"'):
                 text = text[1:-1]
+            text = text.replace(VERSION_TOKEN, NEW_VERSION_NAME)
             return text.replace("\\n", "\n")
     raise AssertionError("nexus_str_lua_help is missing from nexus_strings.xml")
 
@@ -895,9 +897,35 @@ def test_help_text_documents_every_gg_constant():
         assert name in text, name
 
 
+def test_help_string_version_is_a_placeholder_and_tracks_manifest():
+    raw = (RES_DIR / "res/values/nexus_strings.xml").read_text(encoding="utf-8")
+    assert f"nexus.version = {VERSION_TOKEN}" in raw
+    assert f"nexus.version = {NEW_VERSION_NAME}" not in raw
+    assert f"nexus.version = {NEW_VERSION_NAME}" in _help_text()
+
+
+def test_rendered_nexuslua_version_tracks_manifest():
+    raw = _lua("NexusLua.smali")
+    assert f'"{VERSION_TOKEN}"' in raw
+    assert f'"{NEW_VERSION_NAME}"' not in raw
+    rendered = _rendered("NexusLua.smali")
+    assert f'const-string v2, "{NEW_VERSION_NAME}"' in rendered
+    assert VERSION_TOKEN not in rendered
+
+
+def test_copy_resources_resolves_the_version_token(tmp_path, monkeypatch):
+    import nexus.manifest as manifest
+    from nexus.tree import copy_resources
+    monkeypatch.setattr(manifest, "NEW_VERSION_NAME", "9.9.9")
+    copy_resources(tmp_path)
+    text = (tmp_path / "res/values/nexus_strings.xml").read_text(encoding="utf-8")
+    assert "nexus.version = 9.9.9" in text
+    assert VERSION_TOKEN not in text
+
+
 def test_help_text_covers_the_nexus_surface():
     text = _help_text()
-    assert "nexus.version = 1.0" in text
+    assert f"nexus.version = {NEW_VERSION_NAME}" in text
     assert "nexus.modules.install(string path) -> true || string with error" in text
     assert "nexus.modules.uninstall(string path) -> true || string with error" in text
     assert "nexus.modules.list() -> table || string with error" in text
