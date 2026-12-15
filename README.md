@@ -41,7 +41,8 @@ patcher makes no network calls and never modifies the tree you point it at.
 ```bash
 # 1. decode. apktool 2.8.1 is pinned and ships in tools/; pass the aapt2 you
 #    want used, because `aapt2` on PATH is not always runnable.
-java -jar tools/apktool-2.8.1.jar d -f -s gg-101.4.apk -o gg_src
+#    Do NOT pass -s: the patch edits smali, which -s skips entirely.
+java -jar tools/apktool-2.8.1.jar d -f gg-101.4.apk -o gg_src
 
 # 2. sanity-check the tree without modifying anything
 python3 nexus.py check --src gg_src
@@ -172,6 +173,7 @@ tests/                pytest suite + fixtures
   make_fixture.py     regenerates the mini r.smali fixture from live anchors
   test_mcp.py         the MCP server against a fake loopback link
 build.sh              apktool b -> zipalign -> apksigner -> verify
+release.sh            manual fetch/build/verify/publish pipeline (docs/RELEASING.md)
 ```
 
 Importing `nexus.*` is side-effect free, so the tests need no tree on disk.
@@ -217,6 +219,10 @@ resolution tests). `aapt2` is a platform binary and is not bundled -- point
 For a real release, set `NEXUS_KEYSTORE` / `NEXUS_KEYALIAS` / `NEXUS_KEYPASS`
 to your own key. An APK signed with a different key than the installed one will
 be rejected by `pm install -r`.
+
+Nexus's own releases use one fixed key for upgrade continuity, download GG,
+build, verify and publish by hand in four resumable stages — see
+[`docs/RELEASING.md`](docs/RELEASING.md). Nothing publishes automatically.
 
 ---
 

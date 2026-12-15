@@ -67,6 +67,9 @@ command -v "$AAPT"   >/dev/null || { echo "error: aapt2 not found: $AAPT" >&2; e
     echo "       set NEXUS_AAPT=<path to a working aapt2>." >&2
     exit 2
 }
+# apktool's --aapt wants a path it can execute, not a PATH lookup; resolve the
+# name once here so NEXUS_AAPT=aapt2 works as well as an absolute path.
+AAPT="$(command -v "$AAPT")"
 command -v zipalign >/dev/null || { echo "error: zipalign not found" >&2; exit 2; }
 command -v apksigner>/dev/null || { echo "error: apksigner not found" >&2; exit 2; }
 [ -f "$KEYSTORE" ]  || { echo "error: keystore not found: $KEYSTORE" >&2; exit 2; }

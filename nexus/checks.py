@@ -353,6 +353,7 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
     # shape, one per view id), and the pairs of views in service_dialog.xml
     # the transform marks gone and the startup scramble keeps alive.
     _ms = tree / "smali/android/ext/MainService.smali"
+    _mst = ""
     if not _ms.is_file():
         errors.append("MainService.smali missing: empty-state wiring unknowable")
     else:
@@ -402,10 +403,10 @@ def preflight(tree: Path, ids: Ids, profile=None) -> list:
             if f'android:id="@id/{_nm}"' not in _sdx:
                 errors.append(f"service_dialog.xml: {_nm} missing — the Debug "
                               "tab transform anchors on it")
-        if DEBUG_N_ANCHOR not in _mst:
+        if _mst and DEBUG_N_ANCHOR not in _mst:
             errors.append("MainService.smali: stock N(memory) tab call not found "
                           "— the Debug tab transform anchors on it")
-        if _mst.count(CLONE_LOOP_ANCHOR) != 1:
+        if _mst and _mst.count(CLONE_LOOP_ANCHOR) != 1:
             errors.append("MainService.smali: tab clone-loop anchor not found "
                           "exactly once — the Debug tab transform anchors on it")
         _hpath = tree / "smali/android/ext/MainService$h.smali"

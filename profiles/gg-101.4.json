@@ -1,6 +1,13 @@
 {
   "profile_version": 1,
   "gg_release": "101.4",
+  "download": {
+    "version_id": 9723,
+    "filename": "GameGuardian-101.4.apk",
+    "url": "https://gameguardian.net/forum/files/file/2-gameguardian/?do=download&version=9723",
+    "sha256": "774b84ccbdb0a53c9a1b26b4238826d4b647d8d4a14c95a4177926c191e12bd8",
+    "size": 17175191
+  },
   "comment": [
     "What GameGuardian 101.4 looks like. Everything a release decides for",
     "itself is here: where its files are, what its views are called, how many",

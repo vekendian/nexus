@@ -186,6 +186,21 @@ def test_postflight_reports_a_missing_service_config_instead_of_crashing(tmp_pat
     assert any("service_config.xml missing" in e for e in errors)
 
 
+def test_preflight_reports_a_smali_less_tree_instead_of_crashing(tmp_path):
+    """A tree decoded with `apktool d -s` has no smali at all.
+
+    The MainService checks used to read a variable bound only when that file
+    existed, so preflight raised UnboundLocalError on the very tree it should
+    have described. It must report the missing file and carry on.
+    """
+    pub = tmp_path / "res/values/public.xml"
+    pub.parent.mkdir(parents=True)
+    pub.write_text("<resources></resources>", encoding="utf-8")
+    ids = Ids.load(LOCK)
+    errors = preflight(tmp_path, ids)
+    assert any("MainService.smali missing" in e for e in errors)
+
+
 def test_preflight_reports_a_renamed_gg_view():
     """A GG view Nexus binds to must still be there.
 

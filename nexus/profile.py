@@ -47,6 +47,7 @@ class Profile:
         self.counts = dict(data.get("counts", {}))
         self.icons = dict(data.get("icons", {}))
         self.url = dict(data.get("url", {}))
+        self.download = dict(data.get("download", {}))
 
     # -- loading ----------------------------------------------------------
 
@@ -135,6 +136,22 @@ class Profile:
         if not plain:
             raise PatchError(f"profile {self.gg_release}: no url.plain")
         return plain, int(self.url.get("caesar_shift", 3))
+
+    def download_info(self) -> dict:
+        """Where the official APK for this release lives and what it is.
+
+        The pinned hash is what makes "official" checkable: the release
+        script downloads from the URL the forum page hands out, then refuses
+        the file unless its sha256 and size match. A release with no
+        download block must be supplied via --gg-apk.
+        """
+        need = ("url", "sha256", "size")
+        missing = [k for k in need if not self.download.get(k)]
+        if missing:
+            raise PatchError(
+                f"profile {self.gg_release}: download block missing "
+                f"{', '.join(missing)}")
+        return dict(self.download)
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Profile gg-{self.gg_release}>"
