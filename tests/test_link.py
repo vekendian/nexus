@@ -330,6 +330,12 @@ def test_wireless_binds_one_wifi_address_over_tls():
     lan = (JAVA / "link/LinkLan.java").read_text()
     assert "isSiteLocalAddress()" in lan
     assert 'startsWith("wlan")' in lan
+    # Enumeration alone proved unreliable on device (no wlan0 listed at
+    # all): ConnectivityManager Wi-Fi transports and by-name probes are
+    # the other two sources a pick must consult.
+    assert "ConnectivityManager" in lan and "TRANSPORT_WIFI" in lan
+    assert "getAllNetworks()" in lan and "getByName" in lan
+    assert "isUp()" not in lan
     # Tunnel and cellular interfaces are never picked for a Wi-Fi bind.
     assert 'startsWith("tun")' in lan and 'startsWith("rmnet")' in lan
 
@@ -347,7 +353,8 @@ def test_wireless_refuses_public_peers_and_locks_out_bad_tokens():
 def test_wireless_cannot_be_enabled_without_a_wifi_address():
     src = (JAVA / "link/LinkHost.java").read_text()
     body = src[src.index("setWireless("):src.index("public static String fingerprint(")]
-    assert body.index("LinkLan.pick() == null") < body.index(
+    assert "LinkLan.lastNote()" in body
+    assert body.index("LinkLan.pick(context) == null") < body.index(
         "LinkStore.setWireless(context, on)")
     assert "will not fall back" in body
 

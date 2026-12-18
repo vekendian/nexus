@@ -24,13 +24,13 @@
 .method constructor <init>(Ljava/lang/String;Ljava/net/InetAddress;)V
     .registers 3
 
-    .line 42
+    .line 60
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 43
+    .line 61
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkLan$Candidate;->name:Ljava/lang/String;
 
-    .line 44
+    .line 62
     iput-object p2, p0, Lorg/vekendian/nexus/link/LinkLan$Candidate;->address:Ljava/net/InetAddress;
 
     return-void

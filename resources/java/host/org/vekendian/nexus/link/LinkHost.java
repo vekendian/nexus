@@ -133,9 +133,10 @@ public final class LinkHost {
                 && (!running() || servingWireless() == on)) {
             return true;
         }
-        if (on && LinkLan.pick() == null) {
+        if (on && LinkLan.pick(context) == null) {
             problem = "No Wi-Fi address was found. Join a Wi-Fi network first; "
-                    + "wireless mode will not fall back to loopback or plain HTTP.";
+                    + "wireless mode will not fall back to loopback or plain HTTP. ("
+                    + LinkLan.lastNote() + ")";
             return false;
         }
         LinkStore.setWireless(context, on);
@@ -167,7 +168,7 @@ public final class LinkHost {
         if (context == null || !LinkStore.wireless(context)) {
             return "";
         }
-        java.net.InetAddress lan = LinkLan.pick();
+        java.net.InetAddress lan = LinkLan.pick(context);
         if (lan == null) {
             return "";
         }
@@ -192,7 +193,7 @@ public final class LinkHost {
             return address();
         }
         if (context != null && LinkStore.wireless(context)) {
-            java.net.InetAddress lan = LinkLan.pick();
+            java.net.InetAddress lan = LinkLan.pick(context);
             if (lan != null) {
                 return lan.getHostAddress();
             }
@@ -258,10 +259,11 @@ public final class LinkHost {
             java.net.InetAddress lan = null;
             LinkTls.Loaded tls = null;
             if (wirelessMode) {
-                lan = LinkLan.pick();
+                lan = LinkLan.pick(context);
                 if (lan == null) {
                     problem = "Wireless is on but no Wi-Fi address was found. "
-                            + "Join a Wi-Fi network, then turn the link on again.";
+                            + "Join a Wi-Fi network, then turn the link on again. ("
+                            + LinkLan.lastNote() + ")";
                     return false;
                 }
                 tls = LinkTls.loadOrCreate(context.getFilesDir(),
