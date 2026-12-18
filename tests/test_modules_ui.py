@@ -268,6 +268,8 @@ def test_the_module_action_rows_are_gone():
     """The autostart-start row and the stop-all row were removed: extensions
     manage their own lifecycle, and the settings screen only hosts
     Permissions. ConfigListAdapter must dispatch nothing else."""
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     from nexus.smali import transform_config_adapter
     stock = (GG_TREE / "smali/android/ext/ConfigListAdapter.smali").read_text()
     out = transform_config_adapter(stock, _ids())
@@ -283,6 +285,8 @@ def test_the_keyboard_is_centered_and_transparent():
     panel's own background goes null, and the key selector is pressed-only:
     a resting key paints nothing, so the dialog surface behind the keyboard
     becomes its background and the press is the only colour."""
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     from nexus.cli import transform_keyboard_layout, transform_kbd_selector
     from nexus.smali import KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW, \
         KBD_LAYOUT_ANCHOR, KBD_LAYOUT_NEW, KBD_SELECTOR_NEW
@@ -316,6 +320,8 @@ def test_the_empty_states_never_show():
     so with the wiring gone the framework never shows the LISTS either, and
     addr_list — stock-gone — could never appear. The transform therefore
     hands both lists an explicit "visible" of their own."""
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     from nexus.layout import transform_dialog_empty_state
     from nexus.smali import PatchError, set_empty_view_pattern, transform_empty_views
 
@@ -376,6 +382,8 @@ def test_search_dialog_gets_room():
     from nexus.layout import (SEARCHER_BLOCK_IDS, SEARCHER_STOCK_PADS,
                               transform_searcher_space)
 
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     ss = (GG_TREE / "res/layout/service_searcher.xml").read_text()
     assert ss.count("<android.fix.ScrollView") == 1, "root ScrollView moved"
     for pad in SEARCHER_STOCK_PADS:
@@ -470,6 +478,8 @@ def test_every_gg_dialog_builder_is_themed():
     """All 46 GG dialog sites go through android.ext.f.c; it must hand back a
     NexusDialog builder while preserving the caller's Context (and therefore
     an Activity window token for non-overlay dialogs)."""
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     from nexus.smali import DIALOG_BUILDER_ANCHOR, transform_dialog_builder, transform_dialogs
     stock = (GG_TREE / "smali/android/ext/f.smali").read_text()
     assert stock.count(DIALOG_BUILDER_ANCHOR) == 1

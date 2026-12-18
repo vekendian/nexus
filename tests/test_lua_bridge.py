@@ -207,7 +207,9 @@ def test_every_luaj_reference_in_the_templates_resolves():
     method call and every ->field:L...; field reference the templates make
     must exist in the stock tree, by full shape, not by hope."""
     index_m, index_f = _luaj_index()
-    if not index_m and not index_f:
+    if not (GG_TREE / "smali/luaj").is_dir():
+        # The repo copy alone is not enough: the templates target GG's
+        # obfuscated luaj names, which only the stock tree carries.
         pytest.skip("no stock GG tree on disk")
     bad = []
     for tpl in TEMPLATES:
@@ -872,6 +874,8 @@ def _gg_usage(name: str) -> str:
 
 
 def test_help_text_matches_every_gg_signature():
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     text = _help_text()
     names = _gg_names()
     assert len(names) == 68, "gg's method count changed; regenerate the help"
@@ -890,6 +894,8 @@ def _gg_variables() -> list:
 
 
 def test_help_text_documents_every_gg_constant():
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     text = _help_text()
     names = _gg_variables()
     assert len(names) == 56, "gg's constant count changed; regenerate the help"

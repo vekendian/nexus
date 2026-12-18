@@ -93,6 +93,8 @@ def test_the_interface_does_not_claim_gameguardians_version():
     release would break the swap."""
     from nexus.manifest import NEW_VERSION_NAME, set_display_version
 
+    if not GG_TREE.is_dir():
+        pytest.skip("no stock GG tree on disk")
     gg_strings = (GG_TREE / "res/values/strings.xml").read_text(encoding="utf-8")
     before = re.search(r'<string name="version_number">([^<]*)</string>',
                        gg_strings).group(1)
