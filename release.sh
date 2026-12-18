@@ -289,10 +289,15 @@ stage_verify() {
     need unzip
     need sha256sum
 
-    cert="$(apksigner verify --print-certs "$apk" \
-        | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 \
-        | tr -d ':' | tr 'a-f' 'A-F')"
-    [ -n "$cert" ] || die "could not read the signing certificate"
+    # Newer build-tools relabel/reformat the --print-certs lines, so parse
+    # any SHA-256 digest/fingerprint line instead of one exact label; the
+    # comparison against the expected cert below is the real gate.
+    cert_output="$(apksigner verify --print-certs "$apk" 2>&1)" \
+        || die "apksigner could not verify $apk"
+    cert="$(printf '%s\n' "$cert_output" \
+        | sed -n '/SHA-256/{s/.*SHA-256[^:]*: *//p}' | head -1 \
+        | tr -d ': ' | tr 'a-f' 'A-F')"
+    [ -n "$cert" ] || { printf '%s\n' "$cert_output" >&2; die "could not read the signing certificate"; }
     [ "$cert" = "${EXPECTED_CERT_SHA256//:/}" ] || die "APK is signed by $cert, not the v1.0.0 key — upgrades would fail; rebuild with NEXUS_KEYSTORE=$KEYSTORE"
     echo "==> signature: v1.0.0 key ($cert)"
 
