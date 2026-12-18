@@ -21,7 +21,7 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 562
+    .line 567
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -30,7 +30,7 @@
 .method synthetic constructor <init>(Lorg/vekendian/nexus/saf/SafMode$1;)V
     .registers 2
 
-    .line 562
+    .line 567
     invoke-direct {p0}, Lorg/vekendian/nexus/saf/SafMode$Mirror;-><init>()V
 
     return-void
@@ -41,7 +41,7 @@
 .method public afterTextChanged(Landroid/text/Editable;)V
     .registers 5
 
-    .line 572
+    .line 577
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->access$300()Z
 
     move-result v0
@@ -53,11 +53,11 @@
     :cond_7
     if-nez p1, :cond_c
 
-    .line 575
     const-string p1, ""
 
     goto :goto_14
 
+    .line 580
     :cond_c
     invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
 
@@ -67,13 +67,13 @@
 
     move-result-object p1
 
-    .line 576
+    .line 581
     :goto_14
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->access$500()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 577
+    .line 582
     invoke-virtual {p1}, Ljava/lang/String;->length()I
 
     move-result v1
@@ -90,7 +90,7 @@
 
     goto :goto_40
 
-    .line 582
+    .line 587
     :cond_26
     invoke-static {p1, v0}, Lorg/vekendian/nexus/saf/SafBrowse;->under(Ljava/lang/String;Ljava/lang/String;)Z
 
@@ -98,10 +98,10 @@
 
     if-nez v0, :cond_39
 
-    .line 583
+    .line 588
     invoke-static {v2}, Lorg/vekendian/nexus/saf/SafMode;->access$602(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 584
+    .line 589
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->access$800()Landroid/view/View;
 
     move-result-object p1
@@ -112,21 +112,21 @@
 
     return-void
 
-    .line 587
+    .line 592
     :cond_39
     invoke-static {p1}, Lorg/vekendian/nexus/saf/SafMode;->access$602(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 588
+    .line 593
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->access$700()V
 
     return-void
 
-    .line 578
+    .line 583
     :cond_40
     :goto_40
     invoke-static {v2}, Lorg/vekendian/nexus/saf/SafMode;->access$602(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 579
+    .line 584
     invoke-static {}, Lorg/vekendian/nexus/saf/SafMode;->access$700()V
 
     return-void

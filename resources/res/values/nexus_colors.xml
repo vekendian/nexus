@@ -17,7 +17,24 @@
     <color name="nexus_power_highlight">#F56E00</color>
     <color name="nexus_text">#17171A</color>
     <color name="nexus_text2">#5C5E66</color>
-    <color name="nexus_scrim">#C0000000</color>
+    <!-- The floating panel's backdrop (service_dialog root). The dark
+         palette keeps the translucent black scrim; in the light palette
+         the same translucency is white, so the panel reads as a light
+         surface over the game instead of a black slab with light content
+         pages inside it. Everything drawn on the scrim resolves its ink
+         from nexus_text/nexus_text2, which flip with the palette. -->
+    <color name="nexus_scrim">#C0FFFFFF</color>
+    <!-- Text-selection highlight fallback (theme): the runtime accent
+         walk overrides this per field; the token only covers fields
+         no walk has reached yet. Same in both palettes, like the
+         float tokens below, so values-night does not repeat it. -->
+    <color name="nexus_highlight">#4DFF7A00</color>
+    <!-- Scrollbar thumb (both palettes, like the float tokens):
+         neutral scrubber; the accent walk tints it where it can. -->
+    <color name="nexus_scroll_thumb">#66000000</color>
+    <color name="nexus_scroll_thumb_pressed">#99000000</color>
+    <!-- X86_64 format colour: yellow with pink in it (light). -->
+    <color name="nexus_x64">#A3472B</color>
     <color name="nexus_ok">#1E7B34</color>
     <color name="nexus_bad">#C62828</color>
     <color name="nexus_ripple">#1F000000</color>

@@ -75,11 +75,16 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+
     <style name="NexusDialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:textColorPrimary">@color/nexus_text</item>
         <item name="android:textColorSecondary">@color/nexus_text2</item>
         <item name="android:textColorAlertDialogListItem">@color/nexus_text</item>
         <item name="android:colorAccent">@color/nexus_orange</item>
+        <item name="android:textColorHighlight">@color/nexus_highlight</item>
+        <item name="android:textSelectHandle">@drawable/nexus_ic_handle_center</item>
+        <item name="android:textSelectHandleLeft">@drawable/nexus_ic_handle_left</item>
+        <item name="android:textSelectHandleRight">@drawable/nexus_ic_handle_right</item>
         <item name="android:buttonStyle">@style/NexusDialogContentButton</item>
         <item name="android:windowEnterAnimation">@anim/nexus_dialog_in</item>
         <item name="android:windowExitAnimation">@anim/nexus_dialog_out</item>

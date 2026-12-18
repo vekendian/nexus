@@ -80,7 +80,14 @@
       "nexus_search_mode_single": "0x7f050198",
       "nexus_search_mode_parallel": "0x7f050199",
       "nexus_search_workers": "0x7f05019a",
-      "nexus_search_progress": "0x7f05019b"
+      "nexus_search_progress": "0x7f05019b",
+      "nexus_row_accent": "0x7f05019c",
+      "nexus_watch_btn": "0x7f05019d",
+      "nexus_row_theme": "0x7f05019e",
+      "nexus_tab_agent": "0x7f05019f",
+      "nexus_agent_tab_icon": "0x7f0501a0",
+      "nexus_panel_agent": "0x7f0501a1",
+      "nexus_x86_check": "0x7f0501a2"
     },
     "drawable": {
       "nexus_bg_pill": "0x7f040070",
@@ -91,7 +98,10 @@
       "nexus_bg_fab": "0x7f040075",
       "nexus_ic_plus": "0x7f040076",
       "nexus_ic_close": "0x7f040077",
-      "nexus_ic_bug": "0x7f040078"
+      "nexus_ic_bug": "0x7f040078",
+      "nexus_ic_agent": "0x7f040079",
+      "nexus_ic_radio": "0x7f04007a",
+      "nexus_ic_checkbox": "0x7f04007b"
     },
     "string": {
       "nexus_str_iface_running": "0x7f090360",
@@ -159,13 +169,20 @@
       "nexus_str_link_address_copied": "0x7f0903aa",
       "nexus_str_link_usage_prompt": "0x7f0903ab",
       "nexus_str_link_usage_copied": "0x7f0903ac",
-      "nexus_str_perm_watch": "0x7f0903ad"
+      "nexus_str_perm_watch": "0x7f0903ad",
+      "nexus_str_link_wireless": "0x7f0903ae",
+      "nexus_str_link_wireless_on": "0x7f0903af",
+      "nexus_str_link_wireless_off": "0x7f0903b0",
+      "nexus_str_link_wireless_hint": "0x7f0903b1",
+      "nexus_str_link_fingerprint": "0x7f0903b2"
     },
     "layout": {
       "nexus_extension_card": "0x7f06002f"
     },
     "raw": {
-      "ydw_nexus_dexexec": "0x7f080021"
+      "ydw_nexus_dexexec": "0x7f080021",
+      "ydw_pwatch_arm64": "0x7f080022",
+      "ydw_pwatch_x86_64": "0x7f080023"
     }
   },
   "gg_observed": {

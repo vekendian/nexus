@@ -9,7 +9,11 @@ import android.content.Context;
  * {@code android/ext/r}: {@code open} from the Server row, {@code resume} from
  * {@code onResume}. Resume is what makes the link survive a restart: the
  * preference says on, so the app re-binds the stored port when it comes back
- * instead of waiting for the user to open the dialog again.
+ * instead of waiting for the user to open the dialog again. Wireless
+ * (Wi-Fi) mode is a separate stored preference: resume re-resolves the
+ * Wi-Fi address and TLS identity every time, and when either is
+ * unavailable the link stays off and says why, rather than falling back
+ * to loopback or plain HTTP while claiming to be wireless.
  *
  * <p>A failed bind reverts the preference to off and keeps the reason. That is
  * deliberate: the port only changes when the user asks for a new one, so a
@@ -101,6 +105,101 @@ public final class LinkHost {
         return token;
     }
 
+    /** Whether wireless (Wi-Fi) mode is the stored preference. */
+    public static boolean wireless(Context context) {
+        return context != null && LinkStore.wireless(context);
+    }
+
+    /** Whether the live listener is serving over Wi-Fi/TLS right now. */
+    public static boolean servingWireless() {
+        LinkServer current = server;
+        return current != null && current.wireless();
+    }
+
+    /**
+     * Switch modes. Turning wireless on requires a Wi-Fi address right
+     * now: without one the preference is left off and nothing changes,
+     * so the listener can never silently end up somewhere other than
+     * where the dialog says it is. A restart that fails after the switch
+     * falls back to the safe local listener, never the other way round.
+     */
+    public static synchronized boolean setWireless(Context context, boolean on) {
+        problem = null;
+        if (context == null) {
+            problem = "no context";
+            return false;
+        }
+        if (LinkStore.wireless(context) == on
+                && (!running() || servingWireless() == on)) {
+            return true;
+        }
+        if (on && LinkLan.pick() == null) {
+            problem = "No Wi-Fi address was found. Join a Wi-Fi network first; "
+                    + "wireless mode will not fall back to loopback or plain HTTP.";
+            return false;
+        }
+        LinkStore.setWireless(context, on);
+        if (!running()) {
+            return true;
+        }
+        stop();
+        if (start(context)) {
+            return true;
+        }
+        if (on) {
+            LinkStore.setWireless(context, false);
+            start(context);
+        }
+        return false;
+    }
+
+    /**
+     * The TLS certificate fingerprint clients pin in wireless mode.
+     * Empty outside wireless mode, and empty when no Wi-Fi address is
+     * available to issue a certificate for yet.
+     */
+    public static String fingerprint(Context context) {
+        LinkServer live = server;
+        if (live != null && live.wireless()) {
+            String fp = live.fingerprint();
+            return fp == null ? "" : fp;
+        }
+        if (context == null || !LinkStore.wireless(context)) {
+            return "";
+        }
+        java.net.InetAddress lan = LinkLan.pick();
+        if (lan == null) {
+            return "";
+        }
+        try {
+            LinkTls.Loaded tls = LinkTls.loadOrCreate(context.getFilesDir(),
+                    LinkStore.tlsPassword(context).toCharArray(),
+                    lan.getHostAddress(), LinkStore.tlsSanIp(context));
+            LinkStore.setTlsSanIp(context, lan.getHostAddress());
+            return tls.fingerprint;
+        } catch (Throwable t) {
+            problem = describe(t);
+            return "";
+        }
+    }
+
+    /**
+     * The address the dialog should print: the bound socket when live,
+     * else the Wi-Fi address wireless mode would bind, else loopback.
+     */
+    public static String displayAddress(Context context) {
+        if (running()) {
+            return address();
+        }
+        if (context != null && LinkStore.wireless(context)) {
+            java.net.InetAddress lan = LinkLan.pick();
+            if (lan != null) {
+                return lan.getHostAddress();
+            }
+        }
+        return LinkServer.LOOPBACK;
+    }
+
     /** Pick and remember a fresh port without listening (New port while off). */
     public static synchronized int pickPort(Context context) {
         if (context == null) {
@@ -155,7 +254,25 @@ public final class LinkHost {
         }
         int wanted = LinkStore.port(context);
         try {
-            LinkServer next = new LinkServer(LinkStore.token(context));
+            boolean wirelessMode = LinkStore.wireless(context);
+            java.net.InetAddress lan = null;
+            LinkTls.Loaded tls = null;
+            if (wirelessMode) {
+                lan = LinkLan.pick();
+                if (lan == null) {
+                    problem = "Wireless is on but no Wi-Fi address was found. "
+                            + "Join a Wi-Fi network, then turn the link on again.";
+                    return false;
+                }
+                tls = LinkTls.loadOrCreate(context.getFilesDir(),
+                        LinkStore.tlsPassword(context).toCharArray(),
+                        lan.getHostAddress(), LinkStore.tlsSanIp(context));
+                LinkStore.setTlsSanIp(context, lan.getHostAddress());
+            }
+            LinkServer next = wirelessMode
+                    ? new LinkServer(LinkStore.token(context), lan,
+                            tls.factory, tls.fingerprint)
+                    : new LinkServer(LinkStore.token(context));
             next.start(wanted);
             server = next;
             if (wanted == 0) {

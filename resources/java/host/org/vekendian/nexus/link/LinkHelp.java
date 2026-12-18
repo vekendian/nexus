@@ -8,8 +8,10 @@ package org.vekendian.nexus.link;
  * it), it carries no translation, and the duplicate-wording test must not
  * govern it. The server, the tests and the dialog read this one string.
  *
- * <p>{@link #render(int)} substitutes the live port, so a document fetched from
- * the listener always names the address it was fetched from.
+ * <p>{@code render(host, port, wireless)} substitutes the live address, so a
+ * document fetched from the listener always names the address it was fetched
+ * from, in the scheme that listener actually serves (http on loopback,
+ * https on Wi-Fi).
  */
 public final class LinkHelp {
 
@@ -18,12 +20,13 @@ public final class LinkHelp {
 
     private static final String BODY =
             "Nexus Link v1\n"
-            + "http://127.0.0.1:%d/v1\n"
+            + "%s://%s:%d/v1\n"
             + "\n"
             + "Auth\n"
             + "  Authorization: Bearer <token>\n"
             + "  Only /v1/health is open. /v1/help, /v1/rules, /v1/run and /v1/run-file need the token.\n"
             + "  The token is shown in Nexus > Settings > Nexus Link > Server.\n"
+            + "  Wireless (Wi-Fi) mode serves the same routes over HTTPS on the phone's Wi-Fi address only, with the server certificate pinned by its SHA-256 fingerprint. Plain HTTP on a network address is never served; a client must pin the fingerprint shown in the Server dialog.\n"
             + "\n"
             + "Endpoints\n"
             + "  GET  /v1/health   liveness + the documentation URLs (no token)\n"
@@ -47,7 +50,7 @@ public final class LinkHelp {
             + "Run\n"
             + "  curl -s --data-binary 'return gg.VERSION' \\\n"
             + "       -H 'Authorization: Bearer <token>' \\\n"
-            + "       http://127.0.0.1:%d/v1/run\n"
+            + "       %s://%s:%d/v1/run\n"
             + "\n"
             + "  One Lua chunk per request. Its return value comes back as \"result\"\n"
             + "  (tables are serialized). print() output is not returned.\n"
@@ -66,6 +69,11 @@ public final class LinkHelp {
             + "  400 body too large or malformed\n";
 
     public static String render(int port) {
-        return String.format(BODY, port, port);
+        return render("127.0.0.1", port, false);
+    }
+
+    public static String render(String host, int port, boolean wireless) {
+        String scheme = wireless ? "https" : "http";
+        return String.format(BODY, scheme, host, port, scheme, host, port);
     }
 }

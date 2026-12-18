@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ggtree import gg_tree
+
 import pytest
 
 from nexus.layout import transform_searcher_parallel  # noqa: F401  (import smoke)
@@ -18,8 +20,7 @@ from nexus.smali import (FLOATPANEL_CUTOUT_ANCHOR, HOTPOINT_CUTOUT_ANCHOR,
                          I1_CUTOUT_ANCHOR, transform_floatpanel_cutout,
                          transform_hotpoint_cutout, transform_i1_cutout)
 
-GG_TREE = Path("/mnt/sdcard/#Vekendian/nexus/gameguardian/101.4/"
-               "Kujtnodnookc_499.2_src")
+GG_TREE = gg_tree()
 
 
 def test_i1_cutout_sets_short_edges_guarded():

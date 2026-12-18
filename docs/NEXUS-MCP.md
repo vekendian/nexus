@@ -7,7 +7,7 @@ loopback listener inside the patched build, which runs one Lua chunk per request
 with the full `gg.*` environment.
 
 ```
-MCP client  <-- stdio JSON-RPC -->  nexus_mcp.py  <-- HTTP loopback -->  Nexus Link  ->  gg.*
+MCP client  <-- stdio JSON-RPC -->  nexus_mcp.py  <-- HTTP loopback, or pinned HTTPS on Wi-Fi -->  Nexus Link  ->  gg.*
 ```
 
 So the agent gets memory access the same way a script does, but through tools
@@ -18,13 +18,73 @@ with names and schemas instead of a Lua prompt.
 ## Before you start
 
 1. The installed APK must be built from a tree patched by this repo: Nexus Link
-   ships in it, as `Settings > Nexus Link > Server`. If `GET /v1/health` fails
-   on a build that runs fine otherwise, that build predates the link.
-2. In the app: **Settings > Nexus Link > Server > Turn on**. The dialog shows
-   the address (`127.0.0.1:<port>`), the port and the token. The port is random
-   per install, so read it rather than guessing.
-3. Both ends must be on the same device. The listener binds loopback only, by
-   design; `nexus_mcp.py` refuses a non-loopback URL instead of failing slowly.
+   ships in it, in the **Agent** tab. If `GET /v1/health` fails on a build that
+   runs fine otherwise, that build predates the link.
+2. In the app: **Agent tab > Turn on**. The panel shows the address
+   (`127.0.0.1:<port>`), the port and the token. The port is random per install,
+   so read it rather than guessing.
+3. The MCP server must reach the phone. By default the listener binds
+   `127.0.0.1` only, and `nexus_mcp.py` refuses a non-loopback `http://` URL
+   instead of failing slowly. An agent running on the phone (Termux) needs
+   nothing; from a computer, forward the port first:
+
+   ```bash
+   adb forward tcp:43128 tcp:43128                 # USB, until adb restarts
+   ssh -L 43128:127.0.0.1:43128 -p 8022 u@phone    # Termux sshd
+   ```
+
+   Then use `http://127.0.0.1:43128` on the computer as usual. Redo the
+   forward if the port is reset in the Agent tab.
+
+   Or skip the tunnel: enable **Wireless (Wi-Fi)** in the Agent tab and
+   point the client at the phone's Wi-Fi address over pinned HTTPS (see
+   *Wireless mode* below).
+
+---
+
+## Wireless (Wi-Fi) mode
+
+Wireless mode is a separate, off-by-default opt-in in the Agent tab. When
+it is on, the listener binds one thing only: the phone's site-local Wi-Fi
+IPv4 address (never a wildcard, never a tunnel or cellular address),
+serving HTTPS with a per-install self-signed certificate kept in the app's
+private storage. If no Wi-Fi address is available the listener stays off
+and the panel says why; it never falls back to loopback or plain HTTP
+while claiming to be wireless.
+
+```bash
+bash install-mcp.sh --url https://192.168.1.9:43128 --token <token> \
+    --tls-fingerprint <fingerprint> --check
+# or by hand / in env:
+NEXUS_LINK_URL=https://192.168.1.9:43128 NEXUS_LINK_TOKEN=<token> \
+NEXUS_LINK_TLS_FINGERPRINT=<fingerprint> python3 nexus_mcp.py
+```
+
+The protections, on both ends:
+
+- **Pinned TLS, no fallback.** The client compares the certificate's
+  SHA-256 fingerprint with `--tls-fingerprint` /
+  `NEXUS_LINK_TLS_FINGERPRINT` before sending anything, and refuses an
+  `https://` URL without one. There is no unverified-TLS mode.
+- **No plain HTTP off loopback.** `http://` to a non-loopback address is
+  refused by the client, and the phone never serves HTTP on a network
+  address at all.
+- **Token inside TLS, rate-limited.** The bearer token travels only inside
+  the encrypted connection, is still compared in constant time, and five
+  failed attempts from one address lock that address out for a minute
+  (`429`). `/v1/health` stays open but now also sits behind TLS.
+- **Private peers only.** A connection whose source address is public is
+  dropped; a public IP literal in the client URL is refused. Browser
+  requests (`Origin`) and credential-style Host values are rejected as in
+  local mode.
+- **The fingerprint rotates with the network.** Joining a different Wi-Fi
+  address regenerates the certificate, so an old pin fails closed with a
+  "certificate changed" message; copy the new fingerprint from the Agent
+  tab. Rotating the token invalidates every configured client as before.
+
+Treat the Wi-Fi network as hostile anyway: anyone on it can reach the
+login, so only enable wireless mode on networks you trust, only connect
+clients you trust, and leave it off when you are done.
 
 ---
 
@@ -87,19 +147,18 @@ chmod 600 ~/.nexus-link-token
 
 ## Install (one command, no prompts)
 
-The Server dialog shows two one-line prompts with Copy buttons, because
-installing and *using* the link are different pastes:
+The installer prints two one-line prompts, because installing and *using* the
+link are different pastes:
 
-* **Agent prompt** (before install) — paste into an agent that has a shell.
-  It needs no checkout and no git: it pipes the remote installer from this
-  repo and fetches `nexus_mcp.py` from the same raw base, then verifies.
-  The line says what the task is before the command it runs.
-* **Usage prompt** (after install) — how to drive the `nexus_*` tools.
-  It carries **no token** (the client config already has it), just the
-  address and the operating rules.
+* **Agent prompt** (before install) — `--print-prompt`. Paste into an agent
+  that has a shell. It needs no checkout and no git: it pipes the remote
+  installer from this repo and fetches `nexus_mcp.py` from the same raw base,
+  then verifies. The line says what the task is before the command it runs.
+* **Usage prompt** (after install) — `--print-usage-prompt`. How to drive the
+  `nexus_*` tools. It carries **no token** (the client config already has it),
+  just the address and the operating rules.
 
-`install-mcp.sh --print-prompt` and `--print-usage-prompt` print the same
-texts without a dialog, and `--client` picks where the config lands
+`--client` picks where the config lands
 (`json`, `claude`, `claude-code`, `cursor`, `vscode`, `opencode`, `codex`,
 `cline`, `none`). `NEXUS_MCP_REPO` / `NEXUS_MCP_RAW_BASE` override the
 remote URLs the prompts point at (for forks and mirrors).
@@ -352,7 +411,8 @@ client produces.
 | Interrupts are cooperative | Only blocking calls check them; an unbounded loop turns the next call into `409 stuck` |
 | `print` is not returned | Return a value instead |
 | 64 KiB body cap | Refused locally before the request, with the size named |
-| Loopback only | A non-loopback `NEXUS_LINK_URL` is refused before any connection |
+| Loopback only off-loopback-plain | A non-loopback `http://` URL is refused before any connection; wireless mode is pinned-HTTPS only |
+| Wireless is Wi-Fi only | Public source addresses are dropped, public URL literals refused, and repeated bad tokens lock an address out for a minute (`429`) |
 | The token is control | Anyone holding it can run `gg.*` on the device. Do not paste it into chat or commit it |
 
 ---
@@ -377,12 +437,15 @@ port** and a deliberate token rotation.
 | Message | Cause | Fix |
 |---|---|---|
 | `Nexus Link is not configured` | No URL or port in the environment | Set `NEXUS_LINK_URL` or `NEXUS_LINK_PORT` |
-| `Could not reach Nexus Link ... turn it on` | Server off, wrong port, or wrong device | Turn the link on and read the address from the dialog |
-| `Nexus Link rejected the token` | Wrong or rotated token | Copy it again from the Server dialog |
+| `Could not reach Nexus Link ... turn it on` | Server off, wrong port, or the port is not forwarded | Turn it on, read the address in the Agent tab, and forward the port if the agent is not on the phone |
+| `Nexus Link rejected the token` | Wrong or rotated token | Copy it again from the Agent tab |
 | `A user script is running in GameGuardian (...)` | A script owns the Lua thread | Ask the user to stop it, then retry once |
 | `The previous agent run would not stop` | An earlier run ignored its interrupt | Stop it from GameGuardian, then retry |
 | `Nexus Link does not serve this route (HTTP 404)` | The build's link is older than this client | Check `/v1/health`; rebuild from a current tree |
-| `Nexus Link is loopback only` | The URL points at a LAN address | Use `http://127.0.0.1:<port>` |
+| `... uses plain http:// to a non-loopback address ...` | The URL is a LAN `http://` address | Use `http://127.0.0.1:<port>`, or enable Wireless (Wi-Fi) and use its `https://` address with `--tls-fingerprint` |
+| `Nexus Link wireless mode requires certificate pinning` | An `https://` URL with no `--tls-fingerprint` | Copy the fingerprint from the Agent tab (wireless mode) and pin it |
+| `certificate fingerprint does not match the pinned fingerprint` | The phone's certificate changed (new Wi-Fi address) or the wrong server answered | Re-copy the fingerprint from the Agent tab and update the pin; nothing was sent |
+| `locked this address after too many failed token attempts` | Five bad tokens from this address in a minute | Wait a minute; if it was not you, rotate the token |
 
 ---
 

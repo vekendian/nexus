@@ -103,7 +103,11 @@ def test_release_notes_exist_for_the_current_version():
     notes = ROOT / "docs" / "release-notes" / f"v{NEW_VERSION_NAME}.md"
     assert notes.is_file(), f"missing release notes: {notes}"
     text = notes.read_text(encoding="utf-8")
-    assert f"v{NEW_VERSION_NAME}" in text
+    # No version heading and no install block: the release title carries the
+    # version and the README carries installation. The notes say what differs
+    # from the previous release, nothing else.
+    assert text.lstrip().startswith("## ")
+    assert not text.lstrip().startswith("# Nexus")
     # The Debug tab is unfinished; the notes must not sell it as finished.
     assert "Experimental" in text
     assert "Debug tab" in text
@@ -144,8 +148,8 @@ def test_the_build_workflow_is_manual_and_never_publishes():
 def test_publish_stages_assets_outside_a_hash_path():
     """gh reads '#' in an attachment path as a label separator.
 
-    This checkout lives under /mnt/sdcard/#Vekendian, so handing $WORK/Nexus.apk
-    straight to `gh release create` made it upload "/mnt/sdcard/" instead. The
+    A checkout whose path contains '#', handing $WORK/Nexus.apk straight to
+    `gh release create`, made it upload the directory before the '#'. The
     publish stage must copy the assets to a neutral directory first.
     """
     script = (ROOT / "release.sh").read_text(encoding="utf-8")

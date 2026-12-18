@@ -49,32 +49,32 @@
 .method constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
     .registers 4
 
-    .line 482
+    .line 576
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const-string v0, "queued"
 
-    .line 472
+    .line 566
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->status:Ljava/lang/String;
 
     const-string v0, ""
 
-    .line 473
+    .line 567
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->result:Ljava/lang/String;
 
-    .line 474
+    .line 568
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->error:Ljava/lang/String;
 
-    .line 477
+    .line 571
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->source:Ljava/lang/String;
 
-    .line 479
+    .line 573
     iput-object v0, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->requestId:Ljava/lang/String;
 
-    .line 483
+    .line 577
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->id:Ljava/lang/String;
 
-    .line 484
+    .line 578
     iput-object p2, p0, Lorg/vekendian/nexus/link/LinkServer$Job;->kind:Ljava/lang/String;
 
     return-void

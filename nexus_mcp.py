@@ -29,7 +29,18 @@ Configuration, all optional, all overridable by the flags below:
     NEXUS_LINK_URL       http://127.0.0.1:43128   (wins over the port)
     NEXUS_LINK_PORT      43128
     NEXUS_LINK_TOKEN     the bearer token from Nexus > Settings > Nexus Link
+    NEXUS_LINK_TLS_FINGERPRINT  SHA-256 fingerprint of the phone's TLS
+                         certificate (wireless mode only; required for
+                         https:// URLs, see below)
     NEXUS_LINK_TIMEOUT   seconds to wait for a run (default 30)
+
+Wireless (Wi-Fi) mode: when the user enables it in Nexus Link, the phone
+serves the same routes over HTTPS on its Wi-Fi address. Point this client
+at https://<phone-wi-fi-ip>:<port> and pin the certificate fingerprint
+the dialog shows (--tls-fingerprint). Plain http:// to a
+non-loopback address is refused — the token would cross the Wi-Fi network
+in clear — and an https URL without a pin, or to a public IP literal, is
+refused too. Loopback http stays the no-setup local transport.
     NEXUS_LINK_TOKEN_FILE  a file holding just the token (default
                          ~/.nexus-link-token, read only if it exists)
     NEXUS_INSTANCES_FILE a fleet JSON file of named Links (parallel workers)
@@ -38,9 +49,14 @@ Configuration, all optional, all overridable by the flags below:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
+import http.client
+import ipaddress
 import json
 import os
 import re
+import ssl
 import sys
 import urllib.error
 import urllib.request
@@ -57,7 +73,41 @@ PROTOCOL_FALLBACK = PROTOCOL_VERSIONS[0]
 DEFAULT_TIMEOUT = 30.0
 MAX_SOURCE = 65536  # LinkServer's body cap; refuse locally instead of a 400
 TOKEN_FILE = Path.home() / ".nexus-link-token"
-LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+LOOPBACK = {"127.0.0.1", "::1", "[::1]", "localhost"}
+
+# Addresses wireless mode may serve or be dialled at: the user's own
+# networks (loopback, RFC1918, link-local, CGNAT/Tailscale space, IPv6
+# unique/link-local), never a public literal. Mirrors LinkLan's peer filter.
+_PRIVATE_NETS = tuple(ipaddress.ip_network(net) for net in (
+    "127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+    "169.254.0.0/16", "100.64.0.0/10",
+    "::1/128", "fc00::/7", "fe80::/10"))
+
+
+def normalize_fingerprint(value) -> str:
+    """A certificate SHA-256 fingerprint as bare lowercase hex ('' if none)."""
+    return re.sub(r"[^0-9a-fA-F]", "", str(value or "")).lower()
+
+
+def fingerprint_valid(value) -> bool:
+    return len(normalize_fingerprint(value)) == 64
+
+
+def _looks_like_ip(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host.strip("[]"))
+        return True
+    except ValueError:
+        return False
+
+
+def _is_private_or_local(host: str) -> bool:
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return any(address in net for net in _PRIVATE_NETS
+               if net.version == address.version)
 
 HINT_UNREACHABLE = (
     "Nexus Link is probably off, or the port changed. Ask the user to open "
@@ -126,6 +176,14 @@ def _from_status(status: int, body: str) -> LinkError:
 
     if status == 401:
         return LinkError("auth", "Nexus Link rejected the token.", HINT_AUTH)
+    if status == 429:
+        return LinkError(
+            "rate-limited",
+            "Nexus Link locked this address after too many failed token "
+            "attempts.",
+            "Wait a minute, then retry once. If you did not cause these "
+            "attempts, rotate the token in Nexus > Settings > Nexus Link "
+            "> Server.")
     if status == 409 and error == "script-running":
         label = detail.get("script")
         named = f" ({label})" if label else ""
@@ -152,29 +210,121 @@ def _from_status(status: int, body: str) -> LinkError:
 
 # ------------------------------------------------------------------- link ---
 
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """HTTPS connection that pins the server certificate by fingerprint.
+
+    The socket is wrapped with hostname/chain verification off, then the
+    peer certificate SHA-256 fingerprint is compared (constant time) with
+    the configured pin inside connect() -- before urllib sends a single
+    request byte. A mismatch therefore leaks neither the token nor the
+    chunk, and there is no fallback path: wrong pin, no wire.
+    """
+
+    def __init__(self, *args, pin="", **kwargs):
+        super().__init__(*args, **kwargs)
+        self._pin = pin
+
+    def connect(self):
+        super().connect()
+        der = self.sock.getpeercert(binary_form=True) if self.sock else None
+        seen = hashlib.sha256(der).hexdigest() if der else ""
+        if not der or not hmac.compare_digest(seen, self._pin):
+            if self.sock is not None:
+                try:
+                    self.sock.close()
+                except OSError:
+                    pass
+            raise LinkError(
+                "tls",
+                "Nexus Link's certificate fingerprint does not match the "
+                "pinned fingerprint, so nothing was sent.",
+                "The phone's certificate may have changed (a new Wi-Fi "
+                "address regenerates it), or this is the wrong server. "
+                "Copy the fingerprint shown in Nexus > Settings > Nexus "
+                "Link > Server (wireless mode) and update "
+                "--tls-fingerprint / NEXUS_LINK_TLS_FINGERPRINT.")
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def __init__(self, context, pin):
+        super().__init__(context=context)
+        self._pin = pin
+
+    def https_open(self, req):
+        def connect(host, **kwargs):
+            kwargs.pop("check_hostname", None)
+            return _PinnedHTTPSConnection(host, pin=self._pin, **kwargs)
+
+        return self.do_open(connect, req, context=self._context)
+
+
 class Link:
     """One configured Nexus Link listener."""
 
-    def __init__(self, url: str = "", token: str = "", timeout: float = DEFAULT_TIMEOUT) -> None:
+    def __init__(self, url: str = "", token: str = "", timeout: float = DEFAULT_TIMEOUT,
+                 tls_fingerprint: str = "") -> None:
         self.url = url.rstrip("/")
         self.token = token
         self.timeout = timeout
+        self.tls_fingerprint = normalize_fingerprint(tls_fingerprint)
         self.problem = self._validate()
-        # Loopback is the whole security model of the link; an env var that
-        # points somewhere else is a mistake worth naming, not a route to try.
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        # Loopback is the whole security model of local mode, and pinned
+        # TLS is the whole security model of wireless mode; an env var
+        # that points somewhere less safe is a mistake worth naming, not
+        # a route to try. Proxies are never consulted either way.
+        handlers = [urllib.request.ProxyHandler({})]
+        if self.url.lower().startswith("https://"):
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            handlers.append(_PinnedHTTPSHandler(context, self.tls_fingerprint))
+        self._opener = urllib.request.build_opener(*handlers)
 
     def _validate(self) -> str:
         if not self.url:
             return f"Nexus Link is not configured. {HINT_UNCONFIGURED}"
-        match = re.match(r"^http://([^/:]+)(?::(\d+))?$", self.url)
+        match = re.match(r"^(https?)://(\[[0-9a-fA-F:]+\]|[^/:]+)(?::(\d+))?$",
+                         self.url, re.IGNORECASE)
         if not match:
-            return (f"{self.url!r} is not an http://host:port address. "
-                    "Nexus Link listens on http://127.0.0.1:<port>.")
-        host = match.group(1).strip("[]").lower()
-        if host not in LOOPBACK:
-            return (f"Nexus Link is loopback only, so {host} will never answer. "
-                    "Use http://127.0.0.1:<port>.")
+            return (f"{self.url!r} is not an http(s)://host:port address. "
+                    "Local mode listens on http://127.0.0.1:<port>; wireless "
+                    "(Wi-Fi) mode on https://<phone-wi-fi-ip>:<port>.")
+        scheme = match.group(1).lower()
+        host = match.group(2).strip("[]").lower()
+        if scheme == "http":
+            if host in LOOPBACK or host == "[::1]":
+                return ""
+            return (f"{self.url!r} uses plain http:// to a non-loopback "
+                    f"address ({host}), so the token and every run would "
+                    "cross the Wi-Fi network in clear and could be read or "
+                    "injected by anyone on it. Refusing. Use loopback "
+                    "http://127.0.0.1:<port>, or enable Wireless (Wi-Fi) in "
+                    "Nexus > Settings > Nexus Link > Server and use "
+                    "https://<phone-wi-fi-ip>:<port> with "
+                    "--tls-fingerprint <fingerprint>.")
+        # https: a pin is mandatory (no unverified-TLS fallback, ever),
+        # and a public IP literal is refused outright.
+        if not fingerprint_valid(self.tls_fingerprint):
+            raw = match.group(2)
+            if _looks_like_ip(raw) and not _is_private_or_local(host):
+                return (f"{host} is a public address. Wireless mode only "
+                        "serves the phone's private Wi-Fi address, so this "
+                        "can never be a Nexus Link wireless listener; "
+                        "refusing to send a token there.")
+            return ("Nexus Link wireless mode requires certificate "
+                    "pinning: set --tls-fingerprint (or "
+                    "NEXUS_LINK_TLS_FINGERPRINT) to the certificate "
+                    "fingerprint shown in Nexus > Settings > Nexus Link > "
+                    "Server. Refusing to connect to an unpinned https:// "
+                    "address, because any server could be impersonating "
+                    "the phone.")
+        raw = match.group(2)
+        if _looks_like_ip(raw) and not _is_private_or_local(host):
+            return (f"{host} is a public address. Wireless mode only "
+                    "serves the phone's private Wi-Fi address, so this "
+                    "can never be a Nexus Link wireless listener; "
+                    "refusing to send a token there.")
         return ""
 
     @classmethod
@@ -192,7 +342,8 @@ class Link:
             timeout = float(os.environ.get("NEXUS_LINK_TIMEOUT", "") or DEFAULT_TIMEOUT)
         except ValueError:
             timeout = DEFAULT_TIMEOUT
-        return cls(url=url, token=token, timeout=timeout)
+        pin = os.environ.get("NEXUS_LINK_TLS_FINGERPRINT", "").strip()
+        return cls(url=url, token=token, timeout=timeout, tls_fingerprint=pin)
 
     # -- transport --------------------------------------------------------
 
@@ -431,7 +582,10 @@ def load_fleet(path: str) -> Fleet:
             token_path = Path(token_file).expanduser()
             if token_path.is_file():
                 token = token_path.read_text(encoding="utf-8").strip()
-        links[name] = Link(str(entry.get("url") or ""), token)
+        pin = (entry.get("tlsFingerprint") or entry.get("tls_fingerprint")
+               or entry.get("fingerprint") or "")
+        links[name] = Link(str(entry.get("url") or ""), token,
+                           tls_fingerprint=str(pin))
     if not links:
         raise LinkError("unconfigured",
                         f"No instances found in fleet file {path!r}.")
@@ -460,6 +614,10 @@ def tool_health(args: dict, link: Link) -> str:
     if not link.token:
         lines.append("No token is configured, so only this probe works. "
                      "Set NEXUS_LINK_TOKEN to run anything.")
+    if health.get("wireless"):
+        lines.append("Wireless mode: encrypted HTTPS to the phone's Wi-Fi "
+                     "address, certificate pinned by fingerprint"
+                     + (f" ({health.get('fingerprint')})." if health.get("fingerprint") else "."))
     return "\n".join(lines)
 
 
@@ -881,6 +1039,10 @@ def _config_snippet(link: Link) -> str:
         args += ["--url", link.url]
     if link.token:
         args += ["--token", "<token>"]
+    if link.tls_fingerprint:
+        # A fingerprint is not a secret; it is what lets the client prove
+        # it is talking to this phone, so it belongs in the stanza.
+        args += ["--tls-fingerprint", link.tls_fingerprint]
     return json.dumps({"mcpServers": {SERVER_NAME: {
         "command": sys.executable or "python3", "args": args}}}, indent=2)
 
@@ -893,6 +1055,9 @@ def main(argv: list | None = None) -> int:
     parser.add_argument("--url", help="Link base URL, e.g. http://127.0.0.1:43128")
     parser.add_argument("--port", type=int, help="Link port; builds the loopback URL")
     parser.add_argument("--token", help="Link bearer token")
+    parser.add_argument("--tls-fingerprint",
+                        help="SHA-256 fingerprint of the phone's TLS "
+                             "certificate (required for wireless https:// URLs)")
     parser.add_argument("--token-file", help="File holding just the token")
     parser.add_argument("--timeout", type=float, help="Seconds to wait for a run")
     parser.add_argument("--instances-file",
@@ -909,9 +1074,10 @@ def main(argv: list | None = None) -> int:
 
     link = Link.from_env()
     if args.url:
-        link = Link(args.url, link.token, link.timeout)
+        link = Link(args.url, link.token, link.timeout, link.tls_fingerprint)
     elif args.port:
-        link = Link(f"http://127.0.0.1:{args.port}", link.token, link.timeout)
+        link = Link(f"http://127.0.0.1:{args.port}", link.token, link.timeout,
+                    link.tls_fingerprint)
     token = args.token
     if not token and args.token_file:
         path = Path(args.token_file).expanduser()
@@ -919,8 +1085,9 @@ def main(argv: list | None = None) -> int:
             print(f"token file not found: {path}", file=sys.stderr)
             return 2
         token = path.read_text(encoding="utf-8").strip()
-    if token or args.timeout:
-        link = Link(link.url, token or link.token, args.timeout or link.timeout)
+    if token or args.timeout or args.tls_fingerprint:
+        link = Link(link.url, token or link.token, args.timeout or link.timeout,
+                    args.tls_fingerprint or link.tls_fingerprint)
 
     if args.print_config:
         print(_config_snippet(link))

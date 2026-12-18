@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 432
+    .line 437
     iput-object p1, p0, Lorg/vekendian/nexus/saf/SafMode$1;->val$anchor:Landroid/view/View;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public run()V
     .registers 2
 
-    .line 434
+    .line 439
     iget-object v0, p0, Lorg/vekendian/nexus/saf/SafMode$1;->val$anchor:Landroid/view/View;
 
     invoke-static {v0}, Lorg/vekendian/nexus/saf/SafMode;->access$200(Landroid/view/View;)V

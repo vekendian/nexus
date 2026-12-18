@@ -10,21 +10,21 @@
     android:viewportWidth="24" android:viewportHeight="24">
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#FFFFFFFF"
+        android:strokeColor="@color/nexus_on_orange"
         android:strokeWidth="1.7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M6.4,15.4V19A1.4,1.4 0 0 0 7.8,20.4H16.8A1.4,1.4 0 0 0 18.2,19V9L13.6,4.4H7.8A1.4,1.4 0 0 0 6.4,5.8V10.8" />
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#FFFFFFFF"
+        android:strokeColor="@color/nexus_on_orange"
         android:strokeWidth="1.7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M13.4,4.5V8.3A0.6,0.6 0 0 0 14,8.9H17.4" />
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#FFFFFFFF"
+        android:strokeColor="@color/nexus_on_orange"
         android:strokeWidth="1.7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

@@ -60,6 +60,10 @@ STYLES_NEW = '''\
         <item name="android:dialogTheme">@style/NexusDialog</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:colorAccent">@color/nexus_orange</item>
+        <item name="android:textColorHighlight">@color/nexus_highlight</item>
+        <item name="android:textSelectHandle">@drawable/nexus_ic_handle_center</item>
+        <item name="android:textSelectHandleLeft">@drawable/nexus_ic_handle_left</item>
+        <item name="android:textSelectHandleRight">@drawable/nexus_ic_handle_right</item>
         <item name="android:colorPrimary">@color/nexus_surface</item>
         <item name="android:colorPrimaryDark">@color/nexus_bg</item>
         <item name="android:buttonStyle">@style/NexusDialogContentButton</item>
@@ -79,6 +83,10 @@ STYLES_ITEMS = (
     "<item name=\"android:navigationBarColor\">@color/nexus_surface</item>",
     "<item name=\"android:windowLayoutInDisplayCutoutMode\">shortEdges</item>",
     "<item name=\"android:colorAccent\">@color/nexus_orange</item>",
+    "<item name=\"android:textColorHighlight\">@color/nexus_highlight</item>",
+    "<item name=\"android:textSelectHandle\">@drawable/nexus_ic_handle_center</item>",
+    "<item name=\"android:textSelectHandleLeft\">@drawable/nexus_ic_handle_left</item>",
+    "<item name=\"android:textSelectHandleRight\">@drawable/nexus_ic_handle_right</item>",
     "<item name=\"android:colorPrimary\">@color/nexus_surface</item>",
     "<item name=\"android:colorPrimaryDark\">@color/nexus_bg</item>",
     "<item name=\"android:buttonStyle\">@style/NexusDialogContentButton</item>",
@@ -101,6 +109,7 @@ PANEL_HOME_HEAD = '''\
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
                             android:letterSpacing="0.3"
+                            android:tag="nexus_accent_text"
                             android:text="@string/nexus_str_header_nexus"
                             android:textColor="@color/nexus_orange"
                             android:textSize="16.0sp"
@@ -186,6 +195,7 @@ def _shortcut_card(rid: str, label: str, icon: str, right: bool) -> str:
                                 android:layout_width="22.0dip"
                                 android:layout_height="22.0dip"
                                 android:src="{icon}"
+                                android:tag="nexus_accent_icon"
                                 android:tint="@color/nexus_orange"
                                 android:importantForAccessibility="no" />
                             <android.fix.TextView
@@ -258,6 +268,7 @@ def _env_card(label: str, value_id: str, icon: str, right: bool) -> str:
                                 android:layout_width="22.0dip"
                                 android:layout_height="22.0dip"
                                 android:src="{icon}"
+                                android:tag="nexus_accent_icon"
                                 android:tint="@color/nexus_orange"
                                 android:importantForAccessibility="no" />
                             <android.fix.LinearLayout
@@ -394,6 +405,7 @@ EXTENSIONS_FAB = '''\
             android:layout_marginRight="20.0dip"
             android:layout_marginBottom="20.0dip"
             android:background="@drawable/nexus_bg_fab"
+            android:tag="nexus_accent_bg"
             android:stateListAnimator="@animator/nexus_press_scale"
             android:clickable="true"
             android:contentDescription="@string/nexus_str_extensions_add"
@@ -409,6 +421,8 @@ SETTINGS_ROWS = [
     ("nexus_row_language", "@string/language", "@drawable/nexus_ic_language"),
     ("nexus_row_help", "@string/help", "@drawable/nexus_ic_help"),
     ("nexus_row_fix", "@string/fix_it", "@drawable/nexus_ic_build"),
+    ("nexus_row_accent", "@string/nexus_str_accent", "@drawable/nexus_ic_palette"),
+    ("nexus_row_theme", "@string/nexus_str_theme", "@drawable/nexus_ic_theme"),
 ]
 
 
@@ -435,6 +449,7 @@ def _settings_panel() -> str:
                             android:layout_height="22.0dip"
                             android:importantForAccessibility="no"
                             android:src="{icon}"
+                            android:tag="nexus_accent_icon"
                             android:tint="@color/nexus_orange" />
                         <android.fix.TextView
                             android:layout_width="0.0dip"
@@ -483,8 +498,8 @@ def _nav_tab(tab_id: str, icon: str, label: str, active: bool) -> str:
     key = tab_id.replace("nexus_tab_", "")
     pill_attrs = (
         'android:background="@drawable/nexus_bg_pill"\n'
-        '                    android:paddingLeft="16.0dip"\n'
-        '                    android:paddingRight="16.0dip"'
+        '                    android:paddingLeft="10.0dip"\n'
+        '                    android:paddingRight="10.0dip"'
         if active else
         'android:paddingLeft="10.0dip"\n'
         '                    android:paddingRight="10.0dip"')
@@ -504,23 +519,26 @@ def _nav_tab(tab_id: str, icon: str, label: str, active: bool) -> str:
                     android:id="@id/nexus_pill_{key}"
                     android:layout_width="wrap_content"
                     android:layout_height="40.0dip"
+                    android:tag="nexus_accent_bg"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     {pill_attrs}>
                     <android.fix.ImageView
                         android:id="@id/nexus_icon_{key}"
-                        android:layout_width="24.0dip"
-                        android:layout_height="24.0dip"
+                        android:layout_width="20.0dip"
+                        android:layout_height="20.0dip"
                         android:src="@drawable/{icon}"
                         android:tint="{color}" />
                     <android.fix.TextView
                         android:id="@id/nexus_lbl_{key}"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginLeft="8.0dip"
+                        android:layout_marginLeft="6.0dip"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="{label}"
                         android:textColor="@color/nexus_on_orange"
-                        android:textSize="14.0sp"
+                        android:textSize="12.0sp"
                         android:textStyle="bold"{lbl_vis} />
                 </android.fix.LinearLayout>
             </android.fix.LinearLayout>'''
@@ -646,6 +664,55 @@ STYLE_TEXT_REPLACEMENTS = (
 )
 
 
+# GG's semantic colours (process_name, address, region_*, type_*, pointer_*)
+# are pastels picked for its always-dark UI: process_name is plain white,
+# the rest wash out on a light surface. The light palette below darkens each
+# to a legible tone of the same hue; the originals live on in
+# values-night/gg_colors.xml (Nexus-shipped) so Dark keeps GG's look.
+GG_COLORS_LIGHT = {
+    "address": "#FF1B7A1B", "alert": "#FFC62828",
+    "daemon_root": "#FF1B7A1B", "daemon_user": "#FF00838F",
+    "daemon_wait": "#FF8A7300",
+    # PathSelector tints file rows by extension: the dark backgrounds would
+    # leave #17171A nexus_text unreadable on them, so use pale versions of
+    # the same hues in light mode (values-night keeps GG's originals).
+    "file_lasm": "#FFD4F2F2", "file_lua": "#FFD6F5D6",
+    "file_txt": "#FFD6DCF5",
+    "pointer_executable": "#FFAD1457",
+    "pointer_executable_writable": "#FF9C27B0",
+    "pointer_readable": "#FF8A7300", "pointer_unknown": "#FF17171A",
+    "pointer_writable": "#FF6A1FBF",
+    "process_name": "#FF17171A", "process_pid": "#FF0E7C7B",
+    "process_size": "#FF2E7D32",
+    "region_code": "#FFAD1457", "region_good": "#FF2E7D32",
+    "region_other": "#FF8A7300", "region_slow": "#FF9A7B00",
+    "region_system_code": "#FFB000B0",
+    "type_byte": "#FFAD1457", "type_double": "#FF8A7300",
+    "type_dword": "#FF00838F", "type_float": "#FFC62828",
+    "type_qword": "#FF1565C0", "type_unknown": "#FF17171A",
+    "type_word": "#FF00796B", "type_xor": "#FF3949AB",
+}
+
+_GG_COLOR_RE = re.compile(r'<color name="(\w+)">#[0-9a-fA-F]+</color>')
+
+
+def transform_gg_colors(colors: str) -> str:
+    """Recolour GG's pastel tokens for the light palette (see above)."""
+    def repl(m: re.Match) -> str:
+        name = m.group(1)
+        if name in GG_COLORS_LIGHT:
+            return f'<color name="{name}">{GG_COLORS_LIGHT[name]}</color>'
+        return m.group(0)
+    out, n = _GG_COLOR_RE.subn(repl, colors)
+    found = {m.group(1) for m in _GG_COLOR_RE.finditer(colors)}
+    missing = [k for k in GG_COLORS_LIGHT if k not in found]
+    if missing:
+        raise PatchError(f"colors.xml: pastel tokens not found: {missing}")
+    if n == 0:
+        raise PatchError("colors.xml: no colour entries matched")
+    return out
+
+
 def transform_styles(styles: str) -> str:
     """Add the Nexus theme to GameGuardian's, then retint its text styles.
 
@@ -711,9 +778,17 @@ GG_BAR_RE = re.compile(
 # matched from the layout without missing variants). Nothing here changes a
 # layout's structure: the attributes Nexus writes replace stock ones of the
 # same name when present, and are idempotent over an already-patched layout.
+GG_SCROLL_RE = re.compile(
+    r"<(?:android\.fix|android\.widget|android\.ext)\."
+    r"(?:ListView|GridView|ScrollView|HorizontalScrollView)\b[^>]*>")
+GG_SCROLL_ATTRS = [
+    'android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"',
+    'android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb"',
+]
 GG_BTN_RE = re.compile(r"<android\.fix\.Button\b[^>]*>")
 GG_BTN_ATTRS = [
     'android:background="@drawable/nexus_bg_button"',
+    'android:tag="nexus_accent_button"',
     'android:textColor="@color/nexus_btn_text"',
     'android:textAllCaps="false"',
 ]
@@ -761,7 +836,7 @@ EXECUTE_HELP_RE = re.compile(
 # the glyph cannot end up against the padding edge the way a compound drawable
 # would.
 EXECUTE_MODE_BUTTON = (
-    '<android.fix.ImageView '
+    '<android.fix.ImageView android:tag="nexus_accent_button" '
     'android:background="@drawable/nexus_bg_mode_normal" '
     'android:layout_gravity="center_vertical" android:id="@id/help" '
     'android:layout_width="48.0dip" android:layout_height="48.0dip" />')
@@ -871,6 +946,32 @@ def transform_execute_saf(xml: str) -> str:
     return xml
 
 
+FILTER_X86_ANCHOR_RE = re.compile(
+    r'^[ \t]*<android\.fix\.CheckBox\b[^>]*\bandroid:id="@id/value_arm8"[^>]*/>[ \t]*\r?\n?',
+    re.M)
+
+FILTER_X86_LINE = ('        <android.fix.CheckBox android:textAppearance="@style/SmallText" '
+                   'android:layout_gravity="start|center" android:id="@id/nexus_x86_check" '
+                   'android:layout_width="wrap_content" android:layout_height="wrap_content" '
+                   'android:text="@string/format_asm_opcodes" />\n')
+
+
+def transform_filter_search_x86(xml: str) -> str:
+    """Append the x86_64-opcodes checkbox after value_arm8 in the
+    search dialog's format list. q0$b overwrites its label from
+    n1.l()[14] and its colour from n1.g()[14] at setup, like every
+    sibling checkbox; the placeholder text matches theirs."""
+    if "@id/nexus_x86_check" in xml:
+        return xml
+    xml, count = FILTER_X86_ANCHOR_RE.subn(
+        lambda m: m.group(0) + FILTER_X86_LINE, xml, count=1)
+    if count != 1:
+        raise PatchError(
+            f"service_filter_search.xml: value_arm8 checkbox found "
+            f"{count}x (expected 1x)")
+    return xml
+
+
 def transform_gg_surface(xml: str, rel: str) -> str:
     """Carry the Nexus look into one of GameGuardian's own layouts.
 
@@ -887,11 +988,14 @@ def transform_gg_surface(xml: str, rel: str) -> str:
     # the same restyle every other button in this dialog gets.
     if rel == "execute.xml":
         xml = transform_execute_saf(xml)
+    if rel == "service_filter_search.xml":
+        xml = transform_filter_search_x86(xml)
     for old, new in GG_BACKGROUND_REPLACEMENTS:
         xml = xml.replace(old, new)
     xml = _patch_tags(xml, GG_FIELD_RE, GG_FIELD_ATTRS)
     xml = _patch_tags(xml, GG_BAR_RE, GG_BAR_ATTRS)
     xml = _patch_tags(xml, GG_BTN_RE, GG_BTN_ATTRS)
+    xml = _patch_tags(xml, GG_SCROLL_RE, GG_SCROLL_ATTRS)
     if rel in GG_ROW_LAYOUTS:
         xml = _patch_root(xml, rel, ['android:background="@drawable/nexus_bg_row"'])
     return xml
@@ -923,14 +1027,16 @@ GG_SURFACE_LAYOUTS = (
 # five places, one per Separator. There is no other purple in res/, so this is
 # the whole recolour job for this screen.
 SERVICE_SEPARATOR_BG = 'android:background="#ff422654"'
-SERVICE_SEPARATOR_NEW = 'android:background="@color/nexus_orange"'
+SERVICE_SEPARATOR_NEW = ('android:tag="nexus_accent_solid" '
+                         'android:background="@color/nexus_orange"')
 SERVICE_SEPARATOR_COUNT = 5
 # The Nexus sections add two more orange bands. This transform adds the
 # Permissions one; Nexus Link adds its own band in nexus/link.py, right under
 # it. Both constants are kept because the tests below assert this function's
 # output alone, and the finished screen has one more than that.
 SERVICE_SEPARATOR_TRANSFORMED = SERVICE_SEPARATOR_COUNT + 1
-SERVICE_SEPARATOR_TOTAL = SERVICE_SEPARATOR_COUNT + 2
+# Nexus Link's band moved to the Agent tab; only the Extensions band is added here.
+SERVICE_SEPARATOR_TOTAL = SERVICE_SEPARATOR_COUNT + 1
 
 # Painted onto the same five rows. GG's Separator style is #AAAAAA grey, which
 # sits at 1.12:1 against Nexus orange — unreadable — so each band carries its own
@@ -952,6 +1058,7 @@ DONATE_ROW_RE = re.compile(
 NEXUS_EXTENSIONS_SEPARATOR = ('<android.fix.TextView android:textAppearance="@style/Separator" '
                           'android:textColor="@color/nexus_on_orange" '
                           'android:layout_gravity="center_vertical" '
+                          'android:tag="nexus_accent_solid" '
                           'android:background="@color/nexus_orange" '
                           'android:focusable="false" '
                           'android:focusableInTouchMode="false" '
@@ -1152,9 +1259,7 @@ def transform_service_config(xml: str, bands: int = SERVICE_SEPARATOR_COUNT) -> 
 # findViewById/casts (it casts to TextView) keep working, and the
 # patched l() descent localises/icons the label child. The value
 # TextView is populated by NexusHost.populateSettingsValues.
-VALUE_ROW_IDS = list(SERVICE_ROW_ICONS) + [
-    "nexus_row_permissions", "nexus_row_link_server",
-    "nexus_row_link_activity"]
+VALUE_ROW_IDS = list(SERVICE_ROW_ICONS) + ["nexus_row_permissions"]
 
 
 def _wrap_service_value_rows(xml: str) -> str:
@@ -1217,11 +1322,15 @@ def _wrap_service_value_rows(xml: str) -> str:
             f'android:paddingBottom="{pad_bottom}">\n'
             f"        {label}\n"
             '        <android.fix.TextView '
-            'android:layout_width="wrap_content" '
+            'android:layout_width="0.0dip" '
             'android:layout_height="wrap_content" '
+            'android:layout_weight="0.38" '
             'android:layout_gravity="center_vertical" '
             'android:layout_marginLeft="12.0dip" '
+            'android:ellipsize="end" '
             'android:gravity="end" '
+            'android:maxLines="1" '
+            'android:paddingRight="12.0dip" '
             'android:textColor="@color/nexus_text2" '
             'android:textSize="13.0sp" />\n'
             '    </android.fix.LinearLayout>')

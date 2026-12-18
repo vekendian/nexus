@@ -24,14 +24,6 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkActivityDialog;)V
     .registers 2
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010
-        }
-        names = {
-            null
-        }
-    .end annotation
 
     .line 123
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkActivityDialog$2;->this$0:Lorg/vekendian/nexus/link/LinkActivityDialog;

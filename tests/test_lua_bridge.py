@@ -26,6 +26,8 @@ import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from ggtree import gg_tree
+
 import pytest
 
 from nexus.anchors import PatchError, anchor_count
@@ -41,8 +43,7 @@ from nexus.smali import (COUNT_NEW, _array_new, _sparse_switch, switch_new,
 from nexus.tree import LOCK_PATH, RES_DIR
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
-GG_TREE = Path("/mnt/sdcard/#Vekendian/nexus/gameguardian/101.4/"
-               "Kujtnodnookc_499.2_src")
+GG_TREE = gg_tree()
 LUA = RES_DIR / "smali_lua/org/vekendian/nexus/lua"
 
 TEMPLATES = (
@@ -1090,7 +1091,7 @@ def test_the_permissions_row_moved_to_the_floating_settings():
     assert row not in _array_new(ids)
     assert f"{row} -> :sswitch_nexus_permissions" not in _sparse_switch(ids)
     assert ":sswitch_nexus_permissions" not in switch_new(ids)
-    assert "const/16 v1, 0x10" in COUNT_NEW, "16 main-panel click targets now"
+    assert "const/16 v1, 0x12" in COUNT_NEW, "18 main-panel click targets now"
 
     # ...and ConfigListAdapter dispatches the floating row.
     src = GG_TREE / "smali/android/ext/ConfigListAdapter.smali"

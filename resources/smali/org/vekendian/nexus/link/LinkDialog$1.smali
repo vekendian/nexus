@@ -24,16 +24,8 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;)V
     .registers 2
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010
-        }
-        names = {
-            null
-        }
-    .end annotation
 
-    .line 57
+    .line 61
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$1;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -46,7 +38,7 @@
 .method public run()V
     .registers 4
 
-    .line 59
+    .line 63
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$1;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$000(Lorg/vekendian/nexus/link/LinkDialog;)Landroid/widget/TextView;
@@ -55,10 +47,10 @@
 
     if-eqz v0, :cond_19
 
-    .line 60
+    .line 64
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$1;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-    .line 61
+    .line 65
     invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$000(Lorg/vekendian/nexus/link/LinkDialog;)Landroid/widget/TextView;
 
     move-result-object v0
@@ -71,7 +63,7 @@
 
     const/16 v2, 0x96
 
-    .line 60
+    .line 64
     invoke-static {v0, v1, v2}, Lorg/vekendian/nexus/modules/NexusAnim;->fadeOutHide(Landroid/view/View;Landroid/content/Context;I)V
 
     :cond_19

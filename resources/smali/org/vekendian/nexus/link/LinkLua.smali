@@ -116,11 +116,11 @@
 
     goto :goto_0
 
-    .line 264
     :cond_14
     :goto_14
     const-string p0, "agent run interrupted"
 
+    .line 264
     invoke-virtual {p0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
@@ -137,7 +137,7 @@
     :try_end_3
     .catch Ljava/lang/InterruptedException; {:try_start_0 .. :try_end_3} :catch_4
 
-    return-void
+    goto :goto_b
 
     .line 193
     :catch_4
@@ -147,6 +147,7 @@
 
     invoke-virtual {p0}, Ljava/lang/Thread;->interrupt()V
 
+    :goto_b
     return-void
 .end method
 
@@ -178,32 +179,27 @@
 
     move-result-object v0
 
-    if-eqz v0, :cond_1d
+    if-eqz v0, :cond_1b
 
     .line 246
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
 
-    if-nez v1, :cond_1c
-
-    goto :goto_1d
-
-    :cond_1c
-    return-object v0
+    if-nez v1, :cond_23
 
     .line 247
-    :cond_1d
-    :goto_1d
+    :cond_1b
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object p0
 
     invoke-virtual {p0}, Ljava/lang/Class;->getName()Ljava/lang/String;
 
-    move-result-object p0
+    move-result-object v0
 
-    return-object p0
+    :cond_23
+    return-object v0
 .end method
 
 .method private static varargs declared-synchronized method(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
@@ -229,10 +225,10 @@
 
     monitor-enter v0
 
-    .line 64
     :try_start_3
     const-string v1, "lua"
 
+    .line 64
     invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v1
@@ -244,9 +240,9 @@
 
     if-nez p0, :cond_1d
 
-    .line 66
     const-string p0, "android.ext.Script"
 
+    .line 66
     invoke-static {p0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object p0
@@ -263,26 +259,26 @@
     :cond_1d
     sget-object p0, Lorg/vekendian/nexus/link/LinkLua;->runMethod:Ljava/lang/reflect/Method;
     :try_end_1f
-    .catchall {:try_start_3 .. :try_end_1f} :catchall_51
+    .catchall {:try_start_3 .. :try_end_1f} :catchall_50
 
     monitor-exit v0
 
     return-object p0
 
-    .line 70
     :cond_21
     :try_start_21
     const-string v1, "luaFile"
 
+    .line 70
     invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p0
 
     if-eqz p0, :cond_37
 
-    .line 73
     const-string p0, "android.ext.Script"
 
+    .line 73
     invoke-static {p0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object p0
@@ -293,7 +289,7 @@
 
     move-result-object p0
     :try_end_35
-    .catchall {:try_start_21 .. :try_end_35} :catchall_51
+    .catchall {:try_start_21 .. :try_end_35} :catchall_50
 
     monitor-exit v0
 
@@ -304,11 +300,11 @@
     :try_start_37
     sget-object p0, Lorg/vekendian/nexus/link/LinkLua;->labelMethod:Ljava/lang/reflect/Method;
 
-    if-nez p0, :cond_4d
+    if-nez p0, :cond_4c
 
-    .line 76
     const-string p0, "android.ext.Script"
 
+    .line 76
     invoke-static {p0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object p0
@@ -319,8 +315,6 @@
 
     new-array v1, v1, [Ljava/lang/Class;
 
-    const/4 v1, 0x0
-
     invoke-virtual {p0, p1, v1}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object p0
@@ -328,22 +322,19 @@
     sput-object p0, Lorg/vekendian/nexus/link/LinkLua;->labelMethod:Ljava/lang/reflect/Method;
 
     .line 78
-    :cond_4d
+    :cond_4c
     sget-object p0, Lorg/vekendian/nexus/link/LinkLua;->labelMethod:Ljava/lang/reflect/Method;
-    :try_end_4f
-    .catchall {:try_start_37 .. :try_end_4f} :catchall_51
+    :try_end_4e
+    .catchall {:try_start_37 .. :try_end_4e} :catchall_50
 
     monitor-exit v0
 
     return-object p0
 
-    :catchall_51
+    :catchall_50
     move-exception p0
 
-    :try_start_52
     monitor-exit v0
-    :try_end_53
-    .catchall {:try_start_52 .. :try_end_53} :catchall_51
 
     throw p0
 .end method
@@ -403,345 +394,348 @@
 .end method
 
 .method private runInternal(Ljava/lang/String;ZJLjava/lang/String;)Ljava/lang/String;
-    .registers 20
+    .registers 21
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Lorg/vekendian/nexus/link/LinkBusy;
         }
     .end annotation
 
+    move-object v1, p0
+
     move/from16 v0, p2
 
-    move-wide/from16 v1, p3
+    move-wide/from16 v2, p3
 
     .line 134
     invoke-virtual {p0}, Lorg/vekendian/nexus/link/LinkLua;->busyLabel()Ljava/lang/String;
 
-    move-result-object v3
+    move-result-object v4
 
-    if-eqz v3, :cond_42
+    if-eqz v4, :cond_47
 
     .line 138
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
-    move-result-wide v4
+    move-result-wide v5
 
-    const-string v6, "busy"
+    const-string v7, "busy"
 
-    if-eqz v0, :cond_15
+    if-eqz v0, :cond_16
 
-    .line 139
     const-string v0, "run-file"
 
-    goto :goto_17
+    goto :goto_18
 
-    :cond_15
+    :cond_16
     const-string v0, "run"
 
-    :goto_17
-    move-object v7, v0
+    :goto_18
+    move-object v8, v0
 
-    const-string v10, ""
+    const-string v11, ""
 
     .line 140
-    invoke-virtual {v3}, Ljava/lang/String;->length()I
+    invoke-virtual {v4}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-nez v0, :cond_23
+    if-nez v0, :cond_24
 
-    .line 141
     const-string v0, "script running"
 
-    goto :goto_31
+    goto :goto_35
 
-    :cond_23
+    .line 141
+    :cond_24
     new-instance v0, Ljava/lang/StringBuilder;
 
-    const-string v1, "script running: "
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const-string v2, "script running: "
 
-    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    :goto_31
-    move-object v11, v0
+    :goto_35
+    move-object v12, v0
 
-    const-wide/16 v12, 0x0
+    const-wide/16 v13, 0x0
 
-    move-object v9, p1
+    move-object/from16 v9, p5
 
-    move-object/from16 v8, p5
+    move-object/from16 v10, p1
 
     .line 138
-    invoke-static/range {v4 .. v13}, Lorg/vekendian/nexus/link/LinkActivity;->record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
+    invoke-static/range {v5 .. v14}, Lorg/vekendian/nexus/link/LinkActivity;->record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
 
     .line 142
-    new-instance p1, Lorg/vekendian/nexus/link/LinkBusy;
+    new-instance v0, Lorg/vekendian/nexus/link/LinkBusy;
 
-    const-string v0, "script"
+    const-string v2, "script"
 
-    invoke-direct {p1, v0, v3}, Lorg/vekendian/nexus/link/LinkBusy;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v2, v4}, Lorg/vekendian/nexus/link/LinkBusy;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
-    throw p1
+    throw v0
 
     .line 144
-    :cond_42
-    new-instance v3, Lorg/vekendian/nexus/link/LinkLua$Worker;
+    :cond_47
+    new-instance v4, Lorg/vekendian/nexus/link/LinkLua$Worker;
 
-    move-object/from16 v8, p5
+    move-object/from16 v10, p1
 
-    invoke-direct {v3, p1, v0, v8}, Lorg/vekendian/nexus/link/LinkLua$Worker;-><init>(Ljava/lang/String;ZLjava/lang/String;)V
+    move-object/from16 v9, p5
+
+    invoke-direct {v4, v10, v0, v9}, Lorg/vekendian/nexus/link/LinkLua$Worker;-><init>(Ljava/lang/String;ZLjava/lang/String;)V
 
     .line 145
-    new-instance v4, Ljava/lang/Thread;
+    new-instance v5, Ljava/lang/Thread;
 
-    const-string v5, "nexus-link"
+    const-string v6, "nexus-link"
 
-    invoke-direct {v4, v3, v5}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
+    invoke-direct {v5, v4, v6}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    const/4 v5, 0x1
+    const/4 v6, 0x1
 
     .line 146
-    invoke-virtual {v4, v5}, Ljava/lang/Thread;->setDaemon(Z)V
+    invoke-virtual {v5, v6}, Ljava/lang/Thread;->setDaemon(Z)V
 
     .line 148
-    iget-object v5, p0, Lorg/vekendian/nexus/link/LinkLua;->gate:Ljava/lang/Object;
+    iget-object v6, v1, Lorg/vekendian/nexus/link/LinkLua;->gate:Ljava/lang/Object;
 
-    monitor-enter v5
+    monitor-enter v6
 
     .line 149
-    :try_start_57
-    iget-object v6, p0, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
+    :try_start_5e
+    iget-object v7, v1, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
 
     .line 150
-    iput-object v4, p0, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
+    iput-object v5, v1, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
 
     .line 151
-    monitor-exit v5
-    :try_end_5c
-    .catchall {:try_start_57 .. :try_end_5c} :catchall_db
+    monitor-exit v6
+    :try_end_63
+    .catchall {:try_start_5e .. :try_end_63} :catchall_e4
 
-    if-eqz v6, :cond_a2
+    if-eqz v7, :cond_ab
 
     .line 152
-    invoke-virtual {v6}, Ljava/lang/Thread;->isAlive()Z
+    invoke-virtual {v7}, Ljava/lang/Thread;->isAlive()Z
 
-    move-result v5
+    move-result v6
 
-    if-eqz v5, :cond_a2
+    if-eqz v6, :cond_ab
 
     .line 153
-    invoke-virtual {v6}, Ljava/lang/Thread;->interrupt()V
+    invoke-virtual {v7}, Ljava/lang/Thread;->interrupt()V
 
-    const-wide/16 v10, 0x7d0
+    const-wide/16 v11, 0x7d0
 
     .line 154
-    invoke-static {v6, v10, v11}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
+    invoke-static {v7, v11, v12}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
 
     .line 155
-    invoke-virtual {v6}, Ljava/lang/Thread;->isAlive()Z
+    invoke-virtual {v7}, Ljava/lang/Thread;->isAlive()Z
 
-    move-result v5
+    move-result v6
 
-    if-eqz v5, :cond_a2
+    if-eqz v6, :cond_ab
 
     .line 159
-    iget-object v5, p0, Lorg/vekendian/nexus/link/LinkLua;->gate:Ljava/lang/Object;
+    iget-object v6, v1, Lorg/vekendian/nexus/link/LinkLua;->gate:Ljava/lang/Object;
 
-    monitor-enter v5
+    monitor-enter v6
 
     .line 160
-    :try_start_75
-    iget-object v1, p0, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
+    :try_start_7c
+    iget-object v2, v1, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
 
-    if-ne v1, v4, :cond_7b
+    if-ne v2, v5, :cond_82
 
     .line 161
-    iput-object v6, p0, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
+    iput-object v7, v1, Lorg/vekendian/nexus/link/LinkLua;->worker:Ljava/lang/Thread;
 
     .line 163
-    :cond_7b
-    monitor-exit v5
-    :try_end_7c
-    .catchall {:try_start_75 .. :try_end_7c} :catchall_9e
+    :cond_82
+    monitor-exit v6
+    :try_end_83
+    .catchall {:try_start_7c .. :try_end_83} :catchall_a8
 
     .line 164
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
-    move-result-wide v4
+    move-result-wide v5
 
-    const-string v6, "stuck"
+    const-string v7, "stuck"
 
-    if-eqz v0, :cond_87
+    if-eqz v0, :cond_8e
 
-    .line 165
     const-string v0, "run-file"
 
-    goto :goto_89
+    goto :goto_90
 
-    :cond_87
+    :cond_8e
     const-string v0, "run"
 
-    :goto_89
-    move-object v7, v0
+    :goto_90
+    move-object v8, v0
 
-    const-string v10, ""
+    const-string v11, ""
 
-    const-string v11, "previous run ignored its interrupt"
+    const-string v12, "previous run ignored its interrupt"
 
-    const-wide/16 v12, 0x0
+    const-wide/16 v13, 0x0
 
-    move-object v9, p1
+    move-object/from16 v9, p5
 
-    .line 164
-    invoke-static/range {v4 .. v13}, Lorg/vekendian/nexus/link/LinkActivity;->record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
+    move-object/from16 v10, p1
+
+    invoke-static/range {v5 .. v14}, Lorg/vekendian/nexus/link/LinkActivity;->record(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
 
     .line 168
-    new-instance p1, Lorg/vekendian/nexus/link/LinkBusy;
+    new-instance v0, Lorg/vekendian/nexus/link/LinkBusy;
 
-    const-string v0, "stuck"
+    const-string v2, "stuck"
 
-    const-string v1, ""
+    const-string v3, ""
 
-    invoke-direct {p1, v0, v1}, Lorg/vekendian/nexus/link/LinkBusy;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, v2, v3}, Lorg/vekendian/nexus/link/LinkBusy;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
-    throw p1
+    throw v0
 
-    :catchall_9e
+    :catchall_a8
     move-exception v0
-
-    move-object p1, v0
 
     .line 163
-    :try_start_a0
-    monitor-exit v5
-    :try_end_a1
-    .catchall {:try_start_a0 .. :try_end_a1} :catchall_9e
+    :try_start_a9
+    monitor-exit v6
+    :try_end_aa
+    .catchall {:try_start_a9 .. :try_end_aa} :catchall_a8
 
-    throw p1
+    throw v0
 
     .line 171
-    :cond_a2
-    invoke-virtual {v4}, Ljava/lang/Thread;->start()V
+    :cond_ab
+    invoke-virtual {v5}, Ljava/lang/Thread;->start()V
 
-    const-wide/16 v5, 0x0
+    const-wide/16 v6, 0x0
 
-    cmp-long p1, v1, v5
+    cmp-long v0, v2, v6
 
-    if-lez p1, :cond_c3
+    if-lez v0, :cond_cc
 
     .line 173
-    invoke-static {v4, v1, v2}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
+    invoke-static {v5, v2, v3}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
 
     .line 174
-    invoke-virtual {v4}, Ljava/lang/Thread;->isAlive()Z
+    invoke-virtual {v5}, Ljava/lang/Thread;->isAlive()Z
 
-    move-result p1
+    move-result v0
 
-    if-nez p1, :cond_b5
+    if-nez v0, :cond_be
 
-    goto :goto_c6
+    goto :goto_cf
 
     .line 175
-    :cond_b5
-    invoke-virtual {v4}, Ljava/lang/Thread;->interrupt()V
+    :cond_be
+    invoke-virtual {v5}, Ljava/lang/Thread;->interrupt()V
 
-    const-wide/16 v5, 0x3e8
+    const-wide/16 v6, 0x3e8
 
     .line 176
-    invoke-static {v4, v5, v6}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
+    invoke-static {v5, v6, v7}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
 
     .line 177
-    new-instance p1, Lorg/vekendian/nexus/link/LinkLua$LinkTimeout;
+    new-instance v0, Lorg/vekendian/nexus/link/LinkLua$LinkTimeout;
 
-    invoke-direct {p1, v1, v2}, Lorg/vekendian/nexus/link/LinkLua$LinkTimeout;-><init>(J)V
+    invoke-direct {v0, v2, v3}, Lorg/vekendian/nexus/link/LinkLua$LinkTimeout;-><init>(J)V
 
-    throw p1
+    throw v0
 
     .line 180
-    :cond_c3
-    invoke-static {v4, v5, v6}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
+    :cond_cc
+    invoke-static {v5, v6, v7}, Lorg/vekendian/nexus/link/LinkLua;->joinFor(Ljava/lang/Thread;J)V
 
     .line 182
-    :goto_c6
-    iget-object p1, v3, Lorg/vekendian/nexus/link/LinkLua$Worker;->error:Ljava/lang/Throwable;
+    :goto_cf
+    iget-object v0, v4, Lorg/vekendian/nexus/link/LinkLua$Worker;->error:Ljava/lang/Throwable;
 
-    if-nez p1, :cond_d4
+    if-nez v0, :cond_dd
 
     .line 185
-    iget-object p1, v3, Lorg/vekendian/nexus/link/LinkLua$Worker;->result:Ljava/lang/String;
+    iget-object v0, v4, Lorg/vekendian/nexus/link/LinkLua$Worker;->result:Ljava/lang/String;
 
-    if-nez p1, :cond_d1
+    if-nez v0, :cond_da
 
-    const-string p1, ""
+    const-string v0, ""
 
-    return-object p1
+    goto :goto_dc
 
-    :cond_d1
-    iget-object p1, v3, Lorg/vekendian/nexus/link/LinkLua$Worker;->result:Ljava/lang/String;
+    :cond_da
+    iget-object v0, v4, Lorg/vekendian/nexus/link/LinkLua$Worker;->result:Ljava/lang/String;
 
-    return-object p1
+    :goto_dc
+    return-object v0
 
     .line 183
-    :cond_d4
-    iget-object p1, v3, Lorg/vekendian/nexus/link/LinkLua$Worker;->error:Ljava/lang/Throwable;
+    :cond_dd
+    iget-object v0, v4, Lorg/vekendian/nexus/link/LinkLua$Worker;->error:Ljava/lang/Throwable;
 
-    invoke-static {p1}, Lorg/vekendian/nexus/link/LinkLua;->rethrow(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;
+    invoke-static {v0}, Lorg/vekendian/nexus/link/LinkLua;->rethrow(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;
 
-    move-result-object p1
+    move-result-object v0
 
-    throw p1
+    throw v0
 
-    :catchall_db
+    :catchall_e4
     move-exception v0
 
-    move-object p1, v0
-
     .line 151
-    :try_start_dd
-    monitor-exit v5
-    :try_end_de
-    .catchall {:try_start_dd .. :try_end_de} :catchall_db
+    :try_start_e5
+    monitor-exit v6
+    :try_end_e6
+    .catchall {:try_start_e5 .. :try_end_e6} :catchall_e4
 
-    throw p1
+    throw v0
 .end method
 
 
 # virtual methods
 .method public busyLabel()Ljava/lang/String;
-    .registers 3
+    .registers 4
 
-    .line 90
     :try_start_0
     const-string v0, "luaBusyLabel"
 
     const/4 v1, 0x0
 
-    new-array v1, v1, [Ljava/lang/Class;
+    new-array v2, v1, [Ljava/lang/Class;
 
-    invoke-static {v0, v1}, Lorg/vekendian/nexus/link/LinkLua;->method(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    .line 90
+    invoke-static {v0, v2}, Lorg/vekendian/nexus/link/LinkLua;->method(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
     move-result-object v0
 
-    const/4 v1, 0x0
+    const/4 v2, 0x0
 
-    invoke-virtual {v0, v1, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    new-array v1, v1, [Ljava/lang/Object;
+
+    invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v0
 
     check-cast v0, Ljava/lang/String;
-    :try_end_10
-    .catchall {:try_start_0 .. :try_end_10} :catchall_11
+    :try_end_12
+    .catchall {:try_start_0 .. :try_end_12} :catchall_13
 
     return-object v0
 
-    .line 93
-    :catchall_11
+    :catchall_13
     const-string v0, "unknown"
 
     return-object v0
@@ -783,17 +777,17 @@
         }
     .end annotation
 
+    const/4 v2, 0x0
+
     const-wide/16 v3, 0x0
 
-    .line 99
     const-string v5, ""
-
-    const/4 v2, 0x0
 
     move-object v0, p0
 
     move-object v1, p1
 
+    .line 99
     invoke-direct/range {v0 .. v5}, Lorg/vekendian/nexus/link/LinkLua;->runInternal(Ljava/lang/String;ZJLjava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
@@ -811,7 +805,6 @@
 
     const/4 v2, 0x0
 
-    .line 104
     const-string v5, ""
 
     move-object v0, p0
@@ -820,6 +813,7 @@
 
     move-wide v3, p2
 
+    .line 104
     invoke-direct/range {v0 .. v5}, Lorg/vekendian/nexus/link/LinkLua;->runInternal(Ljava/lang/String;ZJLjava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
@@ -861,17 +855,17 @@
         }
     .end annotation
 
+    const/4 v2, 0x1
+
     const-wide/16 v3, 0x0
 
-    .line 124
     const-string v5, ""
-
-    const/4 v2, 0x1
 
     move-object v0, p0
 
     move-object v1, p1
 
+    .line 124
     invoke-direct/range {v0 .. v5}, Lorg/vekendian/nexus/link/LinkLua;->runInternal(Ljava/lang/String;ZJLjava/lang/String;)Ljava/lang/String;
 
     move-result-object p1

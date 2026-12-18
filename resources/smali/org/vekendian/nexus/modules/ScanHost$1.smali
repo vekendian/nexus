@@ -28,31 +28,18 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/modules/ScanHost;Lorg/vekendian/nexus/modules/ScanHost$Job;Ljava/lang/Process;)V
     .registers 4
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010,
-            0x1010,
-            0x1010
-        }
-        names = {
-            null,
-            null,
-            null
-        }
-    .end annotation
-
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 104
+    .line 107
+    iput-object p1, p0, Lorg/vekendian/nexus/modules/ScanHost$1;->this$0:Lorg/vekendian/nexus/modules/ScanHost;
+
     iput-object p2, p0, Lorg/vekendian/nexus/modules/ScanHost$1;->val$running:Lorg/vekendian/nexus/modules/ScanHost$Job;
 
     iput-object p3, p0, Lorg/vekendian/nexus/modules/ScanHost$1;->val$process:Ljava/lang/Process;
-
-    iput-object p1, p0, Lorg/vekendian/nexus/modules/ScanHost$1;->this$0:Lorg/vekendian/nexus/modules/ScanHost;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -64,7 +51,7 @@
 .method public run()V
     .registers 4
 
-    .line 106
+    .line 109
     iget-object v0, p0, Lorg/vekendian/nexus/modules/ScanHost$1;->this$0:Lorg/vekendian/nexus/modules/ScanHost;
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/ScanHost$1;->val$running:Lorg/vekendian/nexus/modules/ScanHost$Job;

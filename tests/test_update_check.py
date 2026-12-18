@@ -11,14 +11,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ggtree import gg_tree
+
 import pytest
 
 from nexus.anchors import PatchError, anchor_count
 from nexus.smali import (UPDATE_CHECK_ANCHOR, UPDATE_CHECK_MARK,
                          transform_update_check)
 
-GG_TREE = Path("/mnt/sdcard/#Vekendian/nexus/gameguardian/101.4/"
-               "Kujtnodnookc_499.2_src")
+GG_TREE = gg_tree()
 
 
 def test_the_check_thread_is_not_started():

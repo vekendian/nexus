@@ -40,7 +40,6 @@
 .method constructor <init>(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
     .registers 20
 
-    .line 54
     const-string v4, "run"
 
     const-string v5, ""
@@ -59,6 +58,7 @@
 
     move-wide/from16 v9, p7
 
+    .line 54
     invoke-direct/range {v0 .. v10}, Lorg/vekendian/nexus/link/LinkActivity$Entry;-><init>(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
 
     return-void
@@ -78,17 +78,17 @@
 
     if-nez p4, :cond_b
 
-    .line 61
     const-string p4, "run"
 
+    .line 61
     :cond_b
     iput-object p4, p0, Lorg/vekendian/nexus/link/LinkActivity$Entry;->kind:Ljava/lang/String;
 
     if-nez p5, :cond_11
 
-    .line 62
     const-string p5, ""
 
+    .line 62
     :cond_11
     iput-object p5, p0, Lorg/vekendian/nexus/link/LinkActivity$Entry;->requestId:Ljava/lang/String;
 

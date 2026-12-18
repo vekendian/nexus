@@ -53,14 +53,14 @@
     .line 44
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 37
     const-string v0, "new"
 
+    .line 37
     iput-object v0, p0, Lorg/vekendian/nexus/modules/ScanHost$Job;->status:Ljava/lang/String;
 
-    .line 38
     const-string v0, ""
 
+    .line 38
     iput-object v0, p0, Lorg/vekendian/nexus/modules/ScanHost$Job;->error:Ljava/lang/String;
 
     .line 41

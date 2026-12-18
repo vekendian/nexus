@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import pytest
 
+from ggtree import gg_root
 from nexus.apicheck import ANDROID_JAR, declared_methods, unresolved, _fmt
 from nexus.tree import RES_DIR
 
@@ -69,8 +70,7 @@ def jar_available():
 
 
 def _tree_root():
-    from pathlib import Path
-    for base in Path("/mnt/sdcard/#Vekendian/nexus/gameguardian").glob("*/*_nexus_output"):
+    for base in gg_root().glob("*/*_nexus_output"):
         if (base / "apktool.yml").is_file():
             return base
     return None

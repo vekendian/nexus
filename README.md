@@ -34,6 +34,19 @@ Bring your own GameGuardian 101.4 APK — that is the only release Nexus
 currently targets, because every edit anchors on exact blocks from it. The
 patcher makes no network calls and never modifies the tree you point it at.
 
+## Install
+
+Grab `Nexus-v1.1.0.apk` from the
+[latest release](https://github.com/vekendian/nexus/releases/latest). Allow
+"Install unknown apps" for the browser or file manager you use, then install
+over an older Nexus. If the official GameGuardian is still installed, uninstall
+it first — keep only one of the two. The `.sha256` file beside the APK is its
+checksum.
+
+GameGuardian needs a rooted device or a working virtual space for most of its
+functions, and Nexus inherits that — it is a patched GameGuardian, not a
+separate memory engine.
+
 ---
 
 ## Quick start
@@ -76,24 +89,79 @@ Use `--out <dir>` to write somewhere else.
 ## Agent access (MCP)
 
 `nexus_mcp.py` is an MCP server that drives **Nexus Link**, the loopback
-listener this patch adds (Settings > Nexus Link > Server), so an agent can read
-and write game memory. Its main tool is `nexus_run`: one Lua chunk with
-the full `gg.*` environment, its return value back. Memory operations are
-ordinary Lua in those chunks (`gg.getValues`, `gg.setValues`,
-`gg.searchNumber`, ...); there are deliberately no per-call memory tools,
-because one chunk can search, read and write in a single run.
+listener the patch adds, so an agent can read and write game memory. Its main
+tool is `nexus_run`: one Lua chunk with the full `gg.*` environment, its return
+value back. Memory operations are ordinary Lua in those chunks
+(`gg.getValues`, `gg.setValues`, `gg.searchNumber`, ...); there are
+deliberately no per-call memory tools, because one chunk can search, read and
+write in a single run.
 
-```bash
-# Nexus > Settings > Nexus Link > Server > Turn on, then:
-python3 nexus_mcp.py --url http://127.0.0.1:43128 --token <token> --check
-python3 nexus_mcp.py --url http://127.0.0.1:43128 --print-config   # client stanza
-```
+### Where the agent runs
 
-Loopback only, no dependencies, and no token in the config it prints. An agent
-with no filesystem runs Lua by passing the chunk as text; `--no-files` drops the
-one tool that reads a path. Setup for
-Claude Code, JSON-configured clients and a Superagent workspace, plus the full
-tool table and the failure messages an agent will meet, are in
+By default Nexus Link binds `127.0.0.1` **inside the phone**, and
+`nexus_mcp.py` refuses any other host on purpose. There is also an opt-in
+**Wireless (Wi-Fi)** mode in the Agent tab: it serves the same link over
+encrypted HTTPS on the phone's Wi-Fi address only, with a per-install
+certificate the client pins by fingerprint, the bearer token inside that
+TLS, private-network peers only, and a lockout after repeated failed
+token attempts. Plain `http://` to a network address is refused by both
+ends, always.
+
+| the agent runs | what to do |
+|---|---|
+| on the phone — OpenCode, Claude Code, anything in Termux | nothing, use `http://127.0.0.1:<port>` as is |
+| on a computer with USB debugging | `adb forward tcp:<port> tcp:<port>`, then `http://127.0.0.1:<port>` |
+| anywhere else that can SSH | `ssh -L <port>:127.0.0.1:<port> -p 8022 <user>@<phone>` with Termux's sshd |
+| on a computer on the same Wi-Fi | enable **Wireless (Wi-Fi)** in the Agent tab, then use `https://<phone-wi-fi-ip>:<port>` with `--tls-fingerprint <fingerprint>` from the same panel |
+
+The port is random per install: read it in the **Agent** tab, and redo the
+forward if you press **New port**.
+
+### Install it in any agent
+
+1. **Turn on the link.** In Nexus, open the **Agent** tab and switch the
+   server on. The panel shows the address, the port and the token; the port is
+   random per install, so read it rather than guessing. If the agent is not on
+   the phone itself, forward the port first — see *Where the agent runs* above.
+2. **Run the installer.** It copies the server, writes a `nexus-mcp` shim and
+   merges the client config, without asking anything, so an agent can run it
+   unattended:
+
+   ```bash
+   bash install-mcp.sh --url http://127.0.0.1:43128 --token <token> --check
+   ```
+
+   `--client claude|claude-code|cursor|vscode|opencode|codex|cline` picks the
+   config file; the default, `json`, is for clients you wire by hand.
+   `--check` probes the link, and `--uninstall` reverses the install.
+3. **Or wire it by hand.** `--print-config` prints the entry it would merge
+   (connection in `args`). A hand-written client can put the same two values in
+   `env` instead — `nexus_mcp.py` reads either:
+
+   ```json
+   {
+     "mcpServers": {
+       "nexus": {
+         "command": "python3",
+         "args": ["/path/to/nexus_mcp.py"],
+         "env": {
+           "NEXUS_LINK_URL": "http://127.0.0.1:43128",
+           "NEXUS_LINK_TOKEN": "<token>"
+         }
+       }
+     }
+   }
+   ```
+
+4. **Hand the agent the rules.** `--print-usage-prompt` prints the operating
+   rules to paste after the install (one run at a time, user scripts get
+   priority, a busy link means ask), and `--print-prompt` prints the install
+   line itself. For an agent with no filesystem, add `--no-files` to drop
+   `nexus_run_file`.
+
+Stdlib only, and the config the installer prints carries no token (the
+fingerprint, when wireless mode is used, is not a secret). The tool table, the exact file each `--client` writes, agent-side
+failure messages and troubleshooting are in
 [docs/NEXUS-MCP.md](docs/NEXUS-MCP.md).
 
 ---

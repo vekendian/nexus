@@ -39,6 +39,14 @@ final class LinkPrompt {
      * @param token   the bearer token
      */
     static String line(String address, int port, String token) {
+        return line(address, port, token, null);
+    }
+
+    /**
+     * @param fingerprint the TLS certificate fingerprint in wireless mode
+     *                    (https, pinned), or null/empty for loopback http
+     */
+    static String line(String address, int port, String token, String fingerprint) {
         StringBuilder out = new StringBuilder();
         // Keep this lead in sync with prompt_line() in install-mcp.sh.
         out.append("Install and verify the Nexus Link MCP server from its remote installer — run this command exactly as written, then confirm the check passes: ");
@@ -52,9 +60,14 @@ final class LinkPrompt {
         } else {
             out.append("bash install-mcp.sh ");
         }
-        out.append("--url http://").append(address).append(':').append(port)
-           .append(" --token ").append(token)
-           .append(" --check");
+        boolean secure = fingerprint != null && fingerprint.length() > 0;
+        out.append("--url ").append(secure ? "https://" : "http://")
+           .append(address).append(':').append(port)
+           .append(" --token ").append(token);
+        if (secure) {
+            out.append(" --tls-fingerprint ").append(fingerprint);
+        }
+        out.append(" --check");
         return out.toString();
     }
 
@@ -66,6 +79,10 @@ final class LinkPrompt {
      * @param port    the listening port
      */
     static String usage(String address, int port) {
+        return usage(address, port, false);
+    }
+
+    static String usage(String address, int port, boolean secure) {
         StringBuilder out = new StringBuilder();
         // Keep this wording in sync with usage_prompt() in install-mcp.sh.
         out.append("Use the installed Nexus MCP server (tools named nexus_*): "
@@ -77,7 +94,8 @@ final class LinkPrompt {
                 + "script is running, ask me to stop it: never retry in a "
                 + "loop and never stop it yourself. For long work use "
                 + "nexus_run_async, then nexus_run_status and "
-                + "nexus_run_result. Nexus Link: http://");
+                + "nexus_run_result. Nexus Link: ");
+        out.append(secure ? "https://" : "http://");
         out.append(address).append(':').append(port);
         out.append(" — the token is already in your MCP config; do not ask "
                 + "me for it and do not print it.");

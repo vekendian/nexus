@@ -1,6 +1,6 @@
-.class Lorg/vekendian/nexus/debug/DebugHost$4;
+.class Lorg/vekendian/nexus/link/AgentHost$10;
 .super Ljava/lang/Object;
-.source "DebugHost.java"
+.source "AgentHost.java"
 
 # interfaces
 .implements Landroid/view/View$OnClickListener;
@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/debug/DebugHost;->buildPanel(Landroid/view/ViewGroup;Landroid/content/Context;)V
+    value = Lorg/vekendian/nexus/link/AgentHost;->buildPanel(Landroid/view/ViewGroup;Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -30,8 +30,8 @@
         }
     .end annotation
 
-    .line 189
-    iput-object p1, p0, Lorg/vekendian/nexus/debug/DebugHost$4;->val$ui:Landroid/content/Context;
+    .line 299
+    iput-object p1, p0, Lorg/vekendian/nexus/link/AgentHost$10;->val$ui:Landroid/content/Context;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -43,10 +43,10 @@
 .method public onClick(Landroid/view/View;)V
     .registers 2
 
-    .line 191
-    iget-object p1, p0, Lorg/vekendian/nexus/debug/DebugHost$4;->val$ui:Landroid/content/Context;
+    .line 301
+    iget-object p1, p0, Lorg/vekendian/nexus/link/AgentHost$10;->val$ui:Landroid/content/Context;
 
-    invoke-static {p1}, Lorg/vekendian/nexus/debug/DebugHost;->access$400(Landroid/content/Context;)V
+    invoke-static {p1}, Lorg/vekendian/nexus/link/LinkHost;->activity(Landroid/content/Context;)V
 
     return-void
 .end method

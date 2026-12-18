@@ -20,22 +20,26 @@
 # instance fields
 .field final synthetic val$holder:[Landroid/app/AlertDialog;
 
-.field final synthetic val$s:Lorg/vekendian/nexus/api/ModuleInfo;
+.field final synthetic val$path:Ljava/lang/String;
+
+.field final synthetic val$running:Z
 
 
 # direct methods
-.method constructor <init>(Lorg/vekendian/nexus/api/ModuleInfo;[Landroid/app/AlertDialog;)V
-    .registers 3
+.method constructor <init>(ZLjava/lang/String;[Landroid/app/AlertDialog;)V
+    .registers 4
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 1365
-    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
+    .line 1495
+    iput-boolean p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$running:Z
 
-    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$holder:[Landroid/app/AlertDialog;
+    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$path:Ljava/lang/String;
+
+    iput-object p3, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$holder:[Landroid/app/AlertDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,41 +51,48 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 1368
+    .line 1498
     :try_start_0
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$900()Lorg/vekendian/nexus/api/NexusExecutor;
+    iget-boolean p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$running:Z
+
+    if-eqz p1, :cond_e
+
+    .line 1499
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$1000()Lorg/vekendian/nexus/api/NexusExecutor;
 
     move-result-object p1
 
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
+    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$path:Ljava/lang/String;
 
-    invoke-virtual {v0}, Lorg/vekendian/nexus/api/ModuleInfo;->path()Ljava/lang/String;
+    invoke-interface {p1, v0}, Lorg/vekendian/nexus/api/NexusExecutor;->stop(Ljava/lang/String;)V
 
-    move-result-object v0
+    goto :goto_31
 
-    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
+    .line 1501
+    :cond_e
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$1000()Lorg/vekendian/nexus/api/NexusExecutor;
 
-    invoke-virtual {v1}, Lorg/vekendian/nexus/api/ModuleInfo;->autostart()Z
+    move-result-object p1
 
-    move-result v1
+    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$path:Ljava/lang/String;
 
-    xor-int/lit8 v1, v1, 0x1
+    invoke-interface {p1, v0}, Lorg/vekendian/nexus/api/NexusExecutor;->run(Ljava/lang/String;)Z
+    :try_end_17
+    .catchall {:try_start_0 .. :try_end_17} :catchall_18
 
-    invoke-interface {p1, v0, v1}, Lorg/vekendian/nexus/api/NexusExecutor;->setAutostart(Ljava/lang/String;Z)Z
-    :try_end_15
-    .catchall {:try_start_0 .. :try_end_15} :catchall_16
+    goto :goto_31
 
-    goto :goto_2c
-
-    :catchall_16
+    :catchall_18
     move-exception p1
 
-    .line 1370
+    .line 1504
     new-instance v0, Ljava/lang/StringBuilder;
 
-    const-string v1, "setAutostart failed: "
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const-string v1, "module action failed: "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-static {p1}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -95,38 +106,34 @@
 
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    .line 1372
-    :goto_2c
+    .line 1506
+    :goto_31
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$holder:[Landroid/app/AlertDialog;
 
     const/4 v0, 0x0
 
     aget-object p1, p1, v0
 
-    if-eqz p1, :cond_36
+    if-eqz p1, :cond_3b
 
     invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
-    .line 1373
-    :cond_36
+    .line 1507
+    :cond_3b
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->rerender()V
 
-    .line 1374
-    iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
+    .line 1508
+    iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$path:Ljava/lang/String;
 
-    invoke-virtual {p1}, Lorg/vekendian/nexus/api/ModuleInfo;->path()Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1000(Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo;
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1100(Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo;
 
     move-result-object p1
 
-    if-eqz p1, :cond_48
+    if-eqz p1, :cond_49
 
-    .line 1376
-    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1100(Lorg/vekendian/nexus/api/ModuleInfo;)V
+    .line 1510
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1200(Lorg/vekendian/nexus/api/ModuleInfo;)V
 
-    :cond_48
+    :cond_49
     return-void
 .end method

@@ -9,8 +9,8 @@ the stable handle.
 How it was checked:
 
 * `python3 -m pytest tests/ -q` → **453 passed, 255 skipped, 9 failed**.
-  All 9 failures are the test suite assuming the author's tree at
-  `/mnt/sdcard/#Vekendian/nexus/...` (see §4) — not product failures.
+  All 9 failures are the test suite assuming a decoded tree on the
+  author's device (see §4) — not product failures.
 * Contrast ratios computed from `nexus_colors.xml` (WCAG formula).
 * Greps over `nexus/*.py` templates, `resources/java/**`, `resources/res/**`
   for hardcoded colours/strings, touch targets, `contentDescription`, units.
@@ -341,8 +341,8 @@ mostly "extend the existing rules to the places they don't reach yet"
 
 ## 4. Test/tooling findings (why the above shipped)
 
-* **Suite only runs on the author's device.** `GG_TREE` is hardcoded to
-  `/mnt/sdcard/#Vekendian/nexus/...` in three test files. Some tests skip
+* **Suite only runs on the author's device.** `GG_TREE` was hardcoded to a
+  local absolute path in three test files. Some tests skip
   when it's absent; others (`test_modules_ui` ×5, `test_truthfulness` ×1)
   die with `FileNotFoundError`. The luaj-reference test's skip condition is
   wrong in a subtler way: it skips only when *both* the stock tree and the
@@ -1733,7 +1733,7 @@ unaffected and remains the parallel-search answer.
   D1–D5 from stock `service_dialog.xml`/`MainService.smali`, but runtime
   rendering (float sizes, indicator at five tabs, service_config row
   chrome, keyboard focus) still needs a device. Nexus's test suite still
-  hardcodes the author's `/mnt/sdcard/...` tree path (§4) rather than
+  hardcodes a local absolute tree path (§4) rather than
   this one — the `NEXUS_GG_TREE` fixture fix stands.
 * `gg.getTargetInfo()` field set (pwatch S4) and whether any existing
   channel reaches GG's root daemon from Nexus Java (pwatch alternative
@@ -1828,3 +1828,604 @@ Debug-tab scans UI (host self-test finds all planted patterns;
 live `/proc/pid/mem` needs the rooted-device spike). Deferred:
 HexConverter/ItemContextMenu x86 tiers (T2/T3), on-device fleet
 and pixel checks.
+
+A final pass ran the built APK end-to-end on an Android 14
+x86_64 emulator (AVD in `/tmp`, KVM; the emulator needed a setuid
+`su` shim bind-mounted over `/system/xbin/su` in zygote's mount
+namespace plus `others` traverse permission on the daemon dir —
+app seccomp traps `setuid`/`setgid` and the bounding set is empty,
+so this scaffolding is emulator-only). The E2E run verified:
+first-run installation flow (Quick start → root → notification +
+overlay permissions → daemon load), Nexus Home/Modules/Settings
+tabs, the five-tab float UI including Debug, Nexus Link
+(health/auth/run, x86_64 disasm int+hex forms on-device), float
+Settings icons and label/value rows. It also found and fixed
+three on-device bugs: (1) the `$h` Debug hook used
+`invoke-direct` to a virtual method (`IncompatibleClassChangeError`
+on first tab change) — now `invoke-virtual`; (2) switching to the
+Debug tab crashed `MainService.q1` (`z0[currentTab-1]` length 3 —
+`z0` grown to 4, the shared constructor size register restored to
+3 for the `D` toolbar array); (3) the `nexusDebugTab` entry branch
+was inverted (`if-eq` vs `if-ne`), which made
+`populateSettingsValues` unreachable and the toolbar visibility
+backwards — settings values now populate (colon-insensitive label
+stripping with field fallbacks). Also fixed en route:
+`extractNativeLibs` flip (install failure `res=-2` with the sidecar
+library in `lib/`), an x86_64 `libnexusdis.so` build for emulators,
+and nav-pill label fit at narrow widths. Still device-gated:
+fleet attach/search against real targets (the emulator daemon has
+no capabilities for `/proc` enumeration or ptrace of other apps),
+pwatch sidecar spikes, and the Single/Parallel search-dialog row
+against a live target.
+
+A subsequent device pass (real rooted hardware) found six more
+issues, all fixed: the Debug tab always reported the engine
+unavailable because nothing installed the sidecar — pwatch now
+ships in the APK as pinned `ydw_pwatch_<abi>` raw resources
+(build-native.sh installs both ABIs), extracts to
+`filesDir/native/pwatch` on first use, and launches through GG's
+own `e2.r` root helper with `su -c`/direct fallbacks; Parallel
+search dismissed the dialog before discovering there were no
+workers — the intercept now consults the cached fleet discovery
+and declines into GG's stock single search with a toast when the
+fresh cache is empty; floating Settings showed GG's stock row
+icons doubled over the Nexus layout icons — `ConfigListAdapter.p()`
+is now a no-op (it only sets stock icons); the right-aligned
+settings values could overflow — narrower slot with end padding
+and single-line ellipsizing; dialogs shown outside the `f.t`
+funnel via `f.w()` (e.g. the daemon "Fix it" dialog) kept stock
+chrome — `w()` now installs the same Nexus surface + primary
+button as `t()`; and the orange power card / float frame gained
+an **Accent colour** setting (Nexus Settings tab → Nexus orange
+vs Material You from `system_accent1_*` on API 31+, orange
+fallback below), applied live to the Home power card and the
+floating icon frame via runtime tinting hooks, persisted per
+instance. Also fixed en route: the Debug page's transparent
+background, and the nav-pill label fit at narrow widths.
+
+A third device pass then removed the in-dialog parallel search
+entirely (mode row + j2 hooks unwired; fleet/MCP infrastructure
+kept), renamed the Material You accent option to **Follow
+system** (dynamic colour on API 31+, wallpaper primary colour on
+API 27–30, reads always through the application context), made
+the Debug page transparent like the search page again, and hid
+the toolbar row on the floating Settings tab as well as Debug.
+Row mark colours now follow the accent at runtime with distinct
+tones — selected (checked/marked) at 38% alpha, highlight
+(focused row) at 16% — in `b3.a`, `y0$b.e` and the settings "on"
+highlight, replacing the single hardcoded orange both states
+shared. The **Value Format** dialog gained an **x86_64 opcodes**
+entry (format 14 appended to `n1.l/v/g` so persisted bitmasks
+keep their meaning; the `n1` renderer decodes via
+`X86Disasm.disasmLong`), and search-result rows gained a bug-icon
+button beside the checkbox that toggles a hardware watchpoint on
+the row address (position-tagged in `n1.getView`, resolved via
+the adapter's `e(I)J`, created/started or cleared through
+`WatchHost` with toast feedback) — the one-tap path into pwatch
+that replaces the manual Debug-tab form for the common case.
+
+One more device pass found the accent setting only partially
+effective: the `values-v31`/`values-night-v31` resource remap made
+`nexus_orange` follow the system dynamic colour on API 31+
+regardless of the picker, so "Nexus Orange" could never make the
+theme orange. The remap is gone — the theme is static Nexus
+orange on every API level, and Follow system drives the runtime
+surfaces (power card, float frame, row tints) via
+`system_accent1_*` (API 31+) or the wallpaper primary colour
+(API 27–30), always reading prefs through the application
+context. The power card additionally re-applies its accent at
+every tab settle (`nexusApplyTab` tail → `refreshPowerCardAccent`)
+so a picker change made from another tab, or a layout
+re-inflation on resume, can no longer leave it stale; picker and
+retint paths log their outcome under the `NexusMod` tag.
+
+Appearance (light/dark) is now an explicit app Settings-tab
+choice — Follow system / Light / Dark (GG ships no AppCompat
+night mode). Implementation took two iterations on device:
+mutating the shared app `Resources` via `updateConfiguration`
+in boot did not survive GG's own locale wrapper (`La/b`), whose
+`getResources()` force-applies a cached static `Configuration`
+onto the shared resources — once that snapshot captured dark
+night bits, every recreate stayed dark. The shipped mechanism
+wraps the activity base context in `La/a.attachBaseContext`
+(chained after GG's own wrap) via `createConfigurationContext`
+with forced night bits (`NexusHost.wrapUiMode`), and keeps the
+`La/b` static config's night bits synced with the choice
+(`syncLaBConfig`, follow = system bits) so no consumer can
+re-impose a stale mode. The picker saves, syncs, and recreates
+the activity; cold starts come up in the chosen mode directly.
+
+### Round 4 (2026-12-13, device feedback): theme-wide accent, Light float fix, info-only Debug, working row watch button
+
+Follow-system accent now covers the whole UI instead of only the
+power card and float frame. Static XML colours cannot change at
+runtime, so accent surfaces carry `android:tag="nexus_accent_*"`
+markers and `NexusHost.applyAccentToTree` repaints them: icons
+(`nexus_accent_icon`), the Home wordmark (`nexus_accent_text`),
+shape backgrounds (navbar pill, FAB — `nexus_accent_bg`, tinted)
+and solid bands (`nexus_accent_solid`, colour swapped outright —
+a tint does not reach a `ColorDrawable` or a ripple wrapping
+one). The pass runs on activity resume, at every tab settle,
+on dialog show (dialog action bars are tinted the same way),
+on every floating-panel tab switch (`nexusDebugTab` →
+`tintFloatChrome`, which tints only the state-selected item of
+GG's tab-indicator selector), and from `populateSettingsValues`
+— including its pass over the settings adapter's prebuilt
+`View[]`, because that hook fires inside the tab-change
+callback, ahead of the layout pass that attaches the page (a
+tree walk of the TabHost reached 129 views and zero bands).
+`retintFloatFrameNow` (picker + power-on) also re-runs the
+settings populate pass, so picking an accent while the panel
+already shows Settings repaints the bands immediately. Code-side
+surfaces follow suit: toast dot, Link dialog feedback text and
+primary buttons, Link activity status colour, and the
+permissions scope note all resolve through `accentColor`.
+The accent picker also recreates the activity so stateful
+widgets that resolved the static colour at inflation (checkbox
+tints, ripples) re-resolve. The `N` logo glyphs (bubble + panel
+header) deliberately stay wordmark orange in both modes, like
+an app icon.
+
+Light theme in the floating interface: the float deliberately
+keeps its dark surface in both modes, but the Debug panel used
+the day palette (`nexus_text` #17171A) — near-black on dark,
+invisible. The panel now uses fixed float-safe colours (white
+title, #B4B4BC secondary, green/red status) via `infoLine`.
+
+The Debug tab is now info-only: engine availability, target,
+watch list with status/hits/lost, scan list with status/progress
+and errors, and latest hits. Add watch / New scan / Clear /
+Load results controls (and their dialogs, plus the now-dead
+helpers) are gone — watches are created from the search-result
+row button, scans are reported, not launched, from here.
+
+The row watch (bug-icon) button silently did nothing when the
+results list carried a header: `ListView.getAdapter()` then
+returns a `HeaderViewListAdapter`, which has no `e(I)J`, so the
+reflective lookup threw into a silent catch. `rowAddress` now
+unwraps `getWrappedAdapter()` layers and falls back to parsing
+the row's rendered address text; every failure path now logs
+under `NexusMod` and toasts (no address / failed to start with
+the underlying error) instead of swallowing the tap. Live
+confirmation still needs a rooted device with a real target —
+the emulator daemon cannot enumerate processes.
+
+Verified on the emulator (Android 14, Light + Follow system
+and Nexus orange): Home/Settings icons, wordmark, navbar pill
+and dialog buttons follow the accent; float settings bands and
+the float tab underline flip with the picker, including the
+panel-open-on-Settings case; Debug info lines readable in
+Light. Suite: 531 passed, 243 skipped; preflight/postflight PASS.
+
+### Round 5 (2026-12-13, device feedback): light float surface, white-on-light ink, dialog buttons, notch fill, centred Debug, prefs persistence
+
+The floating panel's backdrop is palette-aware now:
+`nexus_scrim` is the same 75% translucency in both modes —
+white in the light palette, black in the dark — instead of
+75% black always, so Light no longer renders as a black slab
+with light pages inside it. Everything drawn on the scrim
+resolves ink from the palette tokens: Debug panel lines
+(`nexus_text`/`nexus_text2`/`nexus_ok`/`nexus_bad` resolved
+through a freshly wrapped context), float tab glyphs (current
+tab in the accent, the rest in text2), header/info/toolbar icons
+in text, tab counter badges tinted to the accent, and the
+settings rows' label/value ink + row-icon tint repainted on
+every populate. The panel window gained
+`FLAG_LAYOUT_IN_SCREEN` in the i1 params transform, so the
+scrim also paints the status-bar/notch strip (i1 already pads
+content for the top inset); the strip above the tab bar is
+filled in both modes instead of showing the wallpaper.
+
+White-on-light fixes: the permissions dialog labels (inherited
+theme ink resolved white through the application context — now
+explicit `nexus_text`, and `dialogContext` wraps the ui-mode
+config so dialogs follow the picker, not the system); the
+power card's ON-state ink now follows the accent's luminance
+(dark ink on light dynamic tones instead of washed-out white);
+`themedContext` applies `wrapUiMode` so every Nexus dialog
+resolves the picked palette.
+
+Orange buttons in Follow-system mode: content buttons (global
+pill in GG dialog layouts, permissions choice/footer buttons,
+module detail buttons) carry `nexus_accent_button` and are
+tinted per state by the accent tree pass — selected/pressed
+states take the accent, grey rests stay grey — and dialog
+EditText underlines tint the same way. Accent-dialog bar
+buttons were already covered; code-built quiet outline buttons
+(Link dialog) are untagged and unchanged.
+
+The search-row bug button now opens a Debug dialog for the
+row's address (engine state, target, current watch status /
+hits / lost, latest hit events) with Watch / Remove watch as
+the affirmative action — a tap can no longer silently start a
+watchpoint or fall through to editing the row's value.
+
+Debug tab info is centred (full-width centred lines instead of
+left-aligned).
+
+Theme/accent persistence hardening: GG's crash-recovery sweep
+deletes foreign prefs files after force-stop boots, and its
+second process clobbers mirrored keys in its own prefs file
+with stale values. Choices now live in an atomically rewritten
+`files/nexus_ui_state.txt` (legacy prefs files still read as
+fallback), so picker choices survive force-stops and cold
+boots. A theme flip while the interface runs repaints the
+float scrim/glyphs/Debug ink/settings rows from wrapped
+contexts (the service context itself freezes at creation);
+search-result row text still takes the new palette on the
+next interface start.
+
+Resource-qualifier audit for newer Android (user device is
+Android 16 / API 36): GG ships no `values-v31`/`values-v27`/
+`values-night*` variants at all, and Nexus ships exactly one
+qualifier palette (`values-night/nexus_colors.xml`). The only
+qualified GG styles (`values-land`, `values-h384dp-land`)
+restyle `ListItemText`'s parent only, over the remapped base
+styles. Postflight now fails if a v27/v31 variant ever carries
+`nexus_*` tokens or a land styles file pins text colours.
+
+Verified on the emulator (Light/Dark × Follow/Nexus orange,
+including live flips with the interface running and cold boots
+after force-stop): notch strip filled in both modes, centred
+readable Debug info, permissions labels/buttons correct,
+power-card ink legible on light accents. Suite: 531 passed,
+243 skipped; preflight/postflight PASS. Still unverified
+without a rooted device + live target: the row Debug dialog
+against real search results, and an oversized app icon in the
+float frame (now a foreground ring with rounded clipping, so
+the frame draws over whatever the icon brings).
+
+### Round 6 (2026-12-13, device feedback): pastel-token palette, all-dialog button tint, row debug touch
+
+White text hunt: GG's semantic colours (`process_name` is
+literally #FFFFFF; `address`, `region_*`, `type_*`,
+`pointer_*`, `daemon_*` are dark-UI pastels) were the remaining
+white-on-light source — process list names, search/saved/memory
+row text, type selectors. `transform_gg_colors` now recolours
+those tokens in `res/values/colors.xml` to legible light tones
+of the same hue, and the original pastels ship in
+`res/values-night/gg_colors.xml` so Dark keeps GG's look.
+Postflight asserts both halves. (The only hardcoded
+`textColor` literals in GG layouts are the two tab counters —
+white on the orange badge, intended.)
+
+Orange buttons hunt: the tag-only tint missed buttons GG
+creates in code (theme buttonStyle pill) and buttons whose
+backgrounds GG reapplies after show (search dialog mode grid).
+`applyDialogAccent` now walks the whole dialog decor tinting
+every Button (per-state for selectors), CompoundButton
+(button tint; Switch thumb+track) and EditText underline to
+the accent, skipping only buttons tagged
+`nexus_no_accent_tint` (Link's quiet outline). In Nexus-orange
+mode this is a no-op visually (accent == orange); Follow mode
+now has no static-orange controls left in funnel dialogs —
+verified on the emulator via the permissions dialog (Round 5)
+and a funnel dialog OK button here.
+
+The row bug button opened the value editor on device: it is a
+plain ImageView and its taps were reaching the row. It now
+also carries a consuming touch listener (press feedback on
+DOWN, Debug dialog on UP, `clickable=true` in the layout), so
+the tap cannot fall through regardless of view class quirks.
+
+Verified: patched-tree token values (light `process_name`
+#FF17171A, night #FFFFFFFF), dialog button tint on emulator,
+531 tests pass. Still device-only: process list readability
+with a live daemon, search/execute dialog buttons against
+real dialogs, and the row Debug dialog against real results
+(the emulator daemon cannot start without its root scaffolding
+in this session; the tint path itself is proven on other
+funnel dialogs).
+
+### Round 7 (2026-12-13, device feedback): Agent tab dashboard, glyph tint off
+
+Nexus Link now lives on its own **Agent** tab (index 1, directly
+right of Settings) in the floating interface, robot glyph
+(`nexus_ic_agent`, stroke-style like the Debug bug). Because
+the insert shifts every later tab by one, the whole index chain
+moved deliberately: template-clone dispatch remapped
+(1 agent, 2 search->cond_a template, 3 saved->cond_9, 4
+memory->cond_8, 5 debug), `z0` grown to 5, `q1`'s toolbar-slot
+comparison adjusted to `currentTab-2` (D slots stay
+search/saved/memory), and the delegate branches on 5 (Debug) /
+1 (Agent) / 0 (Settings). The float Settings page lost the
+Nexus Link band and both rows (and their adapter dispatch
+cases); postflight asserts their absence plus the Agent tab's
+presence.
+
+The Agent page is a dashboard (`AgentHost`, link package):
+robot header, status card (dot + Listening/Not listening/failed
+reason + Turn on/off primary), Connection section (address and
+port with Copy, New port, token with Copy and Rotate), and an
+Activity section (8 newest runs with status-coloured heads and
+previews, All activity opens the existing detail dialog). It
+rebuilds on show and after every action, and tints also rebuild
+it after a theme flip (same reopen-stale fix as Debug).
+
+Tab/toolbar glyphs are no longer ink-tinted black: unselected
+tab icons and all header/info/toolbar icons keep their stock
+white glyphs (shadow carries them over the scrim); the current
+tab's glyph and underline keep the accent.
+
+Verified on the emulator: tab order Settings/Agent/Search/
+Saved/Memory/Debug, dashboard renders and Turn on binds
+(127.0.0.1:44655), Settings has no Link section, Search
+toolbar still switches correctly, Debug still opens at index
+5. Suite: 529 passed (link-settings tests rewritten to the
+Agent home), preflight/postflight PASS.
+
+### Round 8 (2026-12-13, device feedback): GG pastel palette, universal dialog tint, row touch, Agent cards, launch tab, dark-on-dark
+
+White text in Light traced to GG's semantic colour tokens
+(`process_name` was #FFFFFF; `address`/`region_*`/`type_*`/
+`pointer_*`/`daemon_*` are dark-UI pastels). `transform_gg_colors`
+recolours them in base `values/colors.xml` to legible light
+tones of the same hue; the originals ship in
+`values-night/gg_colors.xml` for Dark. Process list and
+search/saved/memory row text use them.
+
+Remaining orange controls traced to three gaps, all closed:
+dialog content buttons created in code (theme pill, no XML tag)
+and GG's post-show background reapplications — the dialog
+accent pass now walks every Button (per-state for selectors),
+CompoundButton and Switch, plus EditText underlines, skipping
+only explicitly tagged quiet buttons; the execute dialog's
+SAF/Normal mode switch is tagged and re-tinted inside SafMode
+on every background swap; float search-row checkboxes tint at
+bind time (`prepareAddressRow` in the n1 hook). The row bug
+button also gained a consuming touch listener (plain ImageView
+taps were reaching the row editor) and `clickable=true`.
+
+Stock-white dialog text (the search dialog's encrypted-mode
+checkbox label) is repainted from palette tokens in the dialog
+pass — exact GG whites only, designed colours untouched.
+
+Agent tab regrouped as a proper dashboard: page background is
+the settings surface colour (re-resolved per build), Address
+through Token form one connected card, Activity its own card.
+Launch behaviour: panel-show hook (`MainService.c1`) redirects
+a restored Agent tab to Search, so the panel always launches
+on Search while Agent stays one tap away.
+
+Dark-on-dark after a live theme flip traced to ink repainted
+in the new palette over surfaces baked in the old one.
+Settings page surface repaints per populate (container views
+only — band elements keep their accent), section band text
+picks ink by accent luminance, row texts repaint at every bind
+from wrapped tokens via the shared `b3.a` hook, and visible
+lists rebind on the chrome pass. Verified live flips both
+ways (Settings surface/labels/bands, memory row colours).
+
+Suite: 529 passed; preflight/postflight PASS.
+
+### Round 9 (2026-12-13, device feedback): layered-button glyphs, outline fields, radio tint
+
+Layered pill+glyph buttons (execute mode switch, file selector)
+lost their glyphs when the whole layer-list took the accent
+tint — the tint now applies to the base pill layer only, and
+the glyphs themselves went dark-on-accent (tokenized
+`nexus_on_orange` strokes) so they read on orange and on light
+dynamic tones. Dialog single-choice radios kept the static
+orange theme tint despite `setCheckMarkTintList` (framework
+radio's baked tint wins); rows now swap in Nexus's own radio
+selector (`nexus_ic_radio`, white fills) with a per-state tint
+list (accent checked / text2 unchecked) and clear the stock
+start compound drawable. Dialog accent pass also runs a second
+frame later (list rows bind after the first post) and is
+guarded per-subtree so one exotic background cannot abort the
+remaining tints (an empty LayerDrawable in GG's execute dialog
+did exactly that).
+
+Input fields are outline-only: the abc textfield replacement
+is now a transparent-fill selector (`nexus_bg_field`, token
+strokes), and dialog EditTexts get that drawable tinted to the
+accent instead of a tint over a filled rect. Verified on the
+execute dialog: transparent field, accent outline, visible
+mode/browse glyphs, accent buttons with adaptive ink.
+
+Suite: 529 passed; preflight/postflight PASS.
+
+### Round 10 (2026-12-13, device feedback): row-text bind-end repaint, checkbox/radio swaps, progress tints, accent glyphs everywhere
+
+Remaining inverted text after flips traced to bind order:
+GG's adapters set some row colours *after* the shared `b3.a`
+hook runs, so mid-bind repaints were overwritten (memory rows
+lost their hex values entirely after a Dark->Light flip).
+Row texts now repaint at the very end of bind in every
+adapter (`b3.a` tail plus new end-of-`getView` hooks in
+`AddressArrayAdapter` and `ArrayAdapter`), and visible lists
+rebind on the chrome pass. Static float texts (info row,
+status bar) remap by token-value pairs resolved from forced
+light/dark contexts (`repaintFloatTexts`).
+
+Checkboxes and dialog radios ignored external tints (their
+framework drawables carry baked theme tints), so both now swap
+in Nexus selector drawables with per-state tint lists (accent
+checked, text2 unchecked; radio likewise). Progress bars
+(search spinner, readout bars) tint determinate+indeterminate
+in the accent pass and on the HotPoint. Layered pill+glyph
+buttons tint only their base layer so glyphs survive (execute
+mode/file buttons, dark glyphs on accent). Button ink follows
+accent luminance. Every float icon now wears the accent
+(speed buttons and settings row icons included, per request
+for consistency) instead of black/white fills.
+
+Dialog accent pass runs a second frame later (list rows bind
+after the first post) and is guarded per-subtree (an empty
+LayerDrawable in GG's execute dialog used to abort it). The
+row Debug dialog falls back to a summary toast if it ever
+fails to show, so a tap never looks dead.
+
+Verified on the emulator: Dark and Light flips both ways
+(settings surface/labels/bands, memory row values), accent
+picker radios, execute dialog outline field + visible glyphs.
+Suite: 529 passed; preflight/postflight PASS.
+
+### Round 11 (2026-12-13, device feedback): row debug button removed, icon shadows off, Debug WIP
+
+The per-row bug button is gone entirely (layout insertion,
+n1 bind hook, and its Java handlers deleted; postflight now
+asserts absence). Row checkboxes keep their accent look via
+the shared `b3.a` tintRowTexts hook. Icon shadows removed:
+the float frame's black shade ring is gone from both the XML
+drawable and the code-built layer (accent ring only), and
+float glyphs zero their elevation in the tint walks since
+the accent tint carries them. The Debug panel now states
+plainly under its title that hardware watchpoints are work in
+progress and not usable yet.
+
+Suite: 529 passed; preflight/postflight PASS.
+
+### Round 12 (2026-12-13, device feedback): dialog checkboxes orange, dark-on-dark text, x86_64 in values list
+
+Three device-reported bugs, all traced to code that already
+existed but never ran on the reported surface:
+
+* Dialog checkboxes stayed framework orange (search dialog's
+  "value is encrypted" / mode_hacking box included) and their
+  labels rendered in on-pill ink (dark-on-dark). Root cause:
+  `tintAllDialogButtonsNode` matched `Button` before
+  `CompoundButton`/`Switch`, but CheckBox/RadioButton/Switch all
+  extend Button through CompoundButton, so they took the pill
+  path and never got the Nexus selector swap. The walk now
+  matches Switch, then CompoundButton (CheckBox -> checkbox
+  selector, RadioButton -> radio selector, ToggleButton left
+  alone), then Button; `tintButtonBackground` also refuses
+  compound buttons outright.
+* Dark text on dark theme (and its mirror, white-on-white in
+  Light): dialog/float text repaint now remaps exact
+  opposite-palette token values for *every* TextView (buttons
+  and edit fields included; hints too), plus the legacy
+  #FFFFFF/#AAAAAA rules for non-pill views. The Value Format
+  dialog's first rows were white because `n1.g()` entries 0-3
+  are hardcoded -1 spans; they now use process_name, which
+  flips with the palette. A one-shot global-layout pass in
+  `clampDialogHeight` catches list rows that bind after the
+  posted passes. Verified on the emulator: the Value Format
+  dialog is fully legible in Light (was white-on-white).
+* x86_64 opcodes never appeared in the values list. Four
+  compounding causes, all fixed: (1) the search dialog's format
+  checkboxes (q0$b) had no x86 entry — an eighth checkbox
+  (@id/nexus_x86_check) with bit 14 was added, its label/colour
+  remapped to l()/g() index 14; (2) the shared row renderer
+  n1.c (search + saved rows) had no bit-14 branch — it now
+  disassembles into the ARM64 slot (b3.i); (3) n1.b compared
+  the current tab against the stock Saved index (2), which
+  after the Agent insert truncated the format list on the
+  Search tab and wrote the wrong mask — the comparison and
+  every other stock tab-index site (HexConverter,
+  ItemContextMenu, EditorListener$b) now use the shifted
+  indices; (4) the saved dialog keeps its 7-entry truncation
+  plus x86_64 as position 7, remapped to bit 14 in n1$b.
+  Two persistence traps fixed along the way: the default
+  format mask and R()'s store-default still carried stock
+  bit 14 (making x86 default-on, and making the checked set
+  {h,D,F,X} equal the store-default so g2 *removed* the
+  prefs key) — both now use the bit-14-cleared default.
+  Verified on the emulator: "X: x86_64 opcodes" appears and
+  ticks in both the full and saved format dialogs and stays
+  checked across restarts; the Capstone JNI itself is
+  host-verified (mov rax, rbx via int/long/hex forms).
+
+The Debug panel now shows only the work-in-progress note.
+
+Suite: 533 passed; preflight/postflight PASS.
+
+### Round 13 (2026-12-13, device feedback): scroll chrome, x86/ARM64 overlap, X64 label + order
+
+* Sidebar/edge scroll orange when held: overscroll glow colour
+  comes from the static theme accent, so it stayed orange under
+  a follow-system picker. Scroll containers now get the current
+  accent via EdgeEffectFactory (API 31+, reflected; field
+  reflection below), and the scrollbar thumb is tinted
+  reflectively where the platform lets us reach it.
+* Text selection highlight/handles orange: highlight now
+  follows the runtime accent (public setHighlightColor, applied
+  in the accent walk); handles use Nexus droplet drawables
+  (theme items on NexusDialog/FixTheme) with an accent-token
+  fill, retinted reflectively at selection-change time where
+  reflection is permitted (blocked on the API 34 emulator —
+  handles there render in the default accent orange).
+* x86_64 overriding ARM (x64): the shared row renderer decoded
+  x86 into the ARM64 slot and skipped the ARM64 segment. It now
+  decodes x86 first, runs ARM64 as before, and combines both
+  texts (ARM64 first, ';'-separated) in the slot; either format
+  alone renders exactly as before.
+* x86_64 in the search menu/values list: already selectable via
+  the search dialog's eighth checkbox (bit 14) and rendered by
+  n1.c; with the combine fix it now displays alongside ARM64
+  instead of replacing it, in Search, Saved and Memory.
+* Prefix X -> X64, and in the full Value Format dialog x86_64
+  now sits directly below ARM (x64) (display order
+  [0..6, X64, 7..13]; format bits unchanged, n1$b maps
+  positions back to bits). Saved dialog already had it there.
+
+Verified on the emulator: X64 below A8 in both format dialogs
+with state round-tripping across reopen + restart (prefs
+inspected), droplet handle renders in the edit dialog.
+Suite: 533 passed (updated); preflight/postflight PASS.
+
+### Round 14 (2026-12-13, device feedback): scrollbars still orange, droplet orange, X64 spacing/colour/case, tab placement
+
+* Scrollbar still orange: there is no theme attribute for the
+  thumb (only the view attrs scrollbarThumbHorizontal/Vertical)
+  and the framework fields the reflection used no longer exist
+  on current releases (verified on API 34: NoSuchFieldException
+  for mEdgeGlow*/mScrollBarThumb/mEdgeEffectFactory, and no
+  getEdgeEffectFactory method). Scrollable views in Nexus
+  layouts now carry scrollbarThumbHorizontal/Vertical pointing
+  at a neutral grey.selector drawable, and the accent walk sets
+  overScrollMode=never (public API) so the orange edge glow
+  cannot draw at all; reflective tints remain for older APIs.
+* Droplet still orange: handles are created lazily and the
+  reflective retint is blocked on current releases, so the
+  fallback fill now matters: droplet vectors fill with
+  nexus_text (dark on light, light on dark) instead of the
+  orange token. Highlight already follows the accent.
+* Value Format placement: MainService$h visibility checks used
+  stock tab indices. Shifted by the Agent tab: info_cnt on
+  Search (2), saved_format on Saved (3), info_mem (filter +
+  Value Format) and app_name-hidden on Memory (4). Search tab
+  no longer shows Value Format; Memory tab regains it.
+* X64 spacing/colour/case: blank separator row between
+  ARM (x64) and X86_64 in both format dialogs (and a top
+  margin in the search-dialog checkbox list); the g() colour
+  for x86_64 is region_slow (yellow); disassembly text is
+  uppercased like GG's ARM output except the x of 0x;
+  label arg is now X86_64.
+
+Verified on the emulator: Memory tab shows "No filter." +
+prefixes incl. yellow X64; memory rows show combined
+ARM64 + uppercase X86 text ("ADD BYTE PTR [RAX], AL" with
+lowercase 0x); dialogs show the blank gap and yellow X64;
+Search tab has no format label; saved_format back on Saved;
+droplet dark-on-light; scrollbar thumb grey. Suite: 535+
+passed; preflight/postflight PASS.
+
+### Round 15 (2026-12-13, device feedback): row spacing, Copy X86_64, X64 colour
+
+* The space belongs between instructions in the values list,
+  not in Value Format: the Round 14 blank dialog rows are
+  reverted (dialogs are back to adjacent A8/X64 entries); the
+  combined row slot now renders "ARM64; X86_64" with a space
+  after the semicolon.
+* Copy X86_64 opcode: ItemContextMenu gained X86_64 as a
+  fourth asm format (loop bound 4, bit-14 gate). The copy
+  loop decodes X86_64 in place for index 3 (address in
+  v35/v36, value in v10/v11) — carrying the text in a spare
+  register across loops is rejected by the verifier
+  (Undefined merge / wide-pair high half). Entry reads
+  "Copy X86_64 opcode: <instruction>" like the ARM entries.
+* New colour token nexus_x64 (yellow with pink: #A3472B light,
+  #FFC773 dark), resolved by name via NexusHost.x64Color()
+  for the smali colour table (no pinned colour id exists).
+  The row slot spans only the X86_64 portion in that colour,
+  matching the Value Format dialog entry; ARM64 keeps the
+  slot colour.
+
+Verified on the emulator: memory rows show
+"<UNDEFINED>...; ADD BYTE PTR [RAX], AL" with the X86 part in
+the X64 colour; long-press menu shows "Copy X86_64 opcode:
+ADD BYTE PTR [RAX], AL" and tapping it works; dialogs back
+to adjacent A8/X64 with the new colour. Suite: all passing;
+preflight/postflight PASS.

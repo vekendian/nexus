@@ -3,12 +3,12 @@
 .source "NexusHost.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/reflect/InvocationHandler;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusHost;->installSearchParallel(Ljava/lang/Object;)V
+    value = Lorg/vekendian/nexus/modules/NexusHost;->applySelectionLook(Landroid/widget/TextView;I)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,11 +17,26 @@
 .end annotation
 
 
-# direct methods
-.method constructor <init>()V
-    .registers 1
+# instance fields
+.field final synthetic val$accent:I
 
-    .line 1838
+.field final synthetic val$text:Landroid/widget/TextView;
+
+
+# direct methods
+.method constructor <init>(Landroid/widget/TextView;I)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
+    .line 2490
+    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$text:Landroid/widget/TextView;
+
+    iput p2, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$accent:I
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -29,19 +44,32 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 2
+.method public invoke(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 4
 
-    const/4 p1, 0x1
+    .line 2496
+    invoke-virtual {p2}, Ljava/lang/reflect/Method;->getName()Ljava/lang/String;
 
-    .line 1840
-    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1802(Z)Z
+    move-result-object p1
 
-    .line 1841
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$1900()V
+    const-string p2, "onSelectionChanged"
 
-    .line 1842
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2200()V
+    .line 2495
+    invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    return-void
+    move-result p1
+
+    if-eqz p1, :cond_13
+
+    .line 2497
+    iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$text:Landroid/widget/TextView;
+
+    iget p2, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$accent:I
+
+    invoke-static {p1, p2}, Lorg/vekendian/nexus/modules/NexusHost;->access$1900(Landroid/widget/TextView;I)V
+
+    :cond_13
+    const/4 p1, 0x0
+
+    return-object p1
 .end method

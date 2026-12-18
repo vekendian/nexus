@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusHost;->rerender()V
+    value = Lorg/vekendian/nexus/modules/NexusHost;->draw(Landroid/app/Activity;[I)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,13 +18,13 @@
 
 
 # instance fields
-.field final synthetic val$a:Landroid/app/Activity;
+.field final synthetic val$savedScrollY:I
 
-.field final synthetic val$r:[I
+.field final synthetic val$scroller:Landroid/widget/ScrollView;
 
 
 # direct methods
-.method constructor <init>(Landroid/app/Activity;[I)V
+.method constructor <init>(Landroid/widget/ScrollView;I)V
     .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +32,10 @@
         }
     .end annotation
 
-    .line 1147
-    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$a:Landroid/app/Activity;
+    .line 1095
+    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$scroller:Landroid/widget/ScrollView;
 
-    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$r:[I
+    iput p2, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$savedScrollY:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -45,19 +45,16 @@
 
 # virtual methods
 .method public run()V
-    .registers 3
+    .registers 4
 
-    .line 1149
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$a:Landroid/app/Activity;
+    .line 1097
+    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$scroller:Landroid/widget/ScrollView;
 
-    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$502(Landroid/app/Activity;)Landroid/app/Activity;
+    iget v1, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$savedScrollY:I
 
-    .line 1150
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$a:Landroid/app/Activity;
+    const/4 v2, 0x0
 
-    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$11;->val$r:[I
-
-    invoke-static {v0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->access$700(Landroid/app/Activity;[I)V
+    invoke-virtual {v0, v2, v1}, Landroid/widget/ScrollView;->scrollTo(II)V
 
     return-void
 .end method

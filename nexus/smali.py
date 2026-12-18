@@ -31,7 +31,7 @@ COUNT_ANCHOR = '''\
 
     new-array v2, v1, [I'''
 COUNT_NEW = '''\
-    const/16 v1, 0x10
+    const/16 v1, 0x12
 
     new-array v2, v1, [I'''
 
@@ -54,7 +54,7 @@ _ARRAY_NEXUS = ("nexus_tab_home", "nexus_tab_extensions", "nexus_tab_settings",
                 "nexus_shortcut_start", "nexus_shortcut_exit",
                 "nexus_row_check",
                 "nexus_row_language", "nexus_row_help", "nexus_row_fix",
-                "nexus_extensions_add")
+                "nexus_extensions_add", "nexus_row_accent", "nexus_row_theme")
 
 # onItemClick's switch is separate from x()'s switch. The case body must sit
 # before the sparse-switch table and the table entries follow the last stock
@@ -75,30 +75,6 @@ CONFIG_PERMISSIONS_CASE_NEW = '''    :sswitch_nexus_permissions
     goto/16 :goto_b
 
     ''' + CONFIG_PERMISSIONS_CASE_ANCHOR
-
-# Nexus Link's row dispatches the way Permissions does: p2 is the clicked View,
-# so its context is the settings screen and the dialog gets a real window token.
-CONFIG_LINK_CASE = '''    :sswitch_nexus_link_server
-    invoke-virtual/range {p2 .. p2}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v1
-
-    invoke-static {v1}, Landroid/ext/r;->nexusLinkOpen(Landroid/content/Context;)V
-
-    goto/16 :goto_b
-
-    '''
-
-CONFIG_LINK_ACTIVITY_CASE = '''    :sswitch_nexus_link_activity
-    invoke-virtual/range {p2 .. p2}, Landroid/view/View;->getContext()Landroid/content/Context;
-
-    move-result-object v1
-
-    invoke-static {v1}, Landroid/ext/r;->nexusLinkActivityOpen(Landroid/content/Context;)V
-
-    goto/16 :goto_b
-
-    '''
 
 CONFIG_ONITEM_METHOD = ".method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V"
 
@@ -420,7 +396,9 @@ def _sparse_switch(ids) -> str:
              ("nexus_row_check", "sswitch_3"),
              ("nexus_row_language", "sswitch_0"), ("nexus_row_help", "sswitch_1"),
              ("nexus_row_fix", "sswitch_2"),
-             ("nexus_extensions_add", "sswitch_nexus_extensions_add")]
+             ("nexus_extensions_add", "sswitch_nexus_extensions_add"),
+             ("nexus_row_accent", "sswitch_nexus_accent"),
+             ("nexus_row_theme", "sswitch_nexus_theme")]
     rows = [f"        {ids.gg(n)} -> :{lbl}" for n, lbl in gg]
     rows += [f"        {ids.hex(n)} -> :{lbl}" for n, lbl in nexus]
     return ("    :sswitch_data_0\n"
@@ -474,6 +452,21 @@ def _switch_new(ids) -> str:
 
     goto :goto_1''')
 
+    # Accent colour row: NexusHost.showAccentPicker owns the dialog and
+    # the persisted choice (orange vs Material You).
+    parts.append('''\
+    :sswitch_nexus_accent
+    invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->showAccentPicker(Landroid/content/Context;)V
+
+    goto :goto_1''')
+
+    # Appearance row: light / dark / follow-system for the whole app.
+    parts.append('''\
+    :sswitch_nexus_theme
+    invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->showThemePicker(Landroid/content/Context;)V
+
+    goto :goto_1''')
+
     parts.append(_sparse_switch(ids))
     return "\n\n".join(parts)
 
@@ -509,6 +502,11 @@ def _apply_tab_method(ids) -> str:
             for k, s_, h in tabs]
     tail = [
         "    :nexus_apply_end",
+        # Re-apply the accent to the power card whenever tabs settle
+        # (covers picker changes made while another tab was showing and
+        # layout re-inflation on resume).
+        "    invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->refreshPowerCardAccent(Landroid/app/Activity;)V",
+        "",
         "    return-void",
         ".end method",
     ]
@@ -930,6 +928,10 @@ POWER_METHODS_NEW_RAW = r'''.field public static nexusTab:I
 
     invoke-virtual {v0, v1}, Landroid/view/View;->setBackgroundResource(I)V
 
+    const/4 v1, 0x1
+
+    invoke-static {v0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->applyPowerCardAccent(Landroid/view/View;Z)V
+
     :nexus_power_on_card
     const v0, @@ID:nexus_power_icon@@
 
@@ -1031,6 +1033,10 @@ POWER_METHODS_NEW_RAW = r'''.field public static nexusTab:I
     const v1, @@ID:nexus_bg_ring_off@@
 
     invoke-virtual {v0, v1}, Landroid/view/View;->setBackgroundResource(I)V
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->applyPowerCardAccent(Landroid/view/View;Z)V
 
     :nexus_power_off_card
     const v0, @@ID:nexus_power_icon@@
@@ -1370,6 +1376,7 @@ def _dialog_new(ids) -> str:
             + "\n    invoke-virtual {p0}, Landroid/app/Dialog;->show()V\n\n"
             + register
             + DIALOG_PRIMARY
+            + "\n    invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->clampDialogHeight(Landroid/app/Dialog;)V\n"
             + "\n    invoke-static {}, Landroid/ext/f;->h()Z\n")
 
 
@@ -1386,6 +1393,82 @@ def transform_dialog_builder(smali: str) -> str:
     """Replace f.smali's c(Context) dialog builder factory with NexusHost.dialogBuilder."""
     return replace_once(smali, DIALOG_BUILDER_ANCHOR, DIALOG_BUILDER_NEW,
                         "f.c dialog builder delegation")
+
+
+# --------------------------------------------------------------- f.w show ---
+# f.w(AlertDialog) is the second show path next to the f.t funnel: it calls
+# Dialog.show() directly, so dialogs shown through it (the daemon-failed
+# "Fix it" dialog among them) kept the framework window background and
+# stock buttons while every t() dialog wore the Nexus chrome. Mirror t()'s
+# surface + primary-button styling here, before the show.
+
+DIALOG_W_ANCHOR = """\
+.method public static w(Landroid/app/AlertDialog;)V
+    .locals 0
+
+    .line 1
+    :try_start_0
+    invoke-virtual {p0}, Landroid/app/Dialog;->show()V"""
+
+DIALOG_W_NEW = """\
+.method public static w(Landroid/app/AlertDialog;)V
+    .locals 4
+
+    .line 1
+    # nexus: same chrome as the f.t funnel (surface + primary button)
+    invoke-virtual {p0}, Landroid/app/AlertDialog;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v1
+
+    const v2, @@ID:nexus_bg_dialog@@
+
+    invoke-virtual {v1, v2}, Landroid/content/res/Resources;->getDrawable(I)Landroid/graphics/drawable/Drawable;
+
+    move-result-object v1
+
+    invoke-virtual {p0}, Landroid/app/AlertDialog;->getWindow()Landroid/view/Window;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Landroid/view/Window;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
+
+    const/4 v2, -0x1
+
+    invoke-virtual {p0, v2}, Landroid/app/AlertDialog;->getButton(I)Landroid/widget/Button;
+
+    move-result-object v1
+
+    if-eqz v1, :nexus_w_pos_done
+
+    const v2, @@ID:nexus_bg_primary@@
+
+    invoke-virtual {v1, v2}, Landroid/widget/Button;->setBackgroundResource(I)V
+
+    const v2, 0xff1a1a1c
+
+    invoke-virtual {v1, v2}, Landroid/widget/Button;->setTextColor(I)V
+
+    :nexus_w_pos_done
+    invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->clampDialogHeight(Landroid/app/Dialog;)V
+
+    :try_start_0
+    invoke-virtual {p0}, Landroid/app/Dialog;->show()V"""
+
+
+def _render_id(template: str, ids) -> str:
+    return re.sub(r"@@ID:(\w+)@@", lambda m: ids.hex(m.group(1)), template)
+
+
+def transform_dialog_w(smali: str, ids) -> str:
+    """Give f.w()-shown dialogs the same chrome as the f.t funnel."""
+    if "nexus_w_pos_done" in smali:
+        return smali
+    return replace_once(smali, DIALOG_W_ANCHOR, _render_id(DIALOG_W_NEW, ids),
+                        "f.w dialog chrome")
 
 
 # ----------------------------------------------------------------- f$k.onDismiss ---
@@ -1604,6 +1687,8 @@ HOT_POINT_ICON_NEW = '''\
 
     invoke-virtual {v1, v2}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
 
+    invoke-static {v1}, Lorg/vekendian/nexus/modules/NexusHost;->tintFloatFrame(Landroid/view/View;)V
+
     :nexus_float_icon_done
     return-void
 .end method'''
@@ -1637,6 +1722,16 @@ I1_CUTOUT_NEW = """    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->d
     iput v1, v0, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
 
     :cond_nexus_cutout
+    # nexus_notch_fill: extend the window behind the status bar so the
+    # panel scrim paints the notch/status strip instead of leaving it
+    # transparent over the wallpaper. i1 already pads its content for
+    # the top inset, so the tab bar stays below the camera.
+    iget v1, v0, Landroid/view/WindowManager$LayoutParams;->flags:I
+
+    or-int/lit16 v1, v1, 0x100
+
+    iput v1, v0, Landroid/view/WindowManager$LayoutParams;->flags:I
+
     return-object v0"""
 
 
@@ -1721,13 +1816,178 @@ def transform_hot_point_icon(smali: str) -> str:
                         "HotPoint$e.run process icon")
 
 
+B3_TINT_ANCHOR = """\
+.method a(ZI)V
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Landroid/ext/b3;->k:Landroid/view/View;
+
+    if-eqz p1, :cond_0
+
+    const p1, -0x7f8bbd6c
+
+    goto :goto_0
+
+    :cond_0
+    iget p1, p0, Landroid/ext/b3;->m:I
+
+    if-ne p1, p2, :cond_1
+
+    const p1, -0x7f6b6bbe"""
+
+# nexus_row_colors: selected (checked) = accent 38%, highlight
+# (focused row) = accent 16% — darker selected so the two states read
+# apart at a glance. Both follow the accent setting at runtime.
+B3_TINT_NEW = """\
+.method a(ZI)V
+    .locals 2
+
+    .line 1
+    iget-object v0, p0, Landroid/ext/b3;->k:Landroid/view/View;
+
+    if-eqz p1, :cond_0
+
+    sget-object v1, Landroid/ext/MainService;->context:Landroid/content/Context;
+
+    invoke-static {v1}, Lorg/vekendian/nexus/modules/NexusHost;->rowSelectedColor(Landroid/content/Context;)I
+
+    move-result p1
+
+    goto :goto_0
+
+    :cond_0
+    iget p1, p0, Landroid/ext/b3;->m:I
+
+    if-ne p1, p2, :cond_1
+
+    sget-object v1, Landroid/ext/MainService;->context:Landroid/content/Context;
+
+    invoke-static {v1}, Lorg/vekendian/nexus/modules/NexusHost;->rowHighlightColor(Landroid/content/Context;)I
+
+    move-result p1"""
+
+B3_TAIL_ANCHOR = """    invoke-virtual {v0, p1}, Landroid/view/View;->setBackgroundColor(I)V
+
+    return-void
+.end method"""
+
+B3_TAIL_NEW = """    invoke-virtual {v0, p1}, Landroid/view/View;->setBackgroundColor(I)V
+
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->tintRowTexts(Landroid/view/View;)V
+
+    return-void
+.end method"""
+
+Y0B_TINT_ANCHOR = """\
+.method private e(Landroid/ext/y0$b$e;)V
+    .locals 2"""
+
+Y0B_TINT_CONST_ANCHOR = """    const v1, -0x7f8bbd6c"""
+
+Y0B_TINT_CONST_NEW = """    sget-object v2, Landroid/ext/MainService;->context:Landroid/content/Context;
+
+    invoke-static {v2}, Lorg/vekendian/nexus/modules/NexusHost;->rowSelectedColor(Landroid/content/Context;)I
+
+    move-result v1"""
+
+
+ADDRESS_ARRAY_TAIL_ANCHOR = """\
+    const/4 v10, 0x0
+
+    goto :goto_2
+
+    :goto_3
+    return-object p2
+.end method"""
+
+ADDRESS_ARRAY_TAIL_NEW = """\
+    const/4 v10, 0x0
+
+    goto :goto_2
+
+    :goto_3
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->tintRowTexts(Landroid/view/View;)V
+
+    return-object p2
+.end method"""
+
+ARRAY_ADAPTER_TAIL_ANCHOR = """\
+    invoke-static {v0, p1, p3}, Landroid/ext/Tools;->c(Landroid/widget/TextView;Landroid/graphics/drawable/Drawable;I)V
+
+    :cond_4
+    return-object p2
+.end method"""
+
+ARRAY_ADAPTER_TAIL_NEW = """\
+    invoke-static {v0, p1, p3}, Landroid/ext/Tools;->c(Landroid/widget/TextView;Landroid/graphics/drawable/Drawable;I)V
+
+    :cond_4
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->tintRowTexts(Landroid/view/View;)V
+
+    return-object p2
+.end method"""
+
+
 def transform_row_tints(smali: str, rel: str) -> str:
-    """Retint the row background colors in b3.smali and y0$b.smali to Nexus orange."""
-    # b3.smali: replaces -0x7f8bbd6c (orange) and -0x7f6b6bbe (yellow) with Nexus colors
-    # y0$b.smali: replaces -0x7f8bbd6c and -0x7f6b6bbe with Nexus colors
-    smali = smali.replace("-0x7f8bbd6c", "0x33ff7a00")  # orange
-    smali = smali.replace("-0x7f6b6bbe", "0x33ff7a00")  # yellow -> Nexus orange
-    return smali
+    """Row mark colours follow the accent setting, selected darker than
+    highlight (b3 selected/highlight, y0$b marked); row texts repaint
+    at bind end in the adapters (their own colour sets run after
+    b3.a where they set them at all)."""
+    if rel.endswith("b3.smali"):
+        if "rowSelectedColor" in smali:
+            return smali
+        smali = replace_once(smali, B3_TINT_ANCHOR, B3_TINT_NEW, "b3 row colours")
+        return replace_once(smali, B3_TAIL_ANCHOR, B3_TAIL_NEW, "b3 row texts")
+    if rel.endswith("AddressArrayAdapter.smali"):
+        if "tintRowTexts" in smali:
+            return smali
+        return replace_once(smali, ADDRESS_ARRAY_TAIL_ANCHOR,
+                            ADDRESS_ARRAY_TAIL_NEW, "address adapter row texts")
+    if rel.endswith("ext/ArrayAdapter.smali"):
+        if "tintRowTexts" in smali:
+            return smali
+        return replace_once(smali, ARRAY_ADAPTER_TAIL_ANCHOR,
+                            ARRAY_ADAPTER_TAIL_NEW, "array adapter row texts")
+    if "rowSelectedColor" in smali:
+        return smali
+    smali = replace_once(smali, Y0B_TINT_ANCHOR,
+                         Y0B_TINT_ANCHOR.replace(".locals 2", ".locals 3"),
+                         "y0$b locals")
+    return replace_once(smali, Y0B_TINT_CONST_ANCHOR, Y0B_TINT_CONST_NEW,
+                        "y0$b marked colour")
+
+
+SETTINGS_HIGHLIGHT_ACCENT_ANCHOR = """\
+    :cond_2
+    if-eqz v4, :cond_3
+
+    const v4, 0x33ff7a00
+
+    invoke-virtual {v5, v4}, Landroid/view/View;->setBackgroundColor(I)V"""
+
+SETTINGS_HIGHLIGHT_ACCENT_NEW = """\
+    :cond_2
+    if-eqz v4, :cond_3
+
+    invoke-virtual {v5}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v4
+
+    invoke-static {v4}, Lorg/vekendian/nexus/modules/NexusHost;->rowHighlightColor(Landroid/content/Context;)I
+
+    move-result v4
+
+    invoke-virtual {v5, v4}, Landroid/view/View;->setBackgroundColor(I)V"""
+
+
+def transform_settings_highlight_accent(smali: str) -> str:
+    """The settings "this is on" tint follows the accent (highlight tone)."""
+    if "rowHighlightColor" in smali:
+        return smali
+    return replace_once(smali, SETTINGS_HIGHLIGHT_ACCENT_ANCHOR,
+                        SETTINGS_HIGHLIGHT_ACCENT_NEW,
+                        "settings highlight accent")
 
 
 J2_REL = "smali/android/ext/j2.smali"
@@ -1798,16 +2058,1298 @@ def transform_config_adapter(smali: str, ids) -> str:
         raise PatchError("ConfigListAdapter: onItemClick sparse-switch not found")
     rows = [
         ("nexus_row_permissions", "sswitch_nexus_permissions"),
-        ("nexus_row_link_server", "sswitch_nexus_link_server"),
-        ("nexus_row_link_activity", "sswitch_nexus_link_activity"),
     ]
     payload = "".join(
         f"        {ids.hex(name)} -> :{label}\n" for name, label in rows)
     body = body[:data_end] + payload + body[data_end:]
     body = body.replace(CONFIG_PERMISSIONS_CASE_ANCHOR,
-                        CONFIG_LINK_CASE + CONFIG_LINK_ACTIVITY_CASE
-                        + CONFIG_PERMISSIONS_CASE_NEW, 1)
+                        CONFIG_PERMISSIONS_CASE_NEW, 1)
     return smali[:start] + body + smali[end:]
+
+
+# ------------------------------------------------- stock row icons off ----
+# ConfigListAdapter.p(TextView) applies GG's stock leading icons (async,
+# via Tools.c -> Tools.d compound-drawable plumbing). Nexus rows already
+# carry their icons from the layout (drawableStart), so p() would layer
+# the old stock icon over/under ours — the duplicated-icon bug seen on
+# device. p() does nothing else, so it becomes a no-op.
+
+CONFIG_P_NOOP_ANCHOR = """\
+.method private p(Landroid/widget/TextView;)V
+    .locals 2
+
+    .line 1
+    invoke-virtual {p1}, Landroid/view/View;->getId()I"""
+
+CONFIG_P_NOOP_NEW = """\
+.method private p(Landroid/widget/TextView;)V
+    .locals 2
+
+    .line 1
+    # nexus_no_stock_icons: layout icons win; stock p() icons disabled
+    return-void
+
+    invoke-virtual {p1}, Landroid/view/View;->getId()I"""
+
+
+def transform_config_adapter_p_noop(smali: str) -> str:
+    """Disable GG's stock floating-settings row icons (layout icons win)."""
+    if "nexus_no_stock_icons" in smali:
+        return smali
+    return replace_once(smali, CONFIG_P_NOOP_ANCHOR, CONFIG_P_NOOP_NEW,
+                        "stock row icon noop")
+
+
+# ------------------------------------------------- n1: x86_64 format + watch button ---
+# n1 owns the search-results adapter and the Value Format dialog data:
+# l() builds the 14-entry format label list, v() the short prefixes,
+# g() the per-format colours, and getView's renderer turns the format
+# bitmask (field j, bit = 1 << format index) into row text. x86_64 is
+# format 14 (bit 0x4000), appended at the end so persisted format
+# bitmasks keep their meaning. The renderer branch decodes the stored
+# value with X86Disasm.disasmLong. Separately, getView's tail tags the
+# Nexus watch button (inserted by the layout pass) with the row
+# position; NexusHost's listener resolves the address via e(I)J.
+
+N1_REL = "smali/android/ext/n1.smali"
+
+N1_L_SIZE_ANCHOR = """    const/16 v0, 0xe
+
+    new-array v0, v0, [Ljava/lang/CharSequence;"""
+N1_L_SIZE_NEW = """    const/16 v0, 0xf
+
+    new-array v0, v0, [Ljava/lang/CharSequence;"""
+
+N1_L_TAIL_ANCHOR = """    const/16 v2, 0xd
+
+    aput-object v1, v0, v2
+
+    return-object v0"""
+
+N1_L_TAIL_NEW = """    const/16 v2, 0xd
+
+    aput-object v1, v0, v2
+
+    # nexus_x64_format: x86_64 opcodes (format 14)
+    const v1, 0x7f0900d7
+
+    invoke-static {v1}, Landroid/ext/b2;->f(I)Ljava/lang/String;
+
+    move-result-object v4
+
+    const/4 v3, 0x1
+
+    new-array v5, v3, [Ljava/lang/Object;
+
+    const-string v6, "X86_64"
+
+    const/4 v2, 0x0
+
+    aput-object v6, v5, v2
+
+    invoke-static {v4, v5}, Landroid/ext/Tools;->L1(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v4
+
+    const/16 v2, 0xe
+
+    aput-object v4, v0, v2
+
+    return-object v0"""
+
+N1_V_SIZE_ANCHOR = """    const/16 v0, 0xe
+
+    new-array v1, v0, [Ljava/lang/CharSequence;"""
+N1_V_SIZE_NEW = """    const/16 v0, 0xf
+
+    new-array v1, v0, [Ljava/lang/CharSequence;"""
+
+N1_V_TAIL_ANCHOR = """    aput-object v2, v1, v4
+
+    invoke-static {}, Landroid/ext/n1;->g()[I"""
+N1_V_TAIL_NEW = """    aput-object v2, v1, v4
+
+    const/16 v4, 0xe
+
+    const-string v2, "X64"
+
+    aput-object v2, v1, v4
+
+    invoke-static {}, Landroid/ext/n1;->g()[I"""
+
+N1_G_SIZE_ANCHOR = """    const/16 v2, 0xe
+
+    new-array v2, v2, [I"""
+N1_G_SIZE_NEW = """    const/16 v2, 0xf
+
+    new-array v2, v2, [I"""
+
+N1_G_TAIL_ANCHOR = """    sput-object v2, Landroid/ext/n1;->w:[I"""
+N1_G_TAIL_NEW = """    # nexus_x64_color: the Nexus yellow-pink token, resolved by
+    # name in NexusHost (no pinned colour id exists for it).
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->x64Color()I
+
+    move-result v0
+
+    const/16 v1, 0xe
+
+    aput v0, v2, v1
+
+    sput-object v2, Landroid/ext/n1;->w:[I"""
+
+N1_RENDER_ANCHOR = """    :cond_a
+    iget v0, v11, Landroid/ext/n1;->j:I
+
+    and-int/lit8 v0, v0, 0x40"""
+
+N1_RENDER_NEW = """    :cond_a
+    iget v0, v11, Landroid/ext/n1;->j:I
+
+    const/16 v1, 0x4000
+
+    and-int/2addr v0, v1
+
+    if-eqz v0, :cond_nexus_x64_done
+
+    invoke-static {v13, v14, v8, v9}, Lorg/vekendian/nexus/disasm/X86Disasm;->disasmLong(JJ)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_nexus_x64_done
+
+    invoke-virtual {v10, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v10, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    :cond_nexus_x64_done
+    iget v0, v11, Landroid/ext/n1;->j:I
+
+    and-int/lit8 v0, v0, 0x40"""
+
+N1_TAB_ANCHOR = """    invoke-virtual {v0}, Landroid/ext/MainService;->H()I
+
+    move-result v0
+
+    const/4 v1, 0x2
+
+    const/4 v2, 0x0"""
+
+N1_TAB_NEW = """    invoke-virtual {v0}, Landroid/ext/MainService;->H()I
+
+    move-result v0
+
+    # nexus_tab_shift: Saved is tab 3 after the Agent insert (was 2);
+    # comparing against 2 truncated the format list on the Search tab
+    # (now 2) and hid the x86_64 entry there.
+    const/4 v1, 0x3
+
+    const/4 v2, 0x0"""
+
+N1_DEFAULT_ANCHOR = """    const/16 v1, -0x3e7f
+
+    iput v1, p0, Landroid/ext/n1;->j:I"""
+
+N1_DEFAULT_NEW = """    # nexus_x64_optin: stock default has bit 14 (now x86_64) set among
+    # its unused high bits; clear it so the format is opt-in, not on
+    # for every row of a fresh install.
+    const/16 v1, -0x7e7f
+
+    iput v1, p0, Landroid/ext/n1;->j:I"""
+
+# n1.c renders both the search-results rows (AddressArrayAdapter mask)
+# and the saved rows (SavedListAdapter mask): its third asm slot
+# (b3.i, the ARM64 slot) gains the x86_64 branch. v1/v2 = address,
+# v3/v4 = value, p5 = format mask, v8 = slot view, v13 = 4 (N kind),
+# v5 = previous N result — all live at the anchor.
+N1_C_X86_ANCHOR = """    iget-object v8, v0, Landroid/ext/b3;->i:Landroid/widget/TextView;
+
+    if-nez v9, :cond_8"""
+
+N1_C_X86_NEW = """    iget-object v8, v0, Landroid/ext/b3;->i:Landroid/widget/TextView;
+
+    # nexus_x86_saved_slot: decode x86_64 (bit 14) into v15 first
+    # (dead here), then let the ARM64 segment run; the two are
+    # combined at :goto_8 so x86_64 no longer overrides ARM64
+    # when both formats are selected. (23x form: p5 is register
+    # 21 here, too wide for the /2addr and lit16 nibbles.)
+    const/16 v12, 0x4000
+
+    and-int v12, p5, v12
+
+    if-eqz v12, :nexus_x86_none
+
+    invoke-static {v1, v2, v3, v4}, Lorg/vekendian/nexus/disasm/X86Disasm;->disasmLong(JJ)Ljava/lang/String;
+
+    move-result-object v15
+
+    goto :nexus_x86_have
+
+    :nexus_x86_none
+    const/4 v15, 0x0
+
+    :nexus_x86_have
+    if-nez v9, :cond_8"""
+
+N1_C_COMBINE_ANCHOR = """    :goto_8
+    invoke-static {v8, v1, v5, v13}, Landroid/ext/n1;->N(Landroid/widget/TextView;Ljava/lang/CharSequence;II)I"""
+
+N1_C_COMBINE_NEW = """    :goto_8
+    # nexus_x86_combine: ARM64 text (already ';'-terminated) plus a
+    # space, then the x86_64 text spanned in the X64 colour — the
+    # same colour the Value Format dialog labels it with. With no
+    # ARM64 text the x86_64 text takes the slot, also spanned.
+    # v13 (the N() kind) must survive; v2/v10/v12/v14 are dead here.
+    if-eqz v15, :nexus_x86_done
+
+    if-eqz v1, :nexus_x86_replace
+
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v10
+
+    new-instance v12, Ljava/lang/StringBuilder;
+
+    invoke-direct {v12, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/CharSequence;)V
+
+    const/16 v14, 0x20
+
+    invoke-virtual {v12, v14}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    move-result-object v12
+
+    invoke-virtual {v12, v15}, Ljava/lang/StringBuilder;->append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;
+
+    move-result-object v12
+
+    invoke-virtual {v12}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v12, Landroid/text/SpannableStringBuilder;
+
+    invoke-direct {v12, v1}, Landroid/text/SpannableStringBuilder;-><init>(Ljava/lang/CharSequence;)V
+
+    add-int/lit8 v10, v10, 0x1
+
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->x64Color()I
+
+    move-result v1
+
+    new-instance v14, Landroid/text/style/ForegroundColorSpan;
+
+    invoke-direct {v14, v1}, Landroid/text/style/ForegroundColorSpan;-><init>(I)V
+
+    invoke-virtual {v12}, Landroid/text/SpannableStringBuilder;->length()I
+
+    move-result v1
+
+    const/16 v2, 0x21
+
+    invoke-interface {v12, v14, v10, v1, v2}, Landroid/text/Spannable;->setSpan(Ljava/lang/Object;III)V
+
+    move-object v1, v12
+
+    goto :nexus_x86_done
+
+    :nexus_x86_replace
+    new-instance v12, Landroid/text/SpannableStringBuilder;
+
+    invoke-direct {v12, v15}, Landroid/text/SpannableStringBuilder;-><init>(Ljava/lang/CharSequence;)V
+
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->x64Color()I
+
+    move-result v1
+
+    new-instance v14, Landroid/text/style/ForegroundColorSpan;
+
+    invoke-direct {v14, v1}, Landroid/text/style/ForegroundColorSpan;-><init>(I)V
+
+    const/4 v10, 0x0
+
+    invoke-virtual {v12}, Landroid/text/SpannableStringBuilder;->length()I
+
+    move-result v1
+
+    const/16 v2, 0x21
+
+    invoke-interface {v12, v14, v10, v1, v2}, Landroid/text/Spannable;->setSpan(Ljava/lang/Object;III)V
+
+    move-object v1, v12
+
+    :nexus_x86_done
+    invoke-static {v8, v1, v5, v13}, Landroid/ext/n1;->N(Landroid/widget/TextView;Ljava/lang/CharSequence;II)I"""
+
+LA_A_UIMODE_ANCHOR = """\
+    invoke-static {p1}, La/b;->i(Landroid/content/Context;)Landroid/content/Context;
+
+    move-result-object p1
+
+    invoke-super {p0, p1}, Landroid/app/Activity;->attachBaseContext(Landroid/content/Context;)V"""
+
+LA_A_UIMODE_NEW = """\
+    invoke-static {p1}, La/b;->i(Landroid/content/Context;)Landroid/content/Context;
+
+    move-result-object p1
+
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->wrapUiMode(Landroid/content/Context;)Landroid/content/Context;
+
+    move-result-object p1
+
+    invoke-super {p0, p1}, Landroid/app/Activity;->attachBaseContext(Landroid/content/Context;)V"""
+
+
+def transform_la_a_uimode(smali: str) -> str:
+    """Chain the ui-mode wrap after GG's own base-context wrap in La/a."""
+    if "wrapUiMode" in smali:
+        return smali
+    return replace_once(smali, LA_A_UIMODE_ANCHOR, LA_A_UIMODE_NEW,
+                        "La/a ui-mode wrap")
+
+
+# -------------------------------------------------------- live theme (La/b) ---
+
+# La/b is GG's locale/config wrapper: it keeps a static Configuration d and
+# force-applies it to the shared resources on every getResources() call. If a
+# component callback feeds g() a fresh config carrying the system theme, d is
+# overwritten and the picker's forced ui-mode disappears until restart.
+LAB_APPLY_ANCHOR = """\
+    :cond_2
+    invoke-static {p0}, La/b;->c(Landroid/content/res/Configuration;)Landroid/content/res/Configuration;
+
+    move-result-object p0
+
+    sget-object p1, La/b;->d:Landroid/content/res/Configuration;"""
+
+LAB_APPLY_NEW = """\
+    :cond_2
+    invoke-static {p0}, La/b;->c(Landroid/content/res/Configuration;)Landroid/content/res/Configuration;
+
+    move-result-object p0
+
+    # nexus_lab_uimode: force the persisted appearance onto every fresh
+    # configuration La/b.g stores, so a callback carrying the system theme
+    # cannot wipe the picker's choice.
+    invoke-static {p0}, Lorg/vekendian/nexus/modules/NexusHost;->applyUiModeToConfig(Landroid/content/res/Configuration;)V
+
+    sget-object p1, La/b;->d:Landroid/content/res/Configuration;"""
+
+LAB_RES_ANCHOR = """\
+.method public getResources()Landroid/content/res/Resources;
+    .locals 5
+
+    .line 1
+    sget-object v0, La/b;->d:Landroid/content/res/Configuration;
+
+    iget-object v1, p0, La/b;->a:Landroid/content/res/Configuration;"""
+
+LAB_RES_NEW = """\
+.method public getResources()Landroid/content/res/Resources;
+    .locals 5
+
+    .line 1
+    sget-object v0, La/b;->d:Landroid/content/res/Configuration;
+
+    # nexus_lab_ensure: d is null until a g() caller or Nexus writes it; make
+    # sure the wrapper resolves a forced configuration before reading it.
+    if-nez v0, :cond_nexus_lab_ready
+
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->ensureLaBConfig()V
+
+    sget-object v0, La/b;->d:Landroid/content/res/Configuration;
+
+    :cond_nexus_lab_ready
+    iget-object v1, p0, La/b;->a:Landroid/content/res/Configuration;"""
+
+
+def transform_la_b_live_theme(smali: str) -> str:
+    """Force the persisted appearance into La/b's cached configuration."""
+    if "applyUiModeToConfig" not in smali:
+        smali = replace_once(smali, LAB_APPLY_ANCHOR, LAB_APPLY_NEW,
+                             "La/b.g ui-mode apply")
+    if "ensureLaBConfig" not in smali:
+        smali = replace_once(smali, LAB_RES_ANCHOR, LAB_RES_NEW,
+                             "La/b.getResources config init")
+    return smali
+
+
+# ------------------------------------------------------------- stock toasts ---
+
+TOOLS_B_TOAST_ANCHOR = """\
+    iget v2, p0, Landroid/ext/Tools$b;->b:I
+
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-static {v0}, Landroid/ext/p2;->j(Landroid/widget/Toast;)V"""
+
+TOOLS_B_TOAST_NEW = """\
+    iget v2, p0, Landroid/ext/Tools$b;->b:I
+
+    # nexus_toast: draw GG's notification through NexusToast so it follows
+    # the chosen appearance instead of the platform's stock toast surface.
+    invoke-static {v0, v1, v2}, Lorg/vekendian/nexus/modules/NexusToast;->showText(Landroid/content/Context;Ljava/lang/String;I)V"""
+
+N0_G_TOAST_ANCHOR = """\
+    :try_start_0
+    invoke-static {}, Landroid/os/Looper;->prepare()V
+
+    invoke-static {}, Landroid/ext/p2;->h()Landroid/content/Context;
+
+    move-result-object v0
+
+    iget-object v1, p0, Landroid/ext/n0$g;->a:Ljava/lang/String;
+
+    const/4 v2, 0x1
+
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-static {v0}, Landroid/ext/p2;->j(Landroid/widget/Toast;)V
+
+    invoke-static {}, Landroid/os/Looper;->loop()V"""
+
+N0_G_TOAST_NEW = """\
+    :try_start_0
+    invoke-static {}, Landroid/ext/p2;->h()Landroid/content/Context;
+
+    move-result-object v0
+
+    iget-object v1, p0, Landroid/ext/n0$g;->a:Ljava/lang/String;
+
+    const/4 v2, 0x1
+
+    # nexus_toast: the exception notice posts to NexusToast's main-looper
+    # window instead of a stock toast that ignores the chosen theme.
+    invoke-static {v0, v1, v2}, Lorg/vekendian/nexus/modules/NexusToast;->showText(Landroid/content/Context;Ljava/lang/String;I)V"""
+
+
+def transform_tools_b_toast(smali: str) -> str:
+    """Route Tools$b's stock Toast.makeText through NexusToast."""
+    if "nexus_toast" in smali:
+        return smali
+    return replace_once(smali, TOOLS_B_TOAST_ANCHOR, TOOLS_B_TOAST_NEW,
+                        "Tools$b stock toast")
+
+
+def transform_n0_g_toast(smali: str) -> str:
+    """Route n0$g's exception stock toast through NexusToast."""
+    if "nexus_toast" in smali:
+        return smali
+    return replace_once(smali, N0_G_TOAST_ANCHOR, N0_G_TOAST_NEW,
+                        "n0$g stock toast")
+
+
+def transform_n1(smali: str, ids) -> str:
+    """Add the x86_64 Value Format entry and the row watch button hook."""
+    if "nexus_x64_format" not in smali:
+        smali = replace_once(smali, N1_L_SIZE_ANCHOR, N1_L_SIZE_NEW,
+                             "n1 format list size")
+        smali = replace_once(smali, N1_L_TAIL_ANCHOR, N1_L_TAIL_NEW,
+                             "n1 x86_64 format entry")
+        smali = replace_once(smali, N1_V_SIZE_ANCHOR, N1_V_SIZE_NEW,
+                             "n1 prefix list size")
+        smali = replace_once(smali, N1_V_TAIL_ANCHOR, N1_V_TAIL_NEW,
+                             "n1 x86_64 prefix")
+        smali = replace_once(smali, N1_G_SIZE_ANCHOR, N1_G_SIZE_NEW,
+                             "n1 colour list size")
+        smali = replace_once(smali, N1_G_TAIL_ANCHOR, N1_G_TAIL_NEW,
+                             "n1 x86_64 colour")
+        smali = replace_once(smali, N1_RENDER_ANCHOR, N1_RENDER_NEW,
+                             "n1 x86_64 renderer branch")
+    if "nexus_tab_shift" not in smali:
+        smali = replace_once(smali, N1_TAB_ANCHOR, N1_TAB_NEW,
+                             "n1 saved-tab index")
+    if "nexus_x64_optin" not in smali:
+        smali = replace_once(smali, N1_DEFAULT_ANCHOR, N1_DEFAULT_NEW,
+                             "n1 default format mask")
+    if "nexus_x86_saved_slot" not in smali:
+        smali = replace_once(smali, N1_C_X86_ANCHOR, N1_C_X86_NEW,
+                             "n1.c x86_64 slot")
+    if "nexus_x86_combine" not in smali:
+        smali = replace_once(smali, N1_C_COMBINE_ANCHOR, N1_C_COMBINE_NEW,
+                             "n1.c x86_64 combine")
+    if "nexus_x86_saved_list" not in smali:
+        smali = replace_once(smali, N1_SAVED_LIST_ANCHOR, N1_SAVED_LIST_NEW,
+                             "n1 saved-dialog x86_64 entry")
+    if "nexus_span_ink" not in smali:
+        smali = replace_once(smali, N1_G_INK_ANCHOR, N1_G_INK_NEW,
+                             "n1.g() hex/string entry colours")
+    if "nexus_x64_optin_r" not in smali:
+        smali = replace_once(smali, N1_R_DEFAULT_ANCHOR, N1_R_DEFAULT_NEW,
+                             "n1.R() store default")
+    return smali
+
+
+N1_SAVED_LIST_ANCHOR = """    :cond_3
+    new-instance v2, Landroid/ext/n1$b;"""
+
+N1_SAVED_LIST_NEW = """    :cond_3
+    # nexus_x86_saved_list: on the Saved tab the truncated dialog
+    # gains the x86_64 entry as position 7 (its format bit is 14,
+    # remapped in n1$b), so saved rows render it like ARM (x64).
+    # v6/v7 still hold the v()/g() lists from the loop above; v4 is
+    # the SavedListAdapter.c mask on this branch.
+    # The full dialog instead reorders x86_64 to just below
+    # ARM (x64): display order [0..6, 14, 7..13] (display only —
+    # bits are unchanged; n1$b maps positions back to bits).
+    if-eqz v0, :nexus_mem_reorder
+
+    goto :nexus_saved_entry
+
+    :nexus_mem_reorder
+    const/16 v6, 0xf
+
+    new-array v6, v6, [Ljava/lang/CharSequence;
+
+    const/16 v7, 0xf
+
+    new-array v7, v7, [Z
+
+    const/4 v8, 0x0
+
+    :nexus_reorder_loop
+    const/16 v9, 0xf
+
+    if-ge v8, v9, :nexus_reorder_done
+
+    move v9, v8
+
+    const/4 v10, 0x7
+
+    if-ne v8, v10, :nexus_reorder_src
+
+    const/16 v9, 0xe
+
+    goto :nexus_reorder_copy
+
+    :nexus_reorder_src
+    if-lt v9, v10, :nexus_reorder_copy
+
+    add-int/lit8 v9, v9, -0x1
+
+    :nexus_reorder_copy
+    aget-object v10, v1, v9
+
+    aput-object v10, v6, v8
+
+    const/4 v10, 0x7
+
+    if-ne v8, v10, :nexus_reorder_chk
+
+    const/16 v10, 0x4000
+
+    and-int/2addr v10, v4
+
+    if-eqz v10, :nexus_reorder_zero
+
+    const/4 v10, 0x1
+
+    goto :nexus_reorder_set
+
+    :nexus_reorder_zero
+    const/4 v10, 0x0
+
+    :nexus_reorder_set
+    aput-boolean v10, v7, v8
+
+    goto :nexus_reorder_next
+
+    :nexus_reorder_chk
+    aget-boolean v10, v5, v9
+
+    aput-boolean v10, v7, v8
+
+    :nexus_reorder_next
+    add-int/lit8 v8, v8, 0x1
+
+    goto :nexus_reorder_loop
+
+    :nexus_reorder_done
+    move-object v1, v6
+
+    move-object v5, v7
+
+    goto :nexus_saved_x86_done
+
+    :nexus_saved_entry
+    if-eqz v0, :nexus_saved_x86_done
+
+    const/16 v2, 0x8
+
+    invoke-static {v1, v2}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, [Ljava/lang/CharSequence;
+
+    invoke-static {}, Landroid/ext/n1;->l()[Ljava/lang/CharSequence;
+
+    move-result-object v2
+
+    const/16 v8, 0xe
+
+    aget-object v2, v2, v8
+
+    new-instance v9, Ljava/lang/StringBuilder;
+
+    invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
+
+    aget-object v10, v6, v8
+
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    const-string v10, ": "
+
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v9, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v9}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    aget v10, v7, v8
+
+    invoke-static {v2, v10}, Landroid/ext/Tools;->t(Ljava/lang/CharSequence;I)Ljava/lang/CharSequence;
+
+    move-result-object v2
+
+    const/4 v9, 0x7
+
+    aput-object v2, v1, v9
+
+    const/16 v2, 0x8
+
+    invoke-static {v5, v2}, Ljava/util/Arrays;->copyOf([ZI)[Z
+
+    move-result-object v5
+
+    const/16 v2, 0x4000
+
+    and-int/2addr v2, v4
+
+    if-eqz v2, :nexus_saved_x86_unchecked
+
+    const/4 v2, 0x1
+
+    goto :nexus_saved_x86_set
+
+    :nexus_saved_x86_unchecked
+    const/4 v2, 0x0
+
+    :nexus_saved_x86_set
+    aput-boolean v2, v5, v9
+
+    :nexus_saved_x86_done
+    new-instance v2, Landroid/ext/n1$b;"""
+
+N1_R_DEFAULT_ANCHOR = """    const/16 v7, -0x3e7f
+
+    const-string v8, "memory-editor-format\""""
+
+N1_R_DEFAULT_NEW = """    # nexus_x64_optin_r: the store-default must match the new
+    # <init> default, or g2 removes the key whenever the mask
+    # equals the old stock default (bit 14 set among preload bits).
+    const/16 v7, -0x7e7f
+
+    const-string v8, "memory-editor-format\""""
+
+N1_G_INK_ANCHOR = """    const/4 v4, -0x1
+
+    aput v4, v2, v3
+
+    const/4 v3, 0x1
+
+    aput v4, v2, v3"""
+
+N1_G_INK_NEW = """    # nexus_span_ink: entries 0-3 were hardcoded white (-1),
+    # invisible on the light dialog surface; process_name
+    # (0x7f020012) flips with the palette instead.
+    const v4, 0x7f020012
+
+    invoke-static {v4}, Landroid/ext/Tools;->d0(I)I
+
+    move-result v4
+
+    aput v4, v2, v3
+
+    const/4 v3, 0x1
+
+    aput v4, v2, v3"""
+
+N1B_REL = "smali/android/ext/n1$b.smali"
+
+N1B_PRELOAD_ANCHOR = "    const/16 p1, -0x3e7f\n"
+N1B_PRELOAD_NEW = ("    # nexus_x64_optin: preload mask without bit 14 (see n1)\n"
+                   "    const/16 p1, -0x7e7f\n")
+
+
+N1B_REMAP_ANCHOR = """    :cond_2
+    iget-boolean p2, p0, Landroid/ext/n1$b;->a:Z"""
+
+N1B_REMAP_NEW = """    :cond_2
+    # nexus_x86_saved_list: the saved dialog's position 7 is the
+    # x86_64 entry (bit 14), not format bit 7 — move it before the
+    # mask is stored. Locals are v0-v2; p1 is register 4.
+    iget-boolean v0, p0, Landroid/ext/n1$b;->a:Z
+
+    if-eqz v0, :nexus_x86_saved_done
+
+    iget-object v0, p0, Landroid/ext/n1$b;->b:[Z
+
+    array-length v0, v0
+
+    const/16 v1, 0x8
+
+    if-ne v0, v1, :nexus_x86_saved_done
+
+    iget-object v0, p0, Landroid/ext/n1$b;->b:[Z
+
+    const/4 v1, 0x7
+
+    aget-boolean v0, v0, v1
+
+    const/16 v1, 0x4000
+
+    # ~0x80 (clear bit 7 only; ~7 would clear bits 0-2 instead)
+    const/16 v2, -0x81
+
+    and-int/2addr p1, v2
+
+    if-eqz v0, :nexus_x86_saved_clear
+
+    or-int/2addr p1, v1
+
+    goto :nexus_x86_saved_done
+
+    :nexus_x86_saved_clear
+    not-int v1, v1
+
+    and-int/2addr p1, v1
+
+    :nexus_x86_saved_done
+    # nexus_x86_mem_reorder: the full dialog lists x86_64 at
+    # position 7 (below ARM (x64)); map positions back to bits
+    # (7->14, 8..14->7..13) and keep the preload high bits.
+    # p2 (which) is dead here — reloaded from the field below.
+    iget-boolean v0, p0, Landroid/ext/n1$b;->a:Z
+
+    if-nez v0, :nexus_mem_remap_done
+
+    iget-object v0, p0, Landroid/ext/n1$b;->b:[Z
+
+    array-length v0, v0
+
+    const/16 v1, 0xf
+
+    if-ne v0, v1, :nexus_mem_remap_done
+
+    const/16 p2, -0x8000
+
+    and-int/2addr p1, p2
+
+    const/4 v0, 0x0
+
+    :nexus_mem_loop
+    const/16 v1, 0xf
+
+    if-ge v0, v1, :nexus_mem_remap_done
+
+    iget-object v1, p0, Landroid/ext/n1$b;->b:[Z
+
+    aget-boolean v1, v1, v0
+
+    if-eqz v1, :nexus_mem_next
+
+    move v1, v0
+
+    const/4 v2, 0x7
+
+    if-ne v0, v2, :nexus_mem_src
+
+    const/16 v1, 0xe
+
+    goto :nexus_mem_add
+
+    :nexus_mem_src
+    if-lt v1, v2, :nexus_mem_add
+
+    add-int/lit8 v1, v1, -0x1
+
+    :nexus_mem_add
+    const/4 v2, 0x1
+
+    shl-int v2, v2, v1
+
+    or-int/2addr p1, v2
+
+    :nexus_mem_next
+    add-int/lit8 v0, v0, 0x1
+
+    goto :nexus_mem_loop
+
+    :nexus_mem_remap_done
+    iget-boolean p2, p0, Landroid/ext/n1$b;->a:Z"""
+
+
+def transform_n1_b(smali: str) -> str:
+    """n1$b (format-dialog OK): the preload mask must not resurrect
+    bit 14 when the truncated saved dialog leaves bits >= 7
+    untouched by its per-position loop, and the saved dialog's
+    position-7 entry maps to bit 14, not bit 7."""
+    if "nexus_x64_optin" not in smali:
+        smali = replace_once(smali, N1B_PRELOAD_ANCHOR, N1B_PRELOAD_NEW,
+                             "n1$b preload mask")
+    if "nexus_x86_saved_list" not in smali:
+        smali = replace_once(smali, N1B_REMAP_ANCHOR, N1B_REMAP_NEW,
+                             "n1$b saved x86_64 bit remap")
+    return smali
+
+
+# ------------------------------------------------------- tab index shift ---
+
+HEX_CONVERTER_REL = "smali/android/ext/HexConverter.smali"
+ITEM_CONTEXT_REL = "smali/android/ext/ItemContextMenu.smali"
+EDITOR_LISTENER_B_REL = "smali/android/ext/EditorListener$b.smali"
+
+HEX_TAB_ANCHOR = """    invoke-virtual {v0}, Landroid/ext/MainService;->H()I
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_14
+
+    sget v0, Landroid/ext/AddressArrayAdapter;->d:I
+
+    goto :goto_f
+
+    :cond_14
+    const/4 v1, 0x3
+
+    if-ne v0, v1, :cond_15
+
+    sget-object v0, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+
+    iget-object v0, v0, Landroid/ext/MainService;->N:Landroid/ext/n1;
+
+    iget v0, v0, Landroid/ext/n1;->j:I
+
+    goto :goto_f
+
+    :cond_15
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_16
+
+    sget v0, Landroid/ext/SavedListAdapter;->c:I"""
+
+HEX_TAB_NEW = """    invoke-virtual {v0}, Landroid/ext/MainService;->H()I
+
+    move-result v0
+
+    # nexus_tab_shift: Search/Saved/Memory are tabs 2/3/4 after Agent.
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_14
+
+    sget v0, Landroid/ext/AddressArrayAdapter;->d:I
+
+    goto :goto_f
+
+    :cond_14
+    const/4 v1, 0x4
+
+    if-ne v0, v1, :cond_15
+
+    sget-object v0, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+
+    iget-object v0, v0, Landroid/ext/MainService;->N:Landroid/ext/n1;
+
+    iget v0, v0, Landroid/ext/n1;->j:I
+
+    goto :goto_f
+
+    :cond_15
+    const/4 v1, 0x3
+
+    if-ne v0, v1, :cond_16
+
+    sget v0, Landroid/ext/SavedListAdapter;->c:I"""
+
+
+def transform_hex_converter_tabs(smali: str) -> str:
+    """HexConverter picked the format mask by stock tab index
+    (1=Search, 2=Saved, 3=Memory); shift all three by the Agent tab."""
+    if "nexus_tab_shift" in smali:
+        return smali
+    return replace_once(smali, HEX_TAB_ANCHOR, HEX_TAB_NEW,
+                        "HexConverter tab mask")
+
+
+ITEM_TAB_ANCHOR = """    invoke-virtual {v4}, Landroid/ext/MainService;->H()I
+
+    move-result v4
+
+    const/4 v8, 0x1
+
+    if-ne v4, v8, :cond_b
+
+    sget v4, Landroid/ext/AddressArrayAdapter;->d:I
+
+    goto :goto_6
+
+    :cond_b
+    const/4 v8, 0x3
+
+    if-ne v4, v8, :cond_c
+
+    sget-object v4, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+
+    iget-object v4, v4, Landroid/ext/MainService;->N:Landroid/ext/n1;
+
+    iget v4, v4, Landroid/ext/n1;->j:I
+
+    goto :goto_6
+
+    :cond_c
+    const/4 v8, 0x2
+
+    if-ne v4, v8, :cond_d
+
+    sget v4, Landroid/ext/SavedListAdapter;->c:I"""
+
+ITEM_TAB_NEW = """    invoke-virtual {v4}, Landroid/ext/MainService;->H()I
+
+    move-result v4
+
+    # nexus_tab_shift: Search/Saved/Memory are tabs 2/3/4 after Agent.
+    const/4 v8, 0x2
+
+    if-ne v4, v8, :cond_b
+
+    sget v4, Landroid/ext/AddressArrayAdapter;->d:I
+
+    goto :goto_6
+
+    :cond_b
+    const/4 v8, 0x4
+
+    if-ne v4, v8, :cond_c
+
+    sget-object v4, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+
+    iget-object v4, v4, Landroid/ext/MainService;->N:Landroid/ext/n1;
+
+    iget v4, v4, Landroid/ext/n1;->j:I
+
+    goto :goto_6
+
+    :cond_c
+    const/4 v8, 0x3
+
+    if-ne v4, v8, :cond_d
+
+    sget v4, Landroid/ext/SavedListAdapter;->c:I"""
+
+
+def transform_item_context_tabs(smali: str) -> str:
+    """ItemContextMenu picked the format mask by stock tab index;
+    shift Search/Saved/Memory by the Agent tab."""
+    if "nexus_tab_shift" in smali:
+        return smali
+    return replace_once(smali, ITEM_TAB_ANCHOR, ITEM_TAB_NEW,
+                        "ItemContextMenu tab mask")
+
+
+ITEM_X64_BOUND1_ANCHOR = """    if-eqz v4, :cond_1b
+
+    const/4 v2, 0x3
+
+    const/4 v3, 0x0
+
+    const/16 v28, 0x0
+
+    const/16 v29, 0x0
+
+    const/16 v30, 0x0"""
+
+ITEM_X64_BOUND1_NEW = """    if-eqz v4, :cond_1b
+
+    # nexus_x64_copy: four asm formats (index 3 is X86_64)
+    const/4 v2, 0x4
+
+    const/4 v3, 0x0
+
+    const/16 v28, 0x0
+
+    const/16 v29, 0x0
+
+    const/16 v30, 0x0"""
+
+ITEM_X64_BOUND2_ANCHOR = """    move-wide/from16 v6, v35
+
+    const/4 v2, 0x3
+
+    goto/16 :goto_7"""
+
+ITEM_X64_BOUND2_NEW = """    move-wide/from16 v6, v35
+
+    const/4 v2, 0x4
+
+    goto/16 :goto_7"""
+
+ITEM_X64_GATE_ANCHOR = """    :cond_11
+    sget-object v2, Landroid/ext/ItemContextMenu;->f:Ljava/lang/ThreadLocal;"""
+
+ITEM_X64_GATE_NEW = """    :cond_11
+    # nexus_x64_copy: index 3 needs bit 14 in the format mask (v4)
+    const/4 v2, 0x3
+
+    if-ne v3, v2, :nexus_x64_copy_ok
+
+    const/16 v2, 0x4000
+
+    and-int v2, v4, v2
+
+    if-eqz v2, :cond_10
+
+    :nexus_x64_copy_ok
+    sget-object v2, Landroid/ext/ItemContextMenu;->f:Ljava/lang/ThreadLocal;"""
+
+ITEM_X64_COPYBOUND_ANCHOR = """    :cond_25
+    const/4 v0, 0x3
+
+    const/4 v1, 0x0"""
+
+ITEM_X64_COPYBOUND_NEW = """    :cond_25
+    const/4 v0, 0x4
+
+    const/4 v1, 0x0"""
+
+ITEM_X64_COPYSEL_ANCHOR = """    :cond_28
+    if-nez v4, :cond_2a"""
+
+ITEM_X64_COPYSEL_NEW = """    :cond_28
+    # nexus_x64_copy: index 3 decodes X86_64 here (address saved
+    # in v35/v36, value in v10/v11) so no register crosses loops.
+    const/4 v3, 0x3
+
+    if-ne v1, v3, :nexus_x64_copy_sel_done
+
+    move-wide/from16 v6, v35
+
+    invoke-static {v6, v7, v10, v11}, Lorg/vekendian/nexus/disasm/X86Disasm;->disasmLong(JJ)Ljava/lang/String;
+
+    move-result-object v4
+
+    const-string v2, "X86_64"
+
+    :nexus_x64_copy_sel_done
+    if-nez v4, :cond_2a"""
+
+
+def transform_item_context_x86(smali: str) -> str:
+    """Add X86_64 as a fourth asm format in ItemContextMenu: decode
+    loop bound 4 with a bit-14 gate, and a "Copy X86_64 opcode:
+    <text>" entry built by the existing copy loop (bound 4, index
+    3 decodes X86_64 in place — no register crosses loops, which
+    the verifier rejects for the spare slots)."""
+    if "nexus_x64_copy" in smali:
+        return smali
+    smali = replace_once(smali, ITEM_X64_BOUND1_ANCHOR, ITEM_X64_BOUND1_NEW,
+                         "ItemContextMenu asm loop bound")
+    smali = replace_once(smali, ITEM_X64_BOUND2_ANCHOR, ITEM_X64_BOUND2_NEW,
+                         "ItemContextMenu asm loop bound reload")
+    smali = replace_once(smali, ITEM_X64_GATE_ANCHOR, ITEM_X64_GATE_NEW,
+                         "ItemContextMenu x86_64 gate")
+    smali = replace_once(smali, ITEM_X64_COPYBOUND_ANCHOR,
+                         ITEM_X64_COPYBOUND_NEW,
+                         "ItemContextMenu copy loop bound")
+    smali = replace_once(smali, ITEM_X64_COPYSEL_ANCHOR, ITEM_X64_COPYSEL_NEW,
+                         "ItemContextMenu x86_64 copy selection")
+    return smali
+
+
+EDITOR_TAB1_ANCHOR = """    invoke-virtual {v4}, Landroid/ext/MainService;->H()I
+
+    move-result v4
+
+    if-ne v4, v3, :cond_0"""
+
+EDITOR_TAB1_NEW = """    invoke-virtual {v4}, Landroid/ext/MainService;->H()I
+
+    move-result v4
+
+    # nexus_tab_shift: Search is tab 2 after the Agent insert (was 1).
+    # v7 is dead here (reloaded as a wide const on the next lines).
+    const/4 v7, 0x2
+
+    if-ne v4, v7, :cond_0"""
+
+EDITOR_TAB2_ANCHOR = """    :cond_0
+    if-ne v4, v2, :cond_1
+
+    sget-object v4, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+
+    iget-object v4, v4, Landroid/ext/MainService;->t0:Landroid/ext/SavedListAdapter;"""
+
+EDITOR_TAB2_NEW = """    :cond_0
+    # nexus_tab_shift: Saved is tab 3 after the Agent insert (was 2).
+    const/4 v7, 0x3
+
+    if-ne v4, v7, :cond_1
+
+    sget-object v4, Landroid/ext/MainService;->instance:Landroid/ext/MainService;
+
+    iget-object v4, v4, Landroid/ext/MainService;->t0:Landroid/ext/SavedListAdapter;"""
+
+
+def transform_editor_listener_tabs(smali: str) -> str:
+    """EditorListener$b branches on the stock Search/Saved tab
+    indices; shift both by the Agent tab. Its compare registers
+    (v3=1, v2=2) double as the stored mode values, so the tab
+    constants go into the dead v7 instead."""
+    if "nexus_tab_shift" in smali:
+        return smali
+    smali = replace_once(smali, EDITOR_TAB1_ANCHOR, EDITOR_TAB1_NEW,
+                         "EditorListener search tab")
+    smali = replace_once(smali, EDITOR_TAB2_ANCHOR, EDITOR_TAB2_NEW,
+                         "EditorListener saved tab")
+    return smali
+
+
+# ------------------------------------------------------- search dialog x86 ---
+
+Q0B_REL = "smali/android/ext/q0$b.smali"
+
+Q0B_BITS_SIZE_ANCHOR = """    const/4 p1, 0x7
+
+    new-array p1, p1, [I
+
+    fill-array-data p1, :array_0"""
+
+Q0B_BITS_SIZE_NEW = """    # nexus_x86_check_label: 8 format bits (x86_64 appended as bit 14);
+    # const/16 because const/4 cannot hold 8.
+    const/16 p1, 0x8
+
+    new-array p1, p1, [I
+
+    fill-array-data p1, :array_0"""
+
+Q0B_BITS_ARRAY_ANCHOR = """    :array_0
+    .array-data 4
+        0x1
+        0x2
+        0x4
+        0x8
+        0x10
+        0x20
+        0x40
+    .end array-data"""
+
+Q0B_BITS_ARRAY_NEW = """    :array_0
+    .array-data 4
+        0x1
+        0x2
+        0x4
+        0x8
+        0x10
+        0x20
+        0x40
+        0x4000
+    .end array-data"""
+
+Q0B_IDS_SIZE_ANCHOR = """    const/4 v0, 0x7
+
+    new-array v0, v0, [I
+
+    fill-array-data v0, :array_0"""
+
+Q0B_IDS_SIZE_NEW = """    const/16 v0, 0x8
+
+    new-array v0, v0, [I
+
+    fill-array-data v0, :array_0"""
+
+Q0B_IDS_ARRAY_ANCHOR = """    :array_0
+    .array-data 4
+        0x7f05014e
+        0x7f050151
+        0x7f050153
+        0x7f05014f
+        0x7f050147
+        0x7f050154
+        0x7f050148
+    .end array-data"""
+
+Q0B_LOOP_ANCHOR = """    check-cast v6, Landroid/widget/CheckBox;
+
+    aget v9, v3, v5
+
+    invoke-virtual {v6, v9}, Landroid/widget/TextView;->setTextColor(I)V
+
+    aget-object v9, v2, v5
+
+    invoke-virtual {v6, v9}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"""
+
+Q0B_LOOP_NEW = """    check-cast v6, Landroid/widget/CheckBox;
+
+    # nexus_x86_check_label: position 7 is the appended x86_64 format
+    # (bit 14); its label/colour live at index 14 of l()/g(), not 7.
+    const/4 v9, 0x7
+
+    if-ne v5, v9, :nexus_x86_labeled
+
+    const/16 v9, 0xe
+
+    aget v9, v3, v9
+
+    invoke-virtual {v6, v9}, Landroid/widget/TextView;->setTextColor(I)V
+
+    const/16 v9, 0xe
+
+    aget-object v9, v2, v9
+
+    invoke-virtual {v6, v9}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    goto :nexus_x86_done
+
+    :nexus_x86_labeled
+    aget v9, v3, v5
+
+    invoke-virtual {v6, v9}, Landroid/widget/TextView;->setTextColor(I)V
+
+    aget-object v9, v2, v5
+
+    invoke-virtual {v6, v9}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    :nexus_x86_done"""
+
+
+def transform_q0b_x86(smali: str, ids) -> str:
+    """Search dialog (q0$b): grow the format-bit and view-id arrays
+    from 7 to 8, appending bit 14 (x86_64) and its checkbox. The
+    setup loop's label/colour lookups remap position 7 to the
+    l()/g() index 14 where the format entry actually lives."""
+    if "nexus_x86_check_label" in smali:
+        return smali
+    smali = replace_once(smali, Q0B_BITS_SIZE_ANCHOR, Q0B_BITS_SIZE_NEW,
+                         "q0$b format bit count")
+    smali = replace_once(smali, Q0B_BITS_ARRAY_ANCHOR, Q0B_BITS_ARRAY_NEW,
+                         "q0$b format bits")
+    smali = replace_once(smali, Q0B_IDS_SIZE_ANCHOR, Q0B_IDS_SIZE_NEW,
+                         "q0$b format view count")
+    ids_new = Q0B_IDS_ARRAY_ANCHOR.replace(
+        "    .end array-data",
+        f"        {ids.hex('nexus_x86_check')}\n    .end array-data")
+    smali = replace_once(smali, Q0B_IDS_ARRAY_ANCHOR, ids_new,
+                         "q0$b format view ids")
+    smali = replace_once(smali, Q0B_LOOP_ANCHOR, Q0B_LOOP_NEW,
+                         "q0$b format label lookup")
+    return smali
 
 
 # ------------------------------------------------------------ empty views ---

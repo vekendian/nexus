@@ -55,16 +55,48 @@ public final class NexusToast {
         if (context == null || message == null || message.length() == 0) {
             return;
         }
-        final Context app = NexusHost.app() != null ? NexusHost.app() : context;
+        showTimed(context, message, kind,
+                kind == NEUTRAL ? SHORT_MS : LONG_MS);
+    }
+
+    /**
+     * Show a neutral toast with an Android Toast duration constant
+     * (0 = short, nonzero = long). Used by the patched stock GG toast sites so
+     * they keep their duration while wearing Nexus's themed pill.
+     */
+    public static void showText(Context context, String message, int duration) {
+        if (context == null || message == null || message.length() == 0) {
+            return;
+        }
+        showTimed(context, message, NEUTRAL,
+                duration != 0 ? LONG_MS : SHORT_MS);
+    }
+
+    private static void showTimed(Context context, String message, int kind,
+                                  long durationMs) {
+        if (context == null || message == null || message.length() == 0) {
+            return;
+        }
+        final Context base = NexusHost.app() != null ? NexusHost.app() : context;
+        final int showKind = kind;
+        final long showMs = durationMs;
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             public void run() {
-                present(app, message, kind);
+                present(base, message, showKind, showMs);
             }
         });
     }
 
-    private static void present(Context context, String message, int kind) {
+    private static void present(Context base, String message, int kind,
+                                long durationMs) {
         try {
+            // Resolve the palette at present time through the persisted
+            // ui-mode: a raw application context would keep the system night
+            // bits and paint dark-theme ink on a light toast (or vice versa).
+            final Context context = NexusHost.wrapUiMode(base);
+            if (context == null) {
+                return;
+            }
             WindowManager wm = (WindowManager) context.getSystemService(
                     Context.WINDOW_SERVICE);
             if (wm == null) {
@@ -106,7 +138,7 @@ public final class NexusToast {
             current = pill;
             currentHandler = handler;
             currentDismiss = dismiss;
-            handler.postDelayed(dismiss, kind == NEUTRAL ? SHORT_MS : LONG_MS);
+            handler.postDelayed(dismiss, durationMs);
         } catch (Throwable t) {
             NexusHost.log("toast failed: " + ModuleLoader.describe(t));
         }
@@ -200,8 +232,10 @@ public final class NexusToast {
      * in the toast does.
      */
     private static int dotColor(Context context, int kind) {
-        String name = kind == OK ? "nexus_ok" : kind == ERROR ? "nexus_bad"
-                : "nexus_orange";
+        if (kind != OK && kind != ERROR) {
+            return NexusHost.accentColor(context);
+        }
+        String name = kind == OK ? "nexus_ok" : "nexus_bad";
         int id = NexusHost.resourceId(context, name, "color");
         if (id != 0) {
             try {

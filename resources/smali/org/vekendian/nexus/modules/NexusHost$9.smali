@@ -3,12 +3,12 @@
 .source "NexusHost.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusHost;->draw(Landroid/app/Activity;[I)V
+    value = Lorg/vekendian/nexus/modules/NexusHost;->importFailed(Ljava/lang/String;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,11 +17,22 @@
 .end annotation
 
 
-# direct methods
-.method constructor <init>()V
-    .registers 1
+# instance fields
+.field final synthetic val$why:Ljava/lang/String;
 
-    .line 930
+
+# direct methods
+.method constructor <init>(Ljava/lang/String;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
+    .line 945
+    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$9;->val$why:Ljava/lang/String;
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -29,38 +40,33 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 3
+.method public run()V
+    .registers 4
 
-    const/4 p1, 0x0
-
-    .line 932
-    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$302(Ljava/lang/String;)Ljava/lang/String;
-
-    .line 933
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$400()V
-
-    .line 934
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$500()Landroid/app/Activity;
-
-    move-result-object p1
-
-    if-eqz p1, :cond_1a
-
-    .line 935
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$600()[I
+    .line 947
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$300()Landroid/content/Context;
 
     move-result-object v0
 
-    if-eqz v0, :cond_1a
+    new-instance v1, Ljava/lang/StringBuilder;
 
-    .line 936
-    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$600()[I
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    move-result-object v0
+    const-string v2, "Module not added: "
 
-    invoke-static {p1, v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$700(Landroid/app/Activity;[I)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    :cond_1a
+    iget-object v2, p0, Lorg/vekendian/nexus/modules/NexusHost$9;->val$why:Ljava/lang/String;
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v2, 0x2
+
+    invoke-static {v0, v1, v2}, Lorg/vekendian/nexus/modules/NexusToast;->show(Landroid/content/Context;Ljava/lang/String;I)V
+
     return-void
 .end method

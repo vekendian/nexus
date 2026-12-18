@@ -111,11 +111,12 @@
 
     const/4 p0, 0x1
 
-    return p0
+    goto :goto_d
 
     :cond_c
     const/4 p0, 0x0
 
+    :goto_d
     return p0
 .end method
 
@@ -150,10 +151,10 @@
 
     return p0
 
-    .line 102
     :cond_15
     const-string v0, "/"
 
+    .line 102
     invoke-virtual {p1, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v1
@@ -192,7 +193,6 @@
 .method public static up(Ljava/io/File;)Ljava/io/File;
     .registers 5
 
-    .line 65
     const-string v0, "/"
 
     if-nez p0, :cond_a
@@ -215,14 +215,15 @@
 
     if-nez v1, :cond_1a
 
-    if-nez v2, :cond_4d
+    if-nez v2, :cond_19
 
     .line 71
-    new-instance p0, Ljava/io/File;
+    new-instance v2, Ljava/io/File;
 
-    invoke-direct {p0, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+    invoke-direct {v2, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    return-object p0
+    :cond_19
+    return-object v2
 
     .line 73
     :cond_1a
@@ -236,14 +237,15 @@
 
     if-nez v3, :cond_2c
 
-    if-nez v2, :cond_4d
+    if-nez v2, :cond_2b
 
     .line 75
-    new-instance p0, Ljava/io/File;
+    new-instance v2, Ljava/io/File;
 
-    invoke-direct {p0, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+    invoke-direct {v2, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    return-object p0
+    :cond_2b
+    return-object v2
 
     .line 77
     :cond_2c
@@ -264,17 +266,18 @@
 
     if-eqz v0, :cond_3e
 
-    goto :goto_4e
+    goto :goto_3f
 
     :cond_3e
     const/4 p0, 0x0
 
+    :goto_3f
     return-object p0
 
     :cond_40
     if-nez v2, :cond_43
 
-    goto :goto_4e
+    return-object p0
 
     .line 83
     :cond_43
@@ -288,10 +291,8 @@
 
     if-eqz v0, :cond_4e
 
-    :cond_4d
-    return-object v2
+    move-object p0, v2
 
     :cond_4e
-    :goto_4e
     return-object p0
 .end method

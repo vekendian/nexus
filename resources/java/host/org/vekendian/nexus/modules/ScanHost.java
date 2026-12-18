@@ -92,12 +92,15 @@ public final class ScanHost {
             return job;
         }
         try {
-            ProcessBuilder builder = new ProcessBuilder(binary.getAbsolutePath(),
+            final Process process = WatchHost.launchSidecar(binary,
                     "--scan", String.valueOf(pid), type, lo, hi,
                     from == null || from.length() == 0 ? "0" : from,
                     to == null || to.length() == 0 ? "0" : to, "0");
-            builder.redirectErrorStream(false);
-            final Process process = builder.start();
+            if (process == null) {
+                job.status = "error";
+                job.error = "engine-unavailable: could not launch sidecar (root required)";
+                return job;
+            }
             job.process = process;
             job.status = "running";
             final Job running = job;

@@ -15,6 +15,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from ggtree import gg_tree
+
 import pytest
 
 from nexus.layout import EXTENSIONS_FAB, PANEL_EXTENSIONS, transform_main
@@ -24,8 +26,7 @@ from nexus.tree import RES_DIR
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 
-GG_TREE = Path("/mnt/sdcard/#Vekendian/nexus/gameguardian/101.4/"
-               "Kujtnodnookc_499.2_src")
+GG_TREE = gg_tree()
 
 
 def _code_only(smali: str) -> str:
@@ -237,7 +238,7 @@ def test_permissions_dialog_uses_nexus_theme_and_overlay_type():
     end = src.index("private static Button permissionButton", start)
     body = src[start:end]
     assert 'resourceId(base, "NexusDialog", "style")' in body
-    assert "ContextThemeWrapper(base, theme)" in body
+    assert "ContextThemeWrapper(wrapUiMode(base), theme)" in body
     assert "TYPE_APPLICATION_OVERLAY" in body
     assert "TYPE_PHONE" in body
     assert 'resourceId(ui, "nexus_bg_dialog", "drawable")' in body
@@ -255,7 +256,7 @@ def test_every_settings_row_carries_icon_and_chevron():
     reads as broken next to its siblings."""
     from nexus.layout import SETTINGS_ROWS, _settings_panel
     out = _settings_panel()
-    assert len(SETTINGS_ROWS) == 4
+    assert len(SETTINGS_ROWS) == 6
     for rid, _label, icon in SETTINGS_ROWS:
         assert f'android:id="@id/{rid}"' in out, rid
         assert f'android:src="{icon}"' in out, (rid, icon)

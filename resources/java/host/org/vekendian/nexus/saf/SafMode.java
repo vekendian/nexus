@@ -329,6 +329,11 @@ public final class SafMode implements View.OnClickListener {
         }
         if (id != 0) {
             view.setBackgroundResource(id);
+            // The swap drops any tint the dialog pass applied; re-accent it.
+            try {
+                org.vekendian.nexus.modules.NexusHost.tintModeButton(view);
+            } catch (Throwable ignored) {
+            }
         }
         // The icon alone (straight vs bent arrow) is the only state cue;
         // name it, or a screen-reader user gets an unnamed button.

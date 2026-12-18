@@ -30,6 +30,7 @@ from .tree import read, write
 LINK_BAND = ('<android.fix.TextView android:textAppearance="@style/Separator" '
              'android:textColor="@color/nexus_on_orange" '
              'android:layout_gravity="center_vertical" '
+             'android:tag="nexus_accent_solid" '
              'android:background="@color/nexus_orange" '
              'android:focusable="false" '
              'android:focusableInTouchMode="false" '
@@ -106,6 +107,11 @@ LINK_STRINGS = (
     "nexus_str_link_token",
     "nexus_str_link_bind_failed",
     "nexus_str_link_hint",
+    "nexus_str_link_wireless",
+    "nexus_str_link_wireless_on",
+    "nexus_str_link_wireless_off",
+    "nexus_str_link_wireless_hint",
+    "nexus_str_link_fingerprint",
     "nexus_str_link_on",
     "nexus_str_link_off",
     "nexus_str_link_port_changed",
@@ -154,37 +160,13 @@ LINK_DELEGATES = r'''
 
 
 def transform_service_config(xml: str) -> str:
-    """Add the Nexus Link band, Server row and Activity row under Permissions."""
-    if LINK_ROW_MARK not in xml:
-        def insert(match: re.Match) -> str:
-            indent = match.group(1)
-            return (match.group(0)
-                    + f"{indent}{LINK_BAND}\n"
-                    + f"{indent}{LINK_ROW}\n"
-                    + f"{indent}{LINK_ACTIVITY_ROW}\n")
+    """No-op: Nexus Link moved to the Agent tab (nexus/debugtab.py).
 
-        xml, count = PERMISSIONS_ROW_RE.subn(insert, xml, count=1)
-        if count != 1:
-            raise PatchError(
-                f"service_config: nexus_row_permissions found {count}x (expected 1x); "
-                "the Link band is anchored on it")
-        return xml
-    if LINK_ACTIVITY_ROW_MARK not in xml:
-        # An older output tree: band and Server row are already there, so the
-        # Activity row goes directly under the Server row and nothing is
-        # duplicated.
-        server_line = re.compile(
-            r'^([ \t]*)<android\.fix\.TextView\b[^>]*' + re.escape(LINK_ROW_MARK)
-            + r'[^>]*/>[ \t]*\r?\n', re.M)
-
-        def insert_activity(match: re.Match) -> str:
-            return match.group(0) + f"{match.group(1)}{LINK_ACTIVITY_ROW}\n"
-
-        xml, count = server_line.subn(insert_activity, xml, count=1)
-        if count != 1:
-            raise PatchError(
-                f"service_config: nexus_row_link_server found {count}x (expected 1x); "
-                "the Activity row anchors on it")
+    The band and rows that used to live under Permissions in the float
+    Settings page are gone; the Agent dashboard (AgentHost) owns the
+    server toggle, connection details and activity list now. The
+    function stays as the apply() seam for the layout stage.
+    """
     return xml
 
 

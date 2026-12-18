@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text-selection handle (right edge): the centre teardrop rotated
+     so its point aims down-right, like the stock handle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group
+        android:rotation="-45"
+        android:pivotX="24"
+        android:pivotY="24">
+        <path
+            android:fillColor="@color/nexus_text"
+            android:pathData="M24,4 C32,4 39,11 39,19 C39,27 32,34 24,47 C16,34 9,27 9,19 C9,11 16,4 24,4 z" />
+    </group>
+</vector>

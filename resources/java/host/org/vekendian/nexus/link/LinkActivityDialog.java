@@ -353,7 +353,7 @@ final class LinkActivityDialog {
             return colorValue("nexus_bad", 0xffff5c5c);
         }
         if (LinkActivity.INTERRUPTED.equals(status)) {
-            return colorValue("nexus_orange", 0xffff7a00);
+            return NexusHost.accentColor(activity);
         }
         return colorValue("nexus_text2", 0xffa8a8b0);
     }

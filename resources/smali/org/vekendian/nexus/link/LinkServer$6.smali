@@ -34,7 +34,7 @@
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkServer;)V
     .registers 2
 
-    .line 532
+    .line 626
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$6;->this$0:Lorg/vekendian/nexus/link/LinkServer;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -47,7 +47,7 @@
 .method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
     .registers 3
 
-    .line 532
+    .line 626
     check-cast p1, Lorg/vekendian/nexus/link/LinkServer$Job;
 
     check-cast p2, Lorg/vekendian/nexus/link/LinkServer$Job;
@@ -62,7 +62,7 @@
 .method public compare(Lorg/vekendian/nexus/link/LinkServer$Job;Lorg/vekendian/nexus/link/LinkServer$Job;)I
     .registers 3
 
-    .line 534
+    .line 628
     iget-object p2, p2, Lorg/vekendian/nexus/link/LinkServer$Job;->id:Ljava/lang/String;
 
     iget-object p1, p1, Lorg/vekendian/nexus/link/LinkServer$Job;->id:Ljava/lang/String;

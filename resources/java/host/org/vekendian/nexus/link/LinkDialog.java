@@ -47,6 +47,10 @@ final class LinkDialog {
     private TextView tokenValue;
     private TextView promptValue;
     private TextView usageValue;
+    private TextView wirelessValue;
+    private Button wirelessAction;
+    private TextView fingerprintValue;
+    private LinearLayout fingerprintBlock;
     private LinearLayout promptBlock;
     private LinearLayout usageBlock;
     private TextView hint;
@@ -165,6 +169,8 @@ final class LinkDialog {
                     }
                 });
         tokenValue = addToken(root);
+        wirelessValue = addWireless(root);
+        fingerprintValue = addFingerprint(root);
 
         promptValue = addPrompt(root);
         usageValue = addUsagePrompt(root);
@@ -174,7 +180,7 @@ final class LinkDialog {
         // "copied" was invisible exactly where the user was looking.
         feedback = new TextView(ui);
         feedback.setTextSize(12f);
-        feedback.setTextColor(colorValue("nexus_orange", 0xffff7a00));
+        feedback.setTextColor(NexusHost.accentColor(ui));
         feedback.setVisibility(View.GONE);
         LinearLayout.LayoutParams feedbackParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -216,9 +222,7 @@ final class LinkDialog {
         Button close = new Button(ui);
         close.setText(text("nexus_str_perm_close", "Close"));
         close.setAllCaps(false);
-        close.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
-        close.setBackground(quietPill());
-        close.setPadding(dp(14), 0, dp(14), 0);
+        styleQuiet(close);
         close.setMinimumHeight(dp(48));
         close.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -315,6 +319,100 @@ final class LinkDialog {
     }
 
     /**
+     * Wireless (Wi-Fi) mode: off unless the user turns it on here. The
+     * button flips the stored preference through LinkHost, which refuses
+     * to enable it without a Wi-Fi address and restarts a live listener
+     * onto the new transport; the value line always says which transport
+     * the address above belongs to, so the two cannot diverge silently.
+     */
+    private TextView addWireless(LinearLayout parent) {
+        Context ui = activity;
+
+        LinearLayout block = new LinearLayout(ui);
+        block.setOrientation(LinearLayout.VERTICAL);
+        block.setPadding(0, dp(10), 0, 0);
+
+        TextView label = new TextView(ui);
+        label.setText(text("nexus_str_link_wireless", "Wireless (Wi-Fi)"));
+        label.setTextSize(13f);
+        label.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        block.addView(label);
+
+        LinearLayout line = new LinearLayout(ui);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, dp(2), 0, 0);
+
+        final TextView value = new TextView(ui);
+        value.setTextSize(13f);
+        value.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        line.addView(value, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        wirelessAction = actionButton("nexus_str_link_wireless", "Wireless (Wi-Fi)",
+                new Runnable() {
+                    public void run() {
+                        Context context = activity.getApplicationContext();
+                        boolean want = !LinkHost.wireless(context);
+                        boolean ok = LinkHost.setWireless(context, want);
+                        refresh();
+                        String problem = LinkHost.problem();
+                        flash(problem != null ? problem
+                                : text(want ? "nexus_str_link_wireless_on"
+                                        : "nexus_str_link_wireless_off",
+                                        want ? "Wireless on (encrypted Wi-Fi)"
+                                                : "Wireless off (loopback only)"));
+                    }
+                });
+        line.addView(wirelessAction);
+        block.addView(line);
+        parent.addView(block);
+        return value;
+    }
+
+    /**
+     * The TLS certificate fingerprint a wireless client must pin, on its
+     * own selectable line like the token. Hidden outside wireless mode:
+     * there is no certificate to pin on loopback.
+     */
+    private TextView addFingerprint(LinearLayout parent) {
+        Context ui = activity;
+
+        LinearLayout block = new LinearLayout(ui);
+        block.setOrientation(LinearLayout.VERTICAL);
+        block.setPadding(0, dp(10), 0, 0);
+
+        TextView label = new TextView(ui);
+        label.setText(text("nexus_str_link_fingerprint", "Certificate fingerprint"));
+        label.setTextSize(13f);
+        label.setTextColor(colorValue("nexus_text2", 0xffa8a8b0));
+        block.addView(label);
+
+        LinearLayout line = new LinearLayout(ui);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, dp(2), 0, 0);
+
+        final TextView value = new TextView(ui);
+        value.setTextSize(11f);
+        value.setTypeface(Typeface.MONOSPACE);
+        value.setTextColor(colorValue("nexus_text", 0xffe8e8ec));
+        value.setTextIsSelectable(true);
+        line.addView(value, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        line.addView(actionButton("nexus_str_link_copy", "Copy", new Runnable() {
+            public void run() {
+                copy(value.getText().toString());
+            }
+        }));
+        block.addView(line);
+        parent.addView(block);
+        fingerprintBlock = block;
+        return value;
+    }
+
+    /**
      * The one line the user pastes into an agent, on its own line and
      * selectable, so Copy is a convenience rather than the only way to read it.
      */
@@ -403,11 +501,12 @@ final class LinkDialog {
         Button button = new Button(ui);
         button.setText(text(key, fallback));
         button.setAllCaps(false);
+        // Every secondary button in this dialog wears the one quiet
+        // style (same outline pill and ink as Close); the filled pill
+        // is reserved for the Turn on/off action. Size stays compact
+        // so the button fits beside its value.
+        styleQuiet(button);
         button.setTextSize(12f);
-        button.setTextColor(colorValue("nexus_orange", 0xffff7a00));
-        // Outline pill, not the theme's filled button: this is a secondary
-        // action and it must not read as the primary one.
-        button.setBackground(actionPill());
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         button.setMinimumHeight(dp(48));
@@ -444,6 +543,11 @@ final class LinkDialog {
         Context context = activity.getApplicationContext();
         boolean on = LinkHost.running();
         String address = LinkHost.address();
+        boolean wirelessMode = LinkHost.wireless(context);
+        if (!on && wirelessMode) {
+            address = LinkHost.displayAddress(context);
+        }
+        String fingerprint = LinkHost.fingerprint(context);
         int port = LinkHost.port();
         String token = LinkHost.token(context);
         String problem = LinkHost.problem();
@@ -478,15 +582,36 @@ final class LinkDialog {
 
         // Nothing to paste before a port exists: a prompt naming port 0 would
         // be the same kind of lie as printing an address we are not bound to.
+        wirelessValue.setText(text(wirelessMode ? "nexus_str_link_wireless_on"
+                        : "nexus_str_link_wireless_off",
+                wirelessMode ? "Wireless on (encrypted Wi-Fi)"
+                        : "Wireless off (loopback only)"));
+        wirelessAction.setText(text(wirelessMode ? "nexus_str_link_turn_off"
+                        : "nexus_str_link_turn_on",
+                wirelessMode ? "Turn off" : "Turn on"));
+        fingerprintBlock.setVisibility(fingerprint.length() > 0 ? View.VISIBLE : View.GONE);
+        fingerprintValue.setText(fingerprint);
+        hint.setText(text(wirelessMode ? "nexus_str_link_wireless_hint"
+                        : "nexus_str_link_hint",
+                wirelessMode
+                        ? "Wireless exposes this server to your Wi-Fi network over encrypted HTTPS. Only connect clients you trust; scripts run with full GameGuardian access."
+                        : "Loopback only. Scripts run with full GameGuardian access."));
+
         promptBlock.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
-        promptValue.setText(LinkPrompt.line(LinkHost.address(), shown, token));
+        promptValue.setText(LinkPrompt.line(address, shown, token,
+                wirelessMode ? fingerprint : null));
         usageBlock.setVisibility(shown > 0 ? View.VISIBLE : View.GONE);
-        usageValue.setText(LinkPrompt.usage(LinkHost.address(), shown));
+        usageValue.setText(LinkPrompt.usage(address, shown, wirelessMode));
     }
 
     private void stylePrimary(Button button) {
+        int accent = NexusHost.accentColor(activity);
         Drawable primary = drawable("nexus_bg_primary");
-        button.setBackground(primary != null ? primary : primaryPill());
+        if (primary != null) {
+            primary = primary.mutate();
+            primary.setTint(accent);
+        }
+        button.setBackground(primary != null ? primary : primaryPill(accent));
         button.setTextColor(colorValue("nexus_on_orange", 0xff1a1a1c));
         button.setPadding(dp(14), 0, dp(14), 0);
     }
@@ -494,6 +619,7 @@ final class LinkDialog {
     private void styleQuiet(Button button) {
         // The outline pill, always: nexus_bg_button is the filled orange
         // primary, which made "Turn off" indistinguishable from "Turn on".
+        button.setTag(NexusHost.TAG_NO_ACCENT_TINT);
         button.setBackground(quietPill());
         button.setTextColor(colorValue("nexus_text", 0xffffffff));
         button.setPadding(dp(14), 0, dp(14), 0);
@@ -528,17 +654,20 @@ final class LinkDialog {
         return g;
     }
 
-    private Drawable primaryPill() {
-        return stateful(0xffff7a00, 0, 0xffffa04d);
+    private Drawable primaryPill(int accent) {
+        return stateful(accent, 0, lighten(accent));
+    }
+
+    private static int lighten(int color) {
+        int r = Math.min(255, Math.round(android.graphics.Color.red(color) * 1.18f));
+        int g = Math.min(255, Math.round(android.graphics.Color.green(color) * 1.18f));
+        int b = Math.min(255, Math.round(android.graphics.Color.blue(color) * 1.18f));
+        return android.graphics.Color.argb(
+                android.graphics.Color.alpha(color), r, g, b);
     }
 
     private Drawable quietPill() {
         return stateful(0x00000000, 0x4dffffff, 0x1fffffff);
-    }
-
-    /** The small action button next to a value. */
-    private Drawable actionPill() {
-        return stateful(0x00000000, 0x66ff7a1a, 0x33ff7a1a);
     }
 
     private void copy(String value) {

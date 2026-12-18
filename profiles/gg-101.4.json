@@ -28,6 +28,9 @@
   "app_name": "GameGuardian",
   "files": {
     "main_activity": "smali/android/ext/r.smali",
+    "theme_wrapper": "smali/a/b.smali",
+    "tools_toast": "smali/android/ext/Tools$b.smali",
+    "exception_toast": "smali/android/ext/n0$g.smali",
     "dialog_helper": "smali/android/ext/f.smali",
     "config_adapter": "smali/android/ext/ConfigListAdapter.smali",
     "main_service": "smali/android/ext/MainService.smali",
@@ -36,7 +39,9 @@
     "path_selector": "smali/android/ext/PathSelector$c.smali",
     "row_tints": [
       "smali/android/ext/b3.smali",
-      "smali/android/ext/y0$b.smali"
+      "smali/android/ext/y0$b.smali",
+      "smali/android/ext/AddressArrayAdapter.smali",
+      "smali/android/ext/ArrayAdapter.smali"
     ],
     "url_sites": [
       "smali/android/ext/r$n.smali",

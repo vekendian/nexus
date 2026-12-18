@@ -11,7 +11,10 @@ frame, or that a screen reader announces the controls. That needs a device.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+
+from ggtree import gg_tree
 
 import pytest
 
@@ -24,8 +27,7 @@ from nexus.tree import RES_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
 
-GG_TREE = Path("/mnt/sdcard/#Vekendian/nexus/gameguardian/101.4/"
-               "Kujtnodnookc_499.2_src")
+GG_TREE = gg_tree()
 
 # The two shapes the decoders produce for the same GG layout: MT Manager
 # pretty-prints one attribute per line, apktool collapses them onto the
@@ -385,8 +387,12 @@ def test_flat_ui_has_no_gradients():
 
 
 def test_flat_ui_has_no_elevation():
+    # Zeroing an inherited elevation is allowed (and required now that
+    # float glyphs are accent-tinted); raising one is not.
     for p in (RES_DIR / "java/host").rglob("*.java"):
-        assert ".setElevation(" not in p.read_text(encoding="utf-8"), p.name
+        for arg in re.findall(r"setElevation\(([^)]*)\)",
+                              p.read_text(encoding="utf-8")):
+            assert arg.strip() == "0f", (p.name, arg)
 
 
 def test_power_card_has_no_glow_view():
@@ -433,7 +439,8 @@ def test_the_icon_frame_is_an_outline_not_a_plate():
         encoding="utf-8")
     assert 'android:shape="rectangle"' in text
     assert '<stroke android:width="2.3dp"' in text
-    assert '<stroke android:width="4.3dp"' in text
+    # No shade layer: the tinted ring alone (Round 12).
+    assert 'android:width="4.3dp"' not in text
     assert "<solid" not in text
 
 

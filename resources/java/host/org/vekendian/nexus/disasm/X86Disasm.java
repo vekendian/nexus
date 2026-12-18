@@ -113,10 +113,42 @@ public final class X86Disasm {
         }
         try {
             String result = nativeDisasm(address, code);
-            return result == null || result.length() == 0 ? null : result;
+            return result == null || result.length() == 0 ? null
+                    : toDisplayCase(result);
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
+     * GG's ARM disassembly reads uppercase ({@code MOV X0, #1}); match
+     * it: uppercase the Capstone text, except the {@code x} of a
+     * {@code 0x} hex prefix, which stays lowercase.
+     */
+    static String toDisplayCase(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == 'x' && i > 0 && text.charAt(i - 1) == '0') {
+                out.append(c);
+            } else {
+                out.append(Character.toUpperCase(c));
+            }
+        }
+        return out.toString();
+    }
+
+    /**
+     * The Value Format ("x86_64 opcodes") form: a stored 64-bit value is
+     * the instruction bytes, little-endian, up to the full 8 bytes (an
+     * x86 instruction is at most 15 bytes, and GG values cap at 8).
+     */
+    public static String disasmLong(long address, long value) {
+        byte[] code = new byte[8];
+        for (int i = 0; i < 8; i++) {
+            code[i] = (byte) (value >>> (8 * i));
+        }
+        return disasm(address, code);
     }
 
     /** The gg.disasm integer form: low 4 bytes, little-endian. */

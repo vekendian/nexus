@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/link/LinkDialog;->addPrompt(Landroid/widget/LinearLayout;)Landroid/widget/TextView;
+    value = Lorg/vekendian/nexus/link/LinkDialog;->addWireless(Landroid/widget/LinearLayout;)Landroid/widget/TextView;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,32 +20,12 @@
 # instance fields
 .field final synthetic this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-.field final synthetic val$value:Landroid/widget/TextView;
-
 
 # direct methods
-.method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;Landroid/widget/TextView;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010,
-            0x1010
-        }
-        names = {
-            null,
-            null
-        }
-    .end annotation
+.method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;)V
+    .registers 2
 
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
-
-    .line 347
-    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkDialog$8;->val$value:Landroid/widget/TextView;
-
+    .line 353
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$8;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -56,26 +36,75 @@
 
 # virtual methods
 .method public run()V
-    .registers 5
+    .registers 4
 
-    .line 349
+    .line 355
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$8;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-    iget-object v1, p0, Lorg/vekendian/nexus/link/LinkDialog$8;->val$value:Landroid/widget/TextView;
+    invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$100(Lorg/vekendian/nexus/link/LinkDialog;)Landroid/content/Context;
 
-    invoke-virtual {v1}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
+    move-result-object v0
 
-    move-result-object v1
+    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
-    invoke-interface {v1}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+    move-result-object v0
 
-    move-result-object v1
+    .line 356
+    invoke-static {v0}, Lorg/vekendian/nexus/link/LinkHost;->wireless(Landroid/content/Context;)Z
 
-    const-string v2, "nexus_str_link_prompt_copied"
+    move-result v1
 
-    const-string v3, "Prompt copied"
+    xor-int/lit8 v1, v1, 0x1
 
-    invoke-static {v0, v1, v2, v3}, Lorg/vekendian/nexus/link/LinkDialog;->access$400(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    .line 357
+    invoke-static {v0, v1}, Lorg/vekendian/nexus/link/LinkHost;->setWireless(Landroid/content/Context;Z)Z
+
+    .line 358
+    iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$8;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
+
+    invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$500(Lorg/vekendian/nexus/link/LinkDialog;)V
+
+    .line 359
+    invoke-static {}, Lorg/vekendian/nexus/link/LinkHost;->problem()Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 360
+    iget-object v2, p0, Lorg/vekendian/nexus/link/LinkDialog$8;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
+
+    if-eqz v0, :cond_21
+
+    goto :goto_33
+
+    :cond_21
+    if-eqz v1, :cond_26
+
+    const-string v0, "nexus_str_link_wireless_on"
+
+    goto :goto_28
+
+    :cond_26
+    const-string v0, "nexus_str_link_wireless_off"
+
+    :goto_28
+    if-eqz v1, :cond_2d
+
+    const-string v1, "Wireless on (encrypted Wi-Fi)"
+
+    goto :goto_2f
+
+    :cond_2d
+    const-string v1, "Wireless off (loopback only)"
+
+    .line 361
+    :goto_2f
+    invoke-static {v2, v0, v1}, Lorg/vekendian/nexus/link/LinkDialog;->access$600(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 360
+    :goto_33
+    invoke-static {v2, v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$700(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/String;)V
 
     return-void
 .end method

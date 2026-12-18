@@ -1,6 +1,8 @@
 """Parallel search (§10): fleet packaging, MCP routing is covered in
-test_mcp.py; here the search-dialog mode row, the j2 hooks, the fleet
-provider, and the no-new-Lua-API constraint.
+test_mcp.py; here the fleet provider and the no-new-Lua-API
+constraint. The in-dialog Single/Parallel mode was removed at the
+user's request (device feedback): cli no longer wires the mode row
+or the j2 intercept, and these tests pin that absence.
 """
 
 from __future__ import annotations
@@ -27,28 +29,22 @@ FIXTURE = """<android.fix.ScrollView android:layout_width="fill_parent">
 """
 
 
-def test_mode_row_lands_before_mode_hacking_row():
+def test_parallel_dialog_removed_from_apply():
+    """The Single/Parallel search-dialog mode was removed: cli must not
+    wire the mode-row layout transform or the j2 hooks any more (the
+    transform functions remain as dead code, uncalled)."""
+    cli = (ROOT / "nexus/cli.py").read_text()
+    assert "transform_searcher_parallel(read" not in cli
+    assert "transform_j2_search_hooks(read" not in cli
+    # The transforms themselves still work if ever re-enabled.
     out = transform_searcher_parallel(FIXTURE)
     assert out.count('android:id="@id/nexus_search_mode_row"') == 1
-    assert out.index("@id/type_row") < out.index("nexus_search_mode_row") \
-        < out.index("@id/mode_hacking_row")
-    for view_id in ("nexus_search_mode_single", "nexus_search_mode_parallel",
-                    "nexus_search_workers", "nexus_search_progress"):
-        assert f'android:id="@id/{view_id}"' in out, view_id
-    # Starts hidden: Java decides per variant at dialog build time.
-    assert 'android:id="@id/nexus_search_mode_row"' in out
-    assert transform_searcher_parallel(out) == out
-
-
-def test_j2_hooks_install_and_intercept():
     fixture = (J2_INSTALL_ANCHOR + "\n\n"
                + ".method public onClick(Landroid/content/DialogInterface;I)V\n"
                + "    .locals 1\n\n"
                + J2_ONCLICK_HEAD_ANCHOR + "\n")
-    out = transform_j2_search_hooks(fixture)
-    assert "installSearchParallel" in out
-    assert "tryRunParallelSearch" in out
-    assert transform_j2_search_hooks(out) == out
+    hooked = transform_j2_search_hooks(fixture)
+    assert "installSearchParallel" in hooked
 
 
 def test_no_new_lua_or_link_scan_surface():

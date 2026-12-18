@@ -64,40 +64,22 @@ def _script_smali() -> str:
 
 # ------------------------------------------------------------------- layout ---
 
-def test_the_band_and_row_land_under_permissions():
+def test_the_link_section_is_gone_from_settings():
+    """Nexus Link moved to the Agent tab: the float Settings page keeps
+    only the Permissions group, no band and no Server/Activity rows."""
     out = transform_service_config(_settings())
-    assert LINK_BAND in out and LINK_ROW in out
-    assert out.index("nexus_row_permissions") < out.index("nexus_str_link_section")
-    assert out.index("nexus_str_link_section") < out.index(LINK_ROW_MARK)
-    assert out.index(LINK_ROW_MARK) < out.index("game_section")
+    assert out == _settings()
+    assert LINK_ROW_MARK not in out
+    assert LINK_ACTIVITY_ROW_MARK not in out
+    assert "nexus_str_link_section" not in out
 
 
-def test_the_activity_row_sits_directly_under_server():
-    out = transform_service_config(_settings())
-    assert LINK_ACTIVITY_ROW in out
-    assert out.index(LINK_ROW_MARK) < out.index(LINK_ACTIVITY_ROW_MARK)
-    assert out.index(LINK_ACTIVITY_ROW_MARK) < out.index("game_section")
-
-
-def test_an_old_tree_gains_only_the_activity_row():
-    """A tree patched before Activity exists must not duplicate band/Server."""
-    once = transform_service_config(_settings())
-    old_style = once.replace(LINK_ACTIVITY_ROW + "\n", "")
-    assert LINK_ACTIVITY_ROW_MARK not in old_style
-    out = transform_service_config(old_style)
-    # Wrapper rows carry the row id twice (wrapper + label) by design.
-    assert out.count(LINK_ACTIVITY_ROW_MARK) == 2
-    assert out.count(LINK_ROW_MARK) == 2
-    assert out.count("nexus_str_link_section") == 1
-    assert out.index(LINK_ROW_MARK) < out.index(LINK_ACTIVITY_ROW_MARK)
-
-
-def test_the_finished_screen_has_seven_bands():
-    """Five of GG's, Permissions, and Nexus Link. cli runs the layout pass and
-    then the link pass, which is the order asserted here."""
+def test_the_finished_screen_has_six_bands():
+    """Five of GG's plus the Nexus Extensions band. The Link band lives
+    on the Agent tab now, so the Settings screen totals six."""
     out = transform_service_config(layout_service_config(_settings()))
-    assert out.count("@color/nexus_orange") == SERVICE_SEPARATOR_COUNT + 2
-    assert SERVICE_SEPARATOR_TOTAL == SERVICE_SEPARATOR_COUNT + 2
+    assert out.count("@color/nexus_orange") == SERVICE_SEPARATOR_COUNT + 1
+    assert SERVICE_SEPARATOR_TOTAL == SERVICE_SEPARATOR_COUNT + 1
 
 
 def test_a_second_apply_does_not_add_a_second_row():
@@ -105,12 +87,12 @@ def test_a_second_apply_does_not_add_a_second_row():
     assert transform_service_config(once) == once
 
 
-def test_a_missing_permissions_row_fails_loudly():
-    """The Link band is anchored on Permissions; without it, stop."""
+def test_no_permissions_anchor_needed_anymore():
+    """The transform is a no-op now (Link lives on the Agent tab), so a
+    Settings layout without the Permissions row passes through untouched
+    instead of failing on a missing anchor."""
     xml = _settings().replace(PERMISSIONS_ROW, "")
-    with pytest.raises(PatchError) as error:
-        transform_service_config(xml)
-    assert "nexus_row_permissions" in str(error.value)
+    assert transform_service_config(xml) == xml
 
 
 def test_the_row_names_its_scope():
@@ -333,6 +315,61 @@ def test_the_listener_is_loopback_only():
     assert "0.0.0.0" not in src
 
 
+def test_wireless_is_off_by_default_and_stored_separately():
+    src = (JAVA / "link/LinkStore.java").read_text()
+    assert 'K_WIRELESS = "link:wireless"' in src
+    assert "getBoolean(K_WIRELESS, false)" in src
+
+
+def test_wireless_binds_one_wifi_address_over_tls():
+    src = _server_source()
+    assert "SSLServerSocket" in src
+    assert '"TLSv1.2"' in src and '"TLSv1.3"' in src
+    assert "new InetSocketAddress(bindAddress, port)" in src
+    assert "0.0.0.0" not in src
+    lan = (JAVA / "link/LinkLan.java").read_text()
+    assert "isSiteLocalAddress()" in lan
+    assert 'startsWith("wlan")' in lan
+    # Tunnel and cellular interfaces are never picked for a Wi-Fi bind.
+    assert 'startsWith("tun")' in lan and 'startsWith("rmnet")' in lan
+
+
+def test_wireless_refuses_public_peers_and_locks_out_bad_tokens():
+    src = _server_source()
+    assert "isPrivateOrLocal(peer)" in src
+    assert "authLocked(peerIp)" in src
+    assert "AUTH_MAX_FAILS = 5" in src
+    assert "too-many-attempts" in src and "429" in src
+    lan = (JAVA / "link/LinkLan.java").read_text()
+    assert "first == 100" in lan  # CGNAT/Tailscale space counts as local
+
+
+def test_wireless_cannot_be_enabled_without_a_wifi_address():
+    src = (JAVA / "link/LinkHost.java").read_text()
+    body = src[src.index("setWireless("):src.index("public static String fingerprint(")]
+    assert body.index("LinkLan.pick() == null") < body.index(
+        "LinkStore.setWireless(context, on)")
+    assert "will not fall back" in body
+
+
+def test_the_tls_identity_is_per_install_and_pinned():
+    tls = (JAVA / "link/LinkTls.java").read_text()
+    assert '"PKCS12"' in tls and '"SHA256withRSA"' in tls
+    assert '"SHA-256"' in tls and "fingerprint" in tls
+    store = (JAVA / "link/LinkStore.java").read_text()
+    assert "K_TLS_PASSWORD" in store and "K_TLS_SAN_IP" in store
+
+
+def test_the_dialog_and_agent_tab_drive_wireless_mode():
+    dialog = (JAVA / "link/LinkDialog.java").read_text()
+    assert "LinkHost.setWireless(" in dialog
+    assert "LinkHost.fingerprint(context)" in dialog
+    assert "addWireless(" in dialog and "addFingerprint(" in dialog
+    agent = (JAVA / "link/AgentHost.java").read_text()
+    assert "LinkHost.setWireless(" in agent
+    assert "LinkHost.fingerprint(ui)" in agent
+
+
 def test_a_browser_request_is_refused():
     """A page on the device could POST here otherwise."""
     assert 'headers.containsKey("origin")' in _server_source()
@@ -404,7 +441,8 @@ def test_help_names_the_live_port_and_the_run_route():
     from nexus.link import LINK_STRINGS  # noqa: F401  (import kept local)
     src = (JAVA / "link/LinkHelp.java").read_text()
     assert "/v1/run" in src and "/v1/health" in src
-    assert "http://127.0.0.1:%d/v1" in src
+    assert '"%s://%s:%d/v1' in src
+    assert 'wireless ? "https" : "http"' in src
     assert "print() output is not returned" in src
 
 
@@ -534,17 +572,21 @@ def test_the_copied_confirmation_exists_in_every_layer():
 
 def test_the_dialog_prompt_is_one_line_and_carries_the_connection():
     src = (JAVA / "link/LinkPrompt.java").read_text()
-    assert "--url http://" in src
+    assert '"--url "' in src and '"https://"' in src and '"http://"' in src
     assert "append(address)" in src and "append(port)" in src
     assert " --check" in src
-    builder = src.split("static String line")[1].split("return out")[0]
+    builder = src.split(
+        "static String line(String address, int port, String token, String fingerprint)"
+    )[1].split("return out")[0]
     assert '"\\n"' not in builder, "the prompt must stay on one line"
 
 
 def test_the_dialog_prompt_leads_with_what_it_does():
     """A chat model should read the line as an instruction, not a fragment."""
     src = (JAVA / "link/LinkPrompt.java").read_text()
-    builder = src.split("static String line")[1].split("return out")[0]
+    builder = src.split(
+        "static String line(String address, int port, String token, String fingerprint)"
+    )[1].split("return out")[0]
     lead = re.search(r'out\.append\("([^"]+)"\);', builder).group(1)
     assert lead == ("Install and verify the Nexus Link MCP server from its remote "
                     "installer — run this command exactly as written, "
@@ -584,7 +626,9 @@ def test_the_install_prompt_needs_no_checkout():
     pipes the remote installer and fetches the server from the same raw
     base, in one line, with the connection baked in."""
     java = (JAVA / "link/LinkPrompt.java").read_text()
-    builder = java.split("static String line")[1].split("return out")[0]
+    builder = java.split(
+        "static String line(String address, int port, String token, String fingerprint)"
+    )[1].split("return out")[0]
     assert "curl -fsSL" in builder
     assert "RAW_BASE" in builder and "/install-mcp.sh" in builder
     assert "--from-url" in builder and "/nexus_mcp.py" in builder
@@ -604,7 +648,8 @@ def test_there_is_a_usage_prompt_without_a_token():
     """After install the agent needs operating instructions, not a fresh
     secret: both builders carry the same tool guidance and no --token."""
     java = (JAVA / "link/LinkPrompt.java").read_text()
-    usage = java.split("static String usage")[1]
+    usage = java.split(
+        "static String usage(String address, int port, boolean secure)")[1]
     flat = re.sub(r'"\s*\+\s*"', "", usage).replace('"', "")
     for fragment in ("nexus_health", "nexus_target", "nexus_run",
                      "never retry in a loop", "do not print it"):
@@ -646,8 +691,8 @@ def test_every_pill_has_a_pressed_state():
     """A shape built in code has no pressed state; the theme's button does."""
     src = _dialog()
     assert "android.R.attr.state_pressed" in src
-    for pill in ("primaryPill", "quietPill", "actionPill"):
-        body = src[src.index("private Drawable %s()" % pill):]
+    for pill in ("primaryPill", "quietPill"):
+        body = src[src.index("private Drawable %s(" % pill):]
         body = body[:body.index("}")]
         assert "stateful(" in body, f"{pill} has no pressed variant"
 

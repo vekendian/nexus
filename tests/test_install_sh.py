@@ -193,3 +193,21 @@ def test_check_fails_loudly_when_the_link_is_off(prefix):
     summary = json.loads(done.stdout)
     assert summary["ok"] is False
     assert summary["check"] == "failed"
+
+
+def test_a_tls_fingerprint_is_baked_into_the_config(prefix):
+    fp = "ab" * 32
+    run("--from", str(ROOT), "--prefix", str(prefix), "--client", "json",
+        "--url", "https://192.168.1.9:43128", "--token", "tok",
+        "--tls-fingerprint", fp)
+    entry = json.loads((prefix / "mcp.json").read_text())["mcpServers"]["nexus-mcp"]
+    assert entry["args"] == ["--url", "https://192.168.1.9:43128",
+                             "--token", "tok",
+                             "--tls-fingerprint", fp]
+
+
+def test_a_malformed_tls_fingerprint_is_refused(prefix):
+    done = run("--from", str(ROOT), "--prefix", str(prefix), "--client", "json",
+               "--url", "https://192.168.1.9:43128", "--token", "tok",
+               "--tls-fingerprint", "not-a-fingerprint", expect=2)
+    assert "SHA-256 fingerprint" in done.stderr

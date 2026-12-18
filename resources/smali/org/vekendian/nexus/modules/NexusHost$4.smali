@@ -36,7 +36,7 @@
         }
     .end annotation
 
-    .line 418
+    .line 478
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$4;->val$caps:[Ljava/lang/String;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$4;->val$ui:Landroid/content/Context;
@@ -55,7 +55,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 6
 
-    .line 420
+    .line 480
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$4;->val$caps:[Ljava/lang/String;
 
     array-length v0, p1
@@ -69,14 +69,14 @@
 
     aget-object v3, p1, v2
 
-    .line 421
+    .line 481
     invoke-static {v3, v1}, Lorg/vekendian/nexus/modules/LuaBridge;->setGlobal(Ljava/lang/String;Z)V
 
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_5
 
-    .line 423
+    .line 483
     :cond_f
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$4;->val$ui:Landroid/content/Context;
 

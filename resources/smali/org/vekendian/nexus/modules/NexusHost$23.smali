@@ -3,12 +3,12 @@
 .source "NexusHost.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusHost;->refreshWorkersSummary()V
+    value = Lorg/vekendian/nexus/modules/NexusHost;->showThemePicker(Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,26 +20,18 @@
 # instance fields
 .field final synthetic val$context:Landroid/content/Context;
 
-.field final synthetic val$root:Landroid/view/View;
-
-.field final synthetic val$workers:Landroid/widget/TextView;
-
 
 # direct methods
-.method constructor <init>(Landroid/content/Context;Landroid/view/View;Landroid/widget/TextView;)V
-    .registers 4
+.method constructor <init>(Landroid/content/Context;)V
+    .registers 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 1901
+    .line 3590
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
-
-    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$root:Landroid/view/View;
-
-    iput-object p3, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$workers:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -48,28 +40,102 @@
 
 
 # virtual methods
-.method public run()V
+.method public onClick(Landroid/content/DialogInterface;I)V
     .registers 6
 
-    .line 1903
+    .line 3594
+    :try_start_0
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
 
-    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$2300(Landroid/content/Context;)Ljava/util/List;
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$2000(Landroid/content/Context;)Landroid/content/Context;
 
     move-result-object v0
 
-    .line 1904
-    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$root:Landroid/view/View;
+    .line 3595
+    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
 
-    new-instance v2, Lorg/vekendian/nexus/modules/NexusHost$23$1;
+    const-string v2, "ui_mode"
 
-    iget-object v3, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$workers:Landroid/widget/TextView;
+    invoke-static {v1, v2, p2}, Lorg/vekendian/nexus/modules/NexusHost;->access$2100(Landroid/content/Context;Ljava/lang/String;I)V
 
-    iget-object v4, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
+    .line 3596
+    new-instance v1, Ljava/lang/StringBuilder;
 
-    invoke-direct {v2, p0, v0, v3, v4}, Lorg/vekendian/nexus/modules/NexusHost$23$1;-><init>(Lorg/vekendian/nexus/modules/NexusHost$23;Ljava/util/List;Landroid/widget/TextView;Landroid/content/Context;)V
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {v1, v2}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
+    const-string v2, "theme saved mode="
 
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
+
+    .line 3597
+    invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
+
+    .line 3598
+    iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
+
+    instance-of p2, p1, Landroid/app/Activity;
+
+    if-eqz p2, :cond_2f
+
+    .line 3599
+    check-cast p1, Landroid/app/Activity;
+
+    invoke-virtual {p1}, Landroid/app/Activity;->recreate()V
+
+    .line 3601
+    :cond_2f
+    iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
+
+    const-string p2, "nexus_str_theme_applied"
+
+    const-string v1, "Theme updated"
+
+    invoke-static {p1, p2, v1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1300(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    const/4 p2, 0x1
+
+    invoke-static {v0, p1, p2}, Lorg/vekendian/nexus/modules/NexusToast;->show(Landroid/content/Context;Ljava/lang/String;I)V
+    :try_end_3d
+    .catchall {:try_start_0 .. :try_end_3d} :catchall_3e
+
+    goto :goto_57
+
+    :catchall_3e
+    move-exception p1
+
+    .line 3605
+    new-instance p2, Ljava/lang/StringBuilder;
+
+    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v0, "theme apply failed: "
+
+    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 3606
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    .line 3605
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
+
+    :goto_57
     return-void
 .end method

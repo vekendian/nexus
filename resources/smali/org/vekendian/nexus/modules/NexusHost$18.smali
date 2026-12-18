@@ -20,18 +20,22 @@
 # instance fields
 .field final synthetic val$holder:[Landroid/app/AlertDialog;
 
+.field final synthetic val$s:Lorg/vekendian/nexus/api/ModuleInfo;
+
 
 # direct methods
-.method constructor <init>([Landroid/app/AlertDialog;)V
-    .registers 2
+.method constructor <init>([Landroid/app/AlertDialog;Lorg/vekendian/nexus/api/ModuleInfo;)V
+    .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 1423
+    .line 1568
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$holder:[Landroid/app/AlertDialog;
+
+    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -43,7 +47,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 1425
+    .line 1570
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$holder:[Landroid/app/AlertDialog;
 
     const/4 v0, 0x0
@@ -54,6 +58,11 @@
 
     invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
+    .line 1571
     :cond_a
+    iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
+
+    invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->onRemoveClicked(Lorg/vekendian/nexus/api/ModuleInfo;)V
+
     return-void
 .end method

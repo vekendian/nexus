@@ -111,7 +111,7 @@ def test_colours_are_tokens_not_literals():
     for path in NEXUS_RES_FILES:
         if path.suffix != ".xml":
             continue
-        if path.name == "nexus_colors.xml":
+        if path.name in ("nexus_colors.xml", "gg_colors.xml"):
             continue  # a token table (any qualifier): literals belong here
         for m in re.finditer(r'#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b', _text(path)):
             value = m.group(0).lower()
@@ -148,18 +148,41 @@ def test_only_one_orange():
         f"unexpected orange tokens: {sorted(oranges)}"
 
 
-def test_dynamic_colour_overrides_define_the_same_tokens():
-    """values-v31 and values-night-v31 must override exactly the same set,
-    or an API-31 device in one mode silently falls back to a brand token
-    the other mode replaced. Both must also only reference system colours."""
-    def names(rel):
-        text = _text(VALUES.parent / rel / "nexus_colors.xml")
-        return dict(re.findall(r'<color name="([\w]+)">([^<]+)</color>', text))
-    light, dark = names("values-v31"), names("values-night-v31")
-    assert set(light) == set(dark), (sorted(light), sorted(dark))
-    assert light, "v31 overrides must not be empty"
-    for value in list(light.values()) + list(dark.values()):
-        assert value.startswith("@android:color/system_accent"), value
+def test_file_explorer_tints_are_pale_in_light_and_stock_in_night():
+    """PathSelector rows paint .lasm/.lua/.txt with these tokens while the
+    text is @color/nexus_text (#17171A light). GG's dark tints would hide
+    the name in light mode; the pale tints keep contrast and night keeps
+    GG's originals."""
+    from nexus.layout import GG_COLORS_LIGHT, transform_gg_colors
+
+    for name in ("file_lasm", "file_lua", "file_txt"):
+        value = GG_COLORS_LIGHT[name]
+        assert len(value) == 9 and value.startswith("#FF")
+        r, g, b = (int(value[i:i + 2], 16) for i in (3, 5, 7))
+        assert min(r, g, b) >= 0xD4, (name, value)
+    stock = "<resources>\n" + "\n".join(
+        f'<color name="{name}">#ff000000</color>'
+        for name in GG_COLORS_LIGHT) + "\n</resources>\n"
+    out = transform_gg_colors(stock)
+    for name in ("file_lasm", "file_lua", "file_txt"):
+        assert f'<color name="{name}">{GG_COLORS_LIGHT[name]}</color>' in out
+    night = (RES / "values-night" / "gg_colors.xml").read_text(encoding="utf-8")
+    for name, hexval in (("file_lasm", "#ff005555"),
+                         ("file_lua", "#ff005500"),
+                         ("file_txt", "#ff000055")):
+        assert f'<color name="{name}">{hexval}</color>' in night
+
+
+def test_no_dynamic_colour_resource_overrides():
+    """No values-v31 dynamic remap: nexus_orange stays the static brand
+    orange on every API level, so the Nexus Orange accent choice is
+    orange theme-wide. Follow-system dynamic colour is applied at
+    runtime only (power card, float frame, row tints)."""
+    for rel in ("values-v31", "values-night-v31"):
+        assert not (VALUES.parent / rel / "nexus_colors.xml").exists(), rel
+    tokens = _tokens()
+    assert tokens["nexus_orange"] == "#ff7a00"
+    assert tokens["nexus_on_orange"] == "#1a1a1c"
 
 
 # ------------------------------------------------------------------- shape ---

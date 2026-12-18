@@ -1,6 +1,6 @@
 -- zip.lua - an importable module written in Lua
 --
---   nexus.modules.install("/storage/emulated/0/#Vekendian/nexus/examples/import/zip.lua")
+--   nexus.modules.install("/sdcard/Download/zip.lua")
 --   local zip = nexus.modules.import("zip")
 --   print(zip.greet("Nexus"))
 --   print(zip.slug("Hello World.lua"))

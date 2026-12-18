@@ -26,27 +26,16 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;Landroid/widget/TextView;)V
     .registers 3
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010,
-            0x1010
-        }
-        names = {
-            null,
-            null
-        }
-    .end annotation
-
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 299
-    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkDialog$6;->val$value:Landroid/widget/TextView;
-
+    .line 303
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$6;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
+
+    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkDialog$6;->val$value:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -58,7 +47,7 @@
 .method public run()V
     .registers 3
 
-    .line 301
+    .line 305
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$6;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     iget-object v1, p0, Lorg/vekendian/nexus/link/LinkDialog$6;->val$value:Landroid/widget/TextView;

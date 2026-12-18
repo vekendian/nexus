@@ -37,7 +37,6 @@
 
     move-result-object v0
 
-    .line 64
     const-string v1, "?"
 
     if-nez v0, :cond_9
@@ -67,16 +66,15 @@
 
     if-nez v2, :cond_1b
 
-    return-object v1
+    goto :goto_1d
 
     :cond_1b
-    iget-object v0, v0, Landroid/content/pm/PackageInfo;->versionName:Ljava/lang/String;
+    iget-object v1, v0, Landroid/content/pm/PackageInfo;->versionName:Ljava/lang/String;
     :try_end_1d
-    .catchall {:try_start_9 .. :try_end_1d} :catchall_1e
+    .catchall {:try_start_9 .. :try_end_1d} :catchall_1d
 
-    return-object v0
-
-    :catchall_1e
+    :catchall_1d
+    :goto_1d
     return-object v1
 .end method
 
@@ -142,12 +140,12 @@
 
     if-nez p1, :cond_4
 
-    .line 37
     const-string p1, "(null)"
 
     :cond_4
     const-string v0, "NexusMod"
 
+    .line 37
     invoke-static {v0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void

@@ -14,6 +14,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ggtree import gg_root
+
 import pytest
 
 from nexus.layout import GG_BTN_ATTRS, transform_gg_surface
@@ -122,7 +124,7 @@ def test_the_button_bar_wears_the_pill():
 # ---------------------------------------------------------------- applied ---
 
 def _tree_root() -> Path | None:
-    for base in Path("/mnt/sdcard/#Vekendian/nexus/gameguardian") \
+    for base in gg_root() \
             .glob("*/*_nexus_output"):
         if (base / "apktool.yml").is_file():
             return base

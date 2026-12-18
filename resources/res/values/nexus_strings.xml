@@ -22,6 +22,29 @@
     <string name="nexus_str_tab_extensions">Modules</string>
     <string name="nexus_str_tab_settings">Settings</string>
 
+    <!-- Accent colour setting (Nexus Settings tab). "Follow system"
+         uses the wallpaper dynamic colour (API 31+ accent1, API 27+
+         wallpaper primary); below that it falls back to Nexus orange. -->
+    <string name="nexus_str_theme">Theme</string>
+    <string name="nexus_str_theme_follow">Follow system</string>
+    <string name="nexus_str_theme_light">Light</string>
+    <string name="nexus_str_theme_dark">Dark</string>
+    <string name="nexus_str_theme_applied">Theme updated</string>
+    <string name="nexus_str_accent">Accent colour</string>
+    <string name="nexus_str_accent_nexus">Nexus orange</string>
+    <string name="nexus_str_accent_applied">Accent updated</string>
+    <string name="nexus_str_watch_btn">Toggle watchpoint on this address</string>
+    <string name="nexus_str_watch_added">Watching 0x%1$s</string>
+    <string name="nexus_str_watch_removed">Watch removed</string>
+    <string name="nexus_str_watch_failed">Watch failed to start</string>
+    <string name="nexus_str_watch_no_address">Could not read this row\'s address</string>
+    <string name="nexus_str_watch_start">Watch</string>
+    <string name="nexus_str_watch_stop">Remove watch</string>
+    <string name="nexus_str_debug_engine_ready">Engine: ready</string>
+    <string name="nexus_str_debug_no_target">Target: none</string>
+    <string name="nexus_str_debug_no_watch_row">No watch on this address</string>
+    <string name="nexus_str_debug_latest_hits">Latest hits</string>
+
     <!-- Floating interface. The float is a system overlay, so it is not part
          of the activity's view tree and a screen reader reaches it on its own:
          the icon, the two speed buttons and the time-jump buttons all need a
@@ -122,6 +145,11 @@
     <string name="nexus_str_link_off">Link is off</string>
     <string name="nexus_str_link_port_changed">New port: %1$s</string>
     <string name="nexus_str_link_hint">Loopback only. Scripts run with full GameGuardian access.</string>
+    <string name="nexus_str_link_wireless">Wireless (Wi-Fi)</string>
+    <string name="nexus_str_link_wireless_on">Wireless on (encrypted Wi-Fi)</string>
+    <string name="nexus_str_link_wireless_off">Wireless off (loopback only)</string>
+    <string name="nexus_str_link_wireless_hint">Wireless exposes this server to your Wi-Fi network over encrypted HTTPS. Only connect clients you trust; scripts run with full GameGuardian access.</string>
+    <string name="nexus_str_link_fingerprint">Certificate fingerprint</string>
     <string name="nexus_str_link_activity">Activity</string>
     <string name="nexus_str_link_activity_empty">No agent activity yet</string>
     <string name="nexus_str_link_activity_clear">Clear history</string>
@@ -141,7 +169,11 @@
     <string name="nexus_str_extension_needs">needs %1$s</string>
     <string name="nexus_str_extension_missing">missing %1$s</string>
     <string name="nexus_str_tab_debug">Debug</string>
+    <string name="nexus_str_tab_agent">Agent</string>
+    <string name="nexus_str_agent_connection">Connection</string>
+    <string name="nexus_str_agent_all_activity">All activity</string>
     <string name="nexus_str_debug_unavailable">Watchpoint engine unavailable</string>
+    <string name="nexus_str_debug_wip">Work in progress — hardware watchpoints are not usable yet.</string>
     <string name="nexus_str_debug_add">Add watch</string>
     <string name="nexus_str_debug_clear">Clear</string>
     <string name="nexus_str_debug_no_watches">No watches yet</string>
@@ -164,6 +196,7 @@
     <string name="nexus_str_search_parallel">Parallel</string>
     <string name="nexus_str_search_workers_attached">%1$d workers attached</string>
     <string name="nexus_str_search_no_workers">No workers attached</string>
+    <string name="nexus_str_search_no_workers_single">No workers attached — running single search</string>
     <string name="nexus_str_search_parallel_done">%1$d hits \u00b7 %2$d/%3$d workers</string>
     <string name="nexus_str_debug_scans">Scans</string>
     <string name="nexus_str_debug_new_scan">New scan</string>

@@ -40,6 +40,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ggtree import gg_root
+
 import pytest
 
 from nexus.tree import RES_DIR
@@ -86,6 +88,10 @@ AUDITED = [
     "smali/org/vekendian/nexus/link/LinkRules.smali",
     "smali/org/vekendian/nexus/link/LinkServer.smali",
     "smali/org/vekendian/nexus/link/LinkStore.smali",
+    "smali/org/vekendian/nexus/link/LinkLan.smali",
+    "smali/org/vekendian/nexus/link/LinkLan$Candidate.smali",
+    "smali/org/vekendian/nexus/link/LinkTls.smali",
+    "smali/org/vekendian/nexus/link/LinkTls$Loaded.smali",
     # The execute dialog's SAF path: a hand-written proxy and the generated
     # dialog state, confinement helper and tree resolver it calls.
     "smali/org/vekendian/nexus/saf/SafBrowse.smali",
@@ -107,7 +113,7 @@ ENGINE_SHIPPED = [
 
 
 def _tree_root() -> Path | None:
-    for base in Path("/mnt/sdcard/#Vekendian/nexus/gameguardian").glob("*/*_nexus_output"):
+    for base in gg_root().glob("*/*_nexus_output"):
         if (base / "apktool.yml").is_file():
             return base
     return None

@@ -25,7 +25,7 @@
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkServer;)V
     .registers 2
 
-    .line 77
+    .line 103
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkServer$1;->this$0:Lorg/vekendian/nexus/link/LinkServer;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public newThread(Ljava/lang/Runnable;)Ljava/lang/Thread;
     .registers 4
 
-    .line 79
+    .line 105
     new-instance v0, Ljava/lang/Thread;
 
     const-string v1, "nexus-link-http"
@@ -47,7 +47,7 @@
 
     const/4 p1, 0x1
 
-    .line 80
+    .line 106
     invoke-virtual {v0, p1}, Ljava/lang/Thread;->setDaemon(Z)V
 
     return-object v0

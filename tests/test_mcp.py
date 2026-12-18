@@ -12,6 +12,7 @@ in /v1/rules exist to prevent.
 import io
 import json
 import socket
+import ssl
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -549,3 +550,141 @@ def test_load_fleet_from_file(tmp_path):
     fleet = mcp.load_fleet(str(path))
     assert fleet.names() == ["primary", "w2"]
     assert fleet.get("w2").token == "t2"
+
+
+# ------------------------------------------------------------ wireless ---
+
+# A throwaway self-signed certificate for the pinned-TLS tests below.
+# Test-only key material; the fingerprint is computed from this exact
+# certificate, so the pin tests exercise the real comparison.
+TEST_CERT = """-----BEGIN CERTIFICATE-----
+MIIDHDCCAgSgAwIBAgIUH8LmMaM8Nxvv+h7I4coEXxsdh8QwDQYJKoZIhvcNAQEL
+BQAwFTETMBEGA1UEAwwKTmV4dXMgTGluazAeFw0yNjEyMTgwMDUwMzRaFw0zNjEy
+MTUwMDUwMzRaMBUxEzARBgNVBAMMCk5leHVzIExpbmswggEiMA0GCSqGSIb3DQEB
+AQUAA4IBDwAwggEKAoIBAQCa5dpPGXniKMgnB+22U3qrcPeBVew43o/bP4RPyhdL
+4gVTNE5NytMa9xyqlxNAx1x+Gj98HIQlALzy8dUuVIJV7UMY/aF0avis764HLXnR
+RhuCnxnmeBIeEsH3zwMXMlfHJfTz+FCrTQYBBW/tUkmFy3i475CPdLkZzAqy7DGh
+qCtBVh5lkPct0jT8wVrswJ7wQ0/6y93eGn7izmGD0H3DjfHcaIqZgIqx5H/41ktx
+NkGILeJKc6Wi5chL1ZD0grjdOho/VPVif+juUhEiPa4zmQW4XL2kTItHRgupGYCM
+BUTAytPHgauHzMF83mECnqze+9/Y15LBUDNkrGHcr1CXAgMBAAGjZDBiMB0GA1Ud
+DgQWBBQgydUkPHe9Uv14oO0ScH6AssQwFDAfBgNVHSMEGDAWgBQgydUkPHe9Uv14
+oO0ScH6AssQwFDAPBgNVHRMBAf8EBTADAQH/MA8GA1UdEQQIMAaHBH8AAAEwDQYJ
+KoZIhvcNAQELBQADggEBAEy4lLpWUT/IeAYLLr0ymKvTv8vivhgXkbOQVqi5jeGn
+hMMkOydIWJVZogS5TgAQmeesH6iA1h0ZZ2AoARzdeVa2vGLPrhs/E7euH42Bqd5H
+7jrbTLWklD8P1gb4cNYRyUYZXLJBDnXtkbf6pnAnZvqOA2HDgtIUdP/23NcXvH2y
+8y6fgR5Bspha2ephJeLKEo6UyLiSceYlavLWt0h/u6fO61pdCC+Jx1tntf1pxskM
+5oqVxfsh17haZATEbFrTLE5kiZsoD0wFm3R179bB5M/8zmoqUdmZ9F76KxiOCiBX
+SdonaZEaC98bzRxzbL+iczG2F0jxW87mlhQXPHGIr1o=
+-----END CERTIFICATE-----"""
+TEST_KEY = """-----BEGIN PRIVATE KEY-----
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCa5dpPGXniKMgn
+B+22U3qrcPeBVew43o/bP4RPyhdL4gVTNE5NytMa9xyqlxNAx1x+Gj98HIQlALzy
+8dUuVIJV7UMY/aF0avis764HLXnRRhuCnxnmeBIeEsH3zwMXMlfHJfTz+FCrTQYB
+BW/tUkmFy3i475CPdLkZzAqy7DGhqCtBVh5lkPct0jT8wVrswJ7wQ0/6y93eGn7i
+zmGD0H3DjfHcaIqZgIqx5H/41ktxNkGILeJKc6Wi5chL1ZD0grjdOho/VPVif+ju
+UhEiPa4zmQW4XL2kTItHRgupGYCMBUTAytPHgauHzMF83mECnqze+9/Y15LBUDNk
+rGHcr1CXAgMBAAECggEABHy1GsZ/p+QLjEnoAnifnJjMqrP9AFa+LxlDcXZGv32A
+Lv1caVd/TxAqheyTc7RywvpqrWM8FsBTOOx1gv6Suf+CCpbKVw+EPapBzdZs6XmQ
+8XM/clQ3HiTn9pBKJCFitpOsaWbfm17DVkM8j1DrbVNMH3tdIjK86/jjtHQwKeEk
+MApUpnBpMmqzkmx3RNHAmpfjYSsekocH8rdpkDCykyEB2jlF93gFyMaSazdvmhuQ
+EgPUK1oWxJWFJjJ/rEj9tgc1ZFkl3AiXB/JWdlJMim13quXh6bnL6AnD8V/tb3mD
+6Hcdi7dRJHuf0U91wmVwl6rAjiHk8XUJ7OLqFzRVRQKBgQDYQekp8jds9gQmmpUg
+Pv7FTOPJbm05BhF4SuK10nZKi80i1JfQ1nCDozeuOzgFZu72oNW0pEzW2NcvokCT
+3AtA50+/Ni3EjUXp3gi2c1F146h0OIF5Big71Gwys+PenyhVJEaS2ddpKVNS/wKY
+MQvAL5gORJEu6E589Uhnor4TiwKBgQC3XTTm3Mn7GuUMaVB54byIwMUiN57uhBTT
+7SkN2ElxmzBk4LGeWyrTxtKvHU8lIevYRsJ6NzVJinCHTkXrqZp2ALa4rUCDZmRl
+Vlr2rO6qbTMZxthCchZWFAhwO66/VZNTzXYpN/t0OHrf1hN3H3yKxkRNhAh8nIgq
+0KJYdz0opQKBgCCnkzWqRYRGgcnyfaIo4P+Z5Kt96TA7IlgvtpwN856+DXO89k+q
+kcLO2pGMj6EBMgQ7tQlZ5eBrTdL7hRTOnURnqTsOS0rqqivuQxKJxzst7Tnfbm1/
+6INgSBY/46CyF70DhUSXcFeIzfQyXYntngCfLy64W9PhcDieMRi1Ek6RAoGBAIS2
+13VI1IAEhUeoafDta5HnREdxznx/6LtC6fX1V6L8WdiJsMUW4zaIrzDDm+caWCMf
+g98FWnIx2yRziLP6+6rw9U9RRmJUl9Go4QmtPMjpZJUBkMD25ifDNCBXcjFV9N4w
+1Zcbx8nknzqnLUuI5JFk00bvi1z1xrCGdRpmo0NpAoGAOreFDfN2gEL1qy3P1j0I
+n4CW6SaC2nN5sRqr+NvhfCq4gMS7dBAfaX/mobDWtuRw9ohn1Ct//rThyt3QS15e
+JHYDMqhDDhqTIIY3U1YPQ9tMJBemyTIv0h+eA3kEt8bqxOob6u7s+NzHP7mucCCH
+w6MWe517IDM/vLsmELuOtR4=
+-----END PRIVATE KEY-----"""
+TEST_FINGERPRINT = "1A:06:50:EC:32:1C:E9:C8:31:9E:B2:89:67:E5:0B:F6:7E:A0:82:2E:E3:C2:54:34:64:E8:C1:22:65:77:F6:E0"
+
+
+@pytest.fixture
+def tls_link(tmp_path):
+    cert = tmp_path / "cert.pem"
+    key = tmp_path / "key.pem"
+    cert.write_text(TEST_CERT)
+    key.write_text(TEST_KEY)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), FakeLink)
+    server.requests = []
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(str(cert), str(key))
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    client = mcp.Link(f"https://127.0.0.1:{server.server_address[1]}", "tok",
+                      tls_fingerprint=TEST_FINGERPRINT)
+    client.requests = server.requests
+    try:
+        yield client
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_pinned_https_run_sends_the_token_inside_tls(tls_link):
+    assert tls_link.problem == ""
+    text, failed = _call(tls_link, "nexus_run", source="return 6 * 7")
+    assert not failed and text == "42"
+    assert _last(tls_link)["auth"] == "Bearer tok"
+
+
+def test_a_wrong_fingerprint_sends_nothing(tls_link):
+    wrong = mcp.Link(tls_link.url, "tok", tls_fingerprint="00" * 32)
+    text, failed = _call(wrong, "nexus_run", source="return 1")
+    assert failed and "fingerprint" in text
+    assert tls_link.requests == [], "a pin mismatch must not reach the wire"
+
+
+def test_https_without_a_pin_is_refused_before_any_connection(tls_link):
+    unpinned = mcp.Link(tls_link.url, "tok")
+    assert "pinning" in unpinned.problem
+    text, failed = _call(unpinned, "nexus_health")
+    assert failed
+    assert tls_link.requests == []
+
+
+def test_https_to_a_public_address_is_refused_even_with_a_pin():
+    public = mcp.Link("https://8.8.8.8:43128", "tok",
+                      tls_fingerprint=TEST_FINGERPRINT)
+    assert "public" in public.problem
+
+
+def test_plain_http_to_a_lan_address_points_at_wireless_mode():
+    refused = mcp.Link("http://192.168.1.9:43128", "tok")
+    assert "https://" in refused.problem and "--tls-fingerprint" in refused.problem
+
+
+def test_the_fingerprint_comes_from_the_environment(monkeypatch):
+    monkeypatch.setenv("NEXUS_LINK_URL", "https://192.168.1.9:43128")
+    monkeypatch.setenv("NEXUS_LINK_TOKEN", "tok")
+    monkeypatch.setenv("NEXUS_LINK_TLS_FINGERPRINT", TEST_FINGERPRINT)
+    built = mcp.Link.from_env()
+    assert built.tls_fingerprint == mcp.normalize_fingerprint(TEST_FINGERPRINT)
+    assert built.problem == ""
+
+
+def test_check_mode_accepts_a_pinned_https_link(tls_link, capsys):
+    rc = mcp.main(["--url", tls_link.url, "--token", "tok",
+                   "--tls-fingerprint", TEST_FINGERPRINT, "--check"])
+    assert rc == 0
+    assert "Nexus Link is up" in capsys.readouterr().out
+
+
+def test_a_fleet_entry_can_carry_the_fingerprint(tmp_path):
+    path = tmp_path / "fleet.json"
+    path.write_text(json.dumps({"instances": [
+        {"name": "remote", "url": "https://192.168.1.9:43128", "token": "t",
+         "tlsFingerprint": TEST_FINGERPRINT},
+    ]}))
+    fleet = mcp.load_fleet(str(path))
+    assert fleet.get("remote").tls_fingerprint == \
+        mcp.normalize_fingerprint(TEST_FINGERPRINT)
+    assert fleet.get("remote").problem == ""

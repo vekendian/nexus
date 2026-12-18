@@ -24,16 +24,8 @@
 # direct methods
 .method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;)V
     .registers 2
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010
-        }
-        names = {
-            null
-        }
-    .end annotation
 
-    .line 305
+    .line 309
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$7;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -46,7 +38,7 @@
 .method public run()V
     .registers 4
 
-    .line 307
+    .line 311
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$7;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$100(Lorg/vekendian/nexus/link/LinkDialog;)Landroid/content/Context;
@@ -59,12 +51,12 @@
 
     invoke-static {v0}, Lorg/vekendian/nexus/link/LinkHost;->rotateToken(Landroid/content/Context;)Ljava/lang/String;
 
-    .line 308
+    .line 312
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$7;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     invoke-static {v0}, Lorg/vekendian/nexus/link/LinkDialog;->access$500(Lorg/vekendian/nexus/link/LinkDialog;)V
 
-    .line 309
+    .line 313
     iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$7;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
     const-string v1, "nexus_str_link_rotated"

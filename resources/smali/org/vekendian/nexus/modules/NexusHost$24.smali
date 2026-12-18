@@ -1,14 +1,11 @@
 .class Lorg/vekendian/nexus/modules/NexusHost$24;
-.super Ljava/lang/Object;
+.super Landroid/view/ViewOutlineProvider;
 .source "NexusHost.java"
-
-# interfaces
-.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusHost;->startParallelSearch(Ljava/lang/Object;)V
+    value = Lorg/vekendian/nexus/modules/NexusHost;->clipFloatIcon(Landroid/view/View;Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,35 +15,46 @@
 
 
 # instance fields
-.field final synthetic val$searcher:Ljava/lang/Object;
+.field final synthetic val$radius:F
 
 
 # direct methods
-.method constructor <init>(Ljava/lang/Object;)V
+.method constructor <init>(F)V
     .registers 2
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
-    .line 1984
-    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$24;->val$searcher:Ljava/lang/Object;
+    .line 3827
+    iput p1, p0, Lorg/vekendian/nexus/modules/NexusHost$24;->val$radius:F
 
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    invoke-direct {p0}, Landroid/view/ViewOutlineProvider;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public run()V
-    .registers 2
+.method public getOutline(Landroid/view/View;Landroid/graphics/Outline;)V
+    .registers 9
 
-    .line 1986
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$24;->val$searcher:Ljava/lang/Object;
+    .line 3831
+    invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
-    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$2400(Ljava/lang/Object;)V
+    move-result v3
+
+    .line 3832
+    invoke-virtual {p1}, Landroid/view/View;->getHeight()I
+
+    move-result v4
+
+    iget v5, p0, Lorg/vekendian/nexus/modules/NexusHost$24;->val$radius:F
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    move-object v0, p2
+
+    .line 3831
+    invoke-virtual/range {v0 .. v5}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
 
     return-void
 .end method

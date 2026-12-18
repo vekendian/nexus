@@ -2,7 +2,8 @@
 # Build the Nexus pwatch sidecar (native/pwatch.c): perf-event hardware
 # watchpoints streaming JSON lines for WatchHost.
 #
-#   bash build-native.sh            -> build/native/pwatch-arm64 (+ host copy)
+#   bash build-native.sh            -> build/native/pwatch-<abi> + install
+#                                      resources/res/raw/ydw_pwatch_<abi>
 #   bash build-native.sh --check    -> compile only, smoke-test usage exit
 #
 # Compiler resolution, in order:
@@ -13,9 +14,10 @@
 #                               the output will not run on a phone)
 #
 # The output is a static-as-possible sidecar executable, NOT a shared
-# library: WatchHost launches it as its own process (as root on device).
-# Install location on device is filesDir/native/pwatch — see the plan
-# §5.2 spikes for the SELinux/exec constraints that gate shipping it.
+# library: WatchHost launches it as its own process (as root on device,
+# through GG's e2 root helper). It ships inside the APK as a pinned raw
+# resource; WatchHost extracts it to filesDir/native/pwatch on first
+# use — the same filesDir-exec pattern GG's own daemon uses.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -82,32 +84,18 @@ if [ "${1:-}" = "--disasm" ]; then
     exit 0
 fi
 
-CC="${NEXUS_NATIVE_CC:-}"
-TARGET_DESC="host fallback"
-if [ -z "$CC" ] && [ -n "${ANDROID_NDK_HOME:-}" ]; then
-    for cand in "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android34-clang \
-                "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android-clang; do
-        [ -x "$cand" ] && CC="$cand" && TARGET_DESC="$cand" && break
-    done
-fi
-if [ -z "$CC" ] && command -v aarch64-linux-android34-clang >/dev/null 2>&1; then
-    CC="aarch64-linux-android34-clang"; TARGET_DESC="$CC"
-fi
-if [ -z "$CC" ]; then
-    CC="cc"; TARGET_DESC="cc (host arch — smoke build only)"
-fi
-
-OUT_DIR="$ROOT/build/native"
-mkdir -p "$OUT_DIR"
-OUT="$OUT_DIR/pwatch-arm64"
-[ "$CHECK_ONLY" = 1 ] && OUT="$OUT_DIR/pwatch-check"
-
-echo "==> $TARGET_DESC"
-# shellcheck disable=SC2086
-"$CC" -O2 -Wall -Wextra -pthread -static -o "$OUT" native/pwatch.c 2>&1 || \
-    "$CC" -O2 -Wall -Wextra -pthread -o "$OUT" native/pwatch.c
-
+# ------------------------------------------------------------- --check ----
+# Host-arch compile + run (usage exit 2). Kept separate from the install
+# builds below so the check stays runnable on any host.
 if [ "$CHECK_ONLY" = 1 ]; then
+    CHECK_CC="${NEXUS_NATIVE_CC:-cc}"
+    OUT_DIR="$ROOT/build/native"
+    mkdir -p "$OUT_DIR"
+    OUT="$OUT_DIR/pwatch-check"
+    echo "==> $CHECK_CC (check)"
+    # shellcheck disable=SC2086
+    "$CHECK_CC" -O2 -Wall -Wextra -pthread -static -o "$OUT" native/pwatch.c 2>&1 || \
+        "$CHECK_CC" -O2 -Wall -Wextra -pthread -o "$OUT" native/pwatch.c
     set +e
     "$OUT" >/dev/null 2>&1
     code=$?
@@ -119,5 +107,49 @@ if [ "$CHECK_ONLY" = 1 ]; then
     exit 0
 fi
 
-echo "built: $OUT"
-file "$OUT" 2>/dev/null || true
+# ------------------------------------------------------------ install -----
+# Build the sidecar for devices and ship it in the APK as pinned raw
+# resources (resources/res/raw/ydw_pwatch_<abi>). WatchHost extracts
+# the ABI-matching one to filesDir/native/pwatch on first use and runs
+# it through GG's root helper, so a stock install has a working Debug
+# engine with no manual step. Mirrors the --disasm install layout.
+NDK_CLANG=""
+for cand in "${ANDROID_NDK_HOME:-}"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android34-clang \
+            "${ANDROID_NDK_HOME:-}"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android-clang \
+            "$HOME"/Android/Sdk/ndk/*/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android34-clang; do
+    [ -x "$cand" ] && NDK_CLANG="$cand" && break
+done
+OUT_DIR="$ROOT/build/native"
+mkdir -p "$OUT_DIR" "$ROOT/resources/res/raw"
+if [ -n "$NDK_CLANG" ]; then
+    NDK_BIN="$(dirname "$NDK_CLANG")"
+    installed=0
+    for abi_clang in "$NDK_CLANG" "$NDK_BIN/x86_64-linux-android34-clang"; do
+        [ -x "$abi_clang" ] || continue
+        abi_name="$(basename "$abi_clang" | sed 's/-linux-android34-clang//;s/-linux-android-clang//')"
+        case "$abi_name" in
+            aarch64) res_name="ydw_pwatch_arm64"; out_name="pwatch-arm64" ;;
+            x86_64)  res_name="ydw_pwatch_x86_64"; out_name="pwatch-x86_64" ;;
+            *) continue ;;
+        esac
+        echo "==> $abi_clang ($res_name)"
+        # shellcheck disable=SC2086
+        "$abi_clang" -O2 -Wall -Wextra -pthread -static \
+            -o "$OUT_DIR/$out_name" native/pwatch.c 2>&1 || \
+        "$abi_clang" -O2 -Wall -Wextra -pthread \
+            -o "$OUT_DIR/$out_name" native/pwatch.c
+        cp "$OUT_DIR/$out_name" "$ROOT/resources/res/raw/$res_name"
+        echo "installed: resources/res/raw/$res_name"
+        installed=1
+    done
+    [ "$installed" = 1 ] && exit 0
+fi
+
+# No NDK: host-arch smoke build only (never installed into res/raw —
+# a wrong-arch binary there would break extraction on device).
+echo "==> no NDK clang found; host-arch smoke build only" >&2
+OUT="$OUT_DIR/pwatch-host"
+# shellcheck disable=SC2086
+"${NEXUS_NATIVE_CC:-cc}" -O2 -Wall -Wextra -pthread -static -o "$OUT" native/pwatch.c 2>&1 || \
+    "${NEXUS_NATIVE_CC:-cc}" -O2 -Wall -Wextra -pthread -o "$OUT" native/pwatch.c
+echo "built (host only, not installed): $OUT"

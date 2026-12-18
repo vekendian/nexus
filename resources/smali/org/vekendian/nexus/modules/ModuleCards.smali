@@ -28,14 +28,14 @@
 
     move-result-object p0
     :try_end_8
-    .catchall {:try_start_1 .. :try_end_8} :catchall_cf
+    .catchall {:try_start_1 .. :try_end_8} :catchall_d1
 
-    if-nez p0, :cond_c
+    if-nez p0, :cond_b
 
-    goto/16 :goto_ce
+    return-void
 
     .line 40
-    :cond_c
+    :cond_b
     invoke-virtual {p1, p0}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
 
     const/4 p1, 0x3
@@ -61,154 +61,153 @@
 
     move-result-object p1
 
-    .line 44
     const-string p4, ""
 
     const/16 v0, 0x8
 
-    if-eqz p1, :cond_40
+    if-eqz p1, :cond_3f
 
-    if-nez p5, :cond_2c
+    if-nez p5, :cond_2b
 
     move-object v2, p4
 
-    goto :goto_2d
+    goto :goto_2c
 
-    :cond_2c
+    :cond_2b
     move-object v2, p5
 
     .line 45
-    :goto_2d
+    :goto_2c
     invoke-virtual {p1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    if-eqz p5, :cond_3b
+    if-eqz p5, :cond_3a
 
     .line 46
     invoke-virtual {p5}, Ljava/lang/String;->length()I
 
     move-result p5
 
-    if-nez p5, :cond_39
+    if-nez p5, :cond_38
 
-    goto :goto_3b
+    goto :goto_3a
 
-    :cond_39
+    :cond_38
     const/4 p5, 0x0
 
-    goto :goto_3d
+    goto :goto_3c
 
-    :cond_3b
-    :goto_3b
+    :cond_3a
+    :goto_3a
     const/16 p5, 0x8
 
-    :goto_3d
+    :goto_3c
     invoke-virtual {p1, p5}, Landroid/widget/TextView;->setVisibility(I)V
 
-    .line 49
-    :cond_40
+    :cond_3f
     const-string p1, "nexus_extension_status"
 
+    .line 49
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/ModuleCards;->textViewByName(Landroid/view/View;Ljava/lang/String;)Landroid/widget/TextView;
 
     move-result-object p1
 
-    if-eqz p1, :cond_65
+    if-eqz p1, :cond_64
 
-    if-nez p6, :cond_4c
+    if-nez p6, :cond_4b
 
     move-object p5, p4
 
-    goto :goto_4d
+    goto :goto_4c
 
-    :cond_4c
+    :cond_4b
     move-object p5, p6
 
     .line 51
-    :goto_4d
+    :goto_4c
     invoke-virtual {p1, p5}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    if-eqz p7, :cond_55
+    if-eqz p7, :cond_54
 
     .line 53
     invoke-virtual {p1, p7}, Landroid/widget/TextView;->setTextColor(I)V
 
-    :cond_55
-    if-eqz p6, :cond_60
+    :cond_54
+    if-eqz p6, :cond_5f
 
     .line 55
     invoke-virtual {p6}, Ljava/lang/String;->length()I
 
     move-result p5
 
-    if-nez p5, :cond_5e
+    if-nez p5, :cond_5d
 
-    goto :goto_60
+    goto :goto_5f
 
-    :cond_5e
+    :cond_5d
     const/4 p5, 0x0
 
-    goto :goto_62
+    goto :goto_61
 
-    :cond_60
-    :goto_60
+    :cond_5f
+    :goto_5f
     const/16 p5, 0x8
 
-    :goto_62
+    :goto_61
     invoke-virtual {p1, p5}, Landroid/widget/TextView;->setVisibility(I)V
 
-    .line 58
-    :cond_65
+    :cond_64
     const-string p1, "nexus_extension_version"
 
+    .line 58
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/ModuleCards;->textViewByName(Landroid/view/View;Ljava/lang/String;)Landroid/widget/TextView;
 
     move-result-object p1
 
-    if-eqz p1, :cond_81
+    if-eqz p1, :cond_80
 
-    if-nez p8, :cond_70
+    if-nez p8, :cond_6f
 
-    goto :goto_71
+    goto :goto_70
 
-    :cond_70
+    :cond_6f
     move-object p4, p8
 
     .line 60
-    :goto_71
+    :goto_70
     invoke-virtual {p1, p4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    if-eqz p8, :cond_7c
+    if-eqz p8, :cond_7b
 
     .line 61
     invoke-virtual {p8}, Ljava/lang/String;->length()I
 
     move-result p4
 
-    if-nez p4, :cond_7e
+    if-nez p4, :cond_7d
 
-    :cond_7c
+    :cond_7b
     const/16 v1, 0x8
 
-    :cond_7e
+    :cond_7d
     invoke-virtual {p1, v1}, Landroid/widget/TextView;->setVisibility(I)V
 
-    .line 64
-    :cond_81
+    :cond_80
     const-string p1, "nexus_extension_icon"
 
+    .line 64
     invoke-static {p0, p1}, Lorg/vekendian/nexus/modules/ModuleCards;->imageViewByName(Landroid/view/View;Ljava/lang/String;)Landroid/widget/ImageView;
 
     move-result-object p1
 
-    if-eqz p1, :cond_8e
+    if-eqz p1, :cond_8d
 
-    if-eqz p9, :cond_8e
+    if-eqz p9, :cond_8d
 
     .line 66
     invoke-virtual {p1, p9}, Landroid/widget/ImageView;->setImageResource(I)V
 
-    :cond_8e
-    if-eqz p10, :cond_a0
+    :cond_8d
+    if-eqz p10, :cond_9f
 
     .line 69
     new-instance p1, Lorg/vekendian/nexus/modules/ModuleCards$1;
@@ -224,7 +223,7 @@
 
     invoke-virtual {p0, p1}, Landroid/view/View;->setOnLongClickListener(Landroid/view/View$OnLongClickListener;)V
 
-    :cond_a0
+    :cond_9f
     const/4 p1, 0x6
 
     .line 82
@@ -234,30 +233,33 @@
 
     move-result-object p0
 
-    if-nez p10, :cond_af
+    if-nez p10, :cond_ae
 
-    if-eqz p0, :cond_ce
+    if-eqz p0, :cond_ad
 
     .line 85
     invoke-virtual {p0, v0}, Landroid/view/View;->setVisibility(I)V
 
+    :cond_ad
     return-void
 
-    :cond_af
-    if-eqz p0, :cond_ce
+    :cond_ae
+    if-eqz p0, :cond_d0
 
     .line 90
     new-instance p1, Ljava/lang/StringBuilder;
 
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p2, "Remove "
 
-    invoke-direct {p1, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    if-nez p3, :cond_bc
+    if-nez p3, :cond_be
 
     const-string p3, "module"
 
-    :cond_bc
+    :cond_be
     invoke-virtual {p1, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
@@ -273,19 +275,20 @@
 
     invoke-virtual {p0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    :cond_ce
-    :goto_ce
+    :cond_d0
     return-void
 
-    :catchall_cf
+    :catchall_d1
     move-exception p0
 
     .line 34
     new-instance p1, Ljava/lang/StringBuilder;
 
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string p2, "card inflate failed: "
 
-    invoke-direct {p1, p2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-static {p0}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -333,9 +336,9 @@
 
     if-eqz p1, :cond_19
 
-    check-cast p0, Landroid/widget/ImageView;
+    move-object v0, p0
 
-    return-object p0
+    check-cast v0, Landroid/widget/ImageView;
 
     :cond_19
     return-object v0
@@ -380,9 +383,9 @@
 
     if-eqz p1, :cond_f
 
-    check-cast p0, Landroid/widget/TextView;
+    move-object v0, p0
 
-    return-object p0
+    check-cast v0, Landroid/widget/TextView;
 
     :cond_f
     return-object v0
@@ -406,7 +409,7 @@
 
     const/4 p0, 0x0
 
-    return-object p0
+    goto :goto_12
 
     .line 109
     :cond_e
@@ -414,5 +417,6 @@
 
     move-result-object p0
 
+    :goto_12
     return-object p0
 .end method

@@ -11,27 +11,18 @@
   icon is empty and the ring alone is the float, which is why the shape has
   to stand on its own.
 
-  The line is orange, and it is drawn over a heavier black ring that shows
-  as a shade on both of its edges. That black is not decoration: the float
-  is the one Nexus surface with no backdrop of its own, so the outline has
-  to hold its edge over a white sky as well as a dark cave.
+  The line is the accent colour, inset 1dp from the float's edge. There
+  is deliberately no shade layer behind it any more: the tinted ring
+  reads over a white sky as well as a dark cave on its own.
 
-  Widths come from the reference, with the ring pushed a little heavier so
-  it still reads at the float's smallest size: the orange stroke is 2.3dp
-  with the black shade extending 1dp past it on either side, and the icon
-  is inset 4dp inside a 48dp float. The radius matches the icon's own
-  rounding so the two read as one shape rather than a square inside a
-  rounded box.
+  The stroke is 2.3dp — pushed a little heavier so it still reads at the
+  float's smallest size — and the icon is inset 4dp inside a 48dp float.
+  The radius matches the icon's own rounding so the two read as one
+  shape rather than a square inside a rounded box.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The shade: a black ring a little heavier than the orange one. -->
-    <item>
-        <shape android:shape="rectangle">
-            <stroke android:width="4.3dp" android:color="@color/nexus_float_shadow" />
-            <corners android:radius="8dp" />
-        </shape>
-    </item>
-    <!-- The orange line, inset so the black shows on both sides of it. -->
+    <!-- The accent line alone: no shade ring behind it (the tinted ring
+         reads over any frame without the black shadow layer). -->
     <item
         android:left="1dp"
         android:top="1dp"

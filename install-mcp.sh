@@ -49,6 +49,7 @@ Placement:
 
 Connection baked into the config:
   --url URL            Nexus Link address (default: http://127.0.0.1:43128)
+  --tls-fingerprint FP SHA-256 certificate fingerprint (wireless https:// only)
   --token TOKEN        bearer token from the Server dialog
   --no-files           hide the file-based tool: for agents with no filesystem
 
@@ -75,6 +76,7 @@ PREFIX="$DEFAULT_PREFIX"
 PYTHON="python3"
 LINK_URL="${NEXUS_LINK_URL:-$DEFAULT_URL}"
 TOKEN="${NEXUS_LINK_TOKEN:-}"
+TLS_FINGERPRINT="${NEXUS_LINK_TLS_FINGERPRINT:-}"
 NO_FILES=0
 CLIENT="json"
 PRINT_ONLY=0
@@ -94,6 +96,7 @@ while [ $# -gt 0 ]; do
         --python)      PYTHON="${2:-}"; shift 2 ;;
         --url)         LINK_URL="${2:-}"; shift 2 ;;
         --token)       TOKEN="${2:-}"; shift 2 ;;
+        --tls-fingerprint) TLS_FINGERPRINT="${2:-}"; shift 2 ;;
         --client)      CLIENT="${2:-}"; shift 2 ;;
         --no-files)    NO_FILES=1; shift ;;
         --print-config) PRINT_ONLY=1; shift ;;
@@ -107,6 +110,15 @@ while [ $# -gt 0 ]; do
         *)             usage >&2; die "unknown option: $1" 2 ;;
     esac
 done
+
+# The fingerprint is a pin, not a secret, but it must be a fingerprint:
+# 64 hex characters, colons optional. A typo here would otherwise only
+# surface as a failed --check against a live phone.
+if [ -n "$TLS_FINGERPRINT" ]; then
+    _fp_clean="$(printf '%s' "$TLS_FINGERPRINT" | tr -d ':[:space:]')"
+    [ "${#_fp_clean}" = 64 ] \
+        || die "--tls-fingerprint must be a SHA-256 fingerprint (64 hex characters)" 2
+fi
 
 # A relative prefix would be baked into the client config as a relative path,
 # which the client resolves against its own cwd and never finds. Resolve now.
@@ -276,6 +288,7 @@ write_env() {
 # Sourced by nothing automatically: the client config carries these instead.
 NEXUS_LINK_URL=$LINK_URL
 NEXUS_LINK_TOKEN=$TOKEN
+NEXUS_LINK_TLS_FINGERPRINT=$TLS_FINGERPRINT
 ENV
     chmod 600 "$PREFIX/nexus-mcp.env"
 }
@@ -284,10 +297,17 @@ ENV
 # the agent: the file tool is not in the list, so it will not try to use it.
 server_args() {
     # The shim already names the script, so the args are only the connection.
+    # The fingerprint (wireless mode) is a pin, not a secret, so it rides
+    # along in the clear like the url; empty stays byte-identical to the
+    # loopback form.
+    local extra=""
+    if [ -n "$TLS_FINGERPRINT" ]; then
+        extra=", \"--tls-fingerprint\", \"$TLS_FINGERPRINT\""
+    fi
     if [ "$NO_FILES" = 1 ]; then
-        printf '%s' "[\"--url\", \"$LINK_URL\", \"--token\", \"$TOKEN\", \"--no-files\"]"
+        printf '%s' "[\"--url\", \"$LINK_URL\", \"--token\", \"$TOKEN\"${extra}, \"--no-files\"]"
     else
-        printf '%s' "[\"--url\", \"$LINK_URL\", \"--token\", \"$TOKEN\"]"
+        printf '%s' "[\"--url\", \"$LINK_URL\", \"--token\", \"$TOKEN\"${extra}]"
     fi
 }
 
@@ -296,6 +316,9 @@ server_args() {
 prompt_line() {
     local url="$1" token="$2" files="$3"
     local tail="--url $url --token $token"
+    if [ -n "$TLS_FINGERPRINT" ]; then
+        tail="$tail --tls-fingerprint $TLS_FINGERPRINT"
+    fi
     # Keep this lead in sync with LinkPrompt.java: the line is pasted into a
     # chat, so it says what it does before the command it runs. The primary
     # form needs no checkout and no git: the remote installer fetches
@@ -486,6 +509,9 @@ if [ -n "$TARGET" ]; then
         opencode) json_tool opencode "$TARGET" "$NAME" "$SHIM" "$(server_args)" >/dev/null ;;
         codex)
             TOML_ARGS=(--url "$LINK_URL" --token "$TOKEN")
+            if [ -n "$TLS_FINGERPRINT" ]; then
+                TOML_ARGS+=(--tls-fingerprint "$TLS_FINGERPRINT")
+            fi
             if [ "$NO_FILES" = 1 ]; then
                 TOML_ARGS+=(--no-files)
             fi
@@ -504,6 +530,9 @@ if [ "$DO_CHECK" = 1 ]; then
     # The check has to carry the same connection the config does; the shim alone
     # knows nothing about the url or the token.
     CHECK_CMD=("$PYTHON" "$PREFIX/nexus_mcp.py" --url "$LINK_URL" --token "$TOKEN")
+    if [ -n "$TLS_FINGERPRINT" ]; then
+        CHECK_CMD+=(--tls-fingerprint "$TLS_FINGERPRINT")
+    fi
     [ "$NO_FILES" = 1 ] && CHECK_CMD+=(--no-files)
     CHECK_CMD+=(--check)
     if CHECK_OUT="$("${CHECK_CMD[@]}" 2>&1)"; then
@@ -553,7 +582,7 @@ if [ -n "$TARGET" ]; then
     say ""
 fi
 case "$CLIENT" in
-    claude-code) say "Register it with:  claude mcp add nexus -- $SHIM --url $LINK_URL --token $TOKEN" ;;
+    claude-code) say "Register it with:  claude mcp add nexus -- $SHIM --url $LINK_URL --token $TOKEN${TLS_FINGERPRINT:+ --tls-fingerprint $TLS_FINGERPRINT}" ;;
     claude)      say "Restart the client to pick it up." ;;
     vscode)      say "Open the folder in VS Code; .vscode/mcp.json is picked up on start." ;;
 esac

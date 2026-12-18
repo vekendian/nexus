@@ -19,8 +19,9 @@ from .checks import delta_audits_skipped, is_patched, postflight, preflight
 from .ids import KINDS, Ids
 from .layout import (GG_SURFACE_LAYOUTS, transform_dialog_empty_state,
                      transform_gg_surface, transform_hot_point,
-                     transform_main, transform_searcher_parallel,
+                     transform_main,
                      transform_searcher_space,
+                     transform_gg_colors,
                      transform_service_config, transform_styles,
                      wrap_service_value_rows,
                      transform_time_jump)
@@ -36,10 +37,20 @@ from .smali import (CONFIG_ADAPTER, DOWNLOAD_URL_NEW, DOWNLOAD_URL_OLD,
                     KBD_GRAVITY_ANCHOR, KBD_GRAVITY_NEW, KBD_LAYOUT_ANCHOR,
                     KBD_LAYOUT_NEW, KBD_SELECTOR_NEW, FK_REL, HOT_POINT_ICON_REL,
                     HOT_POINT_SIZE_REL, ROW_TINT_FILES, UPDATE_CHECK_REL,
-                    transform_config_adapter, transform_dialogs,
+                    transform_config_adapter, transform_config_adapter_p_noop,
+                    transform_dialog_w, transform_dialogs,
                     transform_floatpanel_cutout, transform_hotpoint_cutout,
-                    transform_i1_cutout,
-                    transform_j2_search_hooks,
+                    transform_i1_cutout, N1_REL, transform_n1, N1B_REL,
+                    transform_n1_b, Q0B_REL, transform_q0b_x86,
+                    HEX_CONVERTER_REL, transform_hex_converter_tabs,
+                    ITEM_CONTEXT_REL, transform_item_context_tabs,
+                    transform_item_context_x86,
+                    EDITOR_LISTENER_B_REL, transform_editor_listener_tabs,
+                    transform_la_a_uimode,
+                    transform_la_b_live_theme,
+                    transform_n0_g_toast,
+                    transform_tools_b_toast,
+                    transform_settings_highlight_accent,
                     transform_dialog_builder, transform_empty_views,
                     transform_execute_dialog, transform_fk_onDismiss,
                     transform_hot_point_icon, transform_hot_point_size,
@@ -159,6 +170,8 @@ def _patch(tree: Path, ids: Ids, profile,
         return
     write(tree, "res/values/styles.xml",
           transform_styles(read(tree, "res/values/styles.xml")))
+    write(tree, "res/values/colors.xml",
+          transform_gg_colors(read(tree, "res/values/colors.xml")))
     write(tree, profile.layout("main"),
           transform_main(read(tree, profile.layout("main")), NEW_VERSION_NAME))
     write(tree, profile.file("main_activity"),
@@ -168,6 +181,7 @@ def _patch(tree: Path, ids: Ids, profile,
     dh = read(tree, profile.file("dialog_helper"))
     dh = transform_dialogs(dh, ids)
     dh = transform_dialog_builder(dh)
+    dh = transform_dialog_w(dh, ids)
     write(tree, profile.file("dialog_helper"), dh)
     # Harden GG's f$k.onDismiss against a corrupted listener list so dialog
     # dismissal during script teardown cannot ClassCastException the main
@@ -224,13 +238,38 @@ def _patch(tree: Path, ids: Ids, profile,
     # below this only carries colours, so the two passes never undo each other.
     write(tree, profile.layout("service_searcher"),
           transform_searcher_space(read(tree, profile.layout("service_searcher"))))
-    write(tree, profile.layout("service_searcher"),
-          transform_searcher_parallel(read(tree, profile.layout("service_searcher"))))
     config_adapter = transform_settings_highlight(read(tree, profile.file("config_adapter")))
     config_adapter = transform_config_adapter(config_adapter, ids)
+    config_adapter = transform_config_adapter_p_noop(config_adapter)
+    config_adapter = transform_settings_highlight_accent(config_adapter)
     write(tree, profile.file("config_adapter"), config_adapter)
-    write(tree, "smali/android/ext/j2.smali",
-          transform_j2_search_hooks(read(tree, "smali/android/ext/j2.smali")))
+    # Search-results adapter: x86_64 Value Format entry + row watch button.
+    write(tree, N1_REL, transform_n1(read(tree, N1_REL), ids))
+    write(tree, N1B_REL, transform_n1_b(read(tree, N1B_REL)))
+    # Search dialog format checkboxes: the x86_64 entry (bit 14) that the
+    # values list renders through n1.c, plus the Agent-tab index shift
+    # in the three other stock mask pickers.
+    write(tree, Q0B_REL, transform_q0b_x86(read(tree, Q0B_REL), ids))
+    write(tree, HEX_CONVERTER_REL,
+          transform_hex_converter_tabs(read(tree, HEX_CONVERTER_REL)))
+    write(tree, ITEM_CONTEXT_REL,
+          transform_item_context_x86(
+              transform_item_context_tabs(read(tree, ITEM_CONTEXT_REL))))
+    write(tree, EDITOR_LISTENER_B_REL,
+          transform_editor_listener_tabs(read(tree, EDITOR_LISTENER_B_REL)))
+    # Appearance: force light/dark via the activity base context.
+    write(tree, "smali/a/a.smali",
+          transform_la_a_uimode(read(tree, "smali/a/a.smali")))
+    # Keep GG's cached Configuration (La/b.d) forced to the picker's choice
+    # and initialize it before getResources() reads it.
+    write(tree, profile.file("theme_wrapper"),
+          transform_la_b_live_theme(read(tree, profile.file("theme_wrapper"))))
+    # Route the two remaining stock Toast.makeText sites (Tools$b and the
+    # exception notice n0$g) through the themed NexusToast; p2$a$a stays.
+    write(tree, profile.file("tools_toast"),
+          transform_tools_b_toast(read(tree, profile.file("tools_toast"))))
+    write(tree, profile.file("exception_toast"),
+          transform_n0_g_toast(read(tree, profile.file("exception_toast"))))
     # Execute script dialog: the Help button becomes the SAF picker and the
     # "Extract the help" action goes away. The layout half lives in
     # transform_gg_surface; this is the smali that listens to it.

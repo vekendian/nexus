@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import java.security.SecureRandom;
 
 /**
- * Link's three keys, in a file of their own.
+ * Link's keys, in a file of their own.
  *
  * <p>They used to live in {@code nexus_perms}, the file GameGuardian's Lua
  * permission grants use. That file belongs to the host: it is rewritten by
@@ -32,6 +32,9 @@ public final class LinkStore {
     private static final String K_ENABLED = "link:enabled";
     private static final String K_PORT = "link:port";
     private static final String K_TOKEN = "link:token";
+    private static final String K_WIRELESS = "link:wireless";
+    private static final String K_TLS_PASSWORD = "link:tls_password";
+    private static final String K_TLS_SAN_IP = "link:tls_san_ip";
     private static final String MIGRATED = "link:migrated";
 
     private LinkStore() {
@@ -66,6 +69,9 @@ public final class LinkStore {
         }
         if (!mine.contains(K_PORT) && old.contains(K_PORT)) {
             edit.putInt(K_PORT, old.getInt(K_PORT, 0));
+        }
+        if (!mine.contains(K_WIRELESS) && old.contains(K_WIRELESS)) {
+            edit.putBoolean(K_WIRELESS, old.getBoolean(K_WIRELESS, false));
         }
         if (!mine.contains(K_TOKEN) && old.contains(K_TOKEN)) {
             String carried = old.getString(K_TOKEN, null);
@@ -120,6 +126,51 @@ public final class LinkStore {
         token = random();
         prefs.edit().putString(K_TOKEN, token).apply();
         return token;
+    }
+
+    /**
+     * Wireless (Wi-Fi) mode. Off unless the user turned it on: the wireless
+     * listener is reachable from the local network, so it is a separate,
+     * explicit opt-in on top of {@link #enabled}, never implied by it.
+     */
+    public static boolean wireless(Context context) {
+        migrate(context);
+        return prefs(context).getBoolean(K_WIRELESS, false);
+    }
+
+    public static void setWireless(Context context, boolean on) {
+        migrate(context);
+        prefs(context).edit().putBoolean(K_WIRELESS, on).apply();
+    }
+
+    /**
+     * Password for the wireless TLS keystore, created on first read like
+     * the token. It lives beside the keystore it protects, in the same
+     * app-private preferences, so the keystore file on its own (a backup,
+     * a stray copy) is not enough to use the key.
+     */
+    public static String tlsPassword(Context context) {
+        migrate(context);
+        SharedPreferences prefs = prefs(context);
+        String password = prefs.getString(K_TLS_PASSWORD, null);
+        if (password != null && password.length() > 0) {
+            return password;
+        }
+        password = random();
+        prefs.edit().putString(K_TLS_PASSWORD, password).apply();
+        return password;
+    }
+
+    /** The Wi-Fi address the stored TLS certificate was issued for. */
+    public static String tlsSanIp(Context context) {
+        migrate(context);
+        String ip = prefs(context).getString(K_TLS_SAN_IP, null);
+        return ip == null ? "" : ip;
+    }
+
+    public static void setTlsSanIp(Context context, String ip) {
+        migrate(context);
+        prefs(context).edit().putString(K_TLS_SAN_IP, ip == null ? "" : ip).apply();
     }
 
     /** Only a deliberate reset rotates the token. */

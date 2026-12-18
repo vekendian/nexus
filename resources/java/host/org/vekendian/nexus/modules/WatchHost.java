@@ -16,12 +16,15 @@ import java.util.regex.Pattern;
  *
  * <p>The sidecar is a small native binary (see {@code native/pwatch.c} in
  * the patcher repo) that installs perf-event hardware watchpoints on the
- * target's threads and streams JSON lines on stdout. This class is the
- * only thing that launches it (as root, via the binary itself being
- * root-owned/executable in its install location — see the pwatch plan
- * §5.2 spikes). When no binary is present — the common case until a
- * device spike ships one — every start fails honestly with
- * {@code engine-unavailable} instead of pretending to watch.
+ * target's threads and streams JSON lines on stdout. It ships inside the
+ * APK as a pinned raw resource ({@code ydw_pwatch_<abi>}, built by
+ * {@code build-native.sh}) and is extracted to {@code filesDir/native/
+ * pwatch} on first use — the same filesDir-exec pattern GG's own daemon
+ * uses. Launches go through GG's root helper ({@code android.ext.e2.r})
+ * so the su GG already negotiated runs the binary as root; a plain
+ * {@code su -c} and finally a direct exec are the fallbacks. When no
+ * binary can be provided for the device ABI, starts still fail honestly
+ * with {@code engine-unavailable} instead of pretending to watch.
  *
  * <p>Threading: specs are guarded by {@code lock}; reader threads only
  * mutate volatile counters and the synchronized event list, so the UI
@@ -178,6 +181,7 @@ public final class WatchHost {
             return spec;
         }
         spec.pid = pid;
+        ensureInstalled();
         File binary = binaryPath();
         if (binary == null || !binary.isFile()) {
             spec.status = "unavailable";
@@ -189,11 +193,14 @@ public final class WatchHost {
                 ? typePrefix + ":" + spec.module + "+0x" + Long.toHexString(spec.offset)
                 : typePrefix + ":0x" + Long.toHexString(spec.address);
         try {
-            ProcessBuilder builder = new ProcessBuilder(binary.getAbsolutePath(),
+            final Process process = launchSidecar(binary,
                     "--nexus", String.valueOf(pid), specArg,
                     spec.backtrace ? "1" : "0");
-            builder.redirectErrorStream(false);
-            final Process process = builder.start();
+            if (process == null) {
+                spec.status = "error";
+                spec.error = "engine-unavailable: could not launch sidecar (root required)";
+                return spec;
+            }
             spec.process = process;
             spec.status = "running";
             spec.error = "";
@@ -314,11 +321,13 @@ public final class WatchHost {
 
     /** True when a sidecar binary is present to launch. */
     public static boolean engineAvailable() {
+        ensureInstalled();
         File binary = binaryPath();
         return binary != null && binary.isFile();
     }
 
     public static File binaryFile() {
+        ensureInstalled();
         return binaryPath();
     }
 
@@ -338,6 +347,157 @@ public final class WatchHost {
         }
         return null;
     }
+
+    // ------------------------------------------------------- provisioning ---
+
+    private static volatile boolean installAttempted;
+
+    /**
+     * Extract the ABI-matching sidecar from the APK's pinned raw resource
+     * to {@code filesDir/native/pwatch} (once per process, and again when
+     * the on-disk size no longer matches the shipped binary). The raw
+     * resource ids are resolved by name, so this file needs no R class.
+     */
+    public static void ensureInstalled() {
+        android.content.Context context = null;
+        try {
+            context = NexusHost.app();
+        } catch (Throwable ignored) {
+        }
+        if (context == null || installAttempted) {
+            return;
+        }
+        installAttempted = true;
+        try {
+            String rawName = rawNameForAbi();
+            if (rawName == null) {
+                return;
+            }
+            int rawId = NexusHost.resourceId(context, rawName, "raw");
+            if (rawId == 0) {
+                return;
+            }
+            File dir = new File(context.getFilesDir(), "native");
+            File out = new File(dir, "pwatch");
+            long want = -1;
+            try {
+                android.content.res.AssetFileDescriptor afd =
+                        context.getResources().openRawResourceFd(rawId);
+                try {
+                    want = afd.getLength();
+                } finally {
+                    afd.close();
+                }
+            } catch (Throwable ignored) {
+            }
+            if (out.isFile() && want > 0 && out.length() == want) {
+                chmod755(out);
+                return;
+            }
+            if (!dir.isDirectory() && !dir.mkdirs()) {
+                return;
+            }
+            File tmp = new File(dir, "pwatch.tmp");
+            java.io.InputStream in = context.getResources().openRawResource(rawId);
+            try {
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(tmp);
+                try {
+                    byte[] buf = new byte[65536];
+                    int read;
+                    while ((read = in.read(buf)) > 0) {
+                        fos.write(buf, 0, read);
+                    }
+                } finally {
+                    fos.close();
+                }
+            } finally {
+                in.close();
+            }
+            chmod755(tmp);
+            if (out.isFile()) {
+                out.delete();
+            }
+            if (!tmp.renameTo(out)) {
+                return;
+            }
+            chmod755(out);
+        } catch (Throwable t) {
+            NexusHost.log("pwatch extract failed: " + ModuleLoader.describe(t));
+        }
+    }
+
+    private static String rawNameForAbi() {
+        String abi = android.os.Build.SUPPORTED_ABIS.length > 0
+                ? android.os.Build.SUPPORTED_ABIS[0] : null;
+        if ("arm64-v8a".equals(abi)) {
+            return "ydw_pwatch_arm64";
+        }
+        if ("x86_64".equals(abi)) {
+            return "ydw_pwatch_x86_64";
+        }
+        return null;
+    }
+
+    private static void chmod755(File file) {
+        try {
+            Class<?> os = Class.forName("android.system.Os");
+            os.getMethod("chmod", String.class, Integer.TYPE)
+                    .invoke(null, file.getAbsolutePath(), 493);
+            return;
+        } catch (Throwable ignored) {
+        }
+        file.setExecutable(true, false);
+        file.setReadable(true, false);
+    }
+
+    // ------------------------------------------------------------ launching ---
+
+    /**
+     * Launch the sidecar as root and return its process (stdout carries
+     * the JSON-lines protocol). Preferred path is GG's own root helper
+     * ({@code e2.r}), which starts the negotiated su and replaces its
+     * shell with the sidecar; fallbacks are {@code su -c} and a direct
+     * exec (useful on already-rooted shells and in tests).
+     */
+    public static Process launchSidecar(File binary, String... args) {
+        if (binary == null) {
+            return null;
+        }
+        StringBuilder cmd = new StringBuilder("exec '");
+        cmd.append(binary.getAbsolutePath()).append('\'');
+        for (String arg : args) {
+            cmd.append(' ').append(arg);
+        }
+        try {
+            Method r = Class.forName("android.ext.e2")
+                    .getMethod("r", String.class, String.class, Boolean.TYPE);
+            Object process = r.invoke(null, cmd.toString(), null, Boolean.FALSE);
+            if (process instanceof Process) {
+                return (Process) process;
+            }
+        } catch (Throwable ignored) {
+            // Fall through to su -c.
+        }
+        try {
+            ProcessBuilder builder = new ProcessBuilder("su", "-c", cmd.toString());
+            builder.redirectErrorStream(false);
+            return builder.start();
+        } catch (Throwable ignored) {
+            // Fall through to a direct exec.
+        }
+        try {
+            String[] argv = new String[args.length + 1];
+            argv[0] = binary.getAbsolutePath();
+            System.arraycopy(args, 0, argv, 1, args.length);
+            ProcessBuilder builder = new ProcessBuilder(argv);
+            builder.redirectErrorStream(false);
+            return builder.start();
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+
 
     /** The attached package via the same reflection seam LinkLua uses. */
     public static String targetPackage() {

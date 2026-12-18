@@ -342,9 +342,9 @@ stage_publish() {
         return 0
     fi
 
-    # gh reads '#' in an attachment path as a label separator, and this checkout
-    # lives under /mnt/sdcard/#Vekendian — uploading "$apk" straight from $WORK
-    # fails with "read /mnt/sdcard/: is a directory". Stage the assets in a
+    # gh reads '#' in an attachment path as a label separator, and a checkout
+    # path may well contain one — uploading "$apk" straight from $WORK then
+    # fails with "read <dir before #>: is a directory". Stage the assets in a
     # path without '#' first.
     upload_dir="$(mktemp -d "${TMPDIR:-/tmp}/nexus-publish.XXXXXX")"
     cp "$apk" "$apk.sha256" "$upload_dir/"

@@ -17,6 +17,8 @@
     <color name="nexus_text">#FFFFFF</color>
     <color name="nexus_text2">#A8A8B0</color>
     <color name="nexus_scrim">#C0000000</color>
+    <!-- X86_64 format colour: yellow with pink in it (dark). -->
+    <color name="nexus_x64">#FFC773</color>
     <color name="nexus_ok">#4ADE80</color>
     <color name="nexus_bad">#FF5C5C</color>
     <color name="nexus_ripple">#26FFFFFF</color>

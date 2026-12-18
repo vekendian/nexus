@@ -24,18 +24,33 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.Locale;
 import java.util.Map;
 
+import javax.net.ssl.SSLServerSocket;
+import javax.net.ssl.SSLServerSocketFactory;
+import javax.net.ssl.SSLSocket;
+
 /**
- * The loopback listener: four routes, one request per connection.
+ * The listener: local (loopback) by default, wireless (Wi-Fi) on request.
  *
  * <p>Small on purpose. It exists so an agent beside Nexus can run a Lua chunk
- * without a Lua library, an extension jar or LAN access, which means the
- * surface is one authenticated POST and three GETs. Anything larger would be a
- * second API to keep in step with {@code gg.*}.
+ * without a Lua library or an extension jar, which means the surface is one
+ * authenticated POST and a few GETs. Anything larger would be a second API
+ * to keep in step with {@code gg.*}.
+ *
+ * <p>Two transports, one route handler. Local mode is the original loopback
+ * listener. Wireless mode binds the phone's Wi-Fi address (see
+ * {@link LinkLan}) behind TLS (see {@link LinkTls}): the same handler, but
+ * every connection is encrypted, the certificate is pinned by the client,
+ * and the peer and Host filters below tighten further. There is no plain
+ * HTTP mode on a network address and no fallback to one.
  *
  * <p>Hardening is the part that is not obvious:
  * <ul>
- *   <li>bound to {@link #LOOPBACK}, so it cannot be
- *       reached from the network even by accident;</li>
+ *   <li>local mode is bound to {@link #LOOPBACK}, so it cannot be
+ *       reached from the network even by accident; wireless mode is bound
+ *       to one specific Wi-Fi address and serves TLS only;</li>
+ *   <li>on wireless mode a public source address is dropped after the
+ *       handshake, and five failed token attempts from one address lock
+ *       that address out for a minute;</li>
  *   <li>an {@code Origin} header is refused, because a browser on the device
  *       could otherwise POST here from a page the user is looking at;</li>
  *   <li>{@code Transfer-Encoding} is refused and {@code Content-Length} is
@@ -53,8 +68,13 @@ public final class LinkServer {
     private static final int MAX_HEAD = 8192;
     private static final int TIMEOUT_MS = 15000;
 
-    /** The only address this server ever binds. */
+    /** The address local mode binds. Wireless mode binds a Wi-Fi address. */
     public static final String LOOPBACK = "127.0.0.1";
+
+    // Wireless brute-force brake: failures are counted per source address.
+    private static final int AUTH_MAX_FAILS = 5;
+    private static final long AUTH_WINDOW_MS = 60000L;
+    private static final long AUTH_LOCK_MS = 60000L;
     private static final int BACKLOG = 8;
 
     private static final String HINT_TOKEN =
@@ -67,7 +87,13 @@ public final class LinkServer {
             + "GameGuardian, then retry.";
 
     private final String token;
+    private final boolean wireless;
+    private final InetAddress bindAddress;
+    private final SSLServerSocketFactory tlsFactory;
+    private final String fingerprint;
     private final LinkLua lua = new LinkLua();
+    // [windowStartMs, failCount, lockedUntilMs] per source address.
+    private final Map<String, long[]> authFails = new ConcurrentHashMap<String, long[]>();
 
     // Bounded connection pool: thread-per-connection let any local client
     // spawn unbounded handler threads. Jobs run on their own single
@@ -95,18 +121,60 @@ public final class LinkServer {
     private volatile ServerSocket socket;
     private volatile boolean running;
 
+    /** Local mode: plain HTTP on loopback, exactly as before wireless existed. */
     public LinkServer(String token) {
+        this(token, null, null, null);
+    }
+
+    /**
+     * Wireless mode: TLS on {@code bindAddress} (one Wi-Fi IPv4 address,
+     * never a wildcard). {@code fingerprint} is the SHA-256 of the server
+     * certificate, reported by /v1/health and shown in the dialog so the
+     * client can pin it.
+     */
+    public LinkServer(String token, InetAddress bindAddress,
+                      SSLServerSocketFactory tlsFactory, String fingerprint) {
         this.token = token;
+        this.bindAddress = bindAddress;
+        this.tlsFactory = tlsFactory;
+        this.fingerprint = fingerprint;
+        this.wireless = tlsFactory != null;
+    }
+
+    public boolean wireless() {
+        return wireless;
+    }
+
+    /** The pinned-certificate fingerprint in wireless mode, else null. */
+    public String fingerprint() {
+        return fingerprint;
     }
 
     /** Bind and start accepting. Port 0 lets the OS choose. */
     public void start(int port) throws IOException {
-        ServerSocket bound = new ServerSocket();
-        bound.setReuseAddress(true);
-        // The IPv4 literal, not getLoopbackAddress(): that can resolve to ::1
-        // on a dual-stack device, and then the dialog's "127.0.0.1" is a lie
-        // and an agent dialling IPv4 finds nothing listening.
-        bound.bind(new InetSocketAddress(InetAddress.getByName(LOOPBACK), port), BACKLOG);
+        ServerSocket bound;
+        if (tlsFactory != null) {
+            // Wireless: TLS only, on the one Wi-Fi address chosen for us.
+            SSLServerSocket ssl = (SSLServerSocket) tlsFactory.createServerSocket();
+            ssl.setReuseAddress(true);
+            ssl.bind(new InetSocketAddress(bindAddress, port), BACKLOG);
+            try {
+                ssl.setEnabledProtocols(new String[]{"TLSv1.2", "TLSv1.3"});
+            } catch (IllegalArgumentException unsupported) {
+                // Older TLS stacks reject the TLSv1.3 name outright; 1.2 is
+                // the floor either way and never negotiates below it.
+                ssl.setEnabledProtocols(new String[]{"TLSv1.2"});
+            }
+            ssl.setNeedClientAuth(false);
+            bound = ssl;
+        } else {
+            bound = new ServerSocket();
+            bound.setReuseAddress(true);
+            // The IPv4 literal, not getLoopbackAddress(): that can resolve to ::1
+            // on a dual-stack device, and then the dialog's "127.0.0.1" is a lie
+            // and an agent dialling IPv4 finds nothing listening.
+            bound.bind(new InetSocketAddress(InetAddress.getByName(LOOPBACK), port), BACKLOG);
+        }
         socket = bound;
         running = true;
         Thread acceptor = new Thread(new Runnable() {
@@ -189,6 +257,18 @@ public final class LinkServer {
     private void serve(Socket client) {
         try {
             client.setSoTimeout(TIMEOUT_MS);
+            InetAddress peer = client.getInetAddress();
+            String peerIp = peer == null ? "" : peer.getHostAddress();
+            if (wireless && !LinkLan.isPrivateOrLocal(peer)) {
+                // A public source on a Wi-Fi listener is not a client the
+                // user invited; drop it before spending a handshake on it.
+                return;
+            }
+            if (client instanceof SSLSocket) {
+                // Bounded by the socket timeout set above: a silent peer
+                // cannot hold a pool thread in the handshake forever.
+                ((SSLSocket) client).startHandshake();
+            }
             InputStream in = client.getInputStream();
             OutputStream out = client.getOutputStream();
             String request = readLine(in, MAX_HEAD);
@@ -216,7 +296,7 @@ public final class LinkServer {
                             line.substring(colon + 1).trim());
                 }
             }
-            route(request, headers, in, out);
+            route(request, headers, in, out, peerIp);
         } catch (Throwable t) {
             // A connection that dies mid-request is the client's problem, not
             // the listener's: never let it stop the accept loop.
@@ -230,7 +310,7 @@ public final class LinkServer {
     }
 
     private void route(String request, Map<String, String> headers,
-                       InputStream in, OutputStream out) throws IOException {
+                       InputStream in, OutputStream out, String peerIp) throws IOException {
         String[] parts = request.split(" ");
         if (parts.length < 2) {
             send(out, 400, "{\"ok\":false,\"error\":\"malformed-request\"}", null);
@@ -271,15 +351,29 @@ public final class LinkServer {
                 send(out, 405, "{\"ok\":false,\"error\":\"method-not-allowed\"}", null);
                 return;
             }
+            String transport = wireless
+                    ? ",\"transport\":\"tls\",\"wireless\":true,\"fingerprint\":" + quote(fingerprint)
+                    : ",\"transport\":\"http\",\"wireless\":false";
             send(out, 200, "{\"ok\":true,\"link\":\"nexus\",\"version\":" + VERSION
                     + ",\"help\":\"/v1/help\",\"rules\":\"/v1/rules\""
-                    + ",\"auth\":\"bearer\",\"features\":[\"run\",\"run-file\",\"cancel\",\"runs\",\"watch\"]}", null);
+                    + ",\"auth\":\"bearer\",\"features\":[\"run\",\"run-file\",\"cancel\",\"runs\",\"watch\"]"
+                    + transport + "}", null);
+            return;
+        }
+        if (wireless && authLocked(peerIp)) {
+            send(out, 429, "{\"ok\":false,\"error\":\"too-many-attempts\",\"hint\":\"Too many failed token attempts from this address. Wait a minute, then retry.\"}", null);
             return;
         }
         if (!authorised(headers)) {
+            if (wireless) {
+                authFailed(peerIp);
+            }
             send(out, 401, "{\"ok\":false,\"error\":\"token-required\",\"hint\":\""
                     + HINT_TOKEN + "\"}", "Bearer");
             return;
+        }
+        if (wireless) {
+            authSucceeded(peerIp);
         }
         if ("/v1/help".equals(path) || "/v1/rules".equals(path)) {
             if (!"GET".equals(method)) {
@@ -287,7 +381,7 @@ public final class LinkServer {
                 return;
             }
             String text = "/v1/help".equals(path)
-                    ? LinkHelp.render(port()) : LinkRules.render();
+                    ? LinkHelp.render(address(), port(), wireless) : LinkRules.render();
             send(out, 200, text, null, "text/plain; charset=utf-8");
             return;
         }
@@ -807,8 +901,12 @@ public final class LinkServer {
         }
     }
 
-    /** Loopback Host allowlist: DNS-rebinding defence in depth. */
-    private static boolean hostAllowed(String host) {
+    /**
+     * Host allowlist: DNS-rebinding defence in depth. Loopback names are
+     * always allowed; in wireless mode the bound Wi-Fi literal is allowed
+     * too (that is the address clients dial), and nothing else is.
+     */
+    private boolean hostAllowed(String host) {
         if (host == null || host.length() == 0) {
             return true; // HTTP/1.0 clients may omit Host; Origin+auth gate.
         }
@@ -821,8 +919,38 @@ public final class LinkServer {
             int colon = name.indexOf(':');
             if (colon > 0) name = name.substring(0, colon);
         }
-        return "127.0.0.1".equals(name) || "localhost".equals(name)
-                || "[::1]".equals(name) || "::1".equals(name);
+        if ("127.0.0.1".equals(name) || "localhost".equals(name)
+                || "[::1]".equals(name) || "::1".equals(name)) {
+            return true;
+        }
+        return wireless && bindAddress != null
+                && bindAddress.getHostAddress().equals(name);
+    }
+
+    // ------------------------------------------------- auth rate limit ---
+
+    private boolean authLocked(String peerIp) {
+        long[] entry = authFails.get(peerIp);
+        return entry != null && System.currentTimeMillis() < entry[2];
+    }
+
+    private void authFailed(String peerIp) {
+        long now = System.currentTimeMillis();
+        long[] entry = authFails.get(peerIp);
+        if (entry == null || now - entry[0] > AUTH_WINDOW_MS) {
+            entry = new long[]{now, 0L, 0L};
+            authFails.put(peerIp, entry);
+        }
+        entry[1]++;
+        if (entry[1] >= AUTH_MAX_FAILS) {
+            entry[2] = now + AUTH_LOCK_MS;
+            entry[1] = 0L;
+            entry[0] = now;
+        }
+    }
+
+    private void authSucceeded(String peerIp) {
+        authFails.remove(peerIp);
     }
 
     private boolean authorised(Map<String, String> headers) {
@@ -945,8 +1073,14 @@ public final class LinkServer {
                 return "Not Found";
             case 405:
                 return "Method Not Allowed";
+            case 202:
+                return "Accepted";
             case 409:
                 return "Conflict";
+            case 429:
+                return "Too Many Requests";
+            case 504:
+                return "Gateway Timeout";
             default:
                 return "Internal Server Error";
         }

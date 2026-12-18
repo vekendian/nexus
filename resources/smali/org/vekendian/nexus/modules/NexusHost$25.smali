@@ -3,12 +3,12 @@
 .source "NexusHost.java"
 
 # interfaces
-.implements Ljava/util/concurrent/Callable;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusHost;->runParallelSearch(Ljava/lang/Object;)V
+    value = Lorg/vekendian/nexus/modules/NexusHost;->showAccentPicker(Landroid/content/Context;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -16,60 +16,22 @@
     name = null
 .end annotation
 
-.annotation system Ldalvik/annotation/Signature;
-    value = {
-        "Ljava/lang/Object;",
-        "Ljava/util/concurrent/Callable<",
-        "Ljava/util/TreeSet<",
-        "Ljava/lang/Long;",
-        ">;>;"
-    }
-.end annotation
-
 
 # instance fields
-.field final synthetic val$encArg:Z
-
-.field final synthetic val$limitArg:J
-
-.field final synthetic val$maskArg:J
-
-.field final synthetic val$mine:Ljava/util/List;
-
-.field final synthetic val$signArg:I
-
-.field final synthetic val$textArg:Ljava/lang/String;
-
-.field final synthetic val$typeArg:I
-
-.field final synthetic val$worker:Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;
+.field final synthetic val$context:Landroid/content/Context;
 
 
 # direct methods
-.method constructor <init>(Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;Ljava/util/List;Ljava/lang/String;IZIJJ)V
-    .registers 11
+.method constructor <init>(Landroid/content/Context;)V
+    .registers 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 2052
-    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$worker:Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;
-
-    iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$mine:Ljava/util/List;
-
-    iput-object p3, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$textArg:Ljava/lang/String;
-
-    iput p4, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$typeArg:I
-
-    iput-boolean p5, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$encArg:Z
-
-    iput p6, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$signArg:I
-
-    iput-wide p7, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$limitArg:J
-
-    iput-wide p9, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$maskArg:J
+    .line 3902
+    iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -78,59 +40,146 @@
 
 
 # virtual methods
-.method public bridge synthetic call()Ljava/lang/Object;
-    .registers 2
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/lang/Exception;
-        }
-    .end annotation
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .registers 6
 
-    .line 2052
-    invoke-virtual {p0}, Lorg/vekendian/nexus/modules/NexusHost$25;->call()Ljava/util/TreeSet;
+    .line 3906
+    :try_start_0
+    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
+
+    const-string v1, "accent_mode"
+
+    invoke-static {v0, v1, p2}, Lorg/vekendian/nexus/modules/NexusHost;->access$2100(Landroid/content/Context;Ljava/lang/String;I)V
+
+    .line 3907
+    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
+
+    invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->accentMode(Landroid/content/Context;)I
+
+    move-result v0
+
+    .line 3908
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "accent saved mode="
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string p2, " readback="
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string p2, " color=0x"
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
+
+    .line 3912
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->accentColor(Landroid/content/Context;)I
+
+    move-result p2
+
+    .line 3911
+    invoke-static {p2}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    .line 3908
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
+
+    .line 3913
+    invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2200()V
+
+    .line 3914
+    iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
+
+    instance-of v0, p2, Landroid/app/Activity;
+
+    if-eqz v0, :cond_49
+
+    .line 3915
+    check-cast p2, Landroid/app/Activity;
+
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->refreshPowerCardAccent(Landroid/app/Activity;)V
+
+    .line 3917
+    :cond_49
+    iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
+
+    const-string v0, "nexus_str_accent_applied"
+
+    const-string v1, "Accent updated"
+
+    invoke-static {p2, v0, v1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1300(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
-    return-object v0
-.end method
+    const/4 v1, 0x1
 
-.method public call()Ljava/util/TreeSet;
-    .registers 11
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()",
-            "Ljava/util/TreeSet<",
-            "Ljava/lang/Long;",
-            ">;"
-        }
-    .end annotation
+    invoke-static {p2, v0, v1}, Lorg/vekendian/nexus/modules/NexusToast;->show(Landroid/content/Context;Ljava/lang/String;I)V
 
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/lang/Exception;
-        }
-    .end annotation
+    .line 3926
+    invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
 
-    .line 2054
-    iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$worker:Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;
+    .line 3927
+    iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
-    iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$mine:Ljava/util/List;
+    instance-of v0, p2, Landroid/app/Activity;
 
-    iget-object v2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$textArg:Ljava/lang/String;
+    if-eqz v0, :cond_7f
 
-    iget v3, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$typeArg:I
+    .line 3928
+    check-cast p2, Landroid/app/Activity;
 
-    iget-boolean v4, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$encArg:Z
+    invoke-virtual {p2}, Landroid/app/Activity;->recreate()V
+    :try_end_65
+    .catchall {:try_start_0 .. :try_end_65} :catchall_66
 
-    iget v5, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$signArg:I
+    goto :goto_7f
 
-    iget-wide v6, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$limitArg:J
+    :catchall_66
+    move-exception p2
 
-    iget-wide v8, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$maskArg:J
+    .line 3931
+    new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-static/range {v0 .. v9}, Lorg/vekendian/nexus/modules/NexusHost;->access$2500(Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;Ljava/util/List;Ljava/lang/String;IZIJJ)Ljava/util/TreeSet;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    move-result-object v0
+    const-string v1, "accent apply failed: "
 
-    return-object v0
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 3932
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
+
+    move-result-object p2
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    .line 3931
+    invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
+
+    .line 3934
+    :cond_7f
+    :goto_7f
+    invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
+
+    return-void
 .end method

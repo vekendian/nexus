@@ -25,6 +25,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/nexus_ic_code"
+            android:tag="nexus_accent_icon"
             android:tint="@color/nexus_orange" />
     </FrameLayout>
 
@@ -116,6 +117,7 @@
             android:layout_height="16.0dp"
             android:importantForAccessibility="no"
             android:src="@drawable/nexus_ic_close"
+            android:tag="nexus_accent_icon"
             android:tint="@color/nexus_text2" />
     </LinearLayout>
 </LinearLayout>

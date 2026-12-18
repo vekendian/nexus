@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ggtree import gg_tree
+
 import pytest
 
 from nexus.checks import postflight, preflight
@@ -24,8 +26,7 @@ from nexus.tree import RES_DIR
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = ROOT / "nexus_ids.json"
 STRINGS = RES_DIR / "res/values/nexus_strings.xml"
-GG_TREE = Path("/mnt/sdcard/#Vekendian/nexus/gameguardian/101.4/"
-               "Kujtnodnookc_499.2_src")
+GG_TREE = gg_tree()
 
 
 def _strings() -> dict:
@@ -184,6 +185,37 @@ def test_postflight_reports_a_missing_service_config_instead_of_crashing(tmp_pat
     errors = postflight(tmp_path, ids)
     assert isinstance(errors, list)
     assert any("service_config.xml missing" in e for e in errors)
+
+
+def test_postflight_rejects_a_debug_hook_that_calls_the_delegate_directly(tmp_path):
+    """The $h hook is on another class, so the delegate needs invoke-virtual.
+
+    A direct call to a public method passes apktool b and installs cleanly; ART
+    then throws IncompatibleClassChangeError on the first tab switch, which is
+    what shipped in v1.1.0.
+    """
+    for rel in ("res/layout/main.xml", "res/values/public.xml",
+                "res/values/styles.xml", "smali/android/ext/r.smali"):
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+    (tmp_path / "smali/android/ext/MainService.smali").write_text(
+        '.method public nexusDebugTab(I)V\n.end method\n'
+        ':cond_nexus_debug\nconst-string v0, "debug"\n', encoding="utf-8")
+    hook = tmp_path / "smali/android/ext/MainService$h.smali"
+
+    hook.write_text(
+        "invoke-direct {v1, v0}, Landroid/ext/MainService;->nexusDebugTab(I)V\n",
+        encoding="utf-8")
+    ids = Ids.load(LOCK)
+    errors = postflight(tmp_path, ids)
+    assert any("invoke-virtual" in e for e in errors)
+
+    hook.write_text(
+        "invoke-virtual {v1, v0}, Landroid/ext/MainService;->nexusDebugTab(I)V\n",
+        encoding="utf-8")
+    errors = postflight(tmp_path, ids)
+    assert not any("invoke-virtual" in e for e in errors)
 
 
 def test_preflight_reports_a_smali_less_tree_instead_of_crashing(tmp_path):

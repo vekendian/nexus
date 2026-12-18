@@ -3,12 +3,12 @@
 .source "LinkDialog.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/link/LinkDialog;->actionButton(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)Landroid/widget/Button;
+    value = Lorg/vekendian/nexus/link/LinkDialog;->addPrompt(Landroid/widget/LinearLayout;)Landroid/widget/TextView;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,33 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-.field final synthetic val$action:Ljava/lang/Runnable;
+.field final synthetic val$value:Landroid/widget/TextView;
 
 
 # direct methods
-.method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/Runnable;)V
+.method constructor <init>(Lorg/vekendian/nexus/link/LinkDialog;Landroid/widget/TextView;)V
     .registers 3
-    .annotation system Ldalvik/annotation/MethodParameters;
-        accessFlags = {
-            0x8010,
-            0x1010
-        }
-        names = {
-            null,
-            null
-        }
-    .end annotation
-
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 415
-    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkDialog$10;->val$action:Ljava/lang/Runnable;
-
+    .line 445
     iput-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$10;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
+
+    iput-object p2, p0, Lorg/vekendian/nexus/link/LinkDialog$10;->val$value:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -55,13 +44,27 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 2
+.method public run()V
+    .registers 5
 
-    .line 417
-    iget-object p1, p0, Lorg/vekendian/nexus/link/LinkDialog$10;->val$action:Ljava/lang/Runnable;
+    .line 447
+    iget-object v0, p0, Lorg/vekendian/nexus/link/LinkDialog$10;->this$0:Lorg/vekendian/nexus/link/LinkDialog;
 
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    iget-object v1, p0, Lorg/vekendian/nexus/link/LinkDialog$10;->val$value:Landroid/widget/TextView;
+
+    invoke-virtual {v1}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "nexus_str_link_prompt_copied"
+
+    const-string v3, "Prompt copied"
+
+    invoke-static {v0, v1, v2, v3}, Lorg/vekendian/nexus/link/LinkDialog;->access$400(Lorg/vekendian/nexus/link/LinkDialog;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 .end method

@@ -44,13 +44,13 @@
     .line 33
     new-instance v0, Landroid/view/animation/PathInterpolator;
 
-    const/4 v1, 0x0
+    const v1, 0x3e4ccccd    # 0.2f
 
-    const/high16 v2, 0x3f800000    # 1.0f
+    const/4 v2, 0x0
 
-    const v3, 0x3e4ccccd    # 0.2f
+    const/high16 v3, 0x3f800000    # 1.0f
 
-    invoke-direct {v0, v3, v1, v1, v2}, Landroid/view/animation/PathInterpolator;-><init>(FFFF)V
+    invoke-direct {v0, v1, v2, v2, v3}, Landroid/view/animation/PathInterpolator;-><init>(FFFF)V
 
     return-object v0
 .end method

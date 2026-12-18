@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lorg/vekendian/nexus/modules/NexusToast;->present(Landroid/content/Context;Ljava/lang/String;I)V
+    value = Lorg/vekendian/nexus/modules/NexusToast;->present(Landroid/content/Context;Ljava/lang/String;IJ)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 101
+    .line 133
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusToast$2;->val$pill:Landroid/view/View;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusToast$2;->val$wm:Landroid/view/WindowManager;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 3
 
-    .line 103
+    .line 135
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusToast$2;->val$pill:Landroid/view/View;
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusToast$2;->val$wm:Landroid/view/WindowManager;
