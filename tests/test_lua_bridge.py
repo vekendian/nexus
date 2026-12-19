@@ -600,6 +600,20 @@ def test_install_table_metadata_fields():
         assert key in fn, key
 
 
+def test_string_field_returns_a_present_value():
+    """l1() is isNil: true means absent, false means present. Branching
+    `if-eqz` after l1() returned null for every *present* field, so the
+    whole install metadata table (name/description/version) arrived as
+    null and was silently ignored -- the custom name never stuck."""
+    for rel in ("NexusLua$Modules$Fn.smali", "NexusLua$Watch$Fn.smali"):
+        fn = _lua(rel)
+        body = _method_body(fn, ".method private static stringField(")
+        after = body.split("Lluaj/LuaValue;->l1()Z", 1)[1]
+        assert "if-nez" in after, rel
+        branch = after.split("\n")[1:5]
+        assert not any("if-eqz" in line for line in branch), rel
+
+
 def test_list_split_keeps_trailing_empty_fields():
     """Java's String.split drops trailing empties. A module with an empty
     description and message would then split to 7 fields while table() reads

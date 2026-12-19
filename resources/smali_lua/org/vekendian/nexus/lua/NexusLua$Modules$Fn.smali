@@ -254,7 +254,10 @@
 
     move-result v2
 
-    if-eqz v2, :nil
+    # l1() is isNil: true means the key is absent. Jump to the null return
+    # only when it *is* true (if-eqz was inverted and returned null for
+    # every present field, dropping all install metadata).
+    if-nez v2, :nil
 
     invoke-virtual {v1}, Lluaj/LuaValue;->g0()Ljava/lang/String;
 

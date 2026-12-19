@@ -202,7 +202,8 @@
 
     move-result v2
 
-    if-eqz v2, :nil
+    # l1() is isNil: true means the key is absent (see Modules$Fn.stringField).
+    if-nez v2, :nil
 
     invoke-virtual {v1}, Lluaj/LuaValue;->g0()Ljava/lang/String;
 
