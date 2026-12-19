@@ -30,21 +30,21 @@
 .method constructor <init>()V
     .registers 2
 
-    .line 3974
+    .line 3979
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const-string v0, ""
 
-    .line 3975
+    .line 3980
     iput-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;->pkg:Ljava/lang/String;
 
-    .line 3976
+    .line 3981
     iput-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;->url:Ljava/lang/String;
 
-    .line 3977
+    .line 3982
     iput-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;->token:Ljava/lang/String;
 
-    .line 3978
+    .line 3983
     iput-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;->target:Ljava/lang/String;
 
     return-void

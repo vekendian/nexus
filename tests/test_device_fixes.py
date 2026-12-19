@@ -361,6 +361,23 @@ def test_accent_follow_system_string_and_fallbacks():
     assert "system_accent1_300" in host
 
 
+def test_float_ring_replaces_the_static_orange_frame_when_tinted():
+    """The layout background is the static orange ring drawable. Follow-system
+    paints the dynamic ring into the foreground; leaving the orange background
+    underneath made the ring edge read slightly orange."""
+    host = (HOST / "NexusHost.java").read_text(encoding="utf-8")
+    layer = host[host.index("private static void applyFrameLayer("):]
+    layer = layer[:layer.index("private static void clipFloatIcon(")]
+    assert "iconView.setForeground(layer);" in layer
+    assert "iconView.setBackground(null);" in layer
+    assert layer.index("setBackground(null);") < layer.index("setForeground(layer);")
+    frame = host[host.index("public static void tintFloatFrame(View iconView)"):]
+    frame = frame[:frame.index("private static void applyFrameLayer(")] if "private static void applyFrameLayer(" in frame else frame[:frame.index("/** Stamp the frame ring")] if "/** Stamp the frame ring" in frame else frame
+    # The material branch still builds the ring from the live accent colour.
+    assert "int accent = accentColor(context);" in frame
+    assert "ring.setStroke(" in frame and ", accent);" in frame
+
+
 def test_power_card_accent_refresh_hook():
     """The card re-applies its accent on every tab settle (nexusApplyTab
     tail), not only on power toggles and picker taps."""

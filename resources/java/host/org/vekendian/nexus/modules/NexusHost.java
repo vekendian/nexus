@@ -3810,6 +3810,11 @@ public final class NexusHost {
             return;
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            // The layout's background is the static orange frame drawable.
+            // Leaving it in place under a Follow-system foreground ring lets
+            // the orange show around the ring's anti-aliased edge; the layer
+            // is the whole ring, so the old background must go.
+            iconView.setBackground(null);
             iconView.setForeground(layer);
         } else {
             iconView.setBackground(layer);

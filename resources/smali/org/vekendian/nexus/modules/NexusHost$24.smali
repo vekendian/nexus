@@ -22,7 +22,7 @@
 .method constructor <init>(F)V
     .registers 2
 
-    .line 3827
+    .line 3832
     iput p1, p0, Lorg/vekendian/nexus/modules/NexusHost$24;->val$radius:F
 
     invoke-direct {p0}, Landroid/view/ViewOutlineProvider;-><init>()V
@@ -35,12 +35,12 @@
 .method public getOutline(Landroid/view/View;Landroid/graphics/Outline;)V
     .registers 9
 
-    .line 3831
+    .line 3836
     invoke-virtual {p1}, Landroid/view/View;->getWidth()I
 
     move-result v3
 
-    .line 3832
+    .line 3837
     invoke-virtual {p1}, Landroid/view/View;->getHeight()I
 
     move-result v4
@@ -53,7 +53,7 @@
 
     move-object v0, p2
 
-    .line 3831
+    .line 3836
     invoke-virtual/range {v0 .. v5}, Landroid/graphics/Outline;->setRoundRect(IIIIF)V
 
     return-void

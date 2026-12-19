@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 4014
+    .line 4019
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -34,13 +34,13 @@
 
     const/4 p1, 0x0
 
-    .line 4016
+    .line 4021
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$2302(Z)Z
 
-    .line 4017
+    .line 4022
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2400()V
 
-    .line 4018
+    .line 4023
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2500()Landroid/widget/TextView;
 
     move-result-object p1
@@ -49,14 +49,14 @@
 
     if-eqz p1, :cond_16
 
-    .line 4019
+    .line 4024
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2500()Landroid/widget/TextView;
 
     move-result-object p1
 
     invoke-virtual {p1, v0}, Landroid/widget/TextView;->setVisibility(I)V
 
-    .line 4021
+    .line 4026
     :cond_16
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2600()Landroid/widget/TextView;
 
@@ -64,7 +64,7 @@
 
     if-eqz p1, :cond_23
 
-    .line 4022
+    .line 4027
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2600()Landroid/widget/TextView;
 
     move-result-object p1
