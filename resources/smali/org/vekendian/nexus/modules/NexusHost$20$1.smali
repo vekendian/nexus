@@ -25,7 +25,7 @@
 .method constructor <init>(Lorg/vekendian/nexus/modules/NexusHost$20;)V
     .registers 2
 
-    .line 1744
+    .line 1769
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$20$1;->this$0:Lorg/vekendian/nexus/modules/NexusHost$20;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public onClick(Landroid/content/DialogInterface;I)V
     .registers 3
 
-    .line 1746
+    .line 1771
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$20$1;->this$0:Lorg/vekendian/nexus/modules/NexusHost$20;
 
     iget-object p1, p1, Lorg/vekendian/nexus/modules/NexusHost$20;->val$uri:Landroid/net/Uri;

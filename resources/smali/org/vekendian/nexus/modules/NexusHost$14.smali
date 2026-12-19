@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 1513
+    .line 1538
     iput-boolean p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$running:Z
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$path:Ljava/lang/String;
@@ -51,13 +51,13 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 1516
+    .line 1541
     :try_start_0
     iget-boolean p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$running:Z
 
     if-eqz p1, :cond_e
 
-    .line 1517
+    .line 1542
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$1000()Lorg/vekendian/nexus/api/NexusExecutor;
 
     move-result-object p1
@@ -68,7 +68,7 @@
 
     goto :goto_31
 
-    .line 1519
+    .line 1544
     :cond_e
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$1000()Lorg/vekendian/nexus/api/NexusExecutor;
 
@@ -85,7 +85,7 @@
     :catchall_18
     move-exception p1
 
-    .line 1522
+    .line 1547
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -106,7 +106,7 @@
 
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    .line 1524
+    .line 1549
     :goto_31
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$holder:[Landroid/app/AlertDialog;
 
@@ -118,11 +118,11 @@
 
     invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
-    .line 1525
+    .line 1550
     :cond_3b
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->rerender()V
 
-    .line 1526
+    .line 1551
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$14;->val$path:Ljava/lang/String;
 
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1100(Ljava/lang/String;)Lorg/vekendian/nexus/api/ModuleInfo;
@@ -131,7 +131,7 @@
 
     if-eqz p1, :cond_49
 
-    .line 1528
+    .line 1553
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1200(Lorg/vekendian/nexus/api/ModuleInfo;)V
 
     :cond_49

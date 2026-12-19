@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 3925
+    .line 3950
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public onClick(Landroid/content/DialogInterface;I)V
     .registers 6
 
-    .line 3929
+    .line 3954
     :try_start_0
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
@@ -51,14 +51,14 @@
 
     invoke-static {v0, v1, p2}, Lorg/vekendian/nexus/modules/NexusHost;->access$2100(Landroid/content/Context;Ljava/lang/String;I)V
 
-    .line 3930
+    .line 3955
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->accentMode(Landroid/content/Context;)I
 
     move-result v0
 
-    .line 3931
+    .line 3956
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -81,12 +81,12 @@
 
     iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
-    .line 3935
+    .line 3960
     invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->accentColor(Landroid/content/Context;)I
 
     move-result p2
 
-    .line 3934
+    .line 3959
     invoke-static {p2}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
 
     move-result-object p2
@@ -97,25 +97,25 @@
 
     move-result-object p2
 
-    .line 3931
+    .line 3956
     invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    .line 3936
+    .line 3961
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2200()V
 
-    .line 3937
+    .line 3962
     iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
     instance-of v0, p2, Landroid/app/Activity;
 
     if-eqz v0, :cond_49
 
-    .line 3938
+    .line 3963
     check-cast p2, Landroid/app/Activity;
 
     invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->refreshPowerCardAccent(Landroid/app/Activity;)V
 
-    .line 3940
+    .line 3965
     :cond_49
     iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
@@ -131,17 +131,17 @@
 
     invoke-static {p2, v0, v1}, Lorg/vekendian/nexus/modules/NexusToast;->show(Landroid/content/Context;Ljava/lang/String;I)V
 
-    .line 3949
+    .line 3974
     invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
 
-    .line 3950
+    .line 3975
     iget-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$25;->val$context:Landroid/content/Context;
 
     instance-of v0, p2, Landroid/app/Activity;
 
     if-eqz v0, :cond_7f
 
-    .line 3951
+    .line 3976
     check-cast p2, Landroid/app/Activity;
 
     invoke-virtual {p2}, Landroid/app/Activity;->recreate()V
@@ -153,7 +153,7 @@
     :catchall_66
     move-exception p2
 
-    .line 3954
+    .line 3979
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -162,7 +162,7 @@
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 3955
+    .line 3980
     invoke-static {p2}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
     move-result-object p2
@@ -173,10 +173,10 @@
 
     move-result-object p2
 
-    .line 3954
+    .line 3979
     invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    .line 3957
+    .line 3982
     :cond_7f
     :goto_7f
     invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V

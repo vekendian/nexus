@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1537
+    .line 1562
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$15;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$15;->val$holder:[Landroid/app/AlertDialog;
@@ -49,7 +49,7 @@
 
     const/4 p1, 0x0
 
-    .line 1540
+    .line 1565
     :try_start_1
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$1000()Lorg/vekendian/nexus/api/NexusExecutor;
 
@@ -86,7 +86,7 @@
     :catchall_1a
     move-exception v0
 
-    .line 1542
+    .line 1567
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -107,7 +107,7 @@
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    .line 1544
+    .line 1569
     :goto_33
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$15;->val$holder:[Landroid/app/AlertDialog;
 
@@ -117,11 +117,11 @@
 
     invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
-    .line 1545
+    .line 1570
     :cond_3c
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->rerender()V
 
-    .line 1546
+    .line 1571
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$15;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
 
     invoke-virtual {p1}, Lorg/vekendian/nexus/api/ModuleInfo;->path()Ljava/lang/String;
@@ -134,7 +134,7 @@
 
     if-eqz p1, :cond_4e
 
-    .line 1548
+    .line 1573
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$1200(Lorg/vekendian/nexus/api/ModuleInfo;)V
 
     :cond_4e

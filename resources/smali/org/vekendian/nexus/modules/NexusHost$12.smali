@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1318
+    .line 1343
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$12;->val$a:Landroid/app/Activity;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$12;->val$r:[I
@@ -47,12 +47,12 @@
 .method public run()V
     .registers 3
 
-    .line 1320
+    .line 1345
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$12;->val$a:Landroid/app/Activity;
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$602(Landroid/app/Activity;)Landroid/app/Activity;
 
-    .line 1321
+    .line 1346
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$12;->val$a:Landroid/app/Activity;
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$12;->val$r:[I

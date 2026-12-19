@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 4138
+    .line 4163
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$28$1;->this$0:Lorg/vekendian/nexus/modules/NexusHost$28;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$28$1;->val$attached:Ljava/util/List;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 7
 
-    .line 4140
+    .line 4165
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$28$1;->val$attached:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
@@ -58,7 +58,7 @@
 
     if-eqz v0, :cond_1d
 
-    .line 4141
+    .line 4166
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$28$1;->this$0:Lorg/vekendian/nexus/modules/NexusHost$28;
 
     iget-object v0, v0, Lorg/vekendian/nexus/modules/NexusHost$28;->val$workers:Landroid/widget/TextView;
@@ -79,7 +79,7 @@
 
     goto :goto_3f
 
-    .line 4145
+    .line 4170
     :cond_1d
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$28$1;->this$0:Lorg/vekendian/nexus/modules/NexusHost$28;
 
@@ -95,7 +95,7 @@
 
     iget-object v4, p0, Lorg/vekendian/nexus/modules/NexusHost$28$1;->val$attached:Ljava/util/List;
 
-    .line 4147
+    .line 4172
     invoke-interface {v4}, Ljava/util/List;->size()I
 
     move-result v4
@@ -110,14 +110,14 @@
 
     const-string v5, "%1$d workers attached"
 
-    .line 4145
+    .line 4170
     invoke-static {v2, v4, v5, v3}, Lorg/vekendian/nexus/modules/NexusHost;->access$1600(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v2
 
     invoke-virtual {v0, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 4149
+    .line 4174
     :goto_3f
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$28$1;->this$0:Lorg/vekendian/nexus/modules/NexusHost$28;
 

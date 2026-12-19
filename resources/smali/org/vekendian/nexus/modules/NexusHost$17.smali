@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1575
+    .line 1600
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$17;->val$ui:Landroid/content/Context;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$17;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
@@ -47,7 +47,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 1577
+    .line 1602
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$17;->val$ui:Landroid/content/Context;
 
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$17;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;

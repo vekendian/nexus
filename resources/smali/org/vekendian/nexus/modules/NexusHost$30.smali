@@ -54,7 +54,7 @@
         }
     .end annotation
 
-    .line 4287
+    .line 4312
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$30;->val$worker:Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$30;->val$mine:Ljava/util/List;
@@ -86,7 +86,7 @@
         }
     .end annotation
 
-    .line 4287
+    .line 4312
     invoke-virtual {p0}, Lorg/vekendian/nexus/modules/NexusHost$30;->call()Ljava/util/TreeSet;
 
     move-result-object v0
@@ -111,7 +111,7 @@
         }
     .end annotation
 
-    .line 4289
+    .line 4314
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$30;->val$worker:Lorg/vekendian/nexus/modules/NexusHost$FleetWorker;
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$30;->val$mine:Ljava/util/List;

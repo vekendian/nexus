@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 3608
+    .line 3633
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public onClick(Landroid/content/DialogInterface;I)V
     .registers 6
 
-    .line 3612
+    .line 3637
     :try_start_0
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
 
@@ -51,14 +51,14 @@
 
     move-result-object v0
 
-    .line 3613
+    .line 3638
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
 
     const-string v2, "ui_mode"
 
     invoke-static {v1, v2, p2}, Lorg/vekendian/nexus/modules/NexusHost;->access$2100(Landroid/content/Context;Ljava/lang/String;I)V
 
-    .line 3614
+    .line 3639
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -75,22 +75,22 @@
 
     invoke-static {p2}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
-    .line 3615
+    .line 3640
     invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
 
-    .line 3616
+    .line 3641
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
 
     instance-of p2, p1, Landroid/app/Activity;
 
     if-eqz p2, :cond_2f
 
-    .line 3617
+    .line 3642
     check-cast p1, Landroid/app/Activity;
 
     invoke-virtual {p1}, Landroid/app/Activity;->recreate()V
 
-    .line 3619
+    .line 3644
     :cond_2f
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$23;->val$context:Landroid/content/Context;
 
@@ -113,7 +113,7 @@
     :catchall_3e
     move-exception p1
 
-    .line 3623
+    .line 3648
     new-instance p2, Ljava/lang/StringBuilder;
 
     invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
@@ -122,7 +122,7 @@
 
     invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 3624
+    .line 3649
     invoke-static {p1}, Lorg/vekendian/nexus/modules/ModuleLoader;->describe(Ljava/lang/Throwable;)Ljava/lang/String;
 
     move-result-object p1
@@ -133,7 +133,7 @@
 
     move-result-object p1
 
-    .line 3623
+    .line 3648
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->log(Ljava/lang/String;)V
 
     :goto_57

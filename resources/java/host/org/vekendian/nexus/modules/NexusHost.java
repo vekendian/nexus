@@ -856,11 +856,11 @@ public final class NexusHost {
     /**
      * Apply one choice button's selected state and its accent colours.
      *
-     * <p>The choice background is a selector whose selected/pressed states
-     * carry the static nexus_orange fill; {@link #tintButtonBackground} tints
-     * those state drawables to the active accent. On a selection change the
-     * selector switches child drawables, so the tint must be re-applied here
-     * or the newly selected side falls back to orange.
+     * <p>The background is built fresh with the live accent on every sync:
+     * mutating the XML state-list selector's child tints did not survive the
+     * state flip on selection changes, so the newly selected side could show
+     * the selector's static orange again. Building the selector states here
+     * removes that dependency entirely.
      */
     private static void styleChoice(Context ui, Button b, boolean chosen,
                                     int check, int accent, int activeInk,
@@ -868,8 +868,33 @@ public final class NexusHost {
         b.setSelected(chosen);
         b.setEnabled(true);
         markChosen(b, chosen, check);
-        tintButtonBackground(b, accent);
+        Context wrapped = wrapUiMode(ui);
+        int surfaceAlt = colorValue(wrapped, "nexus_surface_alt", 0xff34343a);
+        int surfaceHigh = colorValue(wrapped, "nexus_surface_high", 0xff2a2a2e);
+        int divider = colorValue(wrapped, "nexus_divider", 0xff2e2e33);
+        float density = ui.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.StateListDrawable states =
+                new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[] {android.R.attr.state_pressed},
+                choicePill(surfaceHigh, accent, density));
+        states.addState(new int[] {android.R.attr.state_selected},
+                choicePill(accent, accent, density));
+        states.addState(new int[0],
+                choicePill(surfaceAlt, divider, density));
+        b.setBackground(states);
+        b.setTag(TAG_NO_ACCENT_TINT);
         b.setTextColor(chosen ? activeInk : normalInk);
+    }
+
+    private static android.graphics.drawable.GradientDrawable choicePill(
+            int fill, int stroke, float density) {
+        android.graphics.drawable.GradientDrawable pill =
+                new android.graphics.drawable.GradientDrawable();
+        pill.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        pill.setColor(fill);
+        pill.setCornerRadius(16f * density);
+        pill.setStroke(Math.max(1, Math.round(density)), stroke);
+        return pill;
     }
 
     private static void markChosen(Button b, boolean chosen, int check) {

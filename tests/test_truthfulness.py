@@ -165,7 +165,12 @@ def test_the_allow_ask_pair_is_rebuilt_in_java():
     choice = choice[:choice.index("private static void markChosen(")]
     assert "b.setSelected(chosen);" in choice
     assert "markChosen(b, chosen, check);" in choice
-    assert "tintButtonBackground(b, accent);" in choice
+    # The selected state is built with the live accent directly, not a
+    # tinted XML selector whose orange state can resurface on a state flip.
+    assert "choicePill(accent, accent, density)" in choice
+    assert "states.addState(new int[] {android.R.attr.state_selected}," in choice
+    assert "b.setBackground(states);" in choice
+    assert "b.setTag(TAG_NO_ACCENT_TINT);" in choice
     assert "b.setTextColor(chosen ? activeInk : normalInk);" in choice
 
 

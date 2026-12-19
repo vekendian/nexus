@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1557
+    .line 1582
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$16;->val$ui:Landroid/content/Context;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$16;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
@@ -47,13 +47,13 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 1560
+    .line 1585
     :try_start_0
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$16;->val$ui:Landroid/content/Context;
 
     const-string v0, "clipboard"
 
-    .line 1561
+    .line 1586
     invoke-virtual {p1, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p1
@@ -62,10 +62,10 @@
 
     const-string v0, "Nexus module"
 
-    .line 1563
+    .line 1588
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$16;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
 
-    .line 1564
+    .line 1589
     invoke-virtual {v1}, Lorg/vekendian/nexus/api/ModuleInfo;->path()Ljava/lang/String;
 
     move-result-object v1
@@ -74,14 +74,14 @@
 
     move-result-object v1
 
-    .line 1563
+    .line 1588
     invoke-static {v0, v1}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;
 
     move-result-object v0
 
     invoke-virtual {p1, v0}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V
 
-    .line 1565
+    .line 1590
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$16;->val$ui:Landroid/content/Context;
 
     const-string v0, "nexus_str_module_copied"

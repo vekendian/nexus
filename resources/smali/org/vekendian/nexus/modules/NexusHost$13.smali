@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 1347
+    .line 1372
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$13;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public onClick(Landroid/content/DialogInterface;I)V
     .registers 3
 
-    .line 1349
+    .line 1374
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$13;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
 
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$900(Lorg/vekendian/nexus/api/ModuleInfo;)V
