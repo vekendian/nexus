@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 892
+    .line 910
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$8;->val$uri:Landroid/net/Uri;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public run()V
     .registers 2
 
-    .line 894
+    .line 912
     iget-object v0, p0, Lorg/vekendian/nexus/modules/NexusHost$8;->val$uri:Landroid/net/Uri;
 
     invoke-static {v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$200(Landroid/net/Uri;)V

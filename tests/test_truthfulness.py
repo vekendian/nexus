@@ -155,6 +155,33 @@ def test_the_allow_ask_pair_is_rebuilt_in_java():
     assert "syncPermissionButtons(Context ui" in java
     assert "markChosen(" in java
     assert "setCompoundDrawablesRelativeWithIntrinsicBounds" in java
+    # Selection changes must re-apply the active accent: the state-list
+    # selector otherwise lands on its static orange child drawable.
+    sync = java[java.index("private static void syncPermissionButtons("):]
+    sync = sync[:sync.index("private static void styleChoice(")]
+    assert "int accent = accentColor(ui);" in sync
+    assert "styleChoice(ui, allow[i]" in sync and "styleChoice(ui, ask[i]" in sync
+    choice = java[java.index("private static void styleChoice("):]
+    choice = choice[:choice.index("private static void markChosen(")]
+    assert "b.setSelected(chosen);" in choice
+    assert "markChosen(b, chosen, check);" in choice
+    assert "tintButtonBackground(b, accent);" in choice
+    assert "b.setTextColor(chosen ? activeInk : normalInk);" in choice
+
+
+def test_radio_choice_indicator_is_a_checkmark_checkbox():
+    """Dialog choice rows and radio buttons use a checkbox with a checkmark,
+    not the old circle-and-dot indicator."""
+    drawable = RES_DIR / "res/drawable"
+    for suffix in ("checked", "unchecked"):
+        radio = (drawable / f"nexus_ic_radio_{suffix}.xml").read_text(encoding="utf-8")
+        checkbox = (drawable / f"nexus_ic_checkbox_{suffix}.xml").read_text(encoding="utf-8")
+        radio_path = re.search(r'android:pathData="([^"]+)"', radio).group(1)
+        checkbox_path = re.search(r'android:pathData="([^"]+)"', checkbox).group(1)
+        assert radio_path == checkbox_path, suffix
+        assert "a20,20" not in radio  # the old ring-and-dot circles
+    assert "M20.5,24.5 L23.5,28.5 L32,17.5" in (
+        drawable / "nexus_ic_radio_checked.xml").read_text(encoding="utf-8")
 
 
 def test_the_permissions_dialog_says_what_it_edits():

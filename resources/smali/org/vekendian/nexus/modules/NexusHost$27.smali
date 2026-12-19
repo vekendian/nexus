@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 4033
+    .line 4051
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -34,13 +34,13 @@
 
     const/4 p1, 0x1
 
-    .line 4035
+    .line 4053
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$2302(Z)Z
 
-    .line 4036
+    .line 4054
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2400()V
 
-    .line 4037
+    .line 4055
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$2700()V
 
     return-void

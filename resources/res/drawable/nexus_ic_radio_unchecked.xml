@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Unchecked radio: ring only (even-odd), white for the runtime tint. -->
+<!-- Unchecked choice control: rounded outline, matching
+     nexus_ic_checkbox_unchecked, white for the runtime tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M24,4 a20,20 0,1,0 0.001,0 M24,9 a15,15 0,1,0 0.001,0" />
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M14,9.5 h20 a4.5,4.5 0,0 1 4.5,4.5 v20 a4.5,4.5 0,0 1 -4.5,4.5 H14 a4.5,4.5 0,0 1 -4.5,-4.5 V14 a4.5,4.5 0,0 1 4.5,-4.5 z" />
 </vector>

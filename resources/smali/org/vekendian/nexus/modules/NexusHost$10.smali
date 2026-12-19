@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 1083
+    .line 1101
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -34,27 +34,27 @@
 
     const/4 p1, 0x0
 
-    .line 1085
+    .line 1103
     invoke-static {p1}, Lorg/vekendian/nexus/modules/NexusHost;->access$402(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 1086
+    .line 1104
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$500()V
 
-    .line 1087
+    .line 1105
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$600()Landroid/app/Activity;
 
     move-result-object p1
 
     if-eqz p1, :cond_1a
 
-    .line 1088
+    .line 1106
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$700()[I
 
     move-result-object v0
 
     if-eqz v0, :cond_1a
 
-    .line 1089
+    .line 1107
     invoke-static {}, Lorg/vekendian/nexus/modules/NexusHost;->access$700()[I
 
     move-result-object v0

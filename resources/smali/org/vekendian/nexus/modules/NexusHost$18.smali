@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1568
+    .line 1586
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$holder:[Landroid/app/AlertDialog;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
@@ -47,7 +47,7 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 1570
+    .line 1588
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$holder:[Landroid/app/AlertDialog;
 
     const/4 v0, 0x0
@@ -58,7 +58,7 @@
 
     invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
-    .line 1571
+    .line 1589
     :cond_a
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$18;->val$s:Lorg/vekendian/nexus/api/ModuleInfo;
 

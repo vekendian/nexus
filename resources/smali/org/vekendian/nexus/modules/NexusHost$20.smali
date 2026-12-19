@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 1715
+    .line 1733
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$20;->val$ui:Landroid/content/Context;
 
     iput-object p2, p0, Lorg/vekendian/nexus/modules/NexusHost$20;->val$existing:Lorg/vekendian/nexus/api/ModuleInfo;
@@ -51,7 +51,7 @@
 .method public run()V
     .registers 6
 
-    .line 1717
+    .line 1735
     new-instance v0, Landroid/app/AlertDialog$Builder;
 
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$20;->val$ui:Landroid/content/Context;
@@ -64,7 +64,7 @@
 
     const-string v3, "Replace this module?"
 
-    .line 1718
+    .line 1736
     invoke-static {v1, v2, v3}, Lorg/vekendian/nexus/modules/NexusHost;->access$1300(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
@@ -79,7 +79,7 @@
 
     new-array v2, v2, [Ljava/lang/Object;
 
-    .line 1722
+    .line 1740
     iget-object v3, p0, Lorg/vekendian/nexus/modules/NexusHost$20;->val$existing:Lorg/vekendian/nexus/api/ModuleInfo;
 
     invoke-virtual {v3}, Lorg/vekendian/nexus/api/ModuleInfo;->name()Ljava/lang/String;
@@ -100,7 +100,7 @@
 
     goto :goto_33
 
-    .line 1723
+    .line 1741
     :cond_2d
     iget-object v3, p0, Lorg/vekendian/nexus/modules/NexusHost$20;->val$existing:Lorg/vekendian/nexus/api/ModuleInfo;
 
@@ -117,7 +117,7 @@
 
     const-string v4, "%1$s is already installed. Replace it with the picked file?"
 
-    .line 1720
+    .line 1738
     invoke-static {v1, v3, v4, v2}, Lorg/vekendian/nexus/modules/NexusHost;->access$1600(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v1
@@ -132,7 +132,7 @@
 
     const-string v3, "Replace"
 
-    .line 1724
+    .line 1742
     invoke-static {v1, v2, v3}, Lorg/vekendian/nexus/modules/NexusHost;->access$1300(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
@@ -149,17 +149,17 @@
 
     const/4 v2, 0x0
 
-    .line 1731
+    .line 1749
     invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
     move-result-object v0
 
-    .line 1732
+    .line 1750
     invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;
 
     move-result-object v0
 
-    .line 1733
+    .line 1751
     iget-object v1, p0, Lorg/vekendian/nexus/modules/NexusHost$20;->val$ui:Landroid/content/Context;
 
     invoke-static {v1, v0}, Lorg/vekendian/nexus/modules/NexusHost;->access$1700(Landroid/content/Context;Landroid/app/AlertDialog;)V

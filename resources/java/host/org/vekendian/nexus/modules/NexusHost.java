@@ -839,19 +839,37 @@ public final class NexusHost {
     private static void syncPermissionButtons(Context ui, String[] caps,
                                               Button[] allow, Button[] ask) {
         int check = resourceId(ui, "nexus_ic_check", "drawable");
+        int accent = accentColor(ui);
+        int normalInk = colorValue(wrapUiMode(ui), "nexus_text", 0xff17171a);
+        int activeInk = onAccentInk(accent);
         for (int i = 0; i < caps.length; i++) {
             boolean on = LuaBridge.global(caps[i]);
             if (allow[i] != null) {
-                allow[i].setSelected(on);
-                allow[i].setEnabled(true);
-                markChosen(allow[i], on, check);
+                styleChoice(ui, allow[i], on, check, accent, activeInk, normalInk);
             }
             if (ask[i] != null) {
-                ask[i].setSelected(!on);
-                ask[i].setEnabled(true);
-                markChosen(ask[i], !on, check);
+                styleChoice(ui, ask[i], !on, check, accent, activeInk, normalInk);
             }
         }
+    }
+
+    /**
+     * Apply one choice button's selected state and its accent colours.
+     *
+     * <p>The choice background is a selector whose selected/pressed states
+     * carry the static nexus_orange fill; {@link #tintButtonBackground} tints
+     * those state drawables to the active accent. On a selection change the
+     * selector switches child drawables, so the tint must be re-applied here
+     * or the newly selected side falls back to orange.
+     */
+    private static void styleChoice(Context ui, Button b, boolean chosen,
+                                    int check, int accent, int activeInk,
+                                    int normalInk) {
+        b.setSelected(chosen);
+        b.setEnabled(true);
+        markChosen(b, chosen, check);
+        tintButtonBackground(b, accent);
+        b.setTextColor(chosen ? activeInk : normalInk);
     }
 
     private static void markChosen(Button b, boolean chosen, int check) {

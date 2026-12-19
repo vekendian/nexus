@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 2490
+    .line 2508
     iput-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$text:Landroid/widget/TextView;
 
     iput p2, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$accent:I
@@ -47,21 +47,21 @@
 .method public invoke(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
     .registers 4
 
-    .line 2496
+    .line 2514
     invoke-virtual {p2}, Ljava/lang/reflect/Method;->getName()Ljava/lang/String;
 
     move-result-object p1
 
     const-string p2, "onSelectionChanged"
 
-    .line 2495
+    .line 2513
     invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
     if-eqz p1, :cond_13
 
-    .line 2497
+    .line 2515
     iget-object p1, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$text:Landroid/widget/TextView;
 
     iget p2, p0, Lorg/vekendian/nexus/modules/NexusHost$22;->val$accent:I

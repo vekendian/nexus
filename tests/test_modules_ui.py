@@ -428,8 +428,9 @@ def test_choice_buttons_have_a_selected_highlight():
     java = _java("host/org/vekendian/nexus/modules/NexusHost.java")
     assert 'choice ? "nexus_bg_choice" : "nexus_bg_button"' in java
     assert 'resourceId(host, "nexus_choice_text", "color")' in java
-    assert "allow[i].setSelected(on);" in java
-    assert "ask[i].setSelected(!on);" in java
+    assert "styleChoice(ui, allow[i], on, check, accent" in java
+    assert "styleChoice(ui, ask[i], !on, check, accent" in java
+    assert "b.setSelected(chosen);" in java
 
 
 def test_the_active_choice_is_the_one_that_looks_active():
