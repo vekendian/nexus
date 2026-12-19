@@ -119,7 +119,7 @@ def test_release_signing_key_is_the_v1_0_0_key():
     expected = ("A0:A1:AF:66:5F:D6:14:8F:DF:C6:6D:98:69:7F:C7:D5:"
                 "16:E1:C2:28:5D:80:E1:ED:42:43:1F:F3:D7:B8:45:25")
     assert expected in script
-    assert NEW_VERSION_CODE == "2"
+    assert NEW_VERSION_CODE == "3"
 
 
 def test_the_build_workflow_is_manual_and_never_publishes():
