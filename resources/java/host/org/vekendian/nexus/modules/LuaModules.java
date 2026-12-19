@@ -33,7 +33,12 @@ final class LuaModules {
             ModuleInfo s = modules.get(i);
             records[i] = field(s.path()) + '\t' + field(s.name()) + '\t'
                     + field(idOf(s.path())) + '\t' + state(s.state()) + '\t'
-                    + s.version() + '\t' + (s.autostart() ? "true" : "false")
+                    // Unsigned: a caller stamp such as a dex Adler-32
+                    // (0..2^32-1) is stored wrapped in an int, and handing
+                    // the signed bits back would never compare equal to
+                    // the stamp the caller installed it with.
+                    + Long.toString(s.version() & 0xFFFFFFFFL) + '\t'
+                    + (s.autostart() ? "true" : "false")
                     + '\t' + type(s.type()) + '\t' + field(s.description())
                     + '\t' + field(s.message());
         }
@@ -92,12 +97,46 @@ final class LuaModules {
         }
     }
 
-    /** Empty metadata is version 0; anything else must parse, not silently zero. */
+    /**
+     * Empty metadata is version 0; anything else must parse, not silently
+     * zero. Three spellings are accepted because callers pass a Lua
+     * <em>number</em>, not a hand-written integer string: a plain signed
+     * decimal, an unsigned 32-bit stamp (a dex checksum such as Eclipse's
+     * Adler-32 build stamp, kept wrapped in the int), and whatever
+     * {@code tostring()} makes of a Lua number -- Java's double rendering,
+     * scientific notation included ("3.413303141E9") with the same unsigned
+     * range. A fractional, infinite or out-of-range value is still an
+     * error, never a silent zero.
+     */
     private static int parseVersion(String version) {
         if (version == null || version.trim().length() == 0) {
             return 0;
         }
-        return Integer.parseInt(version.trim());
+        String text = version.trim();
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException notSigned) {
+            // fall through to the unsigned and Lua-number forms
+        }
+        try {
+            // Manual unsigned: the JDK's unsigned helpers would drag d8
+            // backport classes into the host smali at MIN_API 21, while
+            // every accepted value fits a signed long anyway.
+            long unsigned = Long.parseLong(text);
+            if (unsigned >= 0 && unsigned <= 0xFFFFFFFFL) {
+                return (int) unsigned;
+            }
+        } catch (NumberFormatException notUnsigned) {
+            // fall through to the Lua-number form
+        }
+        double number = Double.parseDouble(text);
+        long rounded = Math.round(number);
+        if (Double.isNaN(number) || Double.isInfinite(number)
+                || number != (double) rounded
+                || rounded < Integer.MIN_VALUE || rounded > 0xFFFFFFFFL) {
+            throw new NumberFormatException("not an integer version: " + text);
+        }
+        return (int) rounded;
     }
 
     // --------------------------------------------------------- import ops ---

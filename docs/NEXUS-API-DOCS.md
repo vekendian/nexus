@@ -130,7 +130,10 @@ call falls back to `path`. When `content` is present it wins over `path`;
   the file's suffix.
 - `version` must be a string or number that parses as an integer. Absent or
   empty means `0`. A version of `0` does not override a version declared by the
-  module's manifest.
+  module's manifest. A Lua number is accepted in the form `tostring()` renders
+  it (scientific notation included, e.g. `"3.413303141E9"`), as is an unsigned
+  32-bit stamp above the signed `int` range; `list()` hands such a stamp back
+  unsigned, so a caller comparing it with its own stamp sees a match.
 
 ### Metadata keys
 
@@ -138,11 +141,13 @@ call falls back to `path`. When `content` is present it wins over `path`;
 | --- | --- | --- |
 | `name` | string | Display label. Defaults to the id; a custom `name` is used verbatim. |
 | `description` | string | Free text shown in `list()`. Empty is ignored. |
-| `version` | string | Integer version. Only stored when greater than `0`. |
+| `version` | string | Integer version. Only stored when non-zero. |
 | `type` | string | `lua`, `jar` or `dex`. Byte installs only. |
 
-Installing a module that is already installed is a no-op: the first copy wins
-and the call still returns `true`.
+Installing a module that is already installed keeps the first copy of the
+file and still returns `true`, but metadata the call supplies (`name`,
+`description`, `version`) updates the installed record — so fixing a display
+name does not require removing and re-adding the module.
 
 ### Errors
 

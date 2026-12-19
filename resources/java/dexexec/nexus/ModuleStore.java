@@ -287,6 +287,38 @@ final class ModuleStore {
         return false;
     }
 
+    /**
+     * Applies caller-supplied install metadata to an already-stored entry,
+     * preserving everything the caller did not supply (type, dependencies
+     * and the user's autostart choice included). Empty name/description and
+     * a zero version mean "not supplied", matching a fresh install.
+     *
+     * @return true when an entry for {@code path} was found and persisted
+     */
+    synchronized boolean updateMetadata(String path, String name,
+                                        String description, int version) {
+        List<Entry> entries = entries();
+        for (int i = 0; i < entries.size(); i++) {
+            Entry entry = entries.get(i);
+            if (entry.path.equals(path)) {
+                // Entry's metadata fields are final, so the updated record
+                // replaces this one; the autostart choice carries over.
+                Entry updated = new Entry(entry.path, entry.type, entry.dependsOn,
+                        name != null && name.trim().length() > 0
+                                ? name.trim() : entry.name,
+                        description != null && description.length() > 0
+                                ? description : entry.description,
+                        version != 0 ? version : entry.version);
+                updated.hasAutostart = entry.hasAutostart;
+                updated.autostart = entry.autostart;
+                entries.set(i, updated);
+                saveEntries(entries);
+                return true;
+            }
+        }
+        return false;
+    }
+
     synchronized boolean hasEntry(String path) {
         List<Entry> entries = entries();
         for (int i = 0; i < entries.size(); i++) {

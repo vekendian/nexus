@@ -412,6 +412,56 @@ def test_importing_a_module_that_is_already_there_is_a_no_op():
     assert "store.delete(imported);" in reg
 
 
+def test_reinstall_applies_supplied_metadata_to_the_installed_copy():
+    """install(path, {name=...}) on an already-installed module must not
+    silently drop the metadata: the first file wins, but a supplied display
+    name/description/version updates the installed record and persists."""
+    entry = (JAVA / "dexexec/nexus/ModuleRegistry.java").read_text()
+    for sig in ("public String add(Context context, Uri uri, String name",
+                "public String addBytes(Context context, byte[] content,"):
+        body = entry[entry.index(sig):]
+        body = body[:body.index("\n    @Override")]
+        assert "updateInstalledMetadata(wanted" in body, sig
+        assert "return present;" in body, sig
+    reg = entry[entry.index("private String registerImported("):]
+    reg = reg[:reg.index("\n    @Override")]
+    assert "applyMetadata(raced" in reg
+    assert "private void updateInstalledMetadata(" in entry
+    assert "store.updateMetadata(" in entry
+    store = (JAVA / "dexexec/nexus/ModuleStore.java").read_text()
+    upd = store[store.index("synchronized boolean updateMetadata("):]
+    upd = upd[:upd.index("\n    synchronized boolean hasEntry(")]
+    assert "new Entry(entry.path, entry.type, entry.dependsOn," in upd
+    assert "name.trim() : entry.name" in upd
+    assert "updated.hasAutostart = entry.hasAutostart;" in upd
+    assert "saveEntries(entries);" in upd
+    # A wrapped unsigned stamp is negative as a Java int but still a real
+    # version: 0, not "> 0", is the "unset" sentinel on every apply path.
+    assert "entry.version != 0" in entry
+    helper = entry[entry.index("private static boolean applyMetadata("):]
+    helper = helper[:helper.index("\n    /**\n     * The metadata half of")]
+    assert "version != 0" in helper
+
+
+def test_lua_version_parsing_accepts_lua_numbers_and_unsigned_stamps():
+    """Eclipse passes its dex checksum (an unsigned 32-bit Adler-32) as a Lua
+    number: tostring() renders it in scientific notation ("3.413303141E9")
+    and a plain decimal can exceed Integer.MAX_VALUE. parseVersion must
+    accept both forms or install() fails before the name is ever stored,
+    and list() must hand the stamp back unsigned so callers comparing it
+    with their own stamp see a match."""
+    lua = (JAVA / "host/org/vekendian/nexus/modules/LuaModules.java").read_text()
+    parse = lua[lua.index("private static int parseVersion("):]
+    parse = parse[:parse.index("\n    // --------------------------------------------------------- import ops ---")]
+    assert "Long.parseLong" in parse
+    assert "0xFFFFFFFFL" in parse
+    assert "Double.parseDouble" in parse
+    assert "throw new NumberFormatException" in parse
+    assert "s.version() & 0xFFFFFFFFL" in lua
+    # No d8 backport shims for the API-26 unsigned helpers at MIN_API 21.
+    assert "parseUnsignedLong" not in lua and "toUnsignedString" not in lua
+
+
 def test_an_unowned_file_is_reused_instead_of_numbered():
     store = (JAVA / "dexexec/nexus/ModuleStore.java").read_text()
     assert "synchronized boolean hasEntry(String path)" in store

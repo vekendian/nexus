@@ -132,7 +132,9 @@ public final class ModuleRegistry implements NexusExecutor {
                 if (entry.description.length() > 0) {
                     rec.description = entry.description;
                 }
-                if (entry.version > 0) {
+                // != 0, not > 0: an unsigned stamp above INT_MAX is stored
+                // wrapped negative, and it is still the installed version.
+                if (entry.version != 0) {
                     rec.version = entry.version;
                 }
                 if (entry.hasAutostart) {
@@ -265,6 +267,10 @@ public final class ModuleRegistry implements NexusExecutor {
         String present = pathOfId(wanted);
         if (present != null) {
             store.release(uri);
+            // The first file wins, but supplied metadata is not part of the
+            // file: a reinstall carrying a display name must not be dropped
+            // just because the module is already there.
+            updateInstalledMetadata(wanted, name, description, version);
             Log.e(TAG, "import skipped, already installed: " + present);
             return present;
         }
@@ -299,6 +305,7 @@ public final class ModuleRegistry implements NexusExecutor {
         String wanted = idOf(Name.sanitise(name) + extOf(mt));
         String present = pathOfId(wanted);
         if (present != null) {
+            updateInstalledMetadata(wanted, name, description, version);
             Log.e(TAG, "import skipped, already installed: " + present);
             return present;
         }
@@ -349,15 +356,7 @@ public final class ModuleRegistry implements NexusExecutor {
             return null;
         }
         // The user's metadata is the intent; a manifest is only a fallback.
-        if (name != null && name.trim().length() > 0) {
-            rec.name = name.trim();
-        }
-        if (description != null && description.length() > 0) {
-            rec.description = description;
-        }
-        if (version > 0) {
-            rec.version = version;
-        }
+        applyMetadata(rec, name, description, version);
         // If this is a JAR/DEX, we need to make its shared loader available to dependents
         if ((rec.type == ModuleType.JAR || rec.type == ModuleType.DEX)
                 && rec.sharedLoader != null) {
@@ -378,6 +377,10 @@ public final class ModuleRegistry implements NexusExecutor {
         if (raced != null) {
             releaseRecord(rec);
             store.delete(imported);
+            if (applyMetadata(raced, name, description, version)) {
+                store.updateMetadata(raced.path, name, description, version);
+                changed();
+            }
             Log.e(TAG, "import raced, already installed: " + raced.path);
             return raced.path;
         }
@@ -942,6 +945,57 @@ public final class ModuleRegistry implements NexusExecutor {
             }
         }
         return null;
+    }
+
+    /**
+     * Applies caller-supplied install metadata to a record. Empty
+     * name/description and a zero version mean "not supplied" and leave the
+     * record (manifest or previously stored values) alone; a wrapped
+     * unsigned stamp is negative but is not zero, so it still applies.
+     *
+     * @return true when a field actually changed
+     */
+    private static boolean applyMetadata(ModuleRecord rec, String name,
+                                         String description, int version) {
+        boolean changed = false;
+        if (name != null && name.trim().length() > 0
+                && !name.trim().equals(rec.name)) {
+            rec.name = name.trim();
+            changed = true;
+        }
+        if (description != null && description.length() > 0
+                && !description.equals(rec.description)) {
+            rec.description = description;
+            changed = true;
+        }
+        if (version != 0 && version != rec.version) {
+            rec.version = version;
+            changed = true;
+        }
+        return changed;
+    }
+
+    /**
+     * The metadata half of "already installed": the first copy of a module
+     * keeps winning, but a reinstall that carries a display name (or a new
+     * description/version) updates the installed record and its persisted
+     * entry, and repaints the card. Nothing supplied, nothing changed.
+     */
+    private void updateInstalledMetadata(String wanted, String name,
+                                         String description, int version) {
+        ModuleRecord rec;
+        synchronized (lock) {
+            rec = recordOfIdLocked(wanted);
+        }
+        if (rec == null) {
+            return;
+        }
+        if (applyMetadata(rec, name, description, version)) {
+            if (store != null) {
+                store.updateMetadata(rec.path, name, description, version);
+            }
+            changed();
+        }
     }
 
     /** The path of the record whose module id is {@code id}, or null. */
