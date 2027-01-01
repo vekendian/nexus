@@ -1,8 +1,21 @@
 package org.vekendian.nexus.lua;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.os.Handler;
+import android.os.Looper;
+
+import com.gameguardian.R;
+import com.gameguardian.core.KeyboardHelper;
 import com.gameguardian.lua.LuaString;
 import com.gameguardian.lua.LuaTable;
 import com.gameguardian.lua.LuaValue;
+
+import org.vekendian.nexus.modules.LuaBridge;
+import org.vekendian.nexus.modules.NexusHost;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
  * The Lua-visible {@code nexus} table.
@@ -12,11 +25,6 @@ import com.gameguardian.lua.LuaValue;
  * The global is bound before any category attaches, so a category that fails
  * to install can shrink the table's contents at worst -- it can never leave
  * {@code nexus} itself nil.
- *
- * <p>This file currently provides the table and {@code nexus.version}; the
- * {@code modules}, {@code watch} and permission-gate categories are the next
- * step of the port (see {@code NexusLua$Modules}, {@code NexusLua$Watch} and
- * {@code NexusLua$Perm} in the legacy tree).
  */
 public final class NexusLua {
     public static final String VERSION = "1.2.0";
@@ -38,8 +46,246 @@ public final class NexusLua {
             LuaTable table = new LuaTable();
             table.handleI2("version", LuaString.getBytes(VERSION));
             env.handleI2("nexus", table);
+            try {
+                NexusLua.Modules.install(script, table, env);
+            } catch (Throwable ignored) {
+            }
         } catch (Throwable ignored) {
             // A script must keep running even if the namespace fails to build.
+        }
+    }
+
+    /**
+     * The permission gate for every {@code nexus.*} call that needs a grant.
+     * The policy lives in {@link PermRules} via {@link LuaBridge}; this class
+     * is the blocking half: build an {@link Ask}, post it to the main thread,
+     * park the script thread until the dialog closes or the timeout fires.
+     */
+    public static final class Perm {
+        private Perm() {
+        }
+
+        public static boolean check(String script, String cap) {
+            int policy = LuaBridge.policy(script, cap);
+            if (policy == 1) { // PermRules.ALLOW
+                return true;
+            }
+            CountDownLatch latch = new CountDownLatch(1);
+            Ask ask = new Ask(script, cap, latch);
+            new Handler(Looper.getMainLooper()).post(ask);
+            try {
+                latch.await(600000L, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+            if (ask.allowed()) {
+                if (ask.remember()) {
+                    LuaBridge.remember(script, cap);
+                }
+                return true;
+            }
+            return false;
+        }
+
+        /** The "Allow &lt;script&gt; to call &lt;op&gt;?" dialog and its answer. */
+        static final class Ask implements Runnable, DialogInterface.OnClickListener,
+                DialogInterface.OnDismissListener {
+            private final String script;
+            private final String op;
+            private final CountDownLatch latch;
+            private volatile byte decision;
+            private volatile boolean remember;
+
+            Ask(String script, String op, CountDownLatch latch) {
+                this.script = script;
+                this.op = op;
+                this.latch = latch;
+            }
+
+            boolean allowed() {
+                return this.decision == 1;
+            }
+
+            boolean remember() {
+                return this.remember;
+            }
+
+            @Override
+            public void run() {
+                AlertDialog.Builder builder = NexusHost.dialogBuilder();
+                if (builder == null) {
+                    return;
+                }
+                builder.setTitle(R.string.nexus_str_perm_title)
+                        .setMessage(LuaBridge.permMessage(
+                                R.string.nexus_str_perm_msg, this.script, this.op))
+                        .setPositiveButton(R.string.nexus_str_perm_allow_once, this)
+                        .setNeutralButton(R.string.nexus_str_perm_always, this)
+                        .setNegativeButton(R.string.nexus_str_perm_deny, this);
+                AlertDialog dialog = builder.create();
+                KeyboardHelper.handleOnDismissListener(dialog, this);
+                try {
+                    dialog.show();
+                } catch (Throwable ignored) {
+                }
+            }
+
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                if (which == DialogInterface.BUTTON_POSITIVE) {
+                    this.decision = 1;
+                    this.remember = false;
+                } else if (which == DialogInterface.BUTTON_NEUTRAL) {
+                    this.decision = 1;
+                    this.remember = true;
+                } else {
+                    this.decision = 2;
+                }
+                this.latch.countDown();
+            }
+
+            @Override
+            public void onDismiss(DialogInterface dialog) {
+                this.latch.countDown();
+            }
+        }
+    }
+
+    /**
+     * The {@code modules} category: {@code nexus.modules.install/uninstall/
+     * list} (the module registry is reached through {@link LuaBridge}).
+     */
+    public static final class Modules {
+        private Modules() {
+        }
+
+        public static void install(String script, LuaValue nexus, LuaValue env) {
+            if (nexus == null) {
+                return;
+            }
+            LuaTable table = new LuaTable();
+            table.handleI2("install", new Fn(script, "modules.install"));
+            table.handleI2("uninstall", new Fn(script, "modules.uninstall"));
+            table.handleI2("list", new Fn(script, "modules.list"));
+            nexus.handleI2("modules", table);
+        }
+    }
+
+    /** One {@code nexus.modules.<op>} function carrying its op and script. */
+    static final class Fn extends com.gameguardian.lua.lib.VarArgFunction {
+        private final String script;
+        private final String op;
+
+        Fn(String script, String op) {
+            this.script = script;
+            this.op = op;
+        }
+
+        @Override
+        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+            if (!LuaBridge.ready()) {
+                return error("module system is not running");
+            }
+            if (!Perm.check(this.script, this.op)) {
+                return error("permission denied");
+            }
+            LuaValue arg;
+            if (args.getU() > 0) {
+                arg = args.getLuaValue36(1, LuaValue.LUA_VALUE5);
+            } else {
+                arg = LuaString.getBytes("");
+            }
+            if ("modules.install".equals(this.op) && arg instanceof LuaTable) {
+                LuaTable table = (LuaTable) arg;
+                if (args.getU() >= 2) {
+                    LuaValue second = args.getLuaValue36(2, LuaValue.LUA_VALUE5);
+                    if (second instanceof LuaTable) {
+                        return tableInstall(table, arg.getXmB0());
+                    }
+                }
+                return tableInstall(table, null);
+            }
+            Object result = LuaBridge.call(this.script, this.op, arg.getXmB0());
+            return result(result);
+        }
+
+        private static com.gameguardian.lua.Varargs error(String message) {
+            return LuaValue.getVarargs24(new LuaValue[]{
+                    LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
+        }
+
+        private static com.gameguardian.lua.Varargs result(Object value) {
+            if (value == null) {
+                return LuaValue.LUA_BOOLEAN2;
+            }
+            if (value instanceof String[]) {
+                return records((String[]) value);
+            }
+            return error(String.valueOf(value));
+        }
+
+        private static LuaTable records(String[] rows) {
+            LuaTable out = new LuaTable();
+            for (int i = 0; i < rows.length; i++) {
+                String[] fields = rows[i].split("\t", -1);
+                LuaTable record = new LuaTable();
+                record.handleI2("path", LuaString.getBytes(field(fields, 0)));
+                record.handleI2("name", LuaString.getBytes(field(fields, 1)));
+                record.handleI2("id", LuaString.getBytes(field(fields, 2)));
+                record.handleI2("state", LuaString.getBytes(field(fields, 3)));
+                record.handleI2("version", LuaString.getBytes(field(fields, 4)));
+                record.handleI2("autostart", "true".equals(field(fields, 5))
+                        ? LuaValue.LUA_BOOLEAN2 : LuaValue.LUA_VALUE5);
+                record.handleI2("type", LuaString.getBytes(field(fields, 6)));
+                record.handleI2("description", LuaString.getBytes(field(fields, 7)));
+                record.handleI2("message", LuaString.getBytes(field(fields, 8)));
+                out.handleXmY1(i + 1, record);
+            }
+            return out;
+        }
+
+        private static String field(String[] fields, int index) {
+            return index < fields.length ? fields[index] : "";
+        }
+
+        private static String stringField(LuaTable table, String key) {
+            LuaValue value = table.getXmU0(LuaString.getBytes(key));
+            if (value.isL1()) {
+                return null;
+            }
+            return value.getXmB0();
+        }
+
+        private static byte[] contentBytes(LuaTable table) {
+            LuaValue value = table.getXmU0(LuaString.getBytes("content"));
+            if (!(value instanceof LuaString)) {
+                return null;
+            }
+            LuaString str = (LuaString) value;
+            return java.util.Arrays.copyOfRange(str.byteArray3, str.intValue25,
+                    str.intValue25 + str.intValue26);
+        }
+
+        private static com.gameguardian.lua.Varargs tableInstall(LuaTable table, String explicitPath) {
+            byte[] content = contentBytes(table);
+            String path = stringField(table, "path");
+            if (explicitPath != null) {
+                path = explicitPath;
+            }
+            String name = stringField(table, "name");
+            String description = stringField(table, "description");
+            String version = stringField(table, "version");
+            String type = stringField(table, "type");
+            Object value;
+            if (content != null) {
+                value = LuaBridge.installBytes(content, name, description, version, type);
+            } else if (path != null) {
+                value = LuaBridge.installPath(path, name, description, version, type);
+            } else {
+                return error("missing module path");
+            }
+            return result(value);
         }
     }
 }
