@@ -35,17 +35,13 @@
                 <action android:name="${applicationId}"/>
             </intent-filter>
         </receiver>
-        <activity android:banner="@drawable/tv_sw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="false" android:icon="@mipmap/ic_sw_48dp" android:label="Cute" android:launchMode="singleInstance" android:name="org.vekendian.nexus.entry.MainActivity">
+        <activity android:banner="@drawable/tv_sw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="false" android:icon="@mipmap/ic_sw_48dp" android:label="@string/app_name" android:launchMode="singleInstance" android:name="org.vekendian.nexus.entry.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
-            </intent-filter>
         </activity>
-        <activity android:banner="@drawable/tv_hw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="true" android:icon="@mipmap/ic_hw_48dp" android:label="Cute" android:launchMode="singleInstance" android:name="org.vekendian.nexus.entry.ActivityMain"/>
+        <activity android:banner="@drawable/tv_hw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="true" android:icon="@mipmap/ic_hw_48dp" android:label="@string/app_name" android:launchMode="singleInstance" android:name="org.vekendian.nexus.entry.ActivityMain"/>
         <provider android:authorities="${applicationId}" android:exported="false" android:grantUriPermissions="true" android:name="org.vekendian.nexus.entry.FileProvider"/>
         <service android:exported="false" android:name="org.vekendian.nexus.entry.AnalyticsService"/>
         <activity android:name="org.vekendian.nexus.ModulePicker" android:excludeFromRecents="true" android:exported="false" android:theme="@style/FixTheme"/>
