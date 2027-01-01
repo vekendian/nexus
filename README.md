@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/nexus-icon.png" alt="Nexus icon" width="128" height="128" />
+<img src="docs/nexus-logo.png" alt="Nexus icon" width="128" height="128" />
 
 # Nexus v2
 
