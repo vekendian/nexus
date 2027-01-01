@@ -779,6 +779,10 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
         notifyDataSetChanged();
         MainService mainService = MainService.instance;
         mainService.listView5.setAdapter((ListAdapter) this);
+        try {
+            org.vekendian.nexus.modules.NexusHost.populateSettingsValues(viewGroup);
+        } catch (Throwable ignored) {
+        }
         HotPoint hotPoint = mainService.hotPoint2;
         updateGameSectionTitle();
         applyIconSettings(hotPoint.getLayoutAlpha(), hotPoint.getVanishingTime(), null, null, hotPoint.getSize());
