@@ -82,7 +82,9 @@ def overlayDir = rootProject.file('tools/overlay')
 def overlayLibs = ['dexlib2-2.5.2.jar', 'util-2.5.2.jar', 'guava-27.1-android.jar', 'jsr305-3.0.2.jar']
         .collect { rootProject.file("tools/lib/$it").absolutePath }.join(File.pathSeparator)
 tasks.matching { it.name ==~ /mergeDex(Debug|Release)/ }.configureEach { t ->
-    if (project.hasProperty('noDexOverlay')) return
+    // Rebranded package: the remap tables target the old com.gameguardian names,
+    // so the source overlay no longer lines up; build purely from source.
+    return
     t.inputs.files(fileTree(overlayDir) { include 'DexOverlay.java', 'original/*.dex' }, fileTree(rootProject.file('docs/remap')))
     t.doLast {
         def dexFiles = t.outputs.files.asFileTree.matching { include '**/classes.dex' }.files
