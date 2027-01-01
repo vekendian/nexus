@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nightly
@@ -67,3 +67,21 @@ jobs:
             dist/Nexus-${{ steps.v.outputs.name }}.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish rolling nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.v.outputs.name }}
+        run: |
+          TAG="nightly"
+          TITLE="Nexus Nightly"
+          NOTES="Rolling nightly build of \`main\` — version \`${NAME}\`.
+          Built from ${GITHUB_SHA::7} by [run ${GITHUB_RUN_NUMBER}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}).
+          Unsigned debug build; refreshed every night at 03:00 UTC."
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/Nexus-${NAME}.apk dist/Nexus-${NAME}.apk.sha256 --clobber -R "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --prerelease -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/Nexus-${NAME}.apk dist/Nexus-${NAME}.apk.sha256 \
+              --title "$TITLE" --notes "$NOTES" --prerelease --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY"
+          fi

@@ -6,7 +6,7 @@ build is published.
 
 | Channel | Tag pattern | Version name | versionCode | Audience | Published as |
 |---|---|---|---|---|---|
-| **nightly** | `nightly-YYYYMMDD` | `X.Y.Z-nightly.YYYYMMDD` | `base + 3xx` | maintainers, testers | workflow artifact (14 days) |
+| **nightly** | rolling tag `nightly` | `X.Y.Z-nightly.YYYYMMDD` | `base + 3xx` | maintainers, testers | rolling GitHub pre-release + workflow artifact (14 days) |
 | **alpha** | `vX.Y.Z-alpha.N` | `X.Y.Z-alpha.N` | `base + 2xx` | early testers | GitHub pre-release |
 | **beta** | `vX.Y.Z-beta.N` | `X.Y.Z-beta.N` | `base + 1xx` | wider testers / RCs | GitHub pre-release |
 | **stable** | `vX.Y.Z` | `X.Y.Z` | `base` | everyone | GitHub latest release |
@@ -48,7 +48,9 @@ feature branches → main (development) → tag v2.0.0-alpha.1 → … → v2.0.
 - **`.github/workflows/android.yml`** — debug build on every push / PR.
 - **`.github/workflows/nightly.yml`** — daily build of `main`
   (`03:00 UTC` + manual dispatch). Uploads `Nexus-nightly-YYYYMMDD.apk` as a
-  workflow artifact, kept 14 days. Never signs, never releases.
+  workflow artifact (kept 14 days) **and** refreshes the rolling `nightly`
+  GitHub pre-release (assets are replaced with `--clobber` each run). Unsigned
+  debug build; never touches the alpha/beta/stable stream.
 - **`.github/workflows/release.yml`** — triggered by a `v*` tag push or by
   manual dispatch (`version`, `channel`). Builds `:app:assembleRelease` with
   the release keystore, computes versionName/versionCode from the tag, writes
