@@ -35,18 +35,18 @@ build is published.
 ## Branch & tag flow
 
 ```
-feature branches → java-port (development) → tag v2.0.0-alpha.1 → … → v2.0.0-beta.1 → … → v2.0.0
+feature branches → main (development) → tag v2.0.0-alpha.1 → … → v2.0.0-beta.1 → … → v2.0.0
 ```
 
-- `java-port` is the development branch; `main` carries stable releases
-  (fast-forwarded to the `vX.Y.Z` tag).
+- `main` is the development branch and carries stable releases: a release
+  is simply a `vX.Y.Z` tag on `main`.
 - Release tags are protected; stable tags must be signed/annotated.
 - After a stable release, the `vX.Y.Z` tag is merged into `main`.
 
 ## Workflows
 
 - **`.github/workflows/android.yml`** — debug build on every push / PR.
-- **`.github/workflows/nightly.yml`** — daily build of `java-port`
+- **`.github/workflows/nightly.yml`** — daily build of `main`
   (`03:00 UTC` + manual dispatch). Uploads `Nexus-nightly-YYYYMMDD.apk` as a
   workflow artifact, kept 14 days. Never signs, never releases.
 - **`.github/workflows/release.yml`** — triggered by a `v*` tag push or by
