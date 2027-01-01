@@ -1,0 +1,1685 @@
+old	new	rule	role
+android.app.ANRManagerProxy	com.gameguardian.system.ANRManagerProxy	kept (readable)	Helper
+android.ext.AddressArrayAdapter	com.gameguardian.ui.adapter.SearchResultsAdapter	kept (readable)	Adapter
+android.ext.ArrayAdapter	com.gameguardian.ui.adapter.IconArrayAdapter	kept (readable)	Adapter
+android.ext.BaseAdapterIndexer	com.gameguardian.ui.adapter.SectionedBaseAdapter	kept (readable)	Adapter
+android.ext.BaseAdapterLC	com.gameguardian.ui.adapter.LongClickForwardingAdapter	kept (readable)	Adapter
+android.ext.Cat	com.gameguardian.core.Cat	kept (readable)	Helper
+android.ext.Config	com.gameguardian.config.Config	kept (readable)	Helper
+android.ext.Config$OptionMultiChoice	com.gameguardian.config.ConfigOptionMultiChoice	flatten '$' of readable name	MultiChoiceClickListener
+android.ext.Config$OptionMultiChoiceSh	com.gameguardian.config.Config$ConfigOptionInterceptBits	flatten '$' of readable name	MultiChoiceClickListener
+android.ext.Config$OptionSeek	com.gameguardian.config.Config$ConfigOptionSeek	flatten '$' of readable name	SeekBarChangeListener
+android.ext.Config$a	com.gameguardian.config.ConfigRegionGoodMultiChoiceClickListener	owner + subject/role	MultiChoiceClickListener
+android.ext.Config$b	com.gameguardian.config.Config$MultiChoiceClickListener	owner + subject/role	MultiChoiceClickListener
+android.ext.Config$c	com.gameguardian.config.ConfigMultiChoiceClickListener2	owner + subject/role +counter	MultiChoiceClickListener
+android.ext.Config$c$a	com.gameguardian.config.ConfigMultiMainService	owner + subject/role	Helper
+android.ext.Config$d	com.gameguardian.config.Config$MultiChoiceClickListener3	owner + subject/role +counter	MultiChoiceClickListener
+android.ext.Config$e	com.gameguardian.config.Config$SlowMultiChoiceClickListener	owner + subject/role	MultiChoiceClickListener
+android.ext.Config$e$a	com.gameguardian.config.Config$SlowMultiChoiceClickListener$ConfigSlowHide1_2	owner + subject/role	Helper
+android.ext.Config$f	com.gameguardian.config.Config$ShowListener	owner + subject/role	ShowListener
+android.ext.Config$g	com.gameguardian.config.Config$ConfigIconsSizeOption	owner + subject/role	SeekBarChangeListener
+android.ext.Config$h	com.gameguardian.config.Config$ConfigMemoryAccessOption	owner + subject/role	ClickListener
+android.ext.Config$i	com.gameguardian.config.Config$ConfigPreventUnloadOption	owner + subject/role	ClickListener
+android.ext.Config$j	com.gameguardian.config.Config$MainServiceClickListener	owner + subject/role	ClickListener
+android.ext.Config$k	com.gameguardian.config.Config$ConfigNumberLocaleOption	owner + subject/role	ClickListener
+android.ext.Config$l	com.gameguardian.config.Config$ConfigVSpaceRootOption	owner + subject/role	ClickListener
+android.ext.Config$l$a	com.gameguardian.config.Config$ConfigVSpaceRootOption$VSpaceRootConfirmShowListener	owner + subject/role	ShowListener
+android.ext.Config$m	com.gameguardian.config.Config$ConfigDataInRamOption	owner + subject/role	ClickListener
+android.ext.Config$n	com.gameguardian.config.Config$NoClickListener	owner + subject/role	ClickListener
+android.ext.Config$o	com.gameguardian.config.Config$HostPackageContextWrapper	owner + subject/role	ContextWrapper
+android.ext.Config$p	com.gameguardian.config.ConfigOption	owner + subject/role +counter	ClickListener
+android.ext.Config$p$a	com.gameguardian.config.ConfigOptionWhichFilter	owner + subject/role	Callback
+android.ext.Config$p$b	com.gameguardian.config.ConfigOptionChangeListener	owner + subject/role +counter	Callback
+android.ext.Config$q	com.gameguardian.config.Config$OptionEditShowListener	owner + subject/role	ShowListener
+android.ext.Config$q$a	com.gameguardian.config.Config$OptionEditShowListener$ConfigOptionOkClickListener_2	owner + subject/role	ClickListener
+android.ext.Config$r	com.gameguardian.config.Config$ConfigHiddenOption	owner + subject/role +counter	ClickListener
+android.ext.Config$s	com.gameguardian.config.ConfigSingleChoiceOption	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter	com.gameguardian.config.SettingsListAdapter	kept (readable)	Adapter
+android.ext.ConfigListAdapter$a	com.gameguardian.config.SettingsListAdapter$ConfigListThread_2	owner + subject/role	Thread
+android.ext.ConfigListAdapter$a$a	com.gameguardian.config.SettingsListAdapter$ConfigListThread_2$ShowChangeLogTask	owner + subject/role	Task
+android.ext.ConfigListAdapter$b	com.gameguardian.config.SettingsListAdapter$ResetIgnoredConfirmListener	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter$c	com.gameguardian.config.SettingsListAdapter$HideIconsModeListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$d	com.gameguardian.config.SettingsListAdapter$DisableProtectionConfirmListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$e	com.gameguardian.config.SettingsListAdapter$ClearHistoryConfirmListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$f	com.gameguardian.config.SettingsListAdapter$ConfigListMainServiceClickListener_2	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter$f$a	com.gameguardian.config.SettingsListAdapter$ConfigListMainServiceClickListener_2$ConfigListMainServiceTask_2	owner + subject/role	Task
+android.ext.ConfigListAdapter$f$b	com.gameguardian.config.SettingsListAdapter$ConfigListMainServiceClickListener_2$ConfigListMainServiceTask2_2	owner + subject/role +counter	Task
+android.ext.ConfigListAdapter$g	com.gameguardian.config.SettingsListAdapter$ToolbarPanelPickListener	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter$g$a	com.gameguardian.config.SettingsListAdapter$ToolbarPanelPickListener$ToolbarButtonsDialogListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$g$b	com.gameguardian.config.SettingsListAdapter$ToolbarPanelPickListener$ConfigListMultiChoiceClickListener_2	owner + subject/role	MultiChoiceClickListener
+android.ext.ConfigListAdapter$h	com.gameguardian.config.SettingsListAdapter$ConfigListMainNewClickListener_2	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter$i	com.gameguardian.config.SettingsListAdapter$OpenHelpClickListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$j	com.gameguardian.config.SettingsListAdapter$LogcatLoadThread	owner + subject/role	Thread
+android.ext.ConfigListAdapter$k	com.gameguardian.config.SettingsListAdapter$ConfigListTask_2	owner + subject/role	Task
+android.ext.ConfigListAdapter$l	com.gameguardian.config.SettingsListAdapter$ConfigListToolsClickListener_2	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter$m	com.gameguardian.config.SettingsListAdapter$DialogConfirmButtonRelay	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter$n	com.gameguardian.config.SettingsListAdapter$ConfigListToolsShowListener_2	owner + subject/role	ShowListener
+android.ext.ConfigListAdapter$o	com.gameguardian.config.SettingsListAdapter$SuConfirmClickListener	owner + subject/role	ClickListener
+android.ext.ConfigListAdapter$o$a	com.gameguardian.config.SettingsListAdapter$SuConfirmClickListener$SuCheckTask	owner + subject/role	Task
+android.ext.ConfigListAdapter$o$a$a	com.gameguardian.config.SettingsListAdapter$SuConfirmClickListener$SuCheckTask$SaveVerifiedSuTask	owner + subject/role	Task
+android.ext.ConfigListAdapter$o$b	com.gameguardian.config.SettingsListAdapter$SuConfirmClickListener$ConfigListMainServiceTask3_2	owner + subject/role +counter	Task
+android.ext.ConfigListAdapter$o$c	com.gameguardian.config.SettingsListAdapter$SuConfirmClickListener$ConfigListTask2_2	owner + subject/role +counter	Task
+android.ext.ConfigListAdapter$p	com.gameguardian.config.SettingsListAdapter$ConfigListTask3_2	owner + subject/role +counter	Task
+android.ext.ConfigListAdapter$q	com.gameguardian.config.SettingsListAdapter$ConfigListReplaceComparator_2	owner + subject/role	Comparator
+android.ext.ConfigListAdapter$r	com.gameguardian.config.SettingsListAdapter$ConfigListSelectLanguageTask_2	owner + subject/role	Task
+android.ext.ConfigListAdapter$r$a	com.gameguardian.config.SettingsListAdapter$ConfigListSelectLanguageTask_2$LanguagePickListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$s	com.gameguardian.config.KeyboardOptionFilter	owner + subject/role	Helper
+android.ext.ConfigListAdapter$t	com.gameguardian.config.SettingsListAdapter$ConfigList2_2	owner + subject/role +counter	Helper
+android.ext.ConfigListAdapter$u	com.gameguardian.config.SettingsListAdapter$ConfigListSeekBarChangeListener_2	owner + subject/role	SeekBarChangeListener
+android.ext.ConfigListAdapter$v	com.gameguardian.config.SettingsListAdapter$KillGameConfirmListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$w	com.gameguardian.config.SettingsListAdapter$CopyVersionInfoListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$x	com.gameguardian.config.SettingsListAdapter$SpeedsDefaultClickListener	owner + subject/role +counter	ClickListener
+android.ext.ConfigListAdapter$y	com.gameguardian.config.ConfigListSpeedInfo	owner + subject/role	Helper
+android.ext.ConfigListAdapter$z	com.gameguardian.config.SettingsListAdapter$SpeedsSaveClickListener	owner + subject/role +counter	ClickListener
+android.ext.DefensiveURLSpan	com.gameguardian.model.DefensiveURLSpan	kept (readable)	Parcel
+android.ext.EditText	com.gameguardian.ui.edit.EditText	kept (readable)	View
+android.ext.EditText$a	com.gameguardian.ui.edit.EditText$Helper	owner + subject/role	Helper
+android.ext.EditTextMulti	com.gameguardian.ui.edit.EditTextMulti	kept (readable)	View
+android.ext.EditTextPath	com.gameguardian.ui.edit.EditTextPath	kept (readable)	View
+android.ext.EditTextPath$a	com.gameguardian.ui.edit.EditTextPath$SuggestionAdapter	owner + subject/role	Adapter
+android.ext.EditTextPath$a$a	com.gameguardian.ui.edit.EditTextPath$SuggestionAdapter$EditTextPathSelectorFilter_2	owner + subject/role	Filter
+android.ext.EditTextSpeeds	com.gameguardian.ui.edit.EditTextSpeeds	kept (readable)	View
+android.ext.EditTextSpeeds$a	com.gameguardian.ui.edit.EditTextCallback	owner + subject/role	Callback
+android.ext.EditorActionListener	com.gameguardian.core.KeyboardHelper$EditorActionListener_2	kept (readable)	EditorActionListener
+android.ext.EditorListener	com.gameguardian.ui.edit.EditorListener	kept (readable)	ItemClickListener
+android.ext.EditorListener$a	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$EditorListenerHelper_2	owner + subject/role	Helper
+android.ext.EditorListener$b	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener	owner + subject/role	ClickListener
+android.ext.EditorListener$b$a	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$EditorListenerClickListener_2	owner + subject/role	ClickListener
+android.ext.EditorListener$b$b	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$EditorListenerClickListener2_2	owner + subject/role +counter	ClickListener
+android.ext.EditorListener$b$c	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$EditorListenerClickListener3_2	owner + subject/role +counter	ClickListener
+android.ext.FastScrollerFix	com.gameguardian.concurrent.FastScrollerFix	kept (readable)	Task
+android.ext.FloatPanel	com.gameguardian.ui.view.FloatPanel	kept (readable)	View
+android.ext.FloatPanel$a	com.gameguardian.ui.view.FloatPanel$Task	owner + subject/role	Task
+android.ext.FloatPanel$b	com.gameguardian.ui.view.FloatPanel$Task2	owner + subject/role +counter	Task
+android.ext.GgNoop	com.gameguardian.core.GgNoop	kept (readable)	Helper
+android.ext.HexConverter	com.gameguardian.ui.view.HexConverter	kept (readable)	View
+android.ext.HexConverter$a	com.gameguardian.ui.view.HexConverterConfigXorClickListener	owner + subject/role	ClickListener
+android.ext.HexConverter$a$a	com.gameguardian.ui.view.HexConverterConfig	owner + subject/role	Helper
+android.ext.HotFrame	com.gameguardian.ui.view.HotFrame	kept (readable)	View
+android.ext.HotFrame$a	com.gameguardian.ui.view.HotFrame$Task	owner + subject/role	Task
+android.ext.HotPoint	com.gameguardian.ui.view.HotPoint	kept (readable)	View
+android.ext.HotPoint$a	com.gameguardian.ui.view.HotPoint$Task	owner + subject/role	Task
+android.ext.HotPoint$b	com.gameguardian.ui.view.HotPoint$HotFrameTask	owner + subject/role	Task
+android.ext.HotPoint$b$a	com.gameguardian.ui.view.HotPoint$HotFrameTask$HotPointLayoutChangeListener_2	owner + subject/role	LayoutChangeListener
+android.ext.HotPoint$c	com.gameguardian.ui.view.HotPoint$Task2	owner + subject/role +counter	Task
+android.ext.HotPoint$d	com.gameguardian.ui.view.HotPoint$Task3	owner + subject/role +counter	Task
+android.ext.HotPoint$e	com.gameguardian.ui.view.HotPoint$Task4	owner + subject/role +counter	Task
+android.ext.HotPoint$f	com.gameguardian.ui.view.HotPoint$Task5	owner + subject/role +counter	Task
+android.ext.InOut	com.gameguardian.core.InOut	kept (readable)	Helper
+android.ext.InOut$a	com.gameguardian.core.InOutInputStream	owner + subject/role	InputStream
+android.ext.InOut$b	com.gameguardian.core.InOutWriteOutputStream	owner + subject/role	OutputStream
+android.ext.InternalKeyboard	com.gameguardian.ui.view.InternalKeyboard	kept (readable)	KeyboardView
+android.ext.InternalKeyboard$a	com.gameguardian.ui.view.InternalKeyboard$KeyboardActionListener	owner + subject/role	KeyboardActionListener
+android.ext.InternalKeyboard$b	com.gameguardian.ui.view.InternalKeyboard$Task	owner + subject/role	Task
+android.ext.InternalKeyboard$c	com.gameguardian.ui.view.InternalKeyboard$FocusChangeListener	owner + subject/role	FocusChangeListener
+android.ext.InternalKeyboard$d	com.gameguardian.ui.view.InternalKeyboardHelper	owner + subject/role	Helper
+android.ext.InternalKeyboard$e	com.gameguardian.ui.view.InternalKeyboardFocusChangeListener2	owner + subject/role +counter	FocusChangeListener
+android.ext.ItemContextMenu	com.gameguardian.ui.listener.ItemContextMenu	kept (readable)	ItemLongClickListener
+android.ext.ItemContextMenu$a	com.gameguardian.ui.listener.ItemContextMenu$ItemContextListItemAdapter_2	owner + subject/role	Adapter
+android.ext.ItemContextMenu$b	com.gameguardian.ui.listener.ItemContextMenu$ItemContextFromContextClickListener_2	owner + subject/role	ClickListener
+android.ext.KeyboardLayout	com.gameguardian.ui.view.KeyboardLayout	kept (readable)	View
+android.ext.Ls	com.gameguardian.core.SkipHelper$AbsolutePathHelper_2	subject (resources/refs) + role	Helper
+android.ext.MainService	com.gameguardian.service.MainService	kept (readable)	ClickListener
+android.ext.MainService$a	com.gameguardian.service.MainService$ClickListener	owner + subject/role	ClickListener
+android.ext.MainService$a0	com.gameguardian.service.MainService$HelpGamesClickListener	owner + subject/role	ClickListener
+android.ext.MainService$b	com.gameguardian.service.MainService$InterruptTask	owner + subject/role	Task
+android.ext.MainService$b0	com.gameguardian.service.MainService$Task	owner + subject/role	Task
+android.ext.MainService$c	com.gameguardian.service.MainService$IcUiTask	owner + subject/role	Task
+android.ext.MainService$c0	com.gameguardian.service.MainService$CancelClickListener	owner + subject/role	ClickListener
+android.ext.MainService$c0$a	com.gameguardian.service.MainService$CancelClickListener$MainServiceTask2_2	owner + subject/role +counter	Task
+android.ext.MainService$c0$b	com.gameguardian.service.MainService$CancelClickListener$MainServiceDismissListener_2	owner + subject/role	DismissListener
+android.ext.MainService$c0$c	com.gameguardian.service.MainService$CancelClickListener$MainServiceClickListener2_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$c0$c$a	com.gameguardian.service.MainService$CancelClickListener$MainServiceClickListener2_2$MainServiceToolsTask_2	owner + subject/role	Task
+android.ext.MainService$c0$c$a$a	com.gameguardian.service.MainService$CancelClickListener$MainServiceClickListener2_2$MainServiceToolsTask_2$Inner2	owner + subject/role +counter	Task
+android.ext.MainService$c0$c$a$b	com.gameguardian.service.MainService$CancelClickListener$MainServiceClickListener2_2$MainServiceToolsTask_2$MainServiceTask3_2	owner + subject/role +counter	Task
+android.ext.MainService$c0$c$a$c	com.gameguardian.service.MainService$CancelClickListener$MainServiceClickListener2_2$MainServiceToolsTask_2$MainServiceTask4_2	owner + subject/role +counter	Task
+android.ext.MainService$d	com.gameguardian.service.MainService$Task5	owner + subject/role +counter	Task
+android.ext.MainService$d0	com.gameguardian.service.MainService$Task6	owner + subject/role +counter	Task
+android.ext.MainService$e	com.gameguardian.service.MainService$Task7	owner + subject/role +counter	Task
+android.ext.MainService$e0	com.gameguardian.service.MainService$Task8	owner + subject/role +counter	Task
+android.ext.MainService$f	com.gameguardian.service.MainService$RecordTask	owner + subject/role	Task
+android.ext.MainService$f0	com.gameguardian.service.MainService$ConfigCheckClickListener	owner + subject/role	ClickListener
+android.ext.MainService$g	com.gameguardian.service.MainServiceView	owner + subject/role	View
+android.ext.MainService$g0	com.gameguardian.service.MainService$NoClickListener	owner + subject/role	ClickListener
+android.ext.MainService$g0$a	com.gameguardian.service.MainService$NoClickListener$MainServiceReinstallStartedClickListener_2	owner + subject/role	ClickListener
+android.ext.MainService$g0$a$a	com.gameguardian.service.MainService$NoClickListener$MainServiceReinstallStartedClickListener_2$MainServiceReinstallFailedTask_2	owner + subject/role	Task
+android.ext.MainService$h	com.gameguardian.service.MainService$TabChangeListener	owner + subject/role	TabChangeListener
+android.ext.MainService$h0	com.gameguardian.service.MainService$SpeedhackOpenClickListener	owner + subject/role	ClickListener
+android.ext.MainService$i	com.gameguardian.service.MainService$ClickListener3	owner + subject/role +counter	ClickListener
+android.ext.MainService$i0	com.gameguardian.service.MainService$ClickListener4	owner + subject/role +counter	ClickListener
+android.ext.MainService$j	com.gameguardian.service.MainService$ClickListener5	owner + subject/role +counter	ClickListener
+android.ext.MainService$j0	com.gameguardian.service.MainService$CancelClickListener2	owner + subject/role +counter	ClickListener
+android.ext.MainService$j0$a	com.gameguardian.service.MainService$CancelClickListener2$MainServiceClickListener6_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$j0$b	com.gameguardian.service.MainService$CancelClickListener2$MainServiceToolsClickListener_2	owner + subject/role	ClickListener
+android.ext.MainService$k	com.gameguardian.service.MainService$ConfigListTask	owner + subject/role	Task
+android.ext.MainService$k0	com.gameguardian.service.MainService$ClearSelectionClickListener	owner + subject/role	ClickListener
+android.ext.MainService$l	com.gameguardian.service.MainService$AllocateFailTask	owner + subject/role	Task
+android.ext.MainService$l$a	com.gameguardian.service.MainService$AllocateFailTask$MainServiceAllocatedClickListener_2	owner + subject/role	ClickListener
+android.ext.MainService$l0	com.gameguardian.service.MainServiceExportSelectedClickListener	owner + subject/role	ClickListener
+android.ext.MainService$l0$a	com.gameguardian.service.MainServiceExportSelectedClickListener$MainServiceClickListener7_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$m	com.gameguardian.service.MainService$ClickListener8	owner + subject/role +counter	ClickListener
+android.ext.MainService$m$a	com.gameguardian.service.MainService$ClickListener8$MainServiceSmallTextAdapter_2	owner + subject/role	Adapter
+android.ext.MainService$m$b	com.gameguardian.service.MainService$ClickListener8$MainServiceToolsClickListener2_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$m0	com.gameguardian.service.MainService$InvertSelectionClickListener	owner + subject/role	ClickListener
+android.ext.MainService$n	com.gameguardian.service.MainService$Inner2	owner + subject/role +counter	Helper
+android.ext.MainService$n0	com.gameguardian.service.MainService$ChangedAsClickListener	owner + subject/role	ClickListener
+android.ext.MainService$o	com.gameguardian.service.MainService$Task9	owner + subject/role +counter	Task
+android.ext.MainService$o0	com.gameguardian.service.MainService$BusyDialogClickListener	owner + subject/role	ClickListener
+android.ext.MainService$o0$a	com.gameguardian.service.MainService$BusyDialogClickListener$MainServiceClickListener9_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$p	com.gameguardian.service.MainService$Task10	owner + subject/role +counter	Task
+android.ext.MainService$p0	com.gameguardian.service.MainService$RemoveClickListener	owner + subject/role	ClickListener
+android.ext.MainService$p0$a	com.gameguardian.service.MainService$RemoveClickListener$MainServiceNoClickListener2_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$p0$a$a	com.gameguardian.service.MainService$RemoveClickListener$MainServiceNoClickListener2_2$MainServiceClickListener10_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$p0$a$b	com.gameguardian.service.MainService$RemoveClickListener$MainServiceNoClickListener2_2$MainServiceTask11_2	owner + subject/role +counter	Task
+android.ext.MainService$q	com.gameguardian.service.MainService$ClickListener11	owner + subject/role +counter	ClickListener
+android.ext.MainService$q0	com.gameguardian.service.MainServiceRevertSelectedClickListener	owner + subject/role	ClickListener
+android.ext.MainService$q0$a	com.gameguardian.service.MainServiceRevertSelectedClickListener$MainServiceClickListener12_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$q0$b	com.gameguardian.service.MainServiceRevertSelectedClickListener$MainServiceClickListener13_2	owner + subject/role +counter	ClickListener
+android.ext.MainService$r	com.gameguardian.service.MainService$ClickListener14	owner + subject/role +counter	ClickListener
+android.ext.MainService$r0	com.gameguardian.service.MainServiceItemsAddedClickListener	owner + subject/role	ClickListener
+android.ext.MainService$r0$a	com.gameguardian.service.MainServiceItemsAddedClickListener$Inner2	owner + subject/role +counter	ClickListener
+android.ext.MainService$s	com.gameguardian.service.MainService$Task12	owner + subject/role +counter	Task
+android.ext.MainService$s0	com.gameguardian.service.MainService$SelectAllClickListener	owner + subject/role	ClickListener
+android.ext.MainService$t	com.gameguardian.service.MainService$Inner3	owner + subject/role +counter	Helper
+android.ext.MainService$u	com.gameguardian.service.MainService$Task13	owner + subject/role +counter	Task
+android.ext.MainService$v	com.gameguardian.service.MainService$Task14	owner + subject/role +counter	Task
+android.ext.MainService$w	com.gameguardian.service.MainService$ConfigWaitpidClickListener	owner + subject/role	ClickListener
+android.ext.MainService$x	com.gameguardian.service.MainService$Task15	owner + subject/role +counter	Task
+android.ext.MainService$y	com.gameguardian.service.MainService$ClickListener15	owner + subject/role +counter	ClickListener
+android.ext.MainService$z	com.gameguardian.service.MainService$ClickListener16	owner + subject/role +counter	ClickListener
+android.ext.MemoryRange	com.gameguardian.ui.view.MemoryRange	kept (readable)	View
+android.ext.MultiChoiceButton	com.gameguardian.ui.view.MultiChoiceButton	kept (readable)	View
+android.ext.OffsetCalculator	com.gameguardian.ui.listener.OffsetCalculator	kept (readable)	TextWatcher
+android.ext.OffsetCalculator$a	com.gameguardian.ui.listener.OffsetCalculator$ItemsAddedClickListener	owner + subject/role	ClickListener
+android.ext.OffsetCalculator$b	com.gameguardian.ui.listener.OffsetCalculator$Task	owner + subject/role	Task
+android.ext.PathSelector	com.gameguardian.ui.view.PathSelector	kept (readable)	View
+android.ext.PathSelector$a	com.gameguardian.ui.view.PathSelector$LastModifiedComparator	owner + subject/role	Comparator
+android.ext.PathSelector$b	com.gameguardian.ui.view.PathSelector$PathSelectorComparator_2	owner + subject/role	Comparator
+android.ext.PathSelector$c	com.gameguardian.ui.view.PathSelector$PathItemClickListener	owner + subject/role	ClickListener
+android.ext.PathSelector$c$a	com.gameguardian.ui.view.PathSelector$PathItemClickListener$PathSelectorSelectionTask_2	owner + subject/role	Task
+android.ext.PathSelector$c$b	com.gameguardian.ui.view.PathSelector$PathItemClickListener$PathSelectorArrayAdapter_2	owner + subject/role	Adapter
+android.ext.PathSelector$d	com.gameguardian.ui.view.PathSelectorHelper	owner + subject/role	Helper
+android.ext.PathSelector$e	com.gameguardian.ui.view.PathSelectorTextView	owner + subject/role	Helper
+android.ext.RegionList	com.gameguardian.ui.view.RegionList	kept (readable)	View
+android.ext.RegionList$a	com.gameguardian.ui.view.RegionList$EditTextClickListener	owner + subject/role	ClickListener
+android.ext.RegionList$b	com.gameguardian.ui.view.RegionListPointerUnknown	owner + subject/role	Helper
+android.ext.RegionListFiltered	com.gameguardian.ui.view.RegionListFiltered	kept (readable)	View
+android.ext.SavedListAdapter	com.gameguardian.ui.adapter.SavedListAdapter	kept (readable)	Adapter
+android.ext.SavedListAdapter$a	com.gameguardian.ui.adapter.SavedListAdapter$SavedItemDeleteClickListener	owner + subject/role	ClickListener
+android.ext.SavedListAdapter$b	com.gameguardian.ui.adapter.SavedItemViewHolder	owner + subject/role	Helper
+android.ext.Script	com.gameguardian.script.Script	kept (readable)	Helper
+android.ext.Script$1	com.gameguardian.script.Script$1	flatten '$' of readable name	Task
+android.ext.Script$ApiFunction	com.gameguardian.script.Script$ApiFunction	flatten '$' of readable name	Helper
+android.ext.Script$ApiFunction$1	com.gameguardian.script.Script$ApiFunction$Inner1	flatten '$' of readable name	Task
+android.ext.Script$BusyApiFunction	com.gameguardian.script.Script$BusyApiFunction	flatten '$' of readable name	Helper
+android.ext.Script$Const	com.gameguardian.script.Script$Const	flatten '$' of readable name	Helper
+android.ext.Script$Consts	com.gameguardian.script.Script$Consts	flatten '$' of readable name	Helper
+android.ext.Script$DebugFunction	com.gameguardian.script.Script$DebugFunction	flatten '$' of readable name	Helper
+android.ext.Script$DebugLog	com.gameguardian.script.Script$DebugLog	flatten '$' of readable name	Helper
+android.ext.Script$IoLibSafe	com.gameguardian.script.Script$IoLibSafe	flatten '$' of readable name	Helper
+android.ext.Script$Logger	com.gameguardian.script.Script$Logger	flatten '$' of readable name	Helper
+android.ext.Script$OsExit	com.gameguardian.script.Script$OsExit	flatten '$' of readable name	Exception
+android.ext.Script$OsLibSafe	com.gameguardian.script.Script$OsLibSafe	flatten '$' of readable name	Helper
+android.ext.Script$PostWriteWorker	com.gameguardian.script.Script$MakeRequest$ScriptPostWriteWorker	flatten '$' of readable name	Thread
+android.ext.Script$SavedState	com.gameguardian.script.Script$SavedState	flatten '$' of readable name	Helper
+android.ext.Script$ScriptPrintStream	com.gameguardian.script.Script$ScriptPrintStream	flatten '$' of readable name	OutputStream
+android.ext.Script$ScriptThread	com.gameguardian.script.Script$ScriptThread	flatten '$' of readable name	Thread
+android.ext.Script$ScriptThread$1	com.gameguardian.script.Script$ScriptThread$Inner1	flatten '$' of readable name	ClickListener
+android.ext.Script$ScriptThread$2	com.gameguardian.script.Script$ScriptThread$Inner2	flatten '$' of readable name	Task
+android.ext.Script$addListItems	com.gameguardian.script.Script$addListItems	flatten '$' of readable name	Helper
+android.ext.Script$addListItems$1	com.gameguardian.script.Script$addListItems$Inner1	flatten '$' of readable name	Task
+android.ext.Script$alert	com.gameguardian.script.Script$alert	flatten '$' of readable name	DismissListener
+android.ext.Script$alert$1	com.gameguardian.script.Script$alert$Inner1	flatten '$' of readable name	Task
+android.ext.Script$allocatePage	com.gameguardian.script.Script$AllocatePage	flatten '$' of readable name	Helper
+android.ext.Script$bytes	com.gameguardian.script.Script$Bytes	flatten '$' of readable name	Helper
+android.ext.Script$choice	com.gameguardian.script.Script$choice	flatten '$' of readable name	DismissListener
+android.ext.Script$choice$1	com.gameguardian.script.Script$choice$Inner1	flatten '$' of readable name	Task
+android.ext.Script$clearList	com.gameguardian.script.Script$ClearList	flatten '$' of readable name	Helper
+android.ext.Script$clearResults	com.gameguardian.script.Script$ClearResults	flatten '$' of readable name	Helper
+android.ext.Script$copyMemory	com.gameguardian.script.Script$CopyMemory	flatten '$' of readable name	Helper
+android.ext.Script$copyText	com.gameguardian.script.Script$CopyText	flatten '$' of readable name	Helper
+android.ext.Script$disasm	com.gameguardian.script.Script$Disasm	flatten '$' of readable name	Helper
+android.ext.Script$dumpMemory	com.gameguardian.script.Script$DumpMemory	flatten '$' of readable name	Helper
+android.ext.Script$editAll	com.gameguardian.script.Script$EditAll	flatten '$' of readable name	Helper
+android.ext.Script$editAll$1	com.gameguardian.script.Script$EditAll$Inner1	flatten '$' of readable name	Task
+android.ext.Script$exit	com.gameguardian.script.Script$Exit	flatten '$' of readable name	Helper
+android.ext.Script$format	com.gameguardian.script.Script$Format	flatten '$' of readable name	Helper
+android.ext.Script$getActiveTab	com.gameguardian.script.Script$GetActiveTab	flatten '$' of readable name	Helper
+android.ext.Script$getFile	com.gameguardian.script.Script$GetFile	flatten '$' of readable name	Helper
+android.ext.Script$getLine	com.gameguardian.script.Script$GetLine	flatten '$' of readable name	Helper
+android.ext.Script$getListItems	com.gameguardian.script.Script$GetListItems	flatten '$' of readable name	Helper
+android.ext.Script$getListItems$1	com.gameguardian.script.Script$GetListItems$Inner1	flatten '$' of readable name	Task
+android.ext.Script$getLocale	com.gameguardian.script.Script$GetLocale	flatten '$' of readable name	Helper
+android.ext.Script$getRanges	com.gameguardian.script.Script$GetRanges	flatten '$' of readable name	Helper
+android.ext.Script$getRangesList	com.gameguardian.script.Script$GetRangesList	flatten '$' of readable name	Helper
+android.ext.Script$getResults	com.gameguardian.script.Script$getResults	flatten '$' of readable name	Helper
+android.ext.Script$getResults$1	com.gameguardian.script.Script$getResults$Inner1	flatten '$' of readable name	Task
+android.ext.Script$getResultsCount	com.gameguardian.script.Script$GetResultsCount	flatten '$' of readable name	Helper
+android.ext.Script$getSelectedElements	com.gameguardian.script.Script$GetSelectedElements	flatten '$' of readable name	Helper
+android.ext.Script$getSelectedListItems	com.gameguardian.script.Script$GetSelectedListItems	flatten '$' of readable name	Helper
+android.ext.Script$getSelectedResults	com.gameguardian.script.Script$GetSelectedResults	flatten '$' of readable name	Helper
+android.ext.Script$getSpeed	com.gameguardian.script.Script$GetSpeed	flatten '$' of readable name	Helper
+android.ext.Script$getTargetInfo	com.gameguardian.script.Script$GetTargetInfo	flatten '$' of readable name	Helper
+android.ext.Script$getTargetPackage	com.gameguardian.script.Script$GetTargetPackage	flatten '$' of readable name	Helper
+android.ext.Script$getValues	com.gameguardian.script.Script$getValues	flatten '$' of readable name	Helper
+android.ext.Script$getValuesRange	com.gameguardian.script.Script$getValuesRange	flatten '$' of readable name	Helper
+android.ext.Script$gotoAddress	com.gameguardian.script.Script$GotoAddress	flatten '$' of readable name	Helper
+android.ext.Script$hideUiButton	com.gameguardian.script.Script$HideUiButton	flatten '$' of readable name	Helper
+android.ext.Script$internal1	com.gameguardian.script.Script$internal1	flatten '$' of readable name	Helper
+android.ext.Script$internal2	com.gameguardian.script.Script$internal2	flatten '$' of readable name	Helper
+android.ext.Script$isClickedUiButton	com.gameguardian.script.Script$IsClickedUiButton	flatten '$' of readable name	Helper
+android.ext.Script$isPackageInstalled	com.gameguardian.script.Script$IsPackageInstalled	flatten '$' of readable name	Helper
+android.ext.Script$isProcessPaused	com.gameguardian.script.Script$IsProcessPaused	flatten '$' of readable name	Helper
+android.ext.Script$isVisible	com.gameguardian.script.Script$isVisible	flatten '$' of readable name	Helper
+android.ext.Script$loadList	com.gameguardian.script.Script$LoadList	flatten '$' of readable name	Helper
+android.ext.Script$loadResults	com.gameguardian.script.Script$loadResults	flatten '$' of readable name	Helper
+android.ext.Script$makeRequest	com.gameguardian.script.Script$MakeRequest	flatten '$' of readable name	DismissListener
+android.ext.Script$makeRequest$1	com.gameguardian.script.Script$MakeRequest$Inner1	flatten '$' of readable name	Task
+android.ext.Script$multiChoice	com.gameguardian.script.Script$multiChoice	flatten '$' of readable name	DismissListener
+android.ext.Script$multiChoice$1	com.gameguardian.script.Script$multiChoice$Inner1	flatten '$' of readable name	Task
+android.ext.Script$numberFromLocale	com.gameguardian.script.Script$NumberFromLocale	flatten '$' of readable name	Helper
+android.ext.Script$numberToLocale	com.gameguardian.script.Script$NumberToLocale	flatten '$' of readable name	Helper
+android.ext.Script$processKill	com.gameguardian.script.Script$ProcessKill	flatten '$' of readable name	Helper
+android.ext.Script$processPause	com.gameguardian.script.Script$ProcessPause	flatten '$' of readable name	Helper
+android.ext.Script$processResume	com.gameguardian.script.Script$ProcessResume	flatten '$' of readable name	Helper
+android.ext.Script$processToggle	com.gameguardian.script.Script$ProcessToggle	flatten '$' of readable name	Helper
+android.ext.Script$prompt	com.gameguardian.script.Script$prompt	flatten '$' of readable name	DismissListener
+android.ext.Script$prompt$1	com.gameguardian.script.Script$prompt$Scriptprompt1	flatten '$' of readable name	Task
+android.ext.Script$prompt$1$1	com.gameguardian.script.Script$prompt$Scriptprompt1$Inner1	flatten '$' of readable name	SeekBarChangeListener
+android.ext.Script$prompt$1$2	com.gameguardian.script.Script$prompt$Scriptprompt1$Inner2	flatten '$' of readable name	Task
+android.ext.Script$refineAddress	com.gameguardian.script.Script$refineAddress	flatten '$' of readable name	Helper
+android.ext.Script$refineNumber	com.gameguardian.script.Script$refineNumber	flatten '$' of readable name	Helper
+android.ext.Script$removeListItems	com.gameguardian.script.Script$removeListItems	flatten '$' of readable name	Helper
+android.ext.Script$removeListItems$1	com.gameguardian.script.Script$removeListItems$Inner1	flatten '$' of readable name	Task
+android.ext.Script$removeResults	com.gameguardian.script.Script$removeResults	flatten '$' of readable name	Helper
+android.ext.Script$removeResults$1	com.gameguardian.script.Script$removeResults$Inner1	flatten '$' of readable name	Task
+android.ext.Script$require	com.gameguardian.script.Script$Require	flatten '$' of readable name	Helper
+android.ext.Script$saveList	com.gameguardian.script.Script$SaveList	flatten '$' of readable name	Helper
+android.ext.Script$saveList$1	com.gameguardian.script.Script$SaveList$Inner1	flatten '$' of readable name	OutputStream
+android.ext.Script$saveVariable	com.gameguardian.script.Script$saveVariable	flatten '$' of readable name	Helper
+android.ext.Script$searchAddress	com.gameguardian.script.Script$searchAddress	flatten '$' of readable name	Helper
+android.ext.Script$searchFuzzy	com.gameguardian.script.Script$searchFuzzy	flatten '$' of readable name	Helper
+android.ext.Script$searchNumber	com.gameguardian.script.Script$searchNumber	flatten '$' of readable name	Helper
+android.ext.Script$searchPointer	com.gameguardian.script.Script$SearchPointer	flatten '$' of readable name	Helper
+android.ext.Script$setRanges	com.gameguardian.script.Script$SetRanges	flatten '$' of readable name	Helper
+android.ext.Script$setSpeed	com.gameguardian.script.Script$SetSpeed	flatten '$' of readable name	Helper
+android.ext.Script$setValues	com.gameguardian.script.Script$setValues	flatten '$' of readable name	Helper
+android.ext.Script$setValues$1	com.gameguardian.script.Script$setValues$Inner1	flatten '$' of readable name	Task
+android.ext.Script$setVisible	com.gameguardian.script.Script$SetVisible	flatten '$' of readable name	Helper
+android.ext.Script$showUiButton	com.gameguardian.script.Script$ShowUiButton	flatten '$' of readable name	Helper
+android.ext.Script$skipRestoreState	com.gameguardian.script.Script$SkipRestoreState	flatten '$' of readable name	Helper
+android.ext.Script$sleep	com.gameguardian.script.Script$sleep	flatten '$' of readable name	Helper
+android.ext.Script$startFuzzy	com.gameguardian.script.Script$startFuzzy	flatten '$' of readable name	Helper
+android.ext.Script$timeJump	com.gameguardian.script.Script$TimeJump	flatten '$' of readable name	Helper
+android.ext.Script$toast	com.gameguardian.script.Script$Toast	flatten '$' of readable name	Helper
+android.ext.Script$toast$1	com.gameguardian.script.Script$Toast$Inner1	flatten '$' of readable name	Task
+android.ext.Script$unrandomizer	com.gameguardian.script.Script$Unrandomizer	flatten '$' of readable name	Helper
+android.ext.Script$wrap	com.gameguardian.script.Script$Wrap	flatten '$' of readable name	Helper
+android.ext.Searcher	com.gameguardian.ui.listener.SearchForm	kept (readable)	TextWatcher
+android.ext.Searcher$a	com.gameguardian.ui.listener.SearchForm$ResultantMaskWatcher	owner + subject/role	TextWatcher
+android.ext.ShowApp	com.gameguardian.ui.view.ShowApp	kept (readable)	View
+android.ext.ShowApp$a	com.gameguardian.ui.view.ShowApp$Task	owner + subject/role	Task
+android.ext.ShowApp$b	com.gameguardian.ui.view.ShowApp$Task2	owner + subject/role +counter	Task
+android.ext.ShowApp$c	com.gameguardian.ui.view.ShowApp$TouchListener	owner + subject/role	TouchListener
+android.ext.ShowApp$d	com.gameguardian.ui.view.ShowApp$Task3	owner + subject/role +counter	Task
+android.ext.ShowApp$e	com.gameguardian.ui.view.ShowApp$Task4	owner + subject/role +counter	Task
+android.ext.ShowApp$f	com.gameguardian.ui.view.ShowApp$Task5	owner + subject/role +counter	Task
+android.ext.ShowApp$g	com.gameguardian.ui.view.ShowApp$MainServiceTask	owner + subject/role	Task
+android.ext.ShowApp$h	com.gameguardian.ui.view.ShowApp$Task6	owner + subject/role +counter	Task
+android.ext.ShowApp$i	com.gameguardian.ui.view.ShowApp$Task7	owner + subject/role +counter	Task
+android.ext.ShowApp$j	com.gameguardian.ui.view.ShowApp$Task8	owner + subject/role +counter	Task
+android.ext.ShowApp$k	com.gameguardian.ui.view.ShowApp$Task9	owner + subject/role +counter	Task
+android.ext.ShowApp$l	com.gameguardian.ui.view.ShowApp$Helper	owner + subject/role	Helper
+android.ext.SystemSpinner	com.gameguardian.ui.view.SystemSpinner	kept (readable)	View
+android.ext.SystemSpinnerType	com.gameguardian.ui.view.SystemSpinnerType	kept (readable)	View
+android.ext.SystemSpinnerType$a	com.gameguardian.ui.view.SystemSpinnerType$TypeChoiceAdapter_2	subject + role	Adapter
+android.ext.TimeJumpPanel	com.gameguardian.ui.view.TimeJumpPanel	kept (readable)	View
+android.ext.TimeJumpPanel$a	com.gameguardian.ui.view.TimeJumpPanel$TimeJumpTask_2	owner + subject/role	Task
+android.ext.TimersEditor	com.gameguardian.ui.listener.HookTableEditor	kept (readable)	ClickListener
+android.ext.TimersEditor$a	com.gameguardian.ui.listener.HookTableEditor$Adapter	owner + subject/role	Adapter
+android.ext.Tools	com.gameguardian.util.Tools	kept (readable)	Helper
+android.ext.Tools$ViewWrapper	com.gameguardian.util.Tools$ViewWrapper	flatten '$' of readable name	View
+android.ext.Tools$a	com.gameguardian.util.Tools$CopiedTask	owner + subject/role	Task
+android.ext.Tools$a0	com.gameguardian.util.ToolsHelper	owner + subject/role	Helper
+android.ext.Tools$b	com.gameguardian.util.Tools$MakeTextTask	owner + subject/role	Task
+android.ext.Tools$b0	com.gameguardian.util.ToolsIntValue	owner + subject/role	Helper
+android.ext.Tools$b0$a	com.gameguardian.util.ToolsIntValue$ToolsIntHelper_2	owner + subject/role	Helper
+android.ext.Tools$c	com.gameguardian.util.Tools$DefensiveURLTask	owner + subject/role	Task
+android.ext.Tools$d	com.gameguardian.util.Tools$Task	owner + subject/role	Task
+android.ext.Tools$e	com.gameguardian.util.Tools$Task2	owner + subject/role +counter	Task
+android.ext.Tools$f	com.gameguardian.util.Tools$Task3	owner + subject/role +counter	Task
+android.ext.Tools$g	com.gameguardian.util.Tools$TextTask	owner + subject/role	Task
+android.ext.Tools$h	com.gameguardian.util.Tools$WaitForCallable	owner + subject/role	Callable
+android.ext.Tools$i	com.gameguardian.util.Tools$Task4	owner + subject/role +counter	Task
+android.ext.Tools$j	com.gameguardian.util.ToolsTask5	owner + subject/role +counter	Task
+android.ext.Tools$k	com.gameguardian.util.Tools$DismissTask	owner + subject/role	Task
+android.ext.Tools$l	com.gameguardian.util.Tools$OkClickListener	owner + subject/role	ClickListener
+android.ext.Tools$l$a	com.gameguardian.util.Tools$OkClickListener$ToolsOkShowListener_2	owner + subject/role	ShowListener
+android.ext.Tools$m	com.gameguardian.util.Tools$LogcatTask	owner + subject/role	Task
+android.ext.Tools$m$a	com.gameguardian.util.Tools$LogcatTask$ToolsLogcatClickListener_2	owner + subject/role	ClickListener
+android.ext.Tools$m$b	com.gameguardian.util.Tools$LogcatTask$ToolsLogcatScrollViewShowListener_2	owner + subject/role	ShowListener
+android.ext.Tools$m$b$a	com.gameguardian.util.Tools$LogcatTask$ToolsLogcatScrollViewShowListener_2$ToolsLogcatFullScrollTask_2	owner + subject/role	Task
+android.ext.Tools$n	com.gameguardian.util.Tools$SelectionFromTask	owner + subject/role	Task
+android.ext.Tools$o	com.gameguardian.util.Tools$Task6	owner + subject/role +counter	Task
+android.ext.Tools$p	com.gameguardian.util.Tools$MainServiceTask	owner + subject/role	Task
+android.ext.Tools$q	com.gameguardian.util.Tools$MainServiceTask2	owner + subject/role +counter	Task
+android.ext.Tools$r	com.gameguardian.util.Tools$AlphaTask	owner + subject/role	Task
+android.ext.Tools$s	com.gameguardian.util.Tools$Task7	owner + subject/role +counter	Task
+android.ext.Tools$t	com.gameguardian.util.Tools$HierarchyChangeListener	owner + subject/role	HierarchyChangeListener
+android.ext.Tools$toolsA0State	com.gameguardian.util.Tools$toolsA0State	nested kept	
+android.ext.Tools$toolsZState	com.gameguardian.util.Tools$toolsZState	nested kept	
+android.ext.Tools$u	com.gameguardian.util.Tools$HierarchyChangeListener2	owner + subject/role +counter	HierarchyChangeListener
+android.ext.Tools$u$a	com.gameguardian.util.Tools$HierarchyChangeListener2$ToolsHierarchyTextWatcher_2	owner + subject/role	TextWatcher
+android.ext.Tools$v	com.gameguardian.util.Tools$Helper2	owner + subject/role +counter	Helper
+android.ext.Tools$w	com.gameguardian.util.Tools$ContainsFocusChangeListener	owner + subject/role	FocusChangeListener
+android.ext.Tools$x	com.gameguardian.config.ToastHelper$ToolsLooperHandler_2	owner + subject/role	Handler
+android.ext.Tools$y	com.gameguardian.util.ToolsGgNoop	owner + subject/role	Helper
+android.ext.Tools$z	com.gameguardian.config.ToastHelper$ToolsTask8_2	owner + subject/role +counter	Task
+android.ext.a	com.gameguardian.core.InternalKeyboardCallback$ButtonClickListener_2	subject (resources/refs) + role	ClickListener
+android.ext.a0	com.gameguardian.util.ToolsHelper3	subject (resources/refs) + role +counter	Helper
+android.ext.a1	com.gameguardian.core.HelperA1	role + old name	Helper
+android.ext.a2	com.gameguardian.core.HelpGameNotHelper$ProcessListAdapter	subject (resources/refs) + role	Adapter
+android.ext.a3	com.gameguardian.service.MainService$AllocateHelper_2	subject (resources/refs) + role	Helper
+android.ext.b	com.gameguardian.ui.listener.ChangeAddressTypeClickListener	subject (resources/refs) + role	ClickListener
+android.ext.b$a	com.gameguardian.ui.listener.ChangeAddressServiceAddressTextWatcher	owner + subject/role	TextWatcher
+android.ext.b0	com.gameguardian.core.EMaxShowHelper	subject (resources/refs) + role	Helper
+android.ext.b0$a	com.gameguardian.core.EMaxHelper	owner + subject/role	Helper
+android.ext.b1	com.gameguardian.core.ManualInstallHelper	subject (resources/refs) + role	Helper
+android.ext.b1$a	com.gameguardian.core.ManualInstallHelper$ManualInstallNoTask_2	owner + subject/role	Task
+android.ext.b1$a$a	com.gameguardian.core.ManualInstallHelper$ManualInstallNoTask_2$ManualInstallStartActivityClickListener_2	owner + subject/role	ClickListener
+android.ext.b1$a0	com.gameguardian.core.ManualInstallWriteOutputStream	owner + subject/role	OutputStream
+android.ext.b1$b	com.gameguardian.core.ManualInstallHelper$ManualInstallPostDelayedTask_2	owner + subject/role	Task
+android.ext.b1$b0	com.gameguardian.core.ManualInstallGgNoop	owner + subject/role	Helper
+android.ext.b1$c	com.gameguardian.core.ManualInstallHelper$ManualInstallInstallCancelClickListener_2	owner + subject/role	ClickListener
+android.ext.b1$c$a	com.gameguardian.core.ManualInstallHelper$ManualInstallInstallCancelClickListener_2$ManualInstallClickListener_2	owner + subject/role	ClickListener
+android.ext.b1$c0	com.gameguardian.core.ManualInstallReadStringParcel	owner + subject/role	Parcel
+android.ext.b1$c0$a	com.gameguardian.core.ManualInstallReadStringParcel$ManualInstallHelper2_2	owner + subject/role +counter	Helper
+android.ext.b1$d	com.gameguardian.core.ManualInstallHelper$ManualInstallClickListener2_2	owner + subject/role +counter	ClickListener
+android.ext.b1$e	com.gameguardian.core.ManualInstallHelper$ManualInstallTask_2	owner + subject/role	Task
+android.ext.b1$f	com.gameguardian.core.ManualInstallHelper$ManualInstallTask2_2	owner + subject/role +counter	Task
+android.ext.b1$g	com.gameguardian.core.ManualInstallCloseOutputStream	owner + subject/role	OutputStream
+android.ext.b1$h	com.gameguardian.core.ManualInstallOrdinal	owner + subject/role	Helper
+android.ext.b1$i	com.gameguardian.core.ManualInstallTask3	owner + subject/role +counter	Task
+android.ext.b1$j	com.gameguardian.core.ManualInstallHelper$ManualInstallTask4_2	owner + subject/role +counter	Task
+android.ext.b1$k	com.gameguardian.core.ManualInstallHelper$ManualInstallTask5_2	owner + subject/role +counter	Task
+android.ext.b1$l	com.gameguardian.core.ManualInstallHelper$ManualInstallTextTask_2	owner + subject/role	Task
+android.ext.b1$m	com.gameguardian.core.ManualInstallHelper$ManualInstallFailedInstallTask_2	owner + subject/role	Task
+android.ext.b1$m$a	com.gameguardian.core.ManualInstallHelper$ManualInstallFailedInstallTask_2$ManualInstallClickListener3_2	owner + subject/role +counter	ClickListener
+android.ext.b1$n	com.gameguardian.core.ManualInstallHelper$ManualInstallFinishTask_2	owner + subject/role	Task
+android.ext.b1$o	com.gameguardian.core.ManualInstallHelper$ManualInstallNoSpaceTask_2	owner + subject/role	Task
+android.ext.b1$o$a	com.gameguardian.core.ManualInstallHelper$ManualInstallNoSpaceTask_2$ManualInstallClickListener4_2	owner + subject/role +counter	ClickListener
+android.ext.b1$p	com.gameguardian.core.ManualInstallHelper$ManualInstallMoreTask_2	owner + subject/role	Task
+android.ext.b1$p$a	com.gameguardian.core.ManualInstallHelper$ManualInstallMoreTask_2$ManualInstallClickClickListener_2	owner + subject/role	ClickListener
+android.ext.b1$p$a$a	com.gameguardian.core.ManualInstallHelper$ManualInstallMoreTask_2$ManualInstallClickClickListener_2$ManualInstallTask6_2	owner + subject/role +counter	Task
+android.ext.b1$q	com.gameguardian.core.ManualInstallHelper$ManualInstallTask7_2	owner + subject/role +counter	Task
+android.ext.b1$r	com.gameguardian.core.ManualInstallType	owner + subject/role	Type
+android.ext.b1$s	com.gameguardian.core.ManualInstallShort	owner + subject/role	Helper
+android.ext.b1$t	com.gameguardian.core.ManualInstallArraycopy	owner + subject/role	Helper
+android.ext.b1$u	com.gameguardian.core.ManualInstallHelper$Inner3	owner + subject/role +counter	Helper
+android.ext.b1$v	com.gameguardian.core.ManualInstallException	owner + subject/role	Exception
+android.ext.b1$w	com.gameguardian.core.ManualInstallHelper$Inner4	owner + subject/role +counter	Helper
+android.ext.b1$x	com.gameguardian.core.ManualInstallOutputStream	owner + subject/role	OutputStream
+android.ext.b1$y	com.gameguardian.core.ManualInstallType2	owner + subject/role +counter	Type
+android.ext.b1$z	com.gameguardian.core.ManualInstallGgNoopInputStream	owner + subject/role	InputStream
+android.ext.b2	com.gameguardian.core.DHelper	subject (resources/refs) + role	Helper
+android.ext.b2$a	com.gameguardian.core.DHelper$CurrentTimeTask	owner + subject/role	Task
+android.ext.b3	com.gameguardian.core.AddrItemRegionHelper	subject (resources/refs) + role	Helper
+android.ext.b3$a	com.gameguardian.core.AddrItemCheckedChangeListener	owner + subject/role	CheckedChangeListener
+android.ext.c	com.gameguardian.core.NumberNameHelper	subject (resources/refs) + role	Helper
+android.ext.c$a	com.gameguardian.core.NumberNameHelper2	owner + subject/role +counter	Helper
+android.ext.c$b	com.gameguardian.core.NumberNameHelper3	owner + subject/role +counter	Helper
+android.ext.c0	com.gameguardian.ui.listener.CopyMemoryClickListener	subject (resources/refs) + role	ClickListener
+android.ext.c0$a	com.gameguardian.ui.listener.CopyMemoryMemoryCopyClickListener$CopyMemoryHelper_2	owner + subject/role	Helper
+android.ext.c0$b	com.gameguardian.ui.listener.CopyMemoryMemoryCopyClickListener	owner + subject/role	ClickListener
+android.ext.c1	com.gameguardian.ui.listener.SaveClickListener	subject (resources/refs) + role	ClickListener
+android.ext.c2	com.gameguardian.io.ScriptRecorder	subject (resources/refs) + role	Writer
+android.ext.c2$a	com.gameguardian.io.ScriptRecorder$RecordWriteFailedAlertTask	owner + subject/role	Task
+android.ext.c3	com.gameguardian.ui.adapter.MemoryEditorAdapter$HelperC3_2	role + old name	Helper
+android.ext.d	com.gameguardian.service.MainServiceHelper	subject (resources/refs) + role	Helper
+android.ext.d$a	com.gameguardian.service.MainServiceHelper2	owner + subject/role +counter	Helper
+android.ext.d0	com.gameguardian.service.MainService$CancelClickListener_2	subject (resources/refs) + role	ClickListener
+android.ext.d0$a	com.gameguardian.service.MainService$CancelClickListener_2$CancelClickConfigCopyClickListener_2	owner + subject/role	ClickListener
+android.ext.d0$b	com.gameguardian.service.MainService$CancelClickListener_2$CancelClickListViewMultiChoiceClickListener_2	owner + subject/role	MultiChoiceClickListener
+android.ext.d0$c	com.gameguardian.service.MainService$CancelClickListener_2$CancelClickMainServiceClickListener_2	owner + subject/role	ClickListener
+android.ext.d0$d	com.gameguardian.service.MainService$CancelClickListener_2$CancelClickClickListener_2	owner + subject/role	ClickListener
+android.ext.d0$e	com.gameguardian.service.MainService$CancelClickListener_2$CancelClickHelper_2	owner + subject/role	Helper
+android.ext.d1	com.gameguardian.util.ToolsHelper4	subject (resources/refs) + role +counter	Helper
+android.ext.d1$a	com.gameguardian.util.ToolsHelper5	owner + subject/role +counter	Helper
+android.ext.d2	com.gameguardian.service.MainService$RecordScriptClickListener_2	subject (resources/refs) + role	ClickListener
+android.ext.d2$a	com.gameguardian.service.MainService$RecordScriptClickListener_2$RecordScriptSaveClickListener_2$RecordScriptHelper_2	owner + subject/role	Helper
+android.ext.d2$b	com.gameguardian.service.MainService$RecordScriptClickListener_2$RecordScriptSaveClickListener_2	owner + subject/role	ClickListener
+android.ext.d2$b$a	com.gameguardian.service.MainService$RecordScriptClickListener_2$RecordScriptSaveClickListener_2$RecordScriptMainServiceClickListener_2	owner + subject/role	ClickListener
+android.ext.d3	com.gameguardian.core.AddrItemInfoHelper	subject (resources/refs) + role	Helper
+android.ext.d3$a	com.gameguardian.core.AddrItemClickListener	owner + subject/role	ClickListener
+android.ext.e	com.gameguardian.core.HelperE	role + old name	Helper
+android.ext.e0	com.gameguardian.util.ToolsHelper6	subject (resources/refs) + role +counter	Helper
+android.ext.e0$a	com.gameguardian.util.ToolsHelper6$ToolsHelperFixItTask_2	owner + subject/role	Task
+android.ext.e0$a$a	com.gameguardian.util.ToolsHelper6$ToolsHelperFixItTask_2$ToolsHelperClickListener_2	owner + subject/role	ClickListener
+android.ext.e1	com.gameguardian.core.WriteHelper	subject (resources/refs) + role	Helper
+android.ext.e1$a	com.gameguardian.core.WriteHelper$LogFlushTask	owner + subject/role	Task
+android.ext.e1$b	com.gameguardian.core.WriteHelper$CloseTask	owner + subject/role	Task
+android.ext.e1$c	com.gameguardian.core.WriteHelper$LogCloseRequestTask	owner + subject/role +counter	Task
+android.ext.e1$d	com.gameguardian.core.WriteHelper$DaemonErrStreamReaderThread	owner + subject/role	Thread
+android.ext.e1$d$a	com.gameguardian.core.WriteHelper$DaemonErrStreamReaderThread$WriteHelperMainServiceTask_2	owner + subject/role	Task
+android.ext.e1$e	com.gameguardian.core.LogcatChunkWriter	owner + subject/role	Helper
+android.ext.e2	com.gameguardian.core.GgNoopHelper	subject (resources/refs) + role	Helper
+android.ext.e2$a	com.gameguardian.core.GgNoopHelper$GgNoopToolsCallable_2	owner + subject/role	Callable
+android.ext.e2$b	com.gameguardian.core.GgNoopHelper$GgNoopTask_2	owner + subject/role	Task
+android.ext.e2$c	com.gameguardian.core.GgNoopCallback	owner + subject/role	Callback
+android.ext.e2$d	com.gameguardian.core.GgNoopHelper2	owner + subject/role +counter	Helper
+android.ext.e3	com.gameguardian.core.HelperE3	role + old name	Helper
+android.ext.f	com.gameguardian.core.KeyboardHelper	subject (resources/refs) + role	Helper
+android.ext.f$a	com.gameguardian.core.KeyboardHelper$Task	owner + subject/role	Task
+android.ext.f$b	com.gameguardian.core.KeyboardHelper$RemoveCallbacksShowListener	owner + subject/role	ShowListener
+android.ext.f$c	com.gameguardian.core.KeyboardHelper$PostDelayedDismissListener	owner + subject/role	DismissListener
+android.ext.f$d	com.gameguardian.core.KeyboardHelper$ShowingTask	owner + subject/role	Task
+android.ext.f$e	com.gameguardian.core.KeyboardHelper$RemoveCallbacksShowListener2	owner + subject/role +counter	ShowListener
+android.ext.f$f	com.gameguardian.core.KeyboardHelper$DismissListener	owner + subject/role	DismissListener
+android.ext.f$g	com.gameguardian.core.KeyboardHelper$Task2	owner + subject/role +counter	Task
+android.ext.f$h	com.gameguardian.core.KeyboardHelper$Task3	owner + subject/role +counter	Task
+android.ext.f$i	com.gameguardian.core.KeyboardHelper$EditTextTask	owner + subject/role	Task
+android.ext.f$j	com.gameguardian.core.KeyboardHelper$Inner2	owner + subject/role +counter	Helper
+android.ext.f$k	com.gameguardian.core.KeyboardHelper$ContainsDismissListener	owner + subject/role	DismissListener
+android.ext.f$l	com.gameguardian.core.KeyboardHelper$Inner3	owner + subject/role +counter	Helper
+android.ext.f$m	com.gameguardian.core.KeyboardHelper$ToolsShowListener	owner + subject/role	ShowListener
+android.ext.f$n	com.gameguardian.core.KeyboardHelper$Inner4	owner + subject/role +counter	Helper
+android.ext.f$o	com.gameguardian.core.KeyboardHelper$ItemClickItemClickListener	owner + subject/role	ItemClickListener
+android.ext.f$p	com.gameguardian.core.KeyboardHelper$ToolsItemClickListener	owner + subject/role	ItemClickListener
+android.ext.f0	com.gameguardian.core.ExitHelper	subject (resources/refs) + role	Helper
+android.ext.f0$a	com.gameguardian.core.ExitHelper$InOutTask	owner + subject/role	Task
+android.ext.f0$a0	com.gameguardian.core.ExitHelper$FailedLoadThread	owner + subject/role	Thread
+android.ext.f0$a0$a	com.gameguardian.core.ExitHelper$FailedLoadThread$ExitHelperFailedLoadTask_2	owner + subject/role	Task
+android.ext.f0$a0$a$a	com.gameguardian.core.ExitHelper$FailedLoadThread$ExitHelperFailedLoadTask_2$ExitHelperConfigVspaceClickListener_2	owner + subject/role	ClickListener
+android.ext.f0$b	com.gameguardian.core.ExitHelper$DumpMemoryTask	owner + subject/role	Task
+android.ext.f0$b0	com.gameguardian.core.ExitHelper$InOutTask2	owner + subject/role +counter	Task
+android.ext.f0$c	com.gameguardian.core.ExitHelper$InOutTask3	owner + subject/role +counter	Task
+android.ext.f0$c0	com.gameguardian.core.ExitHelper$MainServiceTask	owner + subject/role	Task
+android.ext.f0$d	com.gameguardian.core.ExitHelper$InOutTask4	owner + subject/role +counter	Task
+android.ext.f0$d0	com.gameguardian.core.ExitHelper$InOutThread	owner + subject/role	Thread
+android.ext.f0$d0$a	com.gameguardian.core.ExitHelper$InOutThread$ExitHelperGgNoopTask_2	owner + subject/role	Task
+android.ext.f0$d0$b	com.gameguardian.core.ExitHelper$InOutThread$ExitHelperTask_2	owner + subject/role	Task
+android.ext.f0$e	com.gameguardian.core.ExitHelper$InOutTask5	owner + subject/role +counter	Task
+android.ext.f0$e0	com.gameguardian.core.ExitHelper$InOutTask6	owner + subject/role +counter	Task
+android.ext.f0$f	com.gameguardian.core.ExitHelper$InOutTask7	owner + subject/role +counter	Task
+android.ext.f0$f0	com.gameguardian.core.ExitHelper$InOutTask8	owner + subject/role +counter	Task
+android.ext.f0$g	com.gameguardian.core.ExitHelper$InOutTask9	owner + subject/role +counter	Task
+android.ext.f0$g0	com.gameguardian.core.ExitHelper$InOutTask10	owner + subject/role +counter	Task
+android.ext.f0$h	com.gameguardian.core.ExitHelper$InOutTask11	owner + subject/role +counter	Task
+android.ext.f0$h0	com.gameguardian.core.ExitHelper$InOutTask12	owner + subject/role +counter	Task
+android.ext.f0$i	com.gameguardian.core.ExitHelper$UnionTask	owner + subject/role	Task
+android.ext.f0$i0	com.gameguardian.core.ExitHelper$InOutTask13	owner + subject/role +counter	Task
+android.ext.f0$j	com.gameguardian.core.ExitHelper$InOutTask14	owner + subject/role +counter	Task
+android.ext.f0$j0	com.gameguardian.core.ExitHelper$Inner2	owner + subject/role +counter	Helper
+android.ext.f0$k	com.gameguardian.core.ExitHelper$ConfigListClickListener	owner + subject/role	ClickListener
+android.ext.f0$k0	com.gameguardian.core.ExitHelper$Inner3	owner + subject/role +counter	Helper
+android.ext.f0$l	com.gameguardian.core.ExitHelper$InOutTask15	owner + subject/role +counter	Task
+android.ext.f0$l0	com.gameguardian.core.ExitHelperException	owner + subject/role	Exception
+android.ext.f0$m	com.gameguardian.core.ExitHelper$InOutTask16	owner + subject/role +counter	Task
+android.ext.f0$m0	com.gameguardian.core.ExitHelper$Inner4	owner + subject/role +counter	Helper
+android.ext.f0$n	com.gameguardian.core.ExitHelper$InOutTask17	owner + subject/role +counter	Task
+android.ext.f0$n0	com.gameguardian.core.ExitHelper$Inner5	owner + subject/role +counter	Helper
+android.ext.f0$o	com.gameguardian.core.ExitHelper$InOutTask18	owner + subject/role +counter	Task
+android.ext.f0$p	com.gameguardian.core.ExitHelper$InOutTask19	owner + subject/role +counter	Task
+android.ext.f0$q	com.gameguardian.core.ExitHelper$BadSettingsTask	owner + subject/role	Task
+android.ext.f0$q$a	com.gameguardian.core.ExitHelper$BadSettingsTask$ExitHelperConfigHideClickListener_2	owner + subject/role	ClickListener
+android.ext.f0$r	com.gameguardian.core.ExitHelper$InOutTask20	owner + subject/role +counter	Task
+android.ext.f0$s	com.gameguardian.core.ExitHelper$InOutTask21	owner + subject/role +counter	Task
+android.ext.f0$t	com.gameguardian.core.ExitHelper$InOutTask22	owner + subject/role +counter	Task
+android.ext.f0$u	com.gameguardian.core.ExitHelper$InOutTask23	owner + subject/role +counter	Task
+android.ext.f0$v	com.gameguardian.core.ExitHelper$PostDelayedTask	owner + subject/role	Task
+android.ext.f0$w	com.gameguardian.core.ExitHelper$ConfigTask	owner + subject/role	Task
+android.ext.f0$x	com.gameguardian.core.ExitHelper$InOutTask24	owner + subject/role +counter	Task
+android.ext.f0$y	com.gameguardian.core.ExitHelper$Task2	owner + subject/role +counter	Task
+android.ext.f0$z	com.gameguardian.core.ExitHelper$Task3	owner + subject/role +counter	Task
+android.ext.f1	com.gameguardian.core.ServiceDialogHelper	subject (resources/refs) + role	Helper
+android.ext.f1$a	com.gameguardian.core.ServiceDialogHelper$ServiceDialogConfigTask_2	owner + subject/role	Task
+android.ext.f1$a$a	com.gameguardian.core.ServiceDialogHelper$ServiceDialogConfigTask_2$Inner2	owner + subject/role +counter	Task
+android.ext.f1$b	com.gameguardian.core.ServiceDialogHelper$UpdateCheckTask	owner + subject/role	Task
+android.ext.f1$b$a	com.gameguardian.core.ServiceDialogHelper$UpdateCheckTask$ServiceDialogMainNewTask_2	owner + subject/role	Task
+android.ext.f1$b$f1bState	com.gameguardian.core.ServiceDialogHelper$UpdateCheckTask$f1bState	nested kept	
+android.ext.f1$c	com.gameguardian.core.ServiceDialogHelper$ServiceDialogSelinuxClickListener_2	owner + subject/role	ClickListener
+android.ext.f1$d	com.gameguardian.core.ServiceDialogHelper$ServiceDialogHelpForceClickListener_2	owner + subject/role	ClickListener
+android.ext.f1$e	com.gameguardian.core.ServiceDialogHelper$ServiceDialogConfigPreventClickListener_2	owner + subject/role	ClickListener
+android.ext.f1$e$a	com.gameguardian.core.ServiceDialogHelper$ServiceDialogConfigPreventClickListener_2$Inner2	owner + subject/role +counter	ClickListener
+android.ext.f1$e$b	com.gameguardian.core.ServiceDialogHelper$ServiceDialogConfigPreventClickListener_2$ServiceDialogDismissListener_2	owner + subject/role	DismissListener
+android.ext.f1$f	com.gameguardian.core.ServiceDialogHelper$ServiceDialogDismissListener2_2	owner + subject/role +counter	DismissListener
+android.ext.f1$g	com.gameguardian.core.ServiceDialogHelper$ServiceDialogFrontTextTask_2	owner + subject/role	Task
+android.ext.f1$g$a	com.gameguardian.core.ServiceDialogHelper$ServiceDialogFrontTextTask_2$ServiceDialogCommitClickListener_2	owner + subject/role	ClickListener
+android.ext.f1$g$b	com.gameguardian.core.ServiceDialogHelper$ServiceDialogFrontTextTask_2$ServiceDialogImproveTranslationTask_2	owner + subject/role	Task
+android.ext.f1$h	com.gameguardian.core.ServiceDialogHelper$ServiceDialogConfigClickListener_2	owner + subject/role	ClickListener
+android.ext.f1$i	com.gameguardian.core.ServiceDialogHelper$ServiceDialogOkTask_2	owner + subject/role	Task
+android.ext.f1$j	com.gameguardian.core.ServiceDialogHelper$ServiceDialogNeedRandomTask_2	owner + subject/role	Task
+android.ext.f1$k	com.gameguardian.core.ServiceDialogHelper$ServiceDialogBluestacksTask_2	owner + subject/role	Task
+android.ext.f1$l	com.gameguardian.core.ServiceDialogHelper$ServiceDialogKillersFoundTask_2	owner + subject/role	Task
+android.ext.f1$m	com.gameguardian.core.ServiceDialogHelper$ServiceDialogOkTask2_2	owner + subject/role +counter	Task
+android.ext.f1$m$a	com.gameguardian.core.ServiceDialogHelper$ServiceDialogOkTask2_2$ServiceDialogDismissListener3_2	owner + subject/role +counter	DismissListener
+android.ext.f1$n	com.gameguardian.core.ServiceDialogHelper$ServiceDialogRemoveCallbacksTask_2	owner + subject/role	Task
+android.ext.f1$o	com.gameguardian.core.ServiceDialogHelper$ServiceDialogToolsTask2_2	owner + subject/role +counter	Task
+android.ext.f2	com.gameguardian.core.ContainsHelper	subject (resources/refs) + role	Helper
+android.ext.f3	com.gameguardian.core.HelperF3	role + old name	Helper
+android.ext.g	com.gameguardian.io.AligningZipOutputStream	subject (resources/refs) + role	OutputStream
+android.ext.g$a	com.gameguardian.io.CountingOutputStream	owner + subject/role	OutputStream
+android.ext.g0	com.gameguardian.concurrent.DaemonThread	subject (resources/refs) + role	Thread
+android.ext.g1	com.gameguardian.core.HelperG1	role + old name	Helper
+android.ext.g2	com.gameguardian.util.ToolsHelper7	subject (resources/refs) + role +counter	Helper
+android.ext.g3	com.gameguardian.core.InternalKeyboardCallback	subject (resources/refs) + role	Callback
+android.ext.h	com.gameguardian.ui.listener.AllocatePageClickListener	subject (resources/refs) + role	ClickListener
+android.ext.h$a	com.gameguardian.ui.listener.AllocatePageClickListener2$AllocatePageHelper_2	owner + subject/role	Helper
+android.ext.h$b	com.gameguardian.ui.listener.AllocatePageClickListener2	owner + subject/role +counter	ClickListener
+android.ext.h0	com.gameguardian.core.CollectDataToHelper	subject (resources/refs) + role	Helper
+android.ext.h0$a	com.gameguardian.core.CollectDataToHelper$CollectDataThread_2	owner + subject/role	Thread
+android.ext.h0$b	com.gameguardian.core.CollectDataToHelper$CollectDataThread2_2	owner + subject/role +counter	Thread
+android.ext.h1	com.gameguardian.core.HelperH1	role + old name	Helper
+android.ext.h2	com.gameguardian.core.NumberNameHelper4	subject (resources/refs) + role +counter	Helper
+android.ext.h3	com.gameguardian.core.GgNoopHelper3	subject (resources/refs) + role +counter	Helper
+android.ext.i	com.gameguardian.core.MainActivityHelper	subject (resources/refs) + role	Helper
+android.ext.i0	com.gameguardian.util.ToolsHelper8	subject (resources/refs) + role +counter	Helper
+android.ext.i1	com.gameguardian.ui.dialog.ExitDialog	subject (resources/refs) + role	Dialog
+android.ext.i2	com.gameguardian.ui.listener.BusyDialogFailClickListener	subject (resources/refs) + role	ClickListener
+android.ext.i2$a	com.gameguardian.ui.listener.BusyDialogFailClickListener$BusyDialogHelper_2	owner + subject/role	Helper
+android.ext.i2$b	com.gameguardian.ui.listener.BusyDialogHelper2	owner + subject/role +counter	Helper
+android.ext.i2$c	com.gameguardian.ui.listener.BusyDialogHelper3	owner + subject/role +counter	Helper
+android.ext.j	com.gameguardian.core.HelpGameNotHelper	subject (resources/refs) + role	Helper
+android.ext.j$a	com.gameguardian.core.HelpGameNotHelper$HelpGameMainServiceTask_2	owner + subject/role	Task
+android.ext.j$b	com.gameguardian.core.HelpGameNotHelper$HelpGameClickListener_2	owner + subject/role	ClickListener
+android.ext.j0	com.gameguardian.ui.listener.DumpMemoryClickListener	subject (resources/refs) + role	ClickListener
+android.ext.j0$a	com.gameguardian.ui.listener.DumpMemoryClickListener2$DumpMemoryHelper_2	owner + subject/role	Helper
+android.ext.j0$b	com.gameguardian.ui.listener.DumpMemoryClickListener2	owner + subject/role +counter	ClickListener
+android.ext.j0$b$a	com.gameguardian.ui.listener.DumpMemoryClickListener2$DumpMemoryEditTextFocusChangeListener_2	owner + subject/role	FocusChangeListener
+android.ext.j1	com.gameguardian.core.HelperJ1	role + old name	Helper
+android.ext.j2	com.gameguardian.ui.listener.ErrorClickListener	subject (resources/refs) + role	ClickListener
+android.ext.j2$a	com.gameguardian.ui.listener.ErrorClickListener$ErrorClickContainsClickListener_2	owner + subject/role	ClickListener
+android.ext.k	com.gameguardian.util.ToolsHelper9	subject (resources/refs) + role +counter	Helper
+android.ext.k0	com.gameguardian.core.CallbackK0	role + old name	Callback
+android.ext.k1	com.gameguardian.service.MainService$HelperK1_2	role + old name	Helper
+android.ext.k2	com.gameguardian.core.SharedPreferencesHelper	subject (resources/refs) + role	Helper
+android.ext.l	com.gameguardian.service.MainServiceContextWrapper	subject (resources/refs) + role	ContextWrapper
+android.ext.l$a	com.gameguardian.service.MainServiceContextWrapper$MainServiceHelper3_2	owner + subject/role +counter	Helper
+android.ext.l0	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$ValueEditorForm	subject (resources/refs) + role	TextWatcher
+android.ext.l0$a	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$ValueEditorForm$EditorKeyboardFocusListener	owner + subject/role	FocusChangeListener
+android.ext.l0$b	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$ValueEditorForm$EditorValueChangeWatcher	owner + subject/role	TextWatcher
+android.ext.l0$c	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$ValueEditorForm$EditorAddModeListener	owner + subject/role	CheckedChangeListener
+android.ext.l0$d	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$ValueEditorForm$EditorFreezeListener	owner + subject/role +counter	CheckedChangeListener
+android.ext.l0$e	com.gameguardian.ui.edit.EditorListenerTypeChangeClickListener$ValueEditorForm$EditorFreezeTypeListener	owner + subject/role	ClickListener
+android.ext.l1	com.gameguardian.service.MainService$HelperL1_2	role + old name	Helper
+android.ext.l2	com.gameguardian.ui.base.FlagsThemeContext	subject (resources/refs) + role	ThemeContext
+android.ext.m	com.gameguardian.core.AsmFailedHelper	subject (resources/refs) + role	Helper
+android.ext.m$GgState	com.gameguardian.core.AsmFailedHelper$GgState	nested kept	
+android.ext.m$a	com.gameguardian.core.AsmFailedHelper2	owner + subject/role +counter	Helper
+android.ext.m$mEState	com.gameguardian.core.AsmFailedHelper$mEState	nested kept	
+android.ext.m0	com.gameguardian.core.ManualInstallHelper$GgNoopHelper4_2	subject (resources/refs) + role +counter	Helper
+android.ext.m0$a	com.gameguardian.core.ManualInstallHelper$GgNoop2_2	owner + subject/role +counter	Helper
+android.ext.m0$b	com.gameguardian.core.ManualInstallHelper$GgNoopHelper5_2	owner + subject/role +counter	Helper
+android.ext.m1	com.gameguardian.ui.listener.BusyDialogFailClickListener2	subject (resources/refs) + role +counter	ClickListener
+android.ext.m2	com.gameguardian.config.FloatWindowParams	subject (resources/refs) + role	Helper
+android.ext.n	com.gameguardian.core.AsmFailedHelper3	subject (resources/refs) + role +counter	Helper
+android.ext.n$a	com.gameguardian.core.AsmFailedLongBits	owner + subject/role	Helper
+android.ext.n$a$naAState	com.gameguardian.core.AsmFailedLongBits$naAState	nested kept	
+android.ext.n$b	com.gameguardian.core.AsmFailedException	owner + subject/role	Exception
+android.ext.n$c	com.gameguardian.core.AsmFailedLongBits2	owner + subject/role +counter	Helper
+android.ext.n$c$xm_aState	com.gameguardian.core.AsmFailedLongBits2$xm_aState	nested kept	
+android.ext.n$c$xm_bState	com.gameguardian.core.AsmFailedLongBits2$xm_bState	nested kept	
+android.ext.n$d	com.gameguardian.core.AsmFailedCharAt	owner + subject/role	Helper
+android.ext.n$e	com.gameguardian.core.AsmFailedLongBits3	owner + subject/role +counter	Helper
+android.ext.n$e$xm_aState	com.gameguardian.core.AsmFailedLongBits3$xm_aState	nested kept	
+android.ext.n$e$xm_bState	com.gameguardian.core.AsmFailedLongBits3$xm_bState	nested kept	
+android.ext.n$f	com.gameguardian.core.AsmFailedException2	owner + subject/role +counter	Exception
+android.ext.n$g	com.gameguardian.core.AsmFailedLongBits4	owner + subject/role +counter	Helper
+android.ext.n$g$xm_aState	com.gameguardian.core.AsmFailedLongBits4$xm_aState	nested kept	
+android.ext.n$g$xm_bState	com.gameguardian.core.AsmFailedLongBits4$xm_bState	nested kept	
+android.ext.n$h	com.gameguardian.core.AsmFailedToHex	owner + subject/role	Helper
+android.ext.n0	com.gameguardian.core.LastRunFailedHelper	subject (resources/refs) + role	Helper
+android.ext.n0$a	com.gameguardian.core.LastRunFailedHelper$LastRunThankYouClickListener_2	owner + subject/role	ClickListener
+android.ext.n0$b	com.gameguardian.core.LastRunFailedHelper$LastRunCommitTask_2	owner + subject/role	Task
+android.ext.n0$c	com.gameguardian.core.LastRunFailedHelper$LastRunDeleteTask_2	owner + subject/role	Task
+android.ext.n0$d	com.gameguardian.core.LastRunFailedHelper$LastRunConfigListClickListener_2	owner + subject/role	ClickListener
+android.ext.n0$e	com.gameguardian.core.LastRunFailedHelper$LastRunOkClickListener_2	owner + subject/role	ClickListener
+android.ext.n0$f	com.gameguardian.core.LastRunFailedHelper$LastRunToolsClickListener_2	owner + subject/role	ClickListener
+android.ext.n0$g	com.gameguardian.core.LastRunFailedHelper$LastRunMakeTextThread_2	owner + subject/role	Thread
+android.ext.n0$h	com.gameguardian.core.LastRunException	owner + subject/role	Exception
+android.ext.n0$i	com.gameguardian.core.LastRunThread	owner + subject/role	Thread
+android.ext.n1	com.gameguardian.ui.adapter.MemoryEditorAdapter	subject (resources/refs) + role	Adapter
+android.ext.n1$a	com.gameguardian.ui.adapter.MemoryEditorAdapter$MemoryEditorRefreshTask	owner + subject/role	Task
+android.ext.n1$b	com.gameguardian.ui.adapter.MemoryEditorAdapter$FormatDialogApplyListener	owner + subject/role	ClickListener
+android.ext.n1$c	com.gameguardian.ui.adapter.MemoryEditorAdapter$FormatChoiceToggleListener	owner + subject/role	MultiChoiceClickListener
+android.ext.n1$d	com.gameguardian.ui.adapter.MemoryEditorAdapter$MemoryFilterAction	owner + subject/role	TextWatcher
+android.ext.n1$d$a	com.gameguardian.ui.adapter.MemoryEditorAdapter$MemoryFilterAction$MemoryFilterHelpClickListener	owner + subject/role	ClickListener
+android.ext.n1$d$b	com.gameguardian.ui.adapter.MemoryEditorAdapter$MemoryFilterAction$MemoryFilterFocusListener	owner + subject/role	FocusChangeListener
+android.ext.n1$e	com.gameguardian.ui.adapter.MemoryEditorAdapter$MemoryEditorFilter	owner + subject/role	Filter
+android.ext.n1$f	com.gameguardian.ui.adapter.MemoryEditorAdapter$MemoryRowLayout	owner + subject/role	Helper
+android.ext.n2	com.gameguardian.core.LooperHelper	subject (resources/refs) + role	Helper
+android.ext.n2$a	com.gameguardian.core.LooperHelper$LooperHelperThread_2	owner + subject/role	Thread
+android.ext.o	com.gameguardian.core.HelperO	role + old name	Helper
+android.ext.o0	com.gameguardian.ui.listener.ExecuteScriptClickListener	subject (resources/refs) + role	ClickListener
+android.ext.o0$a	com.gameguardian.ui.listener.ExecuteScriptClickListener2$ExecuteScriptHelper_2	owner + subject/role	Helper
+android.ext.o0$b	com.gameguardian.ui.listener.ExecuteScriptClickListener2	owner + subject/role +counter	ClickListener
+android.ext.o0$b$a	com.gameguardian.ui.listener.ExecuteScriptClickListener2$ExecuteScriptMainServiceClickListener_2	owner + subject/role	ClickListener
+android.ext.o1	com.gameguardian.ui.listener.HistoryEmptyClickListener	subject (resources/refs) + role	ClickListener
+android.ext.o1$a	com.gameguardian.ui.listener.HistoryEmptyAddress	owner + subject/role	Helper
+android.ext.o1$b	com.gameguardian.service.MainService$HistoryEmptyBackLongClickListener_2	owner + subject/role	LongClickListener
+android.ext.o1$c	com.gameguardian.service.MainService$HistoryEmptyForwardLongClickListener_2	owner + subject/role	LongClickListener
+android.ext.o2	com.gameguardian.config.ConfigTimeJumpClickListener	subject (resources/refs) + role	ClickListener
+android.ext.o2$a	com.gameguardian.config.ConfigTimeMainServiceTask	owner + subject/role	Task
+android.ext.o2$b	com.gameguardian.config.ConfigTimeTimeJumpTextWatcher	owner + subject/role	TextWatcher
+android.ext.o2$b$a	com.gameguardian.config.ConfigTimeText	owner + subject/role	Helper
+android.ext.p	com.gameguardian.core.HelperP	role + old name	Helper
+android.ext.p0	com.gameguardian.ui.listener.ClickListenerP0	role + old name	ClickListener
+android.ext.p1	com.gameguardian.util.ToolsClickListener	subject (resources/refs) + role	ClickListener
+android.ext.p1$a	com.gameguardian.util.ToolsClickListener$ToolsClickClickListener_2	owner + subject/role	ClickListener
+android.ext.p2	com.gameguardian.config.ToastHelper	subject (resources/refs) + role +counter	Helper
+android.ext.p2$a	com.gameguardian.config.ToastHelper$ToastThreadTask	owner + subject/role	Task
+android.ext.p2$a$a	com.gameguardian.config.ToastHelper$ToastThreadTask$ShowKeepAliveToastTask	owner + subject/role	Task
+android.ext.p2$b	com.gameguardian.config.ToastHelper$ToastTimeoutTask	owner + subject/role +counter	Task
+android.ext.p2$c	com.gameguardian.config.ToastHelper$ToastCancelTask	owner + subject/role	Task
+android.ext.q	com.gameguardian.core.HelperQ	role + old name	Helper
+android.ext.q0	com.gameguardian.service.MainService$FilterClickListener_2	subject (resources/refs) + role	ClickListener
+android.ext.q0$a	com.gameguardian.service.MainService$FilterClickListener_2$FilterClickServiceFilterClickListener_2$FilterClickHelper_2	owner + subject/role	Helper
+android.ext.q0$b	com.gameguardian.service.MainService$FilterClickListener_2$FilterClickServiceFilterClickListener_2	owner + subject/role	ClickListener
+android.ext.q0$b$a	com.gameguardian.service.MainService$FilterClickListener_2$FilterClickServiceFilterClickListener_2$FilterClickCheckedTextWatcher_2	owner + subject/role	TextWatcher
+android.ext.q0$b$b	com.gameguardian.service.MainService$FilterClickListener_2$FilterClickServiceFilterClickListener_2$FilterClickCheckedClickListener_2	owner + subject/role	ClickListener
+android.ext.q1	com.gameguardian.core.ServiceDialogHelper$FixItHelper_2	subject (resources/refs) + role	Helper
+android.ext.q1$a	com.gameguardian.core.ServiceDialogHelper$FixItHelper_2$FixItTask_2	owner + subject/role	Task
+android.ext.q1$b	com.gameguardian.core.ServiceDialogHelper$FixItHelper_2$FixItToolsClickListener_2	owner + subject/role	ClickListener
+android.ext.q1$c	com.gameguardian.core.ServiceDialogHelper$FixItHelper_2$FixItToolsTask_2	owner + subject/role	Task
+android.ext.q2	com.gameguardian.core.HelperQ2	role + old name	Helper
+android.ext.r	com.gameguardian.ui.activity.MainActivity	subject (resources/refs) + role	Activity
+android.ext.r$a	com.gameguardian.ui.activity.MainActivity$StartAfterWorkModeTask	owner + subject/role	Task
+android.ext.r$b	com.gameguardian.ui.activity.MainActivity$WorkModeClickListener	owner + subject/role	ClickListener
+android.ext.r$b$a	com.gameguardian.ui.activity.MainActivity$WorkModeClickListener$NoRootForumClickListener	owner + subject/role	ClickListener
+android.ext.r$c	com.gameguardian.ui.activity.MainActivity$AdoptedStorageHelpClickListener	owner + subject/role	ClickListener
+android.ext.r$d	com.gameguardian.ui.activity.MainActivity$StartHotkeyDetectionTask	owner + subject/role	Task
+android.ext.r$e	com.gameguardian.ui.activity.MainActivity$FixItDialogClickListener	owner + subject/role	ClickListener
+android.ext.r$f	com.gameguardian.ui.activity.ContextSourceChangedCallback	owner + subject/role	Helper
+android.ext.r$g	com.gameguardian.ui.activity.MainActivity$RecordLogcatTask	owner + subject/role	Task
+android.ext.r$h	com.gameguardian.ui.activity.MainActivity$ArmLogcatRecordingClickListener	owner + subject/role	ClickListener
+android.ext.r$i	com.gameguardian.ui.activity.MainActivity$ShowStageTask	owner + subject/role	Task
+android.ext.r$j	com.gameguardian.ui.activity.MainActivity$OddVirtualSpaceClickListener	owner + subject/role	ClickListener
+android.ext.r$k	com.gameguardian.ui.activity.MainActivity$ContinueStartupTask	owner + subject/role +counter	Task
+android.ext.r$l	com.gameguardian.ui.activity.MainActivity$DeferredRootCheckTask	owner + subject/role +counter	Task
+android.ext.r$m	com.gameguardian.ui.activity.MainActivity$RootProbeCallback	owner + subject/role +counter	Helper
+android.ext.r$m$a	com.gameguardian.ui.activity.MainActivity$RootProbeCallback$ApplyRootVerdictTask	owner + subject/role +counter	Task
+android.ext.r$n	com.gameguardian.ui.activity.OpenUrlClickListener	owner + subject/role +counter	ClickListener
+android.ext.r0	com.gameguardian.util.ToolsHelper10	subject (resources/refs) + role +counter	Helper
+android.ext.r0$a	com.gameguardian.util.ToolsHelper10$ToolsHelperTask_2	owner + subject/role	Task
+android.ext.r1	com.gameguardian.ui.view.PathSelector$CharAtHelper_2	subject (resources/refs) + role	Helper
+android.ext.r2	com.gameguardian.core.HelperR2	role + old name	Helper
+android.ext.s	com.gameguardian.core.ManualInstallHelper$IntHelper_2	subject (resources/refs) + role	Helper
+android.ext.s0	com.gameguardian.core.SubstringHelper	subject (resources/refs) + role	Helper
+android.ext.s1	com.gameguardian.core.MoreHelper	subject (resources/refs) + role	Helper
+android.ext.s1$a	com.gameguardian.core.MoreHelper$Task	owner + subject/role	Task
+android.ext.s1$b	com.gameguardian.core.MoreHelper$Task2	owner + subject/role +counter	Task
+android.ext.s1$c	com.gameguardian.core.MoreHelper$Task3	owner + subject/role +counter	Task
+android.ext.s1$d	com.gameguardian.core.MoreHelper$ClickListener	owner + subject/role	ClickListener
+android.ext.s1$d$a	com.gameguardian.core.MoreHelper$ClickListener$MoreHelperTask4_2	owner + subject/role +counter	Task
+android.ext.s1$e	com.gameguardian.core.MoreHelper$ClickListener2	owner + subject/role +counter	ClickListener
+android.ext.s1$f	com.gameguardian.core.MoreHelper$ToolsShowListener	owner + subject/role	ShowListener
+android.ext.s2	com.gameguardian.core.HelperS2	role + old name	Helper
+android.ext.t	com.gameguardian.service.MainServiceHelper4	subject (resources/refs) + role +counter	Helper
+android.ext.t$a	com.gameguardian.service.MainServiceHelper4$MainServiceTask16_2	owner + subject/role +counter	Task
+android.ext.t$b	com.gameguardian.service.MainServiceHelper4$MainServiceTask17_2	owner + subject/role +counter	Task
+android.ext.t0	com.gameguardian.ui.listener.FuzzySearchAction	subject (resources/refs) + role	ClickListener
+android.ext.t0$a	com.gameguardian.ui.listener.FuzzySearchAction$FuzzyRepeatCountListener	owner + subject/role	SeekBarChangeListener
+android.ext.t0$b	com.gameguardian.ui.listener.FuzzySearchAction$FuzzyRepeatConfirmListener	owner + subject/role	ClickListener
+android.ext.t1	com.gameguardian.core.TextHelper	subject (resources/refs) + role	Helper
+android.ext.t1$a	com.gameguardian.core.TextHelperLocaleDescException	owner + subject/role	Exception
+android.ext.t1$a$a	com.gameguardian.core.TextHelperLocaleDescException$TextHelperComparator_2	owner + subject/role	Comparator
+android.ext.t1$b	com.gameguardian.core.TextHelperToHex	owner + subject/role	Helper
+android.ext.t2	com.gameguardian.util.ToolsHelper11	subject (resources/refs) + role +counter	Helper
+android.ext.t2$a	com.gameguardian.util.ToolsHelper11$ToolsHelper12_2	owner + subject/role +counter	Helper
+android.ext.u	com.gameguardian.util.ToolsHelper13	subject (resources/refs) + role +counter	Helper
+android.ext.u0	com.gameguardian.ui.listener.Goto1ClickListener	subject (resources/refs) + role	ClickListener
+android.ext.u0$a	com.gameguardian.ui.listener.Goto1ClickListener$Goto1ServiceGotoClickListener_2$Goto1Helper_2	owner + subject/role	Helper
+android.ext.u0$b	com.gameguardian.ui.listener.Goto1ClickListener$Goto1ServiceGotoClickListener_2	owner + subject/role	ClickListener
+android.ext.u0$b$a	com.gameguardian.ui.listener.Goto1ClickListener$Goto1ServiceGotoClickListener_2$Goto1RegionListClickListener_2	owner + subject/role	ClickListener
+android.ext.u1	com.gameguardian.core.HelperU1	role + old name	Helper
+android.ext.u2	com.gameguardian.ui.listener.CancelClickListener2	subject (resources/refs) + role +counter	ClickListener
+android.ext.u2$a	com.gameguardian.ui.listener.CancelClickListener2$CancelClickSmallTextAdapter_2	owner + subject/role	Adapter
+android.ext.v	com.gameguardian.service.MainService4	subject (resources/refs) + role +counter	Service
+android.ext.v0	com.gameguardian.core.HelperV0	role + old name	Helper
+android.ext.v1	com.gameguardian.util.ToolsHelper14	subject (resources/refs) + role +counter	Helper
+android.ext.v2	com.gameguardian.ui.listener.CancelClickListener3	subject (resources/refs) + role +counter	ClickListener
+android.ext.w	com.gameguardian.core.GgNoopHelper6	subject (resources/refs) + role +counter	Helper
+android.ext.w0	com.gameguardian.util.ToolsHelper15	subject (resources/refs) + role +counter	Helper
+android.ext.w1	com.gameguardian.ui.listener.NewSearchClickListener	subject (resources/refs) + role	ClickListener
+android.ext.w2	com.gameguardian.util.ToolsReceiver	subject (resources/refs) + role	Receiver
+android.ext.x	com.gameguardian.service.MainService$BusyDialog	subject (resources/refs) + role	ShowListener
+android.ext.x$a	com.gameguardian.service.MainService$BusyDialog$BusyDialogReshowTask	owner + subject/role	Task
+android.ext.x$b	com.gameguardian.service.MainService$BusyDialog$BusyDialogCreateTask	owner + subject/role	Task
+android.ext.x$c	com.gameguardian.service.MainService$BusyDialog$BusyDialogProgressTask	owner + subject/role +counter	Task
+android.ext.x0	com.gameguardian.core.LangCodeHelper	subject (resources/refs) + role	Helper
+android.ext.x0$a	com.gameguardian.core.LangCodeCharAt	owner + subject/role	Helper
+android.ext.x1	com.gameguardian.core.HelperX1	role + old name	Helper
+android.ext.x2	com.gameguardian.core.SkipHelper	subject (resources/refs) + role	Helper
+android.ext.x2$a	com.gameguardian.core.SkipHelper$ClickListener	owner + subject/role	ClickListener
+android.ext.x2$b	com.gameguardian.core.SkipHelper$ClickClickListener	owner + subject/role	ClickListener
+android.ext.x2$c	com.gameguardian.core.SkipHelper$DismissListener	owner + subject/role	DismissListener
+android.ext.x2$d	com.gameguardian.core.SkipHelper$ToolsClickListener	owner + subject/role	ClickListener
+android.ext.x2$e	com.gameguardian.core.SkipHelper$DismissListener2	owner + subject/role +counter	DismissListener
+android.ext.x2$f	com.gameguardian.core.SkipHelper$ClickListener2	owner + subject/role +counter	ClickListener
+android.ext.x2$g	com.gameguardian.core.SkipHelperGgNoopInputStream	owner + subject/role	InputStream
+android.ext.x2$h	com.gameguardian.core.SkipHelper$Inner2	owner + subject/role +counter	Helper
+android.ext.x2$i	com.gameguardian.core.SkipHelper$GgNoopInputStream2	owner + subject/role +counter	InputStream
+android.ext.y	com.gameguardian.util.ToolsHelper16	subject (resources/refs) + role +counter	Helper
+android.ext.y0	com.gameguardian.core.ClickEditHelper	subject (resources/refs) + role	Helper
+android.ext.y0$a	com.gameguardian.core.ClickEditHelper$ClickEditSelectionEndClickListener_2	owner + subject/role	ClickListener
+android.ext.y0$b	com.gameguardian.core.ClickEditHelper$ClickEditHistoryItemAdapter_2	owner + subject/role	Adapter
+android.ext.y0$b$a	com.gameguardian.core.ClickEditHelper$ClickEditHistoryItemAdapter_2$ClickEditTextTextWatcher_2	owner + subject/role	TextWatcher
+android.ext.y0$b$b	com.gameguardian.core.ClickEditHelper$ClickEditHistoryItemAdapter_2$ClickEditEditTextClickListener_2	owner + subject/role	ClickListener
+android.ext.y0$b$c	com.gameguardian.core.ClickEditHelper$ClickEditHistoryItemAdapter_2$ClickEditEditTextShowListener_2	owner + subject/role	ShowListener
+android.ext.y0$b$d	com.gameguardian.core.ClickEditHelper2	owner + subject/role +counter	Helper
+android.ext.y0$b$e	com.gameguardian.core.ClickEditEditText	owner + subject/role	Helper
+android.ext.y0$c	com.gameguardian.core.ClickEditCharAt	owner + subject/role	Helper
+android.ext.y1	com.gameguardian.core.HelperY1	role + old name	Helper
+android.ext.y2	com.gameguardian.ui.listener.UnrandomizerAction	subject (resources/refs) + role	ClickListener
+android.ext.y2$a	com.gameguardian.ui.listener.UnrandomizerAction$UnrandomizerDialog$UnrandomizerClickHelper_2	owner + subject/role	Helper
+android.ext.y2$b	com.gameguardian.ui.listener.UnrandomizerAction$UnrandomizerDialog	owner + subject/role	ClickListener
+android.ext.y2$b$a	com.gameguardian.ui.listener.UnrandomizerAction$UnrandomizerDialog$UnrandomizerInputWatcher	owner + subject/role	TextWatcher
+android.ext.y2$b$b	com.gameguardian.ui.listener.UnrandomizerAction$UnrandomizerDialog$UnrandomizerValueUncheckListener	owner + subject/role	CheckedChangeListener
+android.ext.y2$b$c	com.gameguardian.ui.listener.UnrandomizerAction$UnrandomizerDialog$UnrandomizerIncrementCheckListener	owner + subject/role +counter	CheckedChangeListener
+android.ext.z	com.gameguardian.config.FloatingWindowChecker	subject (resources/refs) + role	ClickListener
+android.ext.z$a	com.gameguardian.config.FloatingWindowChecker$OverlayPromptTask	owner + subject/role	Task
+android.ext.z$a$a	com.gameguardian.config.FloatingWindowChecker$OverlayPromptTask$OverlayPromptOpenSettingsListener	owner + subject/role	ClickListener
+android.ext.z$a$b	com.gameguardian.config.FloatingWindowChecker$OverlayPromptTask$OverlayPromptSkipListener	owner + subject/role	ClickListener
+android.ext.z$a$c	com.gameguardian.config.FloatingWindowChecker$OverlayPromptTask$OverlayPromptDismissListener	owner + subject/role	DismissListener
+android.ext.z$b	com.gameguardian.config.FloatingWindowChecker$ClickThroughCheckTask	owner + subject/role	Task
+android.ext.z$c	com.gameguardian.config.FloatingWindowChecker$AddTestWindowTask	owner + subject/role	Task
+android.ext.z$d	com.gameguardian.config.FloatingWindowChecker$ShowWindowTypeDialogTask	owner + subject/role +counter	Task
+android.ext.z$e	com.gameguardian.config.FloatingWindowChecker$ShowAllWindowTypesTask	owner + subject/role +counter	Task
+android.ext.z$f	com.gameguardian.config.FloatingWindowChecker$OverlayFixItListener	owner + subject/role +counter	ClickListener
+android.ext.z$g	com.gameguardian.config.FloatingWindowChecker$ShowFloatFailDialogTask	owner + subject/role +counter	Task
+android.ext.z$h	com.gameguardian.config.FloatingWindowChecker$OverlayCheckTask	owner + subject/role +counter	Task
+android.ext.z$i	com.gameguardian.config.FloatingWindowChecker$DismissOverlayPromptTask	owner + subject/role +counter	Task
+android.ext.z$j	com.gameguardian.config.FloatingWindowChecker$OverlayProbeTask	owner + subject/role	Task
+android.ext.z$k	com.gameguardian.config.WindowTypeTestView	owner + subject/role	View
+android.ext.z0	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2	subject (resources/refs) + role	Helper
+android.ext.z0$a	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkClickListener_2	owner + subject/role	ClickListener
+android.ext.z0$b	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkClickListener2_2	owner + subject/role +counter	ClickListener
+android.ext.z0$c	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkDismissClickListener_2	owner + subject/role	ClickListener
+android.ext.z0$d	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkCancelListener_2	owner + subject/role	CancelListener
+android.ext.z0$e	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkTask_2	owner + subject/role	Task
+android.ext.z0$f	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkFinishTask_2	owner + subject/role	Task
+android.ext.z0$g	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkClickListener3_2	owner + subject/role +counter	ClickListener
+android.ext.z0$h	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkCancelListener2_2	owner + subject/role +counter	CancelListener
+android.ext.z0$i	com.gameguardian.core.ServiceDialogHelper$DefaultMarkHelper_2$DefaultMarkShowListener_2	owner + subject/role	ShowListener
+android.ext.z1	com.gameguardian.util.ToolsHelper17	subject (resources/refs) + role +counter	Helper
+android.ext.z1$a	com.gameguardian.util.ToolsHelperData	owner + subject/role	Data
+android.ext.z1$b	com.gameguardian.util.ToolsHelper17$ToolsHelperTask2_2	owner + subject/role +counter	Task
+android.ext.z1$b$a	com.gameguardian.util.ToolsHelper17$ToolsHelperTask2_2$ToolsHelperTask3_2	owner + subject/role +counter	Task
+android.ext.z1$c	com.gameguardian.util.ToolsHelper18	owner + subject/role +counter	Helper
+android.ext.z1$d	com.gameguardian.util.ToolsHelperProcessName	owner + subject/role	Helper
+android.ext.z1$d$a	com.gameguardian.util.ToolsHelperProcessName$ToolsHelperTask4_2	owner + subject/role +counter	Task
+android.ext.z1$d$a$a	com.gameguardian.util.ToolsHelperProcessName$ToolsHelperTask4_2$ToolsHelperTask5_2	owner + subject/role +counter	Task
+android.ext.z1$z1nState	com.gameguardian.util.ToolsHelper17$z1nState	nested kept	
+android.ext.z2	com.gameguardian.core.LastRunFailedHelper$ToolsHelper19_2	subject (resources/refs) + role +counter	Helper
+android.ext.z2$a	com.gameguardian.core.LastRunFailedHelper$ToolsHelper19_2$ToolsHelperBytesCallable_2	owner + subject/role	Callable
+android.ext.z2$b	com.gameguardian.core.LastRunFailedHelper$ToolsHelper19_2$ToolsHelperBytesTask_2	owner + subject/role	Task
+android.fix.Button	com.gameguardian.widget.Button	kept (readable)	View
+android.fix.CheckBox	com.gameguardian.widget.CheckBox	kept (readable)	View
+android.fix.EditText	com.gameguardian.widget.EditText	kept (readable)	View
+android.fix.FrameLayout	com.gameguardian.widget.FrameLayout	kept (readable)	View
+android.fix.HorizontalScrollView	com.gameguardian.widget.HorizontalScrollView	kept (readable)	View
+android.fix.ImageButton	com.gameguardian.widget.ImageButton	kept (readable)	View
+android.fix.ImageButtonView	com.gameguardian.widget.ImageButtonView	kept (readable)	View
+android.fix.ImageView	com.gameguardian.widget.ImageView	kept (readable)	View
+android.fix.LinearLayout	com.gameguardian.widget.LinearLayout	kept (readable)	View
+android.fix.ListView	com.gameguardian.widget.ListView	kept (readable)	View
+android.fix.ProgressBar	com.gameguardian.widget.ProgressBar	kept (readable)	View
+android.fix.RadioButton	com.gameguardian.widget.RadioButton	kept (readable)	View
+android.fix.RadioGroup	com.gameguardian.widget.RadioGroup	kept (readable)	View
+android.fix.ScrollView	com.gameguardian.widget.ScrollView	kept (readable)	View
+android.fix.SeekBar	com.gameguardian.widget.SeekBar	kept (readable)	View
+android.fix.TabHost	com.gameguardian.widget.TabHost	kept (readable)	View
+android.fix.TabWidget	com.gameguardian.widget.TabWidget	kept (readable)	View
+android.fix.TextButtonView	com.gameguardian.widget.TextButtonView	kept (readable)	View
+android.fix.TextView	com.gameguardian.widget.TextView	kept (readable)	View
+android.fix.ToolbarButton	com.gameguardian.widget.ToolbarButton	kept (readable)	View
+android.fix.WrapLayout	com.gameguardian.widget.WrapLayout	kept (readable)	View
+android.lang.ProcessBuilder	com.gameguardian.system.process.ProcessBuilder	kept (readable)	Helper
+android.lang.ProcessEnvironment	com.gameguardian.system.process.ProcessEnvironment	kept (readable)	Helper
+android.lang.ProcessEnvironment$a	com.gameguardian.system.process.ProcessEnvironment2	owner + subject/role +counter	Helper
+android.lang.ProcessEnvironment$b	com.gameguardian.system.process.ProcessEnvironmentKey	owner + subject/role	Helper
+android.lang.ProcessEnvironment$c	com.gameguardian.system.process.ProcessEnvironmentClear	owner + subject/role	Helper
+android.lang.ProcessEnvironment$c$a	com.gameguardian.system.process.ProcessEnvironmentRemove	owner + subject/role	Helper
+android.lang.ProcessEnvironment$c$b	com.gameguardian.system.process.ProcessEnvironmentClear$ProcessEnvironmentKey2_2	owner + subject/role +counter	Helper
+android.lang.ProcessEnvironment$d	com.gameguardian.system.process.ProcessEnvironmentEntrySetMap	owner + subject/role	Map
+android.lang.ProcessEnvironment$e	com.gameguardian.system.process.ProcessEnvironmentEntrySetMap$ProcessEnvironmentClear2_2	owner + subject/role +counter	Helper
+android.lang.ProcessEnvironment$e$a	com.gameguardian.system.process.ProcessEnvironmentEntrySetMap$ProcessEnvironmentClear2_2$ProcessEnvironmentRemove2_2	owner + subject/role +counter	Helper
+android.lang.ProcessEnvironment$f	com.gameguardian.system.process.ProcessEnvironmentEntrySetMap$ProcessEnvironmentClear3_2	owner + subject/role +counter	Helper
+android.lang.ProcessEnvironment$f$a	com.gameguardian.system.process.ProcessEnvironmentEntrySetMap$ProcessEnvironmentClear3_2$ProcessEnvironmentRemove3_2	owner + subject/role +counter	Helper
+android.lang.ProcessEnvironment$g	com.gameguardian.system.process.ProcessEnvironment3	owner + subject/role +counter	Helper
+android.lang.ProcessEnvironment$h	com.gameguardian.system.process.ProcessEnvironment4	owner + subject/role +counter	Helper
+android.lang.UNIXProcess	com.gameguardian.system.process.UNIXProcess	kept (readable)	Helper
+android.lang.UNIXProcess$a	com.gameguardian.system.process.UNIXProcessNewCached	owner + subject/role	Helper
+android.lang.UNIXProcess$b	com.gameguardian.system.process.UNIXProcess$Inner2	owner + subject/role +counter	Helper
+android.lang.UNIXProcess$c	com.gameguardian.system.process.UNIXProcess$Task	owner + subject/role	Task
+android.lang.UNIXProcess$d	com.gameguardian.system.process.UNIXProcessInputStream	owner + subject/role	InputStream
+android.lang.UNIXProcess$e	com.gameguardian.system.process.UNIXProcessOutputStream	owner + subject/role	OutputStream
+android.lang.UNIXProcess$f	com.gameguardian.system.process.UNIXProcess$InputStream2	owner + subject/role +counter	InputStream
+android.lang.UNIXProcess$g	com.gameguardian.system.process.UNIXProcess$OutputStream2	owner + subject/role +counter	OutputStream
+android.lang.UNIXProcess$h	com.gameguardian.system.process.UNIXProcessNewCached$UNIXProcess3_2	owner + subject/role +counter	Helper
+android.lang.UNIXProcess$h$a	com.gameguardian.system.process.UNIXProcessNewCached$UNIXProcessCurrentThread_2	owner + subject/role	Helper
+android.lang.a	com.gameguardian.system.process.GgNoopHelper	subject (resources/refs) + role	Helper
+catch_.me_.if_.you_.can_.ActivityMain	com.application.entry.ActivityMain	kept (readable)	Activity
+catch_.me_.if_.you_.can_.AnalyticsService	com.application.entry.AnalyticsService	kept (readable)	Service
+catch_.me_.if_.you_.can_.Application	com.application.entry.Application	kept (readable)	ContextWrapper
+catch_.me_.if_.you_.can_.FileProvider	com.application.entry.FileProvider	kept (readable)	Provider
+catch_.me_.if_.you_.can_.Instrumentation	com.application.entry.Instrumentation	kept (readable)	Helper
+catch_.me_.if_.you_.can_.MainActivity	com.application.entry.MainActivity	kept (readable)	Activity
+catch_.me_.if_.you_.can_.Receiver	com.application.entry.Receiver	kept (readable)	Receiver
+gg_a.a	com.gameguardian.ui.base.ToolsActivity	subject (resources/refs) + role	Activity
+gg_a.a$a	com.gameguardian.ui.base.ToolsActivity$StartActivityTask	owner + subject/role	Task
+gg_a.a$b	com.gameguardian.ui.base.ToolsActivity$CancelListener	owner + subject/role	CancelListener
+gg_a.b	com.gameguardian.ui.base.FixThemeThemeContext	subject (resources/refs) + role	ThemeContext
+gg_a.b$a	com.gameguardian.ui.base.FixThemeForNameThemeContext	owner + subject/role	ThemeContext
+gg_a.b$b	com.gameguardian.ui.base.FixThemeThemeContext$FixThemeStartActivityTask_2	owner + subject/role	Task
+gg_a.c	com.gameguardian.ui.base.CurrentThreadKeyboardView	subject (resources/refs) + role	KeyboardView
+gg_a.c$a	com.gameguardian.ui.base.CurrentThreadKeyboardView$CurrentThreadSystemServiceContextWrapper_2	owner + subject/role	ContextWrapper
+gg_a.d	com.gameguardian.ui.base.TabIndicatorHoloInflater	subject (resources/refs) + role	Inflater
+gg_a.e	com.gameguardian.ui.base.DeclaredFieldHelper	subject (resources/refs) + role	Helper
+gg_a.f	com.gameguardian.ui.base.HelperF	role + old name	Helper
+gg_a.g	com.gameguardian.ui.base.ViewG	role + old name	View
+gg_b.a	com.gameguardian.io.LineSplittingPrintStream	subject (resources/refs) + role	OutputStream
+gg_b.a$a	com.gameguardian.io.UnusedSinkOutputStream	owner + subject/role	OutputStream
+gg_b.b	com.gameguardian.io.PrefsXmlReader	subject (resources/refs) + role	Helper
+gg_b.b$a	com.gameguardian.io.XmlCustomTagReader	owner + subject/role	Callback
+gg_c.a	com.gameguardian.ui.menu.ActionBarMenu	custom action mode bar	Menu
+gg_c.b	com.gameguardian.ui.menu.ActionBarMenuItem	custom action mode bar	MenuItem
+gg_c.c	com.gameguardian.ui.menu.ActionBarSubMenu	custom action mode bar	SubMenu
+gg_d.a	com.gameguardian.data.SearchResultList	subject (resources/refs) + role	Helper
+gg_d.b	com.gameguardian.data.ContainerArrays	role + old name	Helper
+gg_d.c	com.gameguardian.data.ApkFileProvider	subject (resources/refs) + role	Provider
+gg_d.d	com.gameguardian.data.GrowingArrays	subject (resources/refs) + role +counter	Helper
+gg_d.e	com.gameguardian.data.CheckedLongSparseArray	subject (resources/refs) + role	Helper
+gg_d.f	com.gameguardian.data.LongSparseLongMap	subject (resources/refs) + role +counter	Helper
+gg_e.a	com.gameguardian.lua.support.LasmTokenImages	role + old name	Constants
+gg_e.b	com.gameguardian.lua.support.LasmTokenException	role + old name	Exception
+gg_e.c	com.gameguardian.lua.support.LongBitsConstants	subject (resources/refs) + role	Constants
+gg_e.c$xm_A0State	com.gameguardian.lua.support.LongBitsConstants$xm_A0State	nested kept	
+gg_e.c$xm_AState	com.gameguardian.lua.support.LongBitsConstants$xm_AState	nested kept	
+gg_e.c$xm_B0State	com.gameguardian.lua.support.LongBitsConstants$xm_B0State	nested kept	
+gg_e.c$xm_BState	com.gameguardian.lua.support.LongBitsConstants$xm_BState	nested kept	
+gg_e.c$xm_C0State	com.gameguardian.lua.support.LongBitsConstants$xm_C0State	nested kept	
+gg_e.c$xm_CState	com.gameguardian.lua.support.LongBitsConstants$xm_CState	nested kept	
+gg_e.c$xm_D0State	com.gameguardian.lua.support.LongBitsConstants$xm_D0State	nested kept	
+gg_e.c$xm_DState	com.gameguardian.lua.support.LongBitsConstants$xm_DState	nested kept	
+gg_e.c$xm_E0State	com.gameguardian.lua.support.LongBitsConstants$xm_E0State	nested kept	
+gg_e.c$xm_EState	com.gameguardian.lua.support.LongBitsConstants$xm_EState	nested kept	
+gg_e.c$xm_F0State	com.gameguardian.lua.support.LongBitsConstants$xm_F0State	nested kept	
+gg_e.c$xm_FState	com.gameguardian.lua.support.LongBitsConstants$xm_FState	nested kept	
+gg_e.c$xm_G0State	com.gameguardian.lua.support.LongBitsConstants$xm_G0State	nested kept	
+gg_e.c$xm_GState	com.gameguardian.lua.support.LongBitsConstants$xm_GState	nested kept	
+gg_e.c$xm_H0State	com.gameguardian.lua.support.LongBitsConstants$xm_H0State	nested kept	
+gg_e.c$xm_HState	com.gameguardian.lua.support.LongBitsConstants$xm_HState	nested kept	
+gg_e.c$xm_I0State	com.gameguardian.lua.support.LongBitsConstants$xm_I0State	nested kept	
+gg_e.c$xm_IState	com.gameguardian.lua.support.LongBitsConstants$xm_IState	nested kept	
+gg_e.c$xm_J0State	com.gameguardian.lua.support.LongBitsConstants$xm_J0State	nested kept	
+gg_e.c$xm_JState	com.gameguardian.lua.support.LongBitsConstants$xm_JState	nested kept	
+gg_e.c$xm_K0State	com.gameguardian.lua.support.LongBitsConstants$xm_K0State	nested kept	
+gg_e.c$xm_KState	com.gameguardian.lua.support.LongBitsConstants$xm_KState	nested kept	
+gg_e.c$xm_LState	com.gameguardian.lua.support.LongBitsConstants$xm_LState	nested kept	
+gg_e.c$xm_MState	com.gameguardian.lua.support.LongBitsConstants$xm_MState	nested kept	
+gg_e.c$xm_NState	com.gameguardian.lua.support.LongBitsConstants$xm_NState	nested kept	
+gg_e.c$xm_OState	com.gameguardian.lua.support.LongBitsConstants$xm_OState	nested kept	
+gg_e.c$xm_PState	com.gameguardian.lua.support.LongBitsConstants$xm_PState	nested kept	
+gg_e.c$xm_QState	com.gameguardian.lua.support.LongBitsConstants$xm_QState	nested kept	
+gg_e.c$xm_RState	com.gameguardian.lua.support.LongBitsConstants$xm_RState	nested kept	
+gg_e.c$xm_SState	com.gameguardian.lua.support.LongBitsConstants$xm_SState	nested kept	
+gg_e.c$xm_TState	com.gameguardian.lua.support.LongBitsConstants$xm_TState	nested kept	
+gg_e.c$xm_UState	com.gameguardian.lua.support.LongBitsConstants$xm_UState	nested kept	
+gg_e.c$xm_VState	com.gameguardian.lua.support.LongBitsConstants$xm_VState	nested kept	
+gg_e.c$xm_WState	com.gameguardian.lua.support.LongBitsConstants$xm_WState	nested kept	
+gg_e.c$xm_XState	com.gameguardian.lua.support.LongBitsConstants$xm_XState	nested kept	
+gg_e.c$xm_YState	com.gameguardian.lua.support.LongBitsConstants$xm_YState	nested kept	
+gg_e.c$xm_ZState	com.gameguardian.lua.support.LongBitsConstants$xm_ZState	nested kept	
+gg_e.c$xm_a0State	com.gameguardian.lua.support.LongBitsConstants$xm_a0State	nested kept	
+gg_e.c$xm_aState	com.gameguardian.lua.support.LongBitsConstants$xm_aState	nested kept	
+gg_e.c$xm_b0State	com.gameguardian.lua.support.LongBitsConstants$xm_b0State	nested kept	
+gg_e.c$xm_bState	com.gameguardian.lua.support.LongBitsConstants$xm_bState	nested kept	
+gg_e.c$xm_c0State	com.gameguardian.lua.support.LongBitsConstants$xm_c0State	nested kept	
+gg_e.c$xm_cState	com.gameguardian.lua.support.LongBitsConstants$xm_cState	nested kept	
+gg_e.c$xm_d0State	com.gameguardian.lua.support.LongBitsConstants$xm_d0State	nested kept	
+gg_e.c$xm_dState	com.gameguardian.lua.support.LongBitsConstants$xm_dState	nested kept	
+gg_e.c$xm_e0State	com.gameguardian.lua.support.LongBitsConstants$xm_e0State	nested kept	
+gg_e.c$xm_eState	com.gameguardian.lua.support.LongBitsConstants$xm_eState	nested kept	
+gg_e.c$xm_f0State	com.gameguardian.lua.support.LongBitsConstants$xm_f0State	nested kept	
+gg_e.c$xm_fState	com.gameguardian.lua.support.LongBitsConstants$xm_fState	nested kept	
+gg_e.c$xm_g0State	com.gameguardian.lua.support.LongBitsConstants$xm_g0State	nested kept	
+gg_e.c$xm_gState	com.gameguardian.lua.support.LongBitsConstants$xm_gState	nested kept	
+gg_e.c$xm_h0State	com.gameguardian.lua.support.LongBitsConstants$xm_h0State	nested kept	
+gg_e.c$xm_hState	com.gameguardian.lua.support.LongBitsConstants$xm_hState	nested kept	
+gg_e.c$xm_i0State	com.gameguardian.lua.support.LongBitsConstants$xm_i0State	nested kept	
+gg_e.c$xm_iState	com.gameguardian.lua.support.LongBitsConstants$xm_iState	nested kept	
+gg_e.c$xm_j0State	com.gameguardian.lua.support.LongBitsConstants$xm_j0State	nested kept	
+gg_e.c$xm_jState	com.gameguardian.lua.support.LongBitsConstants$xm_jState	nested kept	
+gg_e.c$xm_k0State	com.gameguardian.lua.support.LongBitsConstants$xm_k0State	nested kept	
+gg_e.c$xm_kState	com.gameguardian.lua.support.LongBitsConstants$xm_kState	nested kept	
+gg_e.c$xm_l0State	com.gameguardian.lua.support.LongBitsConstants$xm_l0State	nested kept	
+gg_e.c$xm_lState	com.gameguardian.lua.support.LongBitsConstants$xm_lState	nested kept	
+gg_e.c$xm_m0State	com.gameguardian.lua.support.LongBitsConstants$xm_m0State	nested kept	
+gg_e.c$xm_mState	com.gameguardian.lua.support.LongBitsConstants$xm_mState	nested kept	
+gg_e.c$xm_n0State	com.gameguardian.lua.support.LongBitsConstants$xm_n0State	nested kept	
+gg_e.c$xm_nState	com.gameguardian.lua.support.LongBitsConstants$xm_nState	nested kept	
+gg_e.c$xm_o0State	com.gameguardian.lua.support.LongBitsConstants$xm_o0State	nested kept	
+gg_e.c$xm_oState	com.gameguardian.lua.support.LongBitsConstants$xm_oState	nested kept	
+gg_e.c$xm_p0State	com.gameguardian.lua.support.LongBitsConstants$xm_p0State	nested kept	
+gg_e.c$xm_pState	com.gameguardian.lua.support.LongBitsConstants$xm_pState	nested kept	
+gg_e.c$xm_q0State	com.gameguardian.lua.support.LongBitsConstants$xm_q0State	nested kept	
+gg_e.c$xm_qState	com.gameguardian.lua.support.LongBitsConstants$xm_qState	nested kept	
+gg_e.c$xm_r0State	com.gameguardian.lua.support.LongBitsConstants$xm_r0State	nested kept	
+gg_e.c$xm_rState	com.gameguardian.lua.support.LongBitsConstants$xm_rState	nested kept	
+gg_e.c$xm_s0State	com.gameguardian.lua.support.LongBitsConstants$xm_s0State	nested kept	
+gg_e.c$xm_sState	com.gameguardian.lua.support.LongBitsConstants$xm_sState	nested kept	
+gg_e.c$xm_t0State	com.gameguardian.lua.support.LongBitsConstants$xm_t0State	nested kept	
+gg_e.c$xm_tState	com.gameguardian.lua.support.LongBitsConstants$xm_tState	nested kept	
+gg_e.c$xm_u0State	com.gameguardian.lua.support.LongBitsConstants$xm_u0State	nested kept	
+gg_e.c$xm_uState	com.gameguardian.lua.support.LongBitsConstants$xm_uState	nested kept	
+gg_e.c$xm_v0State	com.gameguardian.lua.support.LongBitsConstants$xm_v0State	nested kept	
+gg_e.c$xm_vState	com.gameguardian.lua.support.LongBitsConstants$xm_vState	nested kept	
+gg_e.c$xm_w0State	com.gameguardian.lua.support.LongBitsConstants$xm_w0State	nested kept	
+gg_e.c$xm_wState	com.gameguardian.lua.support.LongBitsConstants$xm_wState	nested kept	
+gg_e.c$xm_x0State	com.gameguardian.lua.support.LongBitsConstants$xm_x0State	nested kept	
+gg_e.c$xm_xState	com.gameguardian.lua.support.LongBitsConstants$xm_xState	nested kept	
+gg_e.c$xm_y0State	com.gameguardian.lua.support.LongBitsConstants$xm_y0State	nested kept	
+gg_e.c$xm_yState	com.gameguardian.lua.support.LongBitsConstants$xm_yState	nested kept	
+gg_e.c$xm_z0State	com.gameguardian.lua.support.LongBitsConstants$xm_z0State	nested kept	
+gg_e.c$xm_zState	com.gameguardian.lua.support.LongBitsConstants$xm_zState	nested kept	
+gg_e.d	com.gameguardian.lua.support.LasmParseException	subject (resources/refs) + role	Exception
+gg_e.e	com.gameguardian.lua.support.LasmCharStream	subject (resources/refs) + role	Helper
+gg_e.f	com.gameguardian.lua.support.LasmToken	role + old name	Data
+gg_f.a	com.gameguardian.lua.runtime.LuaBuffer	subject (resources/refs) + role	Helper
+gg_f.b	com.gameguardian.lua.runtime.LocalVariableInfo	subject (resources/refs) + role	Helper
+gg_f.c	com.gameguardian.lua.LuaClosure$TailcallVarargs	subject (resources/refs) + role	Helper
+gg_f.d	com.gameguardian.lua.runtime.UpvalueDescriptor	subject (resources/refs) + role +counter	Helper
+gg_g.a	com.gameguardian.lua.compiler.CompilerConstants	subject (resources/refs) + role	Helper
+gg_g.a$xm_AState	com.gameguardian.lua.compiler.CompilerConstants$xm_AState	nested kept	
+gg_g.a$xm_BState	com.gameguardian.lua.compiler.CompilerConstants$xm_BState	nested kept	
+gg_g.a$xm_CState	com.gameguardian.lua.compiler.CompilerConstants$xm_CState	nested kept	
+gg_g.a$xm_DState	com.gameguardian.lua.compiler.CompilerConstants$xm_DState	nested kept	
+gg_g.a$xm_EState	com.gameguardian.lua.compiler.CompilerConstants$xm_EState	nested kept	
+gg_g.a$xm_FState	com.gameguardian.lua.compiler.CompilerConstants$xm_FState	nested kept	
+gg_g.a$xm_GState	com.gameguardian.lua.compiler.CompilerConstants$xm_GState	nested kept	
+gg_g.a$xm_HState	com.gameguardian.lua.compiler.CompilerConstants$xm_HState	nested kept	
+gg_g.a$xm_IState	com.gameguardian.lua.compiler.CompilerConstants$xm_IState	nested kept	
+gg_g.a$xm_JState	com.gameguardian.lua.compiler.CompilerConstants$xm_JState	nested kept	
+gg_g.a$xm_KState	com.gameguardian.lua.compiler.CompilerConstants$xm_KState	nested kept	
+gg_g.a$xm_LState	com.gameguardian.lua.compiler.CompilerConstants$xm_LState	nested kept	
+gg_g.a$xm_sState	com.gameguardian.lua.compiler.CompilerConstants$xm_sState	nested kept	
+gg_g.a$xm_tState	com.gameguardian.lua.compiler.CompilerConstants$xm_tState	nested kept	
+gg_g.a$xm_uState	com.gameguardian.lua.compiler.CompilerConstants$xm_uState	nested kept	
+gg_g.a$xm_vState	com.gameguardian.lua.compiler.CompilerConstants$xm_vState	nested kept	
+gg_g.a$xm_wState	com.gameguardian.lua.compiler.CompilerConstants$xm_wState	nested kept	
+gg_g.a$xm_xState	com.gameguardian.lua.compiler.CompilerConstants$xm_xState	nested kept	
+gg_g.a$xm_yState	com.gameguardian.lua.compiler.CompilerConstants$xm_yState	nested kept	
+gg_g.a$xm_zState	com.gameguardian.lua.compiler.CompilerConstants$xm_zState	nested kept	
+gg_g.b	com.gameguardian.lua.compiler.DumpState	subject (resources/refs) + role	Helper
+gg_g.b$xm_aState	com.gameguardian.lua.compiler.DumpState$xm_aState	nested kept	
+gg_g.b$xm_bState	com.gameguardian.lua.compiler.DumpState$xm_bState	nested kept	
+gg_g.b$xm_cState	com.gameguardian.lua.compiler.DumpState$xm_cState	nested kept	
+gg_g.b$xm_dState	com.gameguardian.lua.compiler.DumpState$xm_dState	nested kept	
+gg_g.b$xm_eState	com.gameguardian.lua.compiler.DumpState$xm_eState	nested kept	
+gg_g.b$xm_fState	com.gameguardian.lua.compiler.DumpState$xm_fState	nested kept	
+gg_g.b$xm_gState	com.gameguardian.lua.compiler.DumpState$xm_gState	nested kept	
+gg_g.b$xm_hState	com.gameguardian.lua.compiler.DumpState$xm_hState	nested kept	
+gg_g.b$xm_iState	com.gameguardian.lua.compiler.DumpState$xm_iState	nested kept	
+gg_g.b$xm_jState	com.gameguardian.lua.compiler.DumpState$xm_jState	nested kept	
+gg_g.b$xm_kState	com.gameguardian.lua.compiler.DumpState$xm_kState	nested kept	
+gg_g.c	com.gameguardian.lua.compiler.LuaValueHelper2	subject (resources/refs) + role +counter	Helper
+gg_g.c$a	com.gameguardian.lua.compiler.BlockCount	owner + subject/role	Helper
+gg_g.c$a$xm_toStringState	com.gameguardian.lua.compiler.BlockCount$xm_toStringState	nested kept	
+gg_g.c$xm_A0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_A0State	nested kept	
+gg_g.c$xm_B0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_B0State	nested kept	
+gg_g.c$xm_C0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_C0State	nested kept	
+gg_g.c$xm_D0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_D0State	nested kept	
+gg_g.c$xm_E0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_E0State	nested kept	
+gg_g.c$xm_F0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_F0State	nested kept	
+gg_g.c$xm_G0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_G0State	nested kept	
+gg_g.c$xm_H0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_H0State	nested kept	
+gg_g.c$xm_I0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_I0State	nested kept	
+gg_g.c$xm_J0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_J0State	nested kept	
+gg_g.c$xm_K0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_K0State	nested kept	
+gg_g.c$xm_L0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_L0State	nested kept	
+gg_g.c$xm_M0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_M0State	nested kept	
+gg_g.c$xm_MState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_MState	nested kept	
+gg_g.c$xm_N0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_N0State	nested kept	
+gg_g.c$xm_NState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_NState	nested kept	
+gg_g.c$xm_O0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_O0State	nested kept	
+gg_g.c$xm_OState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_OState	nested kept	
+gg_g.c$xm_P0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_P0State	nested kept	
+gg_g.c$xm_PState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_PState	nested kept	
+gg_g.c$xm_Q0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_Q0State	nested kept	
+gg_g.c$xm_QState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_QState	nested kept	
+gg_g.c$xm_R0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_R0State	nested kept	
+gg_g.c$xm_RState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_RState	nested kept	
+gg_g.c$xm_S0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_S0State	nested kept	
+gg_g.c$xm_SState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_SState	nested kept	
+gg_g.c$xm_T0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_T0State	nested kept	
+gg_g.c$xm_TState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_TState	nested kept	
+gg_g.c$xm_U0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_U0State	nested kept	
+gg_g.c$xm_UState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_UState	nested kept	
+gg_g.c$xm_V0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_V0State	nested kept	
+gg_g.c$xm_VState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_VState	nested kept	
+gg_g.c$xm_W0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_W0State	nested kept	
+gg_g.c$xm_WState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_WState	nested kept	
+gg_g.c$xm_X0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_X0State	nested kept	
+gg_g.c$xm_XState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_XState	nested kept	
+gg_g.c$xm_Y0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_Y0State	nested kept	
+gg_g.c$xm_YState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_YState	nested kept	
+gg_g.c$xm_Z0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_Z0State	nested kept	
+gg_g.c$xm_ZState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_ZState	nested kept	
+gg_g.c$xm_a0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_a0State	nested kept	
+gg_g.c$xm_a1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_a1State	nested kept	
+gg_g.c$xm_b0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_b0State	nested kept	
+gg_g.c$xm_b1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_b1State	nested kept	
+gg_g.c$xm_c0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_c0State	nested kept	
+gg_g.c$xm_c1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_c1State	nested kept	
+gg_g.c$xm_d0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_d0State	nested kept	
+gg_g.c$xm_d1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_d1State	nested kept	
+gg_g.c$xm_e0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_e0State	nested kept	
+gg_g.c$xm_e1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_e1State	nested kept	
+gg_g.c$xm_f0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_f0State	nested kept	
+gg_g.c$xm_f1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_f1State	nested kept	
+gg_g.c$xm_g0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_g0State	nested kept	
+gg_g.c$xm_g1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_g1State	nested kept	
+gg_g.c$xm_h0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_h0State	nested kept	
+gg_g.c$xm_h1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_h1State	nested kept	
+gg_g.c$xm_i0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_i0State	nested kept	
+gg_g.c$xm_i1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_i1State	nested kept	
+gg_g.c$xm_j0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_j0State	nested kept	
+gg_g.c$xm_j1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_j1State	nested kept	
+gg_g.c$xm_k0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_k0State	nested kept	
+gg_g.c$xm_k1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_k1State	nested kept	
+gg_g.c$xm_l0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_l0State	nested kept	
+gg_g.c$xm_l1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_l1State	nested kept	
+gg_g.c$xm_m0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_m0State	nested kept	
+gg_g.c$xm_m1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_m1State	nested kept	
+gg_g.c$xm_n0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_n0State	nested kept	
+gg_g.c$xm_n1State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_n1State	nested kept	
+gg_g.c$xm_o0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_o0State	nested kept	
+gg_g.c$xm_p0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_p0State	nested kept	
+gg_g.c$xm_q0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_q0State	nested kept	
+gg_g.c$xm_r0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_r0State	nested kept	
+gg_g.c$xm_s0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_s0State	nested kept	
+gg_g.c$xm_t0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_t0State	nested kept	
+gg_g.c$xm_toStringState	com.gameguardian.lua.compiler.LuaValueHelper2$xm_toStringState	nested kept	
+gg_g.c$xm_u0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_u0State	nested kept	
+gg_g.c$xm_v0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_v0State	nested kept	
+gg_g.c$xm_w0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_w0State	nested kept	
+gg_g.c$xm_x0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_x0State	nested kept	
+gg_g.c$xm_y0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_y0State	nested kept	
+gg_g.c$xm_z0State	com.gameguardian.lua.compiler.LuaValueHelper2$xm_z0State	nested kept	
+gg_g.d	com.gameguardian.lua.compiler.InstructionPtr	subject (resources/refs) + role	Helper
+gg_g.d$xm_aState	com.gameguardian.lua.compiler.InstructionPtr$xm_aState	nested kept	
+gg_g.d$xm_bState	com.gameguardian.lua.compiler.InstructionPtr$xm_bState	nested kept	
+gg_g.e	com.gameguardian.lua.compiler.IntPtr	role + old name	Helper
+gg_g.f	com.gameguardian.lua.compiler.LasmFuncState	subject (resources/refs) + role +counter	Helper
+gg_g.f$xm_SState	com.gameguardian.lua.compiler.LasmFuncState$xm_SState	nested kept	
+gg_g.f$xm_TState	com.gameguardian.lua.compiler.LasmFuncState$xm_TState	nested kept	
+gg_g.f$xm_UState	com.gameguardian.lua.compiler.LasmFuncState$xm_UState	nested kept	
+gg_g.f$xm_VState	com.gameguardian.lua.compiler.LasmFuncState$xm_VState	nested kept	
+gg_g.f$xm_WState	com.gameguardian.lua.compiler.LasmFuncState$xm_WState	nested kept	
+gg_g.f$xm_o1State	com.gameguardian.lua.compiler.LasmFuncState$xm_o1State	nested kept	
+gg_g.g	com.gameguardian.lua.compiler.LuaStringHelper2	subject (resources/refs) + role +counter	Helper
+gg_g.g$a	com.gameguardian.lua.compiler.LexStateAccessTag	owner + subject/role +counter	Helper
+gg_g.g$b	com.gameguardian.lua.compiler.CharBufferSequence	owner + subject/role	Text
+gg_g.g$b$xm_charAtState	com.gameguardian.lua.compiler.CharBufferSequence$xm_charAtState	nested kept	
+gg_g.g$b$xm_lengthState	com.gameguardian.lua.compiler.CharBufferSequence$xm_lengthState	nested kept	
+gg_g.g$b$xm_subSequenceState	com.gameguardian.lua.compiler.CharBufferSequence$xm_subSequenceState	nested kept	
+gg_g.g$c	com.gameguardian.lua.compiler.ConsControl	owner + subject/role +counter	Helper
+gg_g.g$d	com.gameguardian.lua.compiler.DynData	owner + subject/role	Helper
+gg_g.g$d$xm_toStringState	com.gameguardian.lua.compiler.DynData$xm_toStringState	nested kept	
+gg_g.g$e	com.gameguardian.lua.compiler.LuaStringHelper2$LhsAssign	owner + subject/role +counter	Helper
+gg_g.g$f	com.gameguardian.lua.compiler.LabelDesc	owner + subject/role	Helper
+gg_g.g$f$xm_toStringState	com.gameguardian.lua.compiler.LabelDesc$xm_toStringState	nested kept	
+gg_g.g$g	com.gameguardian.lua.compiler.LuaStringHelper2$OperatorPriority	owner + subject/role +counter	Helper
+gg_g.g$h	com.gameguardian.lua.compiler.SemInfo	owner + subject/role +counter	Helper
+gg_g.g$i	com.gameguardian.lua.compiler.LuaStringHelper2$LexToken	owner + subject/role +counter	Helper
+gg_g.g$i$xm_aState	com.gameguardian.lua.compiler.LuaStringHelper2$LexToken$xm_aState	nested kept	
+gg_g.g$j	com.gameguardian.lua.compiler.VarDesc	owner + subject/role +counter	Helper
+gg_g.g$j$xm_toStringState	com.gameguardian.lua.compiler.VarDesc$xm_toStringState	nested kept	
+gg_g.g$k	com.gameguardian.lua.compiler.ExpDesc	owner + subject/role	Helper
+gg_g.g$k$a	com.gameguardian.lua.compiler.ExpDescValue	owner + subject/role +counter	Helper
+gg_g.g$k$a$xm_aState	com.gameguardian.lua.compiler.ExpDescValue$xm_aState	nested kept	
+gg_g.g$k$a$xm_bState	com.gameguardian.lua.compiler.ExpDescValue$xm_bState	nested kept	
+gg_g.g$k$xm_aState	com.gameguardian.lua.compiler.ExpDesc$xm_aState	nested kept	
+gg_g.g$k$xm_bState	com.gameguardian.lua.compiler.ExpDesc$xm_bState	nested kept	
+gg_g.g$k$xm_cState	com.gameguardian.lua.compiler.ExpDesc$xm_cState	nested kept	
+gg_g.g$k$xm_dState	com.gameguardian.lua.compiler.ExpDesc$xm_dState	nested kept	
+gg_g.g$xm_A0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_A0State	nested kept	
+gg_g.g$xm_A1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_A1State	nested kept	
+gg_g.g$xm_B0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_B0State	nested kept	
+gg_g.g$xm_B1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_B1State	nested kept	
+gg_g.g$xm_C0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_C0State	nested kept	
+gg_g.g$xm_C1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_C1State	nested kept	
+gg_g.g$xm_D0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_D0State	nested kept	
+gg_g.g$xm_D1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_D1State	nested kept	
+gg_g.g$xm_E0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_E0State	nested kept	
+gg_g.g$xm_E1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_E1State	nested kept	
+gg_g.g$xm_F0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_F0State	nested kept	
+gg_g.g$xm_F1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_F1State	nested kept	
+gg_g.g$xm_G0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_G0State	nested kept	
+gg_g.g$xm_G1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_G1State	nested kept	
+gg_g.g$xm_H0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_H0State	nested kept	
+gg_g.g$xm_H1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_H1State	nested kept	
+gg_g.g$xm_I0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_I0State	nested kept	
+gg_g.g$xm_I1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_I1State	nested kept	
+gg_g.g$xm_J0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_J0State	nested kept	
+gg_g.g$xm_J1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_J1State	nested kept	
+gg_g.g$xm_K0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_K0State	nested kept	
+gg_g.g$xm_K1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_K1State	nested kept	
+gg_g.g$xm_L0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_L0State	nested kept	
+gg_g.g$xm_L1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_L1State	nested kept	
+gg_g.g$xm_M0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_M0State	nested kept	
+gg_g.g$xm_M1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_M1State	nested kept	
+gg_g.g$xm_MState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_MState	nested kept	
+gg_g.g$xm_N0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_N0State	nested kept	
+gg_g.g$xm_N1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_N1State	nested kept	
+gg_g.g$xm_NState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_NState	nested kept	
+gg_g.g$xm_O0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_O0State	nested kept	
+gg_g.g$xm_O1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_O1State	nested kept	
+gg_g.g$xm_OState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_OState	nested kept	
+gg_g.g$xm_P0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_P0State	nested kept	
+gg_g.g$xm_P1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_P1State	nested kept	
+gg_g.g$xm_PState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_PState	nested kept	
+gg_g.g$xm_Q0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_Q0State	nested kept	
+gg_g.g$xm_Q1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_Q1State	nested kept	
+gg_g.g$xm_QState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_QState	nested kept	
+gg_g.g$xm_R0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_R0State	nested kept	
+gg_g.g$xm_RState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_RState	nested kept	
+gg_g.g$xm_S0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_S0State	nested kept	
+gg_g.g$xm_SState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_SState	nested kept	
+gg_g.g$xm_T0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_T0State	nested kept	
+gg_g.g$xm_TState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_TState	nested kept	
+gg_g.g$xm_U0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_U0State	nested kept	
+gg_g.g$xm_UState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_UState	nested kept	
+gg_g.g$xm_V0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_V0State	nested kept	
+gg_g.g$xm_VState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_VState	nested kept	
+gg_g.g$xm_W0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_W0State	nested kept	
+gg_g.g$xm_WState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_WState	nested kept	
+gg_g.g$xm_X0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_X0State	nested kept	
+gg_g.g$xm_XState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_XState	nested kept	
+gg_g.g$xm_Y0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_Y0State	nested kept	
+gg_g.g$xm_YState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_YState	nested kept	
+gg_g.g$xm_Z0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_Z0State	nested kept	
+gg_g.g$xm_ZState	com.gameguardian.lua.compiler.LuaStringHelper2$xm_ZState	nested kept	
+gg_g.g$xm_a0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_a0State	nested kept	
+gg_g.g$xm_a1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_a1State	nested kept	
+gg_g.g$xm_b0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_b0State	nested kept	
+gg_g.g$xm_b1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_b1State	nested kept	
+gg_g.g$xm_c0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_c0State	nested kept	
+gg_g.g$xm_c1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_c1State	nested kept	
+gg_g.g$xm_d0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_d0State	nested kept	
+gg_g.g$xm_d1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_d1State	nested kept	
+gg_g.g$xm_e0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_e0State	nested kept	
+gg_g.g$xm_e1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_e1State	nested kept	
+gg_g.g$xm_f0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_f0State	nested kept	
+gg_g.g$xm_f1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_f1State	nested kept	
+gg_g.g$xm_g0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_g0State	nested kept	
+gg_g.g$xm_g1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_g1State	nested kept	
+gg_g.g$xm_h0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_h0State	nested kept	
+gg_g.g$xm_h1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_h1State	nested kept	
+gg_g.g$xm_i0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_i0State	nested kept	
+gg_g.g$xm_i1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_i1State	nested kept	
+gg_g.g$xm_j0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_j0State	nested kept	
+gg_g.g$xm_j1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_j1State	nested kept	
+gg_g.g$xm_k0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_k0State	nested kept	
+gg_g.g$xm_k1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_k1State	nested kept	
+gg_g.g$xm_l0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_l0State	nested kept	
+gg_g.g$xm_l1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_l1State	nested kept	
+gg_g.g$xm_m0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_m0State	nested kept	
+gg_g.g$xm_m1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_m1State	nested kept	
+gg_g.g$xm_n0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_n0State	nested kept	
+gg_g.g$xm_n1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_n1State	nested kept	
+gg_g.g$xm_o0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_o0State	nested kept	
+gg_g.g$xm_o1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_o1State	nested kept	
+gg_g.g$xm_p0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_p0State	nested kept	
+gg_g.g$xm_p1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_p1State	nested kept	
+gg_g.g$xm_q0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_q0State	nested kept	
+gg_g.g$xm_q1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_q1State	nested kept	
+gg_g.g$xm_r0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_r0State	nested kept	
+gg_g.g$xm_r1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_r1State	nested kept	
+gg_g.g$xm_s0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_s0State	nested kept	
+gg_g.g$xm_s1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_s1State	nested kept	
+gg_g.g$xm_t0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_t0State	nested kept	
+gg_g.g$xm_t1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_t1State	nested kept	
+gg_g.g$xm_u0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_u0State	nested kept	
+gg_g.g$xm_u1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_u1State	nested kept	
+gg_g.g$xm_v0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_v0State	nested kept	
+gg_g.g$xm_v1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_v1State	nested kept	
+gg_g.g$xm_w0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_w0State	nested kept	
+gg_g.g$xm_w1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_w1State	nested kept	
+gg_g.g$xm_x0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_x0State	nested kept	
+gg_g.g$xm_x1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_x1State	nested kept	
+gg_g.g$xm_y0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_y0State	nested kept	
+gg_g.g$xm_y1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_y1State	nested kept	
+gg_g.g$xm_z0State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_z0State	nested kept	
+gg_g.g$xm_z1State	com.gameguardian.lua.compiler.LuaStringHelper2$xm_z1State	nested kept	
+gg_g.h	com.gameguardian.lua.compiler.LuaCompiler	subject (resources/refs) + role	Helper
+gg_g.h$a	com.gameguardian.lua.compiler.CompileState	owner + subject/role	Helper
+gg_g.h$a$xm_aState	com.gameguardian.lua.compiler.CompileState$xm_aState	nested kept	
+gg_g.h$a$xm_bState	com.gameguardian.lua.compiler.CompileState$xm_bState	nested kept	
+gg_g.h$a$xm_cState	com.gameguardian.lua.compiler.CompileState$xm_cState	nested kept	
+gg_g.h$a$xm_dState	com.gameguardian.lua.compiler.CompileState$xm_dState	nested kept	
+gg_g.h$a$xm_eState	com.gameguardian.lua.compiler.CompileState$xm_eState	nested kept	
+gg_g.h$xm_MState	com.gameguardian.lua.compiler.LuaCompiler$xm_MState	nested kept	
+gg_g.h$xm_aState	com.gameguardian.lua.compiler.LuaCompiler$xm_aState	nested kept	
+gg_g.h$xm_bState	com.gameguardian.lua.compiler.LuaCompiler$xm_bState	nested kept	
+lasm.LasmBase	com.gameguardian.lua.asm.LasmBase	kept (readable)	Helper
+lasm.LasmBase$Const	com.gameguardian.lua.asm.LasmConstOperand	flatten '$' of readable name	Helper
+lasm.LasmBase$Internal	com.gameguardian.lua.asm.LasmOperand	flatten '$' of readable name	Helper
+lasm.LasmBase$U	com.gameguardian.lua.asm.LasmParser$LasmUpvalueOperand	owner + subject/role +counter	Helper
+lasm.LasmBase$V	com.gameguardian.lua.asm.LasmRegisterOperand	owner + subject/role +counter	Helper
+lasm.LasmBase$xm_aState	com.gameguardian.lua.asm.LasmBase$xm_aState	nested kept	
+lasm.LasmBase$xm_bState	com.gameguardian.lua.asm.LasmBase$xm_bState	nested kept	
+lasm.LasmBase$xm_cState	com.gameguardian.lua.asm.LasmBase$xm_cState	nested kept	
+lasm.LasmBase$xm_dState	com.gameguardian.lua.asm.LasmBase$xm_dState	nested kept	
+lasm.LasmBase$xm_eState	com.gameguardian.lua.asm.LasmBase$xm_eState	nested kept	
+lasm.LasmBase$xm_fState	com.gameguardian.lua.asm.LasmBase$xm_fState	nested kept	
+lasm.LasmBase$xm_gState	com.gameguardian.lua.asm.LasmBase$xm_gState	nested kept	
+lasm.LasmBase$xm_hState	com.gameguardian.lua.asm.LasmBase$xm_hState	nested kept	
+lasm.LasmBase$xm_iState	com.gameguardian.lua.asm.LasmBase$xm_iState	nested kept	
+lasm.LasmBase$xm_jState	com.gameguardian.lua.asm.LasmBase$xm_jState	nested kept	
+lasm.a	com.gameguardian.lua.asm.LasmParser	subject (resources/refs) + role	Helper
+lasm.b	com.gameguardian.lua.asm.LasmFunction	subject (resources/refs) + role	Helper
+lasm.b$a	com.gameguardian.lua.asm.LasmFunction$LasmIndexedToken	owner + subject/role +counter	Helper
+lasm.c	com.gameguardian.lua.asm.LasmLexicalError	subject (resources/refs) + role	Exception
+luaj.Globals	com.gameguardian.lua.Globals	kept (readable)	Helper
+luaj.Globals$a	com.gameguardian.lua.GlobalsCallback	owner + subject/role	Callback
+luaj.Globals$b	com.gameguardian.lua.GlobalsLuaFunctionCallback	owner + subject/role	Callback
+luaj.Globals$c	com.gameguardian.lua.GlobalsUnreadInputStream	owner + subject/role	InputStream
+luaj.Globals$d	com.gameguardian.lua.GlobalsCallback2	owner + subject/role +counter	Callback
+luaj.LuaBoolean	com.gameguardian.lua.LuaBoolean	kept (readable)	Helper
+luaj.LuaClosure	com.gameguardian.lua.LuaClosure	kept (readable)	Helper
+luaj.LuaClosure$lcY2State	com.gameguardian.lua.LuaClosure$lcY2State	nested kept	
+luaj.LuaDouble	com.gameguardian.lua.LuaDouble	kept (readable)	Helper
+luaj.LuaFunction	com.gameguardian.lua.LuaFunction	kept (readable)	Helper
+luaj.LuaLong	com.gameguardian.lua.LuaLong	kept (readable)	Helper
+luaj.LuaLong$xm_A0State	com.gameguardian.lua.LuaLong$xm_A0State	nested kept	
+luaj.LuaLong$xm_A1State	com.gameguardian.lua.LuaLong$xm_A1State	nested kept	
+luaj.LuaLong$xm_B0State	com.gameguardian.lua.LuaLong$xm_B0State	nested kept	
+luaj.LuaLong$xm_B2State	com.gameguardian.lua.LuaLong$xm_B2State	nested kept	
+luaj.LuaLong$xm_C0State	com.gameguardian.lua.LuaLong$xm_C0State	nested kept	
+luaj.LuaLong$xm_F1State	com.gameguardian.lua.LuaLong$xm_F1State	nested kept	
+luaj.LuaLong$xm_G0State	com.gameguardian.lua.LuaLong$xm_G0State	nested kept	
+luaj.LuaLong$xm_H1State	com.gameguardian.lua.LuaLong$xm_H1State	nested kept	
+luaj.LuaLong$xm_I1State	com.gameguardian.lua.LuaLong$xm_I1State	nested kept	
+luaj.LuaLong$xm_I2State	com.gameguardian.lua.LuaLong$xm_I2State	nested kept	
+luaj.LuaLong$xm_J1State	com.gameguardian.lua.LuaLong$xm_J1State	nested kept	
+luaj.LuaLong$xm_K1State	com.gameguardian.lua.LuaLong$xm_K1State	nested kept	
+luaj.LuaLong$xm_O0State	com.gameguardian.lua.LuaLong$xm_O0State	nested kept	
+luaj.LuaLong$xm_P0State	com.gameguardian.lua.LuaLong$xm_P0State	nested kept	
+luaj.LuaLong$xm_Q1State	com.gameguardian.lua.LuaLong$xm_Q1State	nested kept	
+luaj.LuaLong$xm_S2State	com.gameguardian.lua.LuaLong$xm_S2State	nested kept	
+luaj.LuaLong$xm_T1State	com.gameguardian.lua.LuaLong$xm_T1State	nested kept	
+luaj.LuaLong$xm_T2State	com.gameguardian.lua.LuaLong$xm_T2State	nested kept	
+luaj.LuaLong$xm_U2State	com.gameguardian.lua.LuaLong$xm_U2State	nested kept	
+luaj.LuaLong$xm_V2State	com.gameguardian.lua.LuaLong$xm_V2State	nested kept	
+luaj.LuaLong$xm_W2State	com.gameguardian.lua.LuaLong$xm_W2State	nested kept	
+luaj.LuaLong$xm_X0State	com.gameguardian.lua.LuaLong$xm_X0State	nested kept	
+luaj.LuaLong$xm_X2State	com.gameguardian.lua.LuaLong$xm_X2State	nested kept	
+luaj.LuaLong$xm_Y0State	com.gameguardian.lua.LuaLong$xm_Y0State	nested kept	
+luaj.LuaLong$xm_Y2State	com.gameguardian.lua.LuaLong$xm_Y2State	nested kept	
+luaj.LuaLong$xm_Z0State	com.gameguardian.lua.LuaLong$xm_Z0State	nested kept	
+luaj.LuaLong$xm_equalsState	com.gameguardian.lua.LuaLong$xm_equalsState	nested kept	
+luaj.LuaLong$xm_g0State	com.gameguardian.lua.LuaLong$xm_g0State	nested kept	
+luaj.LuaLong$xm_h1State	com.gameguardian.lua.LuaLong$xm_h1State	nested kept	
+luaj.LuaLong$xm_hashCodeState	com.gameguardian.lua.LuaLong$xm_hashCodeState	nested kept	
+luaj.LuaLong$xm_i1State	com.gameguardian.lua.LuaLong$xm_i1State	nested kept	
+luaj.LuaLong$xm_j0State	com.gameguardian.lua.LuaLong$xm_j0State	nested kept	
+luaj.LuaLong$xm_j1State	com.gameguardian.lua.LuaLong$xm_j1State	nested kept	
+luaj.LuaLong$xm_k1State	com.gameguardian.lua.LuaLong$xm_k1State	nested kept	
+luaj.LuaLong$xm_m2State	com.gameguardian.lua.LuaLong$xm_m2State	nested kept	
+luaj.LuaLong$xm_n2State	com.gameguardian.lua.LuaLong$xm_n2State	nested kept	
+luaj.LuaLong$xm_o0State	com.gameguardian.lua.LuaLong$xm_o0State	nested kept	
+luaj.LuaLong$xm_q0State	com.gameguardian.lua.LuaLong$xm_q0State	nested kept	
+luaj.LuaLong$xm_q2State	com.gameguardian.lua.LuaLong$xm_q2State	nested kept	
+luaj.LuaLong$xm_r0State	com.gameguardian.lua.LuaLong$xm_r0State	nested kept	
+luaj.LuaLong$xm_r2State	com.gameguardian.lua.LuaLong$xm_r2State	nested kept	
+luaj.LuaLong$xm_t0State	com.gameguardian.lua.LuaLong$xm_t0State	nested kept	
+luaj.LuaLong$xm_u1State	com.gameguardian.lua.LuaLong$xm_u1State	nested kept	
+luaj.LuaLong$xm_v1State	com.gameguardian.lua.LuaLong$xm_v1State	nested kept	
+luaj.LuaLong$xm_x0State	com.gameguardian.lua.LuaLong$xm_x0State	nested kept	
+luaj.LuaLong$xm_x2State	com.gameguardian.lua.LuaLong$xm_x2State	nested kept	
+luaj.LuaLong$xm_y1State	com.gameguardian.lua.LuaLong$xm_y1State	nested kept	
+luaj.LuaLong$xm_y2State	com.gameguardian.lua.LuaLong$xm_y2State	nested kept	
+luaj.LuaLong$xm_z1State	com.gameguardian.lua.LuaLong$xm_z1State	nested kept	
+luaj.LuaLong$xm_z2State	com.gameguardian.lua.LuaLong$xm_z2State	nested kept	
+luaj.LuaNil	com.gameguardian.lua.LuaNil	kept (readable)	Helper
+luaj.LuaNumber	com.gameguardian.lua.LuaNumber	kept (readable)	Helper
+luaj.LuaString	com.gameguardian.lua.LuaString	kept (readable)	Helper
+luaj.LuaString$DeprecatedLuaString	com.gameguardian.lua.LuaString$DeprecatedLuaString	flatten '$' of readable name	Helper
+luaj.LuaString$a	com.gameguardian.lua.LuaStringHelper	owner + subject/role	Helper
+luaj.LuaString$b	com.gameguardian.lua.LuaString2	owner + subject/role +counter	Helper
+luaj.LuaTable	com.gameguardian.lua.LuaTable	kept (readable)	Helper
+luaj.LuaTable$a	com.gameguardian.lua.LuaTableLuaValue2$LuaTableHelper_2	owner + subject/role	Helper
+luaj.LuaTable$b	com.gameguardian.lua.LuaTableLuaValue	owner + subject/role	Helper
+luaj.LuaTable$c	com.gameguardian.lua.LuaTableLuaValue2	owner + subject/role +counter	Helper
+luaj.LuaTable$d	com.gameguardian.lua.LuaTableLuaValue3	owner + subject/role +counter	Helper
+luaj.LuaTable$e	com.gameguardian.lua.LuaTableLuaValue4	owner + subject/role +counter	Helper
+luaj.LuaTable$f	com.gameguardian.lua.LuaTableLuaValue5	owner + subject/role +counter	Helper
+luaj.LuaTable$g	com.gameguardian.lua.LuaTable$LuaValue6	owner + subject/role +counter	Helper
+luaj.LuaTable$h	com.gameguardian.lua.LuaTableLuaValue7	owner + subject/role +counter	Helper
+luaj.LuaTable$i	com.gameguardian.lua.LuaTable2	owner + subject/role +counter	Helper
+luaj.LuaTable$j	com.gameguardian.lua.LuaTableLuaValue4$LuaTableLuaValue8_2	owner + subject/role +counter	Helper
+luaj.LuaTable$k	com.gameguardian.lua.LuaTableLuaValue9	owner + subject/role +counter	Helper
+luaj.LuaTable$l	com.gameguardian.lua.LuaTableLuaValue10	owner + subject/role +counter	Helper
+luaj.LuaTable$m	com.gameguardian.lua.LuaTableLuaValueCallback	owner + subject/role	Callback
+luaj.LuaTable$n	com.gameguardian.lua.LuaTableLuaValueCallback2	owner + subject/role +counter	Callback
+luaj.LuaTable$o	com.gameguardian.lua.LuaTableLuaValue11	owner + subject/role +counter	Helper
+luaj.LuaTable$xm_A3State	com.gameguardian.lua.LuaTable$xm_A3State	nested kept	
+luaj.LuaTable$xm_B3State	com.gameguardian.lua.LuaTable$xm_B3State	nested kept	
+luaj.LuaTable$xm_C2State	com.gameguardian.lua.LuaTable$xm_C2State	nested kept	
+luaj.LuaTable$xm_C3State	com.gameguardian.lua.LuaTable$xm_C3State	nested kept	
+luaj.LuaTable$xm_D2State	com.gameguardian.lua.LuaTable$xm_D2State	nested kept	
+luaj.LuaTable$xm_D3State	com.gameguardian.lua.LuaTable$xm_D3State	nested kept	
+luaj.LuaTable$xm_E3State	com.gameguardian.lua.LuaTable$xm_E3State	nested kept	
+luaj.LuaTable$xm_F3State	com.gameguardian.lua.LuaTable$xm_F3State	nested kept	
+luaj.LuaTable$xm_G3State	com.gameguardian.lua.LuaTable$xm_G3State	nested kept	
+luaj.LuaTable$xm_H0State	com.gameguardian.lua.LuaTable$xm_H0State	nested kept	
+luaj.LuaTable$xm_H3State	com.gameguardian.lua.LuaTable$xm_H3State	nested kept	
+luaj.LuaTable$xm_I3State	com.gameguardian.lua.LuaTable$xm_I3State	nested kept	
+luaj.LuaTable$xm_J3State	com.gameguardian.lua.LuaTable$xm_J3State	nested kept	
+luaj.LuaTable$xm_K3State	com.gameguardian.lua.LuaTable$xm_K3State	nested kept	
+luaj.LuaTable$xm_L1State	com.gameguardian.lua.LuaTable$xm_L1State	nested kept	
+luaj.LuaTable$xm_P0State	com.gameguardian.lua.LuaTable$xm_P0State	nested kept	
+luaj.LuaTable$xm_R1State	com.gameguardian.lua.LuaTable$xm_R1State	nested kept	
+luaj.LuaTable$xm_U0State	com.gameguardian.lua.LuaTable$xm_U0State	nested kept	
+luaj.LuaTable$xm_U2State	com.gameguardian.lua.LuaTable$xm_U2State	nested kept	
+luaj.LuaTable$xm_V0State	com.gameguardian.lua.LuaTable$xm_V0State	nested kept	
+luaj.LuaTable$xm_V1State	com.gameguardian.lua.LuaTable$xm_V1State	nested kept	
+luaj.LuaTable$xm_V2State	com.gameguardian.lua.LuaTable$xm_V2State	nested kept	
+luaj.LuaTable$xm_W1State	com.gameguardian.lua.LuaTable$xm_W1State	nested kept	
+luaj.LuaTable$xm_W2State	com.gameguardian.lua.LuaTable$xm_W2State	nested kept	
+luaj.LuaTable$xm_X2State	com.gameguardian.lua.LuaTable$xm_X2State	nested kept	
+luaj.LuaTable$xm_Y1State	com.gameguardian.lua.LuaTable$xm_Y1State	nested kept	
+luaj.LuaTable$xm_Y2State	com.gameguardian.lua.LuaTable$xm_Y2State	nested kept	
+luaj.LuaTable$xm_Z2State	com.gameguardian.lua.LuaTable$xm_Z2State	nested kept	
+luaj.LuaTable$xm_a3State	com.gameguardian.lua.LuaTable$xm_a3State	nested kept	
+luaj.LuaTable$xm_b3State	com.gameguardian.lua.LuaTable$xm_b3State	nested kept	
+luaj.LuaTable$xm_c3State	com.gameguardian.lua.LuaTable$xm_c3State	nested kept	
+luaj.LuaTable$xm_d2State	com.gameguardian.lua.LuaTable$xm_d2State	nested kept	
+luaj.LuaTable$xm_d3State	com.gameguardian.lua.LuaTable$xm_d3State	nested kept	
+luaj.LuaTable$xm_e2State	com.gameguardian.lua.LuaTable$xm_e2State	nested kept	
+luaj.LuaTable$xm_e3State	com.gameguardian.lua.LuaTable$xm_e3State	nested kept	
+luaj.LuaTable$xm_eState	com.gameguardian.lua.LuaTable$xm_eState	nested kept	
+luaj.LuaTable$xm_f3State	com.gameguardian.lua.LuaTable$xm_f3State	nested kept	
+luaj.LuaTable$xm_g0State	com.gameguardian.lua.LuaTable$xm_g0State	nested kept	
+luaj.LuaTable$xm_g3State	com.gameguardian.lua.LuaTable$xm_g3State	nested kept	
+luaj.LuaTable$xm_gState	com.gameguardian.lua.LuaTable$xm_gState	nested kept	
+luaj.LuaTable$xm_h3State	com.gameguardian.lua.LuaTable$xm_h3State	nested kept	
+luaj.LuaTable$xm_i3State	com.gameguardian.lua.LuaTable$xm_i3State	nested kept	
+luaj.LuaTable$xm_j2State	com.gameguardian.lua.LuaTable$xm_j2State	nested kept	
+luaj.LuaTable$xm_j3State	com.gameguardian.lua.LuaTable$xm_j3State	nested kept	
+luaj.LuaTable$xm_k2State	com.gameguardian.lua.LuaTable$xm_k2State	nested kept	
+luaj.LuaTable$xm_k3State	com.gameguardian.lua.LuaTable$xm_k3State	nested kept	
+luaj.LuaTable$xm_kState	com.gameguardian.lua.LuaTable$xm_kState	nested kept	
+luaj.LuaTable$xm_l3State	com.gameguardian.lua.LuaTable$xm_l3State	nested kept	
+luaj.LuaTable$xm_m3State	com.gameguardian.lua.LuaTable$xm_m3State	nested kept	
+luaj.LuaTable$xm_n3State	com.gameguardian.lua.LuaTable$xm_n3State	nested kept	
+luaj.LuaTable$xm_o1State	com.gameguardian.lua.LuaTable$xm_o1State	nested kept	
+luaj.LuaTable$xm_o3State	com.gameguardian.lua.LuaTable$xm_o3State	nested kept	
+luaj.LuaTable$xm_oState	com.gameguardian.lua.LuaTable$xm_oState	nested kept	
+luaj.LuaTable$xm_p3State	com.gameguardian.lua.LuaTable$xm_p3State	nested kept	
+luaj.LuaTable$xm_pState	com.gameguardian.lua.LuaTable$xm_pState	nested kept	
+luaj.LuaTable$xm_q3State	com.gameguardian.lua.LuaTable$xm_q3State	nested kept	
+luaj.LuaTable$xm_qState	com.gameguardian.lua.LuaTable$xm_qState	nested kept	
+luaj.LuaTable$xm_r1State	com.gameguardian.lua.LuaTable$xm_r1State	nested kept	
+luaj.LuaTable$xm_r3State	com.gameguardian.lua.LuaTable$xm_r3State	nested kept	
+luaj.LuaTable$xm_s1State	com.gameguardian.lua.LuaTable$xm_s1State	nested kept	
+luaj.LuaTable$xm_s3State	com.gameguardian.lua.LuaTable$xm_s3State	nested kept	
+luaj.LuaTable$xm_t3State	com.gameguardian.lua.LuaTable$xm_t3State	nested kept	
+luaj.LuaTable$xm_u3State	com.gameguardian.lua.LuaTable$xm_u3State	nested kept	
+luaj.LuaTable$xm_v3State	com.gameguardian.lua.LuaTable$xm_v3State	nested kept	
+luaj.LuaTable$xm_w3State	com.gameguardian.lua.LuaTable$xm_w3State	nested kept	
+luaj.LuaTable$xm_x3State	com.gameguardian.lua.LuaTable$xm_x3State	nested kept	
+luaj.LuaTable$xm_y3State	com.gameguardian.lua.LuaTable$xm_y3State	nested kept	
+luaj.LuaTable$xm_z3State	com.gameguardian.lua.LuaTable$xm_z3State	nested kept	
+luaj.LuaThread	com.gameguardian.lua.LuaThread	kept (readable)	Helper
+luaj.LuaThread$a	com.gameguardian.lua.LuaThreadLuaValueTask	owner + subject/role	Task
+luaj.LuaValue	com.gameguardian.lua.LuaValue	kept (readable)	Helper
+luaj.LuaValue$None	com.gameguardian.lua.LuaValue$None	flatten '$' of readable name	Helper
+luaj.LuaValue$a	com.gameguardian.lua.LuaValueHelper	owner + subject/role	Helper
+luaj.Varargs	com.gameguardian.lua.Varargs	kept (readable)	Helper
+luaj.Varargs$a	com.gameguardian.lua.VarargsLuaValue	owner + subject/role	Helper
+luaj.Varargs$b	com.gameguardian.lua.VarargsLuaValue2	owner + subject/role +counter	Helper
+luaj.Varargs$c	com.gameguardian.lua.VarargsLuaValue3	owner + subject/role +counter	Helper
+luaj.WeakTable	com.gameguardian.lua.WeakTable	kept (readable)	Helper
+luaj.WeakTable$WeakValue	com.gameguardian.lua.WeakTable$WeakValue	flatten '$' of readable name	Helper
+luaj.WeakTable$a	com.gameguardian.lua.WeakTableLuaValue	owner + subject/role	Helper
+luaj.WeakTable$b	com.gameguardian.lua.WeakTable$LuaValue2	owner + subject/role +counter	Helper
+luaj.WeakTable$c	com.gameguardian.lua.WeakTableLuaValue3	owner + subject/role +counter	Helper
+luaj.WeakTable$d	com.gameguardian.lua.WeakTable$LuaValue4	owner + subject/role +counter	Helper
+luaj.a	com.gameguardian.lua.ExpectedFoundHelper	subject (resources/refs) + role	Helper
+luaj.a$a	com.gameguardian.lua.ExpectedFoundNoTask	owner + subject/role	Task
+luaj.a$a$a	com.gameguardian.lua.ExpectedFoundNoTask$ExpectedFoundClickListener_2	owner + subject/role	ClickListener
+luaj.a$a$b	com.gameguardian.lua.ExpectedFoundNoTask$ExpectedFoundNotifyDismissListener_2	owner + subject/role	DismissListener
+luaj.a$b	com.gameguardian.lua.ExpectedFoundHelper2	owner + subject/role +counter	Helper
+luaj.a$c	com.gameguardian.lua.ExpectedFoundGgNoop	owner + subject/role	Helper
+luaj.b	com.gameguardian.lua.SubstringHelper	subject (resources/refs) + role	Helper
+luaj.c	com.gameguardian.lua.LuaFunctionException	subject (resources/refs) + role	Exception
+luaj.d	com.gameguardian.lua.LuaValueException	subject (resources/refs) + role	Exception
+luaj.d$a	com.gameguardian.lua.LuaValueException2	owner + subject/role +counter	Exception
+luaj.d$b	com.gameguardian.lua.LuaClosure$LuaValueException3_2	owner + subject/role +counter	Exception
+luaj.e	com.gameguardian.lua.LuaValueCallback	subject (resources/refs) + role	Callback
+luaj.f	com.gameguardian.lua.LuaValueHelper2	subject (resources/refs) + role +counter	Helper
+luaj.g	com.gameguardian.lua.LuaStringHelper2	subject (resources/refs) + role +counter	Helper
+luaj.g$a	com.gameguardian.lua.LuaStringHelper3	owner + subject/role +counter	Helper
+luaj.g$xm_AState	com.gameguardian.lua.LuaStringHelper2$xm_AState	nested kept	
+luaj.g$xm_BState	com.gameguardian.lua.LuaStringHelper2$xm_BState	nested kept	
+luaj.g$xm_CState	com.gameguardian.lua.LuaStringHelper2$xm_CState	nested kept	
+luaj.g$xm_DState	com.gameguardian.lua.LuaStringHelper2$xm_DState	nested kept	
+luaj.g$xm_EState	com.gameguardian.lua.LuaStringHelper2$xm_EState	nested kept	
+luaj.g$xm_FState	com.gameguardian.lua.LuaStringHelper2$xm_FState	nested kept	
+luaj.g$xm_GState	com.gameguardian.lua.LuaStringHelper2$xm_GState	nested kept	
+luaj.g$xm_HState	com.gameguardian.lua.LuaStringHelper2$xm_HState	nested kept	
+luaj.g$xm_IState	com.gameguardian.lua.LuaStringHelper2$xm_IState	nested kept	
+luaj.g$xm_JState	com.gameguardian.lua.LuaStringHelper2$xm_JState	nested kept	
+luaj.g$xm_KState	com.gameguardian.lua.LuaStringHelper2$xm_KState	nested kept	
+luaj.g$xm_LState	com.gameguardian.lua.LuaStringHelper2$xm_LState	nested kept	
+luaj.g$xm_MState	com.gameguardian.lua.LuaStringHelper2$xm_MState	nested kept	
+luaj.g$xm_sState	com.gameguardian.lua.LuaStringHelper2$xm_sState	nested kept	
+luaj.g$xm_tState	com.gameguardian.lua.LuaStringHelper2$xm_tState	nested kept	
+luaj.g$xm_uState	com.gameguardian.lua.LuaStringHelper2$xm_uState	nested kept	
+luaj.g$xm_vState	com.gameguardian.lua.LuaStringHelper2$xm_vState	nested kept	
+luaj.g$xm_wState	com.gameguardian.lua.LuaStringHelper2$xm_wState	nested kept	
+luaj.g$xm_xState	com.gameguardian.lua.LuaStringHelper2$xm_xState	nested kept	
+luaj.g$xm_yState	com.gameguardian.lua.LuaStringHelper2$xm_yState	nested kept	
+luaj.g$xm_zState	com.gameguardian.lua.LuaStringHelper2$xm_zState	nested kept	
+luaj.h	com.gameguardian.lua.LuaStringHelper4	subject (resources/refs) + role +counter	Helper
+luaj.i	com.gameguardian.lua.LuaValueHelper3	subject (resources/refs) + role +counter	Helper
+luaj.lib.BaseLib	com.gameguardian.lua.lib.BaseLib	kept (readable)	Helper
+luaj.lib.BaseLib$_assert	com.gameguardian.lua.lib.BaseLib$_assert	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$a	com.gameguardian.lua.lib.BaseLibInputStream	owner + subject/role	InputStream
+luaj.lib.BaseLib$assert2	com.gameguardian.lua.lib.BaseLib$Assert2	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$b	com.gameguardian.lua.lib.BaseLibGgNoopInputStream	owner + subject/role	InputStream
+luaj.lib.BaseLib$c	com.gameguardian.lua.lib.BaseLibDebugLoad	owner + subject/role	Helper
+luaj.lib.BaseLib$collectgarbage	com.gameguardian.lua.lib.BaseLib$Collectgarbage	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$d	com.gameguardian.lua.lib.BaseLibLuaValueInputStream	owner + subject/role	InputStream
+luaj.lib.BaseLib$dofile	com.gameguardian.lua.lib.BaseLib$Dofile	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$error	com.gameguardian.lua.lib.BaseLib$BaseLiberror	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$getmetatable	com.gameguardian.lua.lib.BaseLib$Getmetatable	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$inext	com.gameguardian.lua.lib.BaseLib$Inext	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$ipairs	com.gameguardian.lua.lib.BaseLib$Ipairs	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$load	com.gameguardian.lua.lib.BaseLib$Load	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$loadfile	com.gameguardian.lua.lib.BaseLib$Loadfile	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$next	com.gameguardian.lua.lib.BaseLib$Next	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$pairs	com.gameguardian.lua.lib.BaseLib$Pairs	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$pcall	com.gameguardian.lua.lib.BaseLib$Pcall	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$print	com.gameguardian.lua.lib.BaseLib$Print	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$rawequal	com.gameguardian.lua.lib.BaseLib$Rawequal	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$rawget	com.gameguardian.lua.lib.BaseLib$Rawget	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$rawlen	com.gameguardian.lua.lib.BaseLib$Rawlen	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$rawset	com.gameguardian.lua.lib.BaseLib$Rawset	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$select	com.gameguardian.lua.lib.BaseLib$Select	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$setmetatable	com.gameguardian.lua.lib.BaseLib$Setmetatable	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$tonumber	com.gameguardian.lua.lib.BaseLib$Tonumber	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$tostring	com.gameguardian.lua.lib.BaseLib$Tostring	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$type	com.gameguardian.lua.lib.BaseLib$Type	flatten '$' of readable name	Helper
+luaj.lib.BaseLib$xpcall	com.gameguardian.lua.lib.BaseLib$Xpcall	flatten '$' of readable name	Helper
+luaj.lib.Bit32Lib	com.gameguardian.lua.lib.Bit32Lib	kept (readable)	Helper
+luaj.lib.Bit32Lib$Bit32Lib2	com.gameguardian.lua.lib.Bit32Lib$Bit32Lib2	flatten '$' of readable name	Helper
+luaj.lib.Bit32Lib$Bit32LibV	com.gameguardian.lua.lib.Bit32Lib$Bit32LibV	flatten '$' of readable name	Helper
+luaj.lib.Bit32Lib$a	com.gameguardian.lua.lib.Bit32Lib$Bit32_2	owner + subject/role	Helper
+luaj.lib.Bit32Lib$b	com.gameguardian.lua.lib.Bit32Lib$Bit322_2	owner + subject/role +counter	Helper
+luaj.lib.DebugLib	com.gameguardian.lua.lib.DebugLib	kept (readable)	Helper
+luaj.lib.DebugLib$a	com.gameguardian.lua.lib.DebugLibLuaValue	owner + subject/role	Helper
+luaj.lib.DebugLib$b	com.gameguardian.lua.lib.DebugLib$LuaValue2	owner + subject/role +counter	Helper
+luaj.lib.DebugLib$c	com.gameguardian.lua.lib.DebugLibLuaFunction	owner + subject/role	Helper
+luaj.lib.DebugLib$d	com.gameguardian.lua.lib.DebugLib$Helper	owner + subject/role	Helper
+luaj.lib.DebugLib$debug	com.gameguardian.lua.lib.DebugLib$Debug	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$gethook	com.gameguardian.lua.lib.DebugLib$Gethook	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$getinfo	com.gameguardian.lua.lib.DebugLib$Getinfo	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$getlocal	com.gameguardian.lua.lib.DebugLib$Getlocal	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$getmetatable	com.gameguardian.lua.lib.DebugLib$Getmetatable	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$getregistry	com.gameguardian.lua.lib.DebugLib$Getregistry	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$getupvalue	com.gameguardian.lua.lib.DebugLib$Getupvalue	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$sethook	com.gameguardian.lua.lib.DebugLib$Sethook	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$setlocal	com.gameguardian.lua.lib.DebugLib$Setlocal	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$setmetatable	com.gameguardian.lua.lib.DebugLib$Setmetatable	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$setupvalue	com.gameguardian.lua.lib.DebugLib$Setupvalue	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$traceback	com.gameguardian.lua.lib.DebugLib$Traceback	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$upvalueid	com.gameguardian.lua.lib.DebugLib$Upvalueid	flatten '$' of readable name	Helper
+luaj.lib.DebugLib$upvaluejoin	com.gameguardian.lua.lib.DebugLib$Upvaluejoin	flatten '$' of readable name	Helper
+luaj.lib.GgLib$saveVariable	com.gameguardian.lua.lib.GgLib$saveVariable	flatten '$' of readable name	Helper
+luaj.lib.GgLib$saveVariable$a	com.gameguardian.lua.lib.GgLibWriteOutputStream	owner + subject/role	OutputStream
+luaj.lib.IoLib	com.gameguardian.lua.lib.IoLib	kept (readable)	Helper
+luaj.lib.IoLib$File	com.gameguardian.lua.lib.IoLib$File	flatten '$' of readable name	Helper
+luaj.lib.IoLib$FileImpl	com.gameguardian.lua.lib.IoLib$FileImpl	flatten '$' of readable name	Helper
+luaj.lib.IoLib$IoLibV	com.gameguardian.lua.lib.IoLib$IoLibV	flatten '$' of readable name	Helper
+luaj.lib.IoLib$StdoutFile	com.gameguardian.lua.lib.IoLib$StdoutFile	flatten '$' of readable name	Helper
+luaj.lib.IoLib$a	com.gameguardian.lua.lib.IoLib$Inner2	owner + subject/role +counter	Helper
+luaj.lib.IoLib$b	com.gameguardian.lua.lib.IoLib$Inner3	owner + subject/role +counter	Helper
+luaj.lib.IoLib$c	com.gameguardian.lua.lib.IoLibException	owner + subject/role	Exception
+luaj.lib.LibFunction	com.gameguardian.lua.lib.LibFunction	kept (readable)	Helper
+luaj.lib.LibFunction$a	com.gameguardian.lua.lib.LibFunctionCallback	owner + subject/role	Callback
+luaj.lib.MathLib	com.gameguardian.lua.lib.MathLib	kept (readable)	Helper
+luaj.lib.MathLib$BinaryOp	com.gameguardian.lua.lib.MathLib$BinaryOp	flatten '$' of readable name	Helper
+luaj.lib.MathLib$UnaryOp	com.gameguardian.lua.lib.MathLib$UnaryOp	flatten '$' of readable name	Helper
+luaj.lib.MathLib$abs	com.gameguardian.lua.lib.MathLib$Abs	flatten '$' of readable name	Helper
+luaj.lib.MathLib$acos	com.gameguardian.lua.lib.MathLib$Acos	flatten '$' of readable name	Helper
+luaj.lib.MathLib$asin	com.gameguardian.lua.lib.MathLib$Asin	flatten '$' of readable name	Helper
+luaj.lib.MathLib$atan2	com.gameguardian.lua.lib.MathLib$Atan2	flatten '$' of readable name	Helper
+luaj.lib.MathLib$ceil	com.gameguardian.lua.lib.MathLib$Ceil	flatten '$' of readable name	Helper
+luaj.lib.MathLib$cos	com.gameguardian.lua.lib.MathLib$Cos	flatten '$' of readable name	Helper
+luaj.lib.MathLib$cosh	com.gameguardian.lua.lib.MathLib$Cosh	flatten '$' of readable name	Helper
+luaj.lib.MathLib$deg	com.gameguardian.lua.lib.MathLib$Deg	flatten '$' of readable name	Helper
+luaj.lib.MathLib$exp	com.gameguardian.lua.lib.MathLib$Exp	flatten '$' of readable name	Helper
+luaj.lib.MathLib$floor	com.gameguardian.lua.lib.MathLib$Floor	flatten '$' of readable name	Helper
+luaj.lib.MathLib$fmod	com.gameguardian.lua.lib.MathLib$Fmod	flatten '$' of readable name	Helper
+luaj.lib.MathLib$frexp	com.gameguardian.lua.lib.MathLib$Frexp	flatten '$' of readable name	Helper
+luaj.lib.MathLib$ldexp	com.gameguardian.lua.lib.MathLib$Ldexp	flatten '$' of readable name	Helper
+luaj.lib.MathLib$log	com.gameguardian.lua.lib.MathLib$Log	flatten '$' of readable name	Helper
+luaj.lib.MathLib$max	com.gameguardian.lua.lib.MathLib$Max	flatten '$' of readable name	Helper
+luaj.lib.MathLib$min	com.gameguardian.lua.lib.MathLib$Min	flatten '$' of readable name	Helper
+luaj.lib.MathLib$modf	com.gameguardian.lua.lib.MathLib$Modf	flatten '$' of readable name	Helper
+luaj.lib.MathLib$pow	com.gameguardian.lua.lib.MathLib$Pow	flatten '$' of readable name	Helper
+luaj.lib.MathLib$rad	com.gameguardian.lua.lib.MathLib$Rad	flatten '$' of readable name	Helper
+luaj.lib.MathLib$random	com.gameguardian.lua.lib.MathLib$MathLibrandom	flatten '$' of readable name	Helper
+luaj.lib.MathLib$randomseed	com.gameguardian.lua.lib.MathLib$Randomseed	flatten '$' of readable name	Helper
+luaj.lib.MathLib$sin	com.gameguardian.lua.lib.MathLib$Sin	flatten '$' of readable name	Helper
+luaj.lib.MathLib$sinh	com.gameguardian.lua.lib.MathLib$Sinh	flatten '$' of readable name	Helper
+luaj.lib.MathLib$sqrt	com.gameguardian.lua.lib.MathLib$Sqrt	flatten '$' of readable name	Helper
+luaj.lib.MathLib$tan	com.gameguardian.lua.lib.MathLib$Tan	flatten '$' of readable name	Helper
+luaj.lib.MathLib$tanh	com.gameguardian.lua.lib.MathLib$Tanh	flatten '$' of readable name	Helper
+luaj.lib.MathLib$tointeger	com.gameguardian.lua.lib.MathLib$Tointeger	flatten '$' of readable name	Helper
+luaj.lib.MathLib$type	com.gameguardian.lua.lib.MathLib$Type	flatten '$' of readable name	Helper
+luaj.lib.MathLib$ult	com.gameguardian.lua.lib.MathLib$Ult	flatten '$' of readable name	Helper
+luaj.lib.OneArgFunction	com.gameguardian.lua.lib.OneArgFunction	kept (readable)	Helper
+luaj.lib.OsLib	com.gameguardian.lua.lib.OsLib	kept (readable)	Helper
+luaj.lib.OsLib$OsLibFunc	com.gameguardian.lua.lib.OsLib$OsLibFunc	flatten '$' of readable name	Helper
+luaj.lib.OsLib$xm_callState	com.gameguardian.lua.lib.OsLib$xm_callState	nested kept	
+luaj.lib.OsLib$xm_f3State	com.gameguardian.lua.lib.OsLib$xm_f3State	nested kept	
+luaj.lib.OsLib$xm_g3State	com.gameguardian.lua.lib.OsLib$xm_g3State	nested kept	
+luaj.lib.OsLib$xm_h3State	com.gameguardian.lua.lib.OsLib$xm_h3State	nested kept	
+luaj.lib.OsLib$xm_i3State	com.gameguardian.lua.lib.OsLib$xm_i3State	nested kept	
+luaj.lib.OsLib$xm_j3State	com.gameguardian.lua.lib.OsLib$xm_j3State	nested kept	
+luaj.lib.OsLib$xm_k3State	com.gameguardian.lua.lib.OsLib$xm_k3State	nested kept	
+luaj.lib.OsLib$xm_l3State	com.gameguardian.lua.lib.OsLib$xm_l3State	nested kept	
+luaj.lib.OsLib$xm_m3State	com.gameguardian.lua.lib.OsLib$xm_m3State	nested kept	
+luaj.lib.OsLib$xm_n3State	com.gameguardian.lua.lib.OsLib$xm_n3State	nested kept	
+luaj.lib.OsLib$xm_o3State	com.gameguardian.lua.lib.OsLib$xm_o3State	nested kept	
+luaj.lib.OsLib$xm_p3State	com.gameguardian.lua.lib.OsLib$xm_p3State	nested kept	
+luaj.lib.OsLib$xm_q3State	com.gameguardian.lua.lib.OsLib$xm_q3State	nested kept	
+luaj.lib.OsLib$xm_r3State	com.gameguardian.lua.lib.OsLib$xm_r3State	nested kept	
+luaj.lib.OsLib$xm_s3State	com.gameguardian.lua.lib.OsLib$xm_s3State	nested kept	
+luaj.lib.OsLib$xm_t3State	com.gameguardian.lua.lib.OsLib$xm_t3State	nested kept	
+luaj.lib.OsLib$xm_u3State	com.gameguardian.lua.lib.OsLib$xm_u3State	nested kept	
+luaj.lib.OsLib$xm_v3State	com.gameguardian.lua.lib.OsLib$xm_v3State	nested kept	
+luaj.lib.OsLib$xm_w3State	com.gameguardian.lua.lib.OsLib$xm_w3State	nested kept	
+luaj.lib.PackageLib	com.gameguardian.lua.lib.PackageLib	kept (readable)	Helper
+luaj.lib.PackageLib$java_searcher	com.gameguardian.lua.lib.PackageLib$Java_searcher	flatten '$' of readable name	Helper
+luaj.lib.PackageLib$loadlib	com.gameguardian.lua.lib.PackageLib$Loadlib	flatten '$' of readable name	Helper
+luaj.lib.PackageLib$lua_searcher	com.gameguardian.lua.lib.PackageLib$Lua_searcher	flatten '$' of readable name	Helper
+luaj.lib.PackageLib$preload_searcher	com.gameguardian.lua.lib.PackageLib$Preload_searcher	flatten '$' of readable name	Helper
+luaj.lib.PackageLib$require	com.gameguardian.lua.lib.PackageLib$Require	flatten '$' of readable name	Helper
+luaj.lib.PackageLib$searchpath	com.gameguardian.lua.lib.PackageLib$Searchpath	flatten '$' of readable name	Helper
+luaj.lib.StringLib	com.gameguardian.lua.lib.StringLib	kept (readable)	Helper
+luaj.lib.StringLib$GMatchAux	com.gameguardian.lua.lib.StringLib$GMatchAux	flatten '$' of readable name	Helper
+luaj.lib.StringLib$_byte	com.gameguardian.lua.lib.StringLib$_byte	flatten '$' of readable name	Helper
+luaj.lib.StringLib$_char	com.gameguardian.lua.lib.StringLib$_char	flatten '$' of readable name	Helper
+luaj.lib.StringLib$a	com.gameguardian.lua.lib.StringLibLuaString	owner + subject/role	Helper
+luaj.lib.StringLib$a$xm_aState	com.gameguardian.lua.lib.StringLibLuaString$xm_aState	nested kept	
+luaj.lib.StringLib$a$xm_bState	com.gameguardian.lua.lib.StringLibLuaString$xm_bState	nested kept	
+luaj.lib.StringLib$a$xm_cState	com.gameguardian.lua.lib.StringLibLuaString$xm_cState	nested kept	
+luaj.lib.StringLib$a$xm_dState	com.gameguardian.lua.lib.StringLibLuaString$xm_dState	nested kept	
+luaj.lib.StringLib$a$xm_eState	com.gameguardian.lua.lib.StringLibLuaString$xm_eState	nested kept	
+luaj.lib.StringLib$b	com.gameguardian.lua.lib.StringLibLuaString2	owner + subject/role +counter	Helper
+luaj.lib.StringLib$b$xm_aState	com.gameguardian.lua.lib.StringLibLuaString2$xm_aState	nested kept	
+luaj.lib.StringLib$b$xm_bState	com.gameguardian.lua.lib.StringLibLuaString2$xm_bState	nested kept	
+luaj.lib.StringLib$b$xm_cState	com.gameguardian.lua.lib.StringLibLuaString2$xm_cState	nested kept	
+luaj.lib.StringLib$b$xm_dState	com.gameguardian.lua.lib.StringLibLuaString2$xm_dState	nested kept	
+luaj.lib.StringLib$b$xm_eState	com.gameguardian.lua.lib.StringLibLuaString2$xm_eState	nested kept	
+luaj.lib.StringLib$b$xm_fState	com.gameguardian.lua.lib.StringLibLuaString2$xm_fState	nested kept	
+luaj.lib.StringLib$b$xm_gState	com.gameguardian.lua.lib.StringLibLuaString2$xm_gState	nested kept	
+luaj.lib.StringLib$b$xm_hState	com.gameguardian.lua.lib.StringLibLuaString2$xm_hState	nested kept	
+luaj.lib.StringLib$b$xm_iState	com.gameguardian.lua.lib.StringLibLuaString2$xm_iState	nested kept	
+luaj.lib.StringLib$b$xm_jState	com.gameguardian.lua.lib.StringLibLuaString2$xm_jState	nested kept	
+luaj.lib.StringLib$b$xm_kState	com.gameguardian.lua.lib.StringLibLuaString2$xm_kState	nested kept	
+luaj.lib.StringLib$b$xm_lState	com.gameguardian.lua.lib.StringLibLuaString2$xm_lState	nested kept	
+luaj.lib.StringLib$b$xm_mState	com.gameguardian.lua.lib.StringLibLuaString2$xm_mState	nested kept	
+luaj.lib.StringLib$b$xm_nState	com.gameguardian.lua.lib.StringLibLuaString2$xm_nState	nested kept	
+luaj.lib.StringLib$b$xm_oState	com.gameguardian.lua.lib.StringLibLuaString2$xm_oState	nested kept	
+luaj.lib.StringLib$b$xm_pState	com.gameguardian.lua.lib.StringLibLuaString2$xm_pState	nested kept	
+luaj.lib.StringLib$b$xm_qState	com.gameguardian.lua.lib.StringLibLuaString2$xm_qState	nested kept	
+luaj.lib.StringLib$b$xm_rState	com.gameguardian.lua.lib.StringLibLuaString2$xm_rState	nested kept	
+luaj.lib.StringLib$c	com.gameguardian.lua.lib.StringLibMainService	owner + subject/role	Helper
+luaj.lib.StringLib$dump	com.gameguardian.lua.lib.StringLib$Dump	flatten '$' of readable name	Helper
+luaj.lib.StringLib$find	com.gameguardian.lua.lib.StringLib$Find	flatten '$' of readable name	Helper
+luaj.lib.StringLib$format	com.gameguardian.lua.lib.StringLib$Format	flatten '$' of readable name	Helper
+luaj.lib.StringLib$format$xm_invokeState	com.gameguardian.lua.lib.StringLibFormat$xm_invokeState	nested kept	
+luaj.lib.StringLib$gmatch	com.gameguardian.lua.lib.StringLib$Gmatch	flatten '$' of readable name	Helper
+luaj.lib.StringLib$gsub	com.gameguardian.lua.lib.StringLib$Gsub	flatten '$' of readable name	Helper
+luaj.lib.StringLib$len	com.gameguardian.lua.lib.StringLib$Len	flatten '$' of readable name	Helper
+luaj.lib.StringLib$lower	com.gameguardian.lua.lib.StringLib$Lower	flatten '$' of readable name	Helper
+luaj.lib.StringLib$match	com.gameguardian.lua.lib.StringLib$Match	flatten '$' of readable name	Helper
+luaj.lib.StringLib$pack	com.gameguardian.lua.lib.StringLib$Pack	flatten '$' of readable name	Helper
+luaj.lib.StringLib$packsize	com.gameguardian.lua.lib.StringLib$Packsize	flatten '$' of readable name	Helper
+luaj.lib.StringLib$rep	com.gameguardian.lua.lib.StringLib$Rep	flatten '$' of readable name	Helper
+luaj.lib.StringLib$reverse	com.gameguardian.lua.lib.StringLib$Reverse	flatten '$' of readable name	Helper
+luaj.lib.StringLib$sub	com.gameguardian.lua.lib.StringLib$Sub	flatten '$' of readable name	Helper
+luaj.lib.StringLib$unpack	com.gameguardian.lua.lib.StringLib$Unpack	flatten '$' of readable name	Helper
+luaj.lib.StringLib$upper	com.gameguardian.lua.lib.StringLib$Upper	flatten '$' of readable name	Helper
+luaj.lib.TableLib	com.gameguardian.lua.lib.TableLib	kept (readable)	Helper
+luaj.lib.TableLib$concat	com.gameguardian.lua.lib.TableLib$Concat	flatten '$' of readable name	Helper
+luaj.lib.TableLib$insert	com.gameguardian.lua.lib.TableLib$Insert	flatten '$' of readable name	Helper
+luaj.lib.TableLib$move	com.gameguardian.lua.lib.TableLib$Move	flatten '$' of readable name	Helper
+luaj.lib.TableLib$pack	com.gameguardian.lua.lib.TableLib$Pack	flatten '$' of readable name	Helper
+luaj.lib.TableLib$remove	com.gameguardian.lua.lib.TableLib$Remove	flatten '$' of readable name	Helper
+luaj.lib.TableLib$sort	com.gameguardian.lua.lib.TableLib$Sort	flatten '$' of readable name	Helper
+luaj.lib.TableLib$unpack	com.gameguardian.lua.lib.TableLib$Unpack	flatten '$' of readable name	Helper
+luaj.lib.TableLibFunction	com.gameguardian.lua.lib.TableLibFunction	kept (readable)	Helper
+luaj.lib.TwoArgFunction	com.gameguardian.lua.lib.TwoArgFunction	kept (readable)	Helper
+luaj.lib.Utf8Lib	com.gameguardian.lua.lib.Utf8Lib	kept (readable)	Helper
+luaj.lib.Utf8Lib$CodesAux	com.gameguardian.lua.lib.Utf8Lib$CodesAux	flatten '$' of readable name	Helper
+luaj.lib.Utf8Lib$_char	com.gameguardian.lua.lib.Utf8Lib$_char	flatten '$' of readable name	Helper
+luaj.lib.Utf8Lib$codepoint	com.gameguardian.lua.lib.Utf8Lib$Codepoint	flatten '$' of readable name	Helper
+luaj.lib.Utf8Lib$codes	com.gameguardian.lua.lib.Utf8Lib$Codes	flatten '$' of readable name	Helper
+luaj.lib.Utf8Lib$len	com.gameguardian.lua.lib.Utf8Lib$Len	flatten '$' of readable name	Helper
+luaj.lib.Utf8Lib$offset	com.gameguardian.lua.lib.Utf8Lib$Offset	flatten '$' of readable name	Helper
+luaj.lib.VarArgFunction	com.gameguardian.lua.lib.VarArgFunction	kept (readable)	Helper
+luaj.lib.ZeroArgFunction	com.gameguardian.lua.lib.ZeroArgFunction	kept (readable)	Helper
+luaj.lib.a	com.gameguardian.lua.lib.HelperA	role + old name	Helper
+luaj.lib.b	com.gameguardian.lua.lib.HelperB	role + old name	Helper
+luaj.lib.c	com.gameguardian.lua.lib.HelperC	role + old name	Helper
+luaj.lib.d	com.gameguardian.lua.lib.GgNoopHelper	subject (resources/refs) + role	Helper
+luaj.lib.e	com.gameguardian.lua.lib.CallbackE	role + old name	Callback
+luaj.lib.f	com.gameguardian.lua.lib.CallbackF	role + old name	Callback

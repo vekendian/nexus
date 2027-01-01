@@ -1,0 +1,37 @@
+package com.gameguardian.ui.activity;
+
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.net.Uri;
+import android.view.View;
+
+import com.gameguardian.core.KeyboardHelper;
+import com.gameguardian.core.WriteHelper;
+import com.gameguardian.util.Tools;
+
+
+
+/** Opens an (obfuscated) URL, defaulting to the GG download page, in the browser. */
+public class OpenUrlClickListener implements DialogInterface.OnClickListener, View.OnClickListener {
+
+    private final String encodedUrl;
+
+    public OpenUrlClickListener(String encodedUrl) {
+        this.encodedUrl = encodedUrl == null ? "kwws=22jdphjxdugldq1qhw2grzqordg" : encodedUrl;
+    }
+
+    @Override
+    public void onClick(DialogInterface dialog, int which) {
+        try {
+            Tools.getContext2().startActivity(new Intent("android.intent.action.VIEW", Uri.parse(Tools.removeNewLinesChars(this.encodedUrl))));
+            KeyboardHelper.runShowing();
+        } catch (Throwable e) {
+            WriteHelper.getS("Failed call activity", e);
+        }
+    }
+
+    @Override
+    public void onClick(View v) {
+        onClick(null, 0);
+    }
+}

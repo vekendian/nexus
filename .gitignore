@@ -1,40 +1,40 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.venv/
-venv/
-
-# Build output
-*.apk
-*.idsig
-*.aab
+# build output
 build/
-dist/
+app/build/
+.gradle/
+local.properties
+*.iml
+__pycache__/
+*.pyc
 
-# Patched copies written next to the source tree
-*_nexus_output/
+# local tool chains and scratch space
+tmp/
 
-# Editors / OS
+# decompiler scratch (kept out of the public tree, see docs/REVERSE_ENGINEERING.md)
+analysis/
+
+# produced APKs, they are published as release assets
+release/
+
+# javac invocation logs of the repair loop
+javac.*.args
+
+# local Android signing keys and backups
+*.jks
+*.keystore
+keystore/*.bak
+
+# local / IDE
+local.properties
+.gradle/
 .idea/
-.vscode/
-.DS_Store
-*.swp
+*.iml
+build/
+__pycache__/
+tools/e2e/out/
+*.apk
 
-# Local scratch: Eclipse probe, hand-run module tests, captured logs
-/Eclipse.dex
-/eclipse.lua
-/eclipse_output.txt
-/example.lua
-/test.lua
-/test_output.txt
-/luajava_port_test.lua
-/toarray_probe.lua
-
-# Local agent state and one-off audit scripts
-.opencode/
-tools/checkers/
-
-# Local working plans; docs/other_thing stays tracked
-docs/plans/
+# local / IDE
+.idea/
+tools/e2e/out/
+*.apk

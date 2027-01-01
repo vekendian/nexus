@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.gameguardian.widget.LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:background="#c0ffffff" android:layout_width="fill_parent" android:layout_height="1.0dip" />
+    <com.gameguardian.widget.TextView android:textAppearance="@style/SmallText" android:layout_gravity="center_vertical" android:id="@id/prompt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="/please/do/not.remove.this/if/you/do/not/want/pro/version" />
+    <com.gameguardian.widget.LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <com.gameguardian.widget.CheckBox android:textAppearance="@style/SmallText" android:layout_gravity="center_vertical" android:id="@id/check" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="/please/do/not.remove.this/if/you/do/not/want/pro/version" android:layout_weight="1.0" />
+        <com.gameguardian.ui.edit.EditTextMulti android:layout_gravity="center_vertical" android:id="@id/edit" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:imeOptions="actionNext" />
+        <com.gameguardian.ui.edit.EditTextPath android:layout_gravity="center_vertical" android:id="@id/path" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:imeOptions="actionNext" />
+        <com.gameguardian.ui.view.PathSelector android:textSize="@dimen/button_text_size" android:layout_gravity="center" android:id="@id/path_selector" android:layout_width="48.0dip" android:layout_height="48.0dip" android:textAllCaps="false" />
+        <com.gameguardian.ui.view.HexConverter android:layout_gravity="center" android:id="@id/number_converter" android:layout_width="48.0dip" android:layout_height="48.0dip" />
+    </com.gameguardian.widget.LinearLayout>
+    <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:layout_gravity="center" android:id="@id/seek" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="50" />
+    <com.gameguardian.widget.SeekBar android:id="@id/seekbar" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+</com.gameguardian.widget.LinearLayout>

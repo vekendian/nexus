@@ -1,0 +1,111 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.gameguardian'
+    compileSdk 34
+    buildToolsVersion '34.0.0'
+
+    defaultConfig {
+        applicationId 'com.gameguardian.remap'
+        minSdk 21
+        targetSdk 24
+        versionCode 16155
+        versionName '101.4'
+        multiDexEnabled false
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file('keystore/release.jks')
+            storePassword System.getenv('GG_KEYSTORE_PASSWORD') ?: 'gameguardian'
+            keyAlias System.getenv('GG_KEY_ALIAS') ?: 'gameguardian'
+            keyPassword System.getenv('GG_KEY_PASSWORD') ?: 'gameguardian'
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    buildFeatures {
+        buildConfig false
+        resValues true
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+
+    aaptOptions {
+        noCompress 'arsc', 'png', 'res/raw/ydw3a', 'res/raw/ydw3x', 'res/raw/ydwhe', 'res/raw/ydwsh'
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/java']
+            res.srcDirs = ['src/main/res']
+            manifest.srcFile 'src/main/AndroidManifest.xml'
+        }
+    }
+}
+
+dependencies {
+}
+
+// Performance overlay: the jadx/smali translation turned 547 methods
+// (Lua VM, parsers, ...) into field-heavy state machines that ART does not JIT. After the dex is merged,
+// tools/overlay/DexOverlay.java swaps in the original bytecode of exactly those methods (from
+// tools/overlay/original/classes.dex = classes.dex of GameGuardian-101.4.apk), remapped to the new
+// class/method/field names via docs/remap/*.tsv. Disable with -PnoDexOverlay.
+def overlayDir = rootProject.file('tools/overlay')
+def overlayLibs = ['dexlib2-2.5.2.jar', 'util-2.5.2.jar', 'guava-27.1-android.jar', 'jsr305-3.0.2.jar']
+        .collect { rootProject.file("tools/lib/$it").absolutePath }.join(File.pathSeparator)
+tasks.matching { it.name ==~ /mergeDex(Debug|Release)/ }.configureEach { t ->
+    if (project.hasProperty('noDexOverlay')) return
+    t.inputs.files(fileTree(overlayDir) { include 'DexOverlay.java', 'original/*.dex' }, fileTree(rootProject.file('docs/remap')))
+    t.doLast {
+        def dexFiles = t.outputs.files.asFileTree.matching { include '**/classes.dex' }.files
+        if (dexFiles.size() != 1) throw new GradleException("DexOverlay: expected one classes.dex, got $dexFiles")
+        File dex = dexFiles.iterator().next()
+        File patched = new File(dex.parentFile, 'classes.overlay.tmp')
+        def java = new File(System.getProperty('java.home'), 'bin/java').absolutePath
+        def cmd = [java, '-Xmx3g', '-cp', overlayLibs, new File(overlayDir, 'DexOverlay.java').absolutePath,
+                   dex.absolutePath, new File(overlayDir, 'original/classes.dex').absolutePath,
+                   rootProject.file('docs/remap').absolutePath, patched.absolutePath]
+        def proc = new ProcessBuilder(cmd).redirectErrorStream(true).start()
+        def log = proc.inputStream.text
+        if (proc.waitFor() != 0 || !patched.isFile()) throw new GradleException("DexOverlay failed:\n$log")
+        def summary = log.readLines().findAll { it.startsWith('patched=') }
+        if (!summary || !summary[0].endsWith('skipped=0')) throw new GradleException("DexOverlay incomplete: $summary\n$log")
+        logger.lifecycle("DexOverlay ${t.name}: ${summary[0]}")
+        dex.delete(); patched.renameTo(dex)
+    }
+}
+
+tasks.register("printReleaseCp") {
+    doLast {
+        println "CP-ENTRIES:"
+        tasks.getByName("compileReleaseJavaWithJavac").classpath.files.each { println "  " + it }
+    }
+}
