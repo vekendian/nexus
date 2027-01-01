@@ -43,9 +43,17 @@ public final class NexusLua {
             return;
         }
         try {
-            LuaTable table = new LuaTable();
+            // The script API table is already bound as `nexus` by Script (with
+            // `gg` mirroring it); augment that table instead of replacing it.
+            LuaValue existing = env.getLuaValue29("nexus");
+            LuaTable table;
+            if (existing instanceof LuaTable) {
+                table = (LuaTable) existing;
+            } else {
+                table = new LuaTable();
+                env.handleI2("nexus", table);
+            }
             table.handleI2("version", LuaString.getBytes(VERSION));
-            env.handleI2("nexus", table);
             try {
                 NexusLua.Modules.install(script, table, env);
             } catch (Throwable ignored) {

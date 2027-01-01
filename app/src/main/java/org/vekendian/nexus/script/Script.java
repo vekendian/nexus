@@ -1108,6 +1108,11 @@ public class Script extends TwoArgFunction implements CallbackE {
         gg.handleXmD2(LuaValue.getLuaString11("internal1").getLuaString9(), new Script$internal1(this));
         gg.handleXmD2(LuaValue.getLuaString11("internal2").getLuaString9(), new Script$internal2(this));
         gg.handleXmD2(LuaValue.getLuaString11("internal3").getLuaString9(), script$searchPointer);
+        // The script API table is Nexus's: bind it as `nexus` and keep `gg`
+        // as a mirror of the same table so existing GameGuardian scripts keep
+        // working unchanged.
+        env.handleI2("nexus", gg);
+        env.getLuaValue29("package").getLuaValue29("loaded").handleI2("nexus", gg);
         env.handleI2("gg", gg);
         env.getLuaValue29("package").getLuaValue29("loaded").handleI2("gg", gg);
         org.vekendian.nexus.lua.NexusLua.install(this.text4, env);
