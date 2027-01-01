@@ -50,6 +50,10 @@ public final class NexusLua {
                 NexusLua.Modules.install(script, table, env);
             } catch (Throwable ignored) {
             }
+            try {
+                NexusLua.Watch.install(script, table, env);
+            } catch (Throwable ignored) {
+            }
         } catch (Throwable ignored) {
             // A script must keep running even if the namespace fails to build.
         }
@@ -286,6 +290,102 @@ public final class NexusLua {
                 return error("missing module path");
             }
             return result(value);
+        }
+    }
+
+    /** The {@code watch} category: set / list / events / clear. */
+    public static final class Watch {
+        private Watch() {
+        }
+
+        public static void install(String script, LuaValue nexus, LuaValue env) {
+            if (nexus == null) {
+                return;
+            }
+            LuaTable table = new LuaTable();
+            table.handleI2("set", new WatchFn(script, "watch.set"));
+            table.handleI2("list", new WatchFn(script, "watch.list"));
+            table.handleI2("events", new WatchFn(script, "watch.events"));
+            table.handleI2("clear", new WatchFn(script, "watch.clear"));
+            nexus.handleI2("watch", table);
+        }
+    }
+
+    static final class WatchFn extends com.gameguardian.lua.lib.VarArgFunction {
+        private final String script;
+        private final String op;
+
+        WatchFn(String script, String op) {
+            this.script = script;
+            this.op = op;
+        }
+
+        @Override
+        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+            if (!Perm.check(this.script, this.op)) {
+                return error("permission denied");
+            }
+            LuaValue arg;
+            if (args.getU() > 0) {
+                arg = args.getLuaValue36(1, LuaValue.LUA_VALUE5);
+            } else {
+                arg = LuaString.getBytes("");
+            }
+            Object value = LuaBridge.call(this.script, this.op, arg.getXmB0());
+            if ("watch.events".equals(this.op) && value instanceof String[]) {
+                return stringArray((String[]) value);
+            }
+            return result(value);
+        }
+
+        private static com.gameguardian.lua.Varargs error(String message) {
+            return LuaValue.getVarargs24(new LuaValue[]{
+                    LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
+        }
+
+        private static com.gameguardian.lua.Varargs result(Object value) {
+            if (value == null) {
+                return LuaValue.LUA_BOOLEAN2;
+            }
+            if (value instanceof String[]) {
+                return records((String[]) value);
+            }
+            return error(String.valueOf(value));
+        }
+
+        private static LuaTable records(String[] rows) {
+            LuaTable out = new LuaTable();
+            for (int i = 0; i < rows.length; i++) {
+                String[] f = rows[i].split("\t", -1);
+                LuaTable record = new LuaTable();
+                record.handleI2("id", LuaString.getBytes(field(f, 0)));
+                record.handleI2("address", LuaString.getBytes(field(f, 1)));
+                record.handleI2("module", LuaString.getBytes(field(f, 2)));
+                record.handleI2("offset", LuaString.getBytes(field(f, 3)));
+                record.handleI2("type", LuaString.getBytes(field(f, 4)));
+                record.handleI2("len", LuaString.getBytes(field(f, 5)));
+                record.handleI2("backtrace", "true".equals(field(f, 6))
+                        ? LuaValue.LUA_BOOLEAN2 : LuaValue.LUA_VALUE5);
+                record.handleI2("mode", LuaString.getBytes(field(f, 7)));
+                record.handleI2("status", LuaString.getBytes(field(f, 8)));
+                record.handleI2("hits", LuaString.getBytes(field(f, 9)));
+                record.handleI2("lost", LuaString.getBytes(field(f, 10)));
+                record.handleI2("error", LuaString.getBytes(field(f, 11)));
+                out.handleXmY1(i + 1, record);
+            }
+            return out;
+        }
+
+        private static LuaTable stringArray(String[] values) {
+            LuaTable out = new LuaTable();
+            for (int i = 0; i < values.length; i++) {
+                out.handleXmY1(i + 1, LuaString.getBytes(values[i]));
+            }
+            return out;
+        }
+
+        private static String field(String[] fields, int index) {
+            return index < fields.length ? fields[index] : "";
         }
     }
 }
