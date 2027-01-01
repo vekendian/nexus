@@ -839,7 +839,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
         if (this.view10 == this.view6) {
             Tools.isCallOnClick(this.imageButton2);
         } else {
-            this.tabHost2.setCurrentTab(3);
+            this.tabHost2.setCurrentTab(4);
         }
     }
 
@@ -1330,7 +1330,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
         this.textView6.setOnClickListener(this);
         this.showApp = (ShowApp) TabIndicatorHoloInflater.getInflate(R.layout.show_app, null);
         this.imageButton3.setOnClickListener(this);
-        tabHost.setCurrentTab(1);
+        tabHost.setCurrentTab(2);
         this.imageView3.setOnClickListener(this);
         ActivityManager activityManager;
         try {
@@ -3829,7 +3829,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
                     Tools.handleA(this.text, true);
                     return;
                 }
-                MainService.instance.tabHost2.setCurrentTab(1);
+                MainService.instance.tabHost2.setCurrentTab(2);
                 MainService.instance.busyDialogFailClickListener.handlePerformClick(this.text);
             }
         }
@@ -3923,7 +3923,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
             MainService mainService2 = this.mainService12;
             mainService2.flag15 = false;
             mainService2.exitHelper.handleF02((byte) 0, items);
-            this.mainService12.tabHost2.setCurrentTab(1);
+            this.mainService12.tabHost2.setCurrentTab(2);
             boolean fromSearchResults = selection instanceof SearchResultList;
             if ((fromSearchResults || (selection instanceof CheckedLongSparseArray)) && (recorder = this.mainService12.c2Var3) != null && fromSearchResults) {
                 EMaxShowHelper.handleWrite(recorder, true);

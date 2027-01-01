@@ -127,6 +127,7 @@ public final class NexusLua {
             public void run() {
                 AlertDialog.Builder builder = NexusHost.dialogBuilder();
                 if (builder == null) {
+                    this.latch.countDown();
                     return;
                 }
                 builder.setTitle(R.string.nexus_str_perm_title)
@@ -140,6 +141,7 @@ public final class NexusLua {
                 try {
                     dialog.show();
                 } catch (Throwable ignored) {
+                    this.latch.countDown();
                 }
             }
 
@@ -212,15 +214,16 @@ public final class NexusLua {
             } else {
                 arg = LuaString.getBytes("");
             }
-            if ("modules.install".equals(this.op) && arg instanceof LuaTable) {
-                LuaTable table = (LuaTable) arg;
+            if ("modules.install".equals(this.op)) {
+                if (arg instanceof LuaTable) {
+                    return tableInstall((LuaTable) arg, null);
+                }
                 if (args.getU() >= 2) {
                     LuaValue second = args.getLuaValue36(2, LuaValue.LUA_VALUE5);
                     if (second instanceof LuaTable) {
-                        return tableInstall(table, arg.getXmB0());
+                        return tableInstall((LuaTable) second, arg.getXmB0());
                     }
                 }
-                return tableInstall(table, null);
             }
             Object result = LuaBridge.call(this.script, this.op, arg.getXmB0());
             return result(result);
@@ -233,7 +236,7 @@ public final class NexusLua {
 
         private static org.vekendian.nexus.lua.Varargs result(Object value) {
             if (value == null) {
-                return LuaValue.LUA_BOOLEAN2;
+                return LuaValue.LUA_BOOLEAN;
             }
             if (value instanceof String[]) {
                 return records((String[]) value);
@@ -252,7 +255,7 @@ public final class NexusLua {
                 record.handleI2("state", LuaString.getBytes(field(fields, 3)));
                 record.handleI2("version", LuaString.getBytes(field(fields, 4)));
                 record.handleI2("autostart", "true".equals(field(fields, 5))
-                        ? LuaValue.LUA_BOOLEAN2 : LuaValue.LUA_VALUE5);
+                        ? LuaValue.LUA_BOOLEAN : LuaValue.LUA_VALUE5);
                 record.handleI2("type", LuaString.getBytes(field(fields, 6)));
                 record.handleI2("description", LuaString.getBytes(field(fields, 7)));
                 record.handleI2("message", LuaString.getBytes(field(fields, 8)));
@@ -357,7 +360,7 @@ public final class NexusLua {
 
         private static org.vekendian.nexus.lua.Varargs result(Object value) {
             if (value == null) {
-                return LuaValue.LUA_BOOLEAN2;
+                return LuaValue.LUA_BOOLEAN;
             }
             if (value instanceof String[]) {
                 return records((String[]) value);
@@ -377,7 +380,7 @@ public final class NexusLua {
                 record.handleI2("type", LuaString.getBytes(field(f, 4)));
                 record.handleI2("len", LuaString.getBytes(field(f, 5)));
                 record.handleI2("backtrace", "true".equals(field(f, 6))
-                        ? LuaValue.LUA_BOOLEAN2 : LuaValue.LUA_VALUE5);
+                        ? LuaValue.LUA_BOOLEAN : LuaValue.LUA_VALUE5);
                 record.handleI2("mode", LuaString.getBytes(field(f, 7)));
                 record.handleI2("status", LuaString.getBytes(field(f, 8)));
                 record.handleI2("hits", LuaString.getBytes(field(f, 9)));
@@ -458,16 +461,25 @@ public final class NexusLua {
             }
             if (source instanceof String[]) {
                 String[] pair = (String[]) source;
-                if (pair.length != 2) {
+                if (pair.length == 0) {
                     return error("nothing importable at " + id);
                 }
-                if (!"r".equals(pair[0])) {
-                    return error(pair.length > 1 && pair[1] != null ? pair[1] : "nothing importable at " + id);
+                String src;
+                if (pair.length == 2 && ("r".equals(pair[0]) || "e".equals(pair[0]))) {
+                    if ("e".equals(pair[0])) {
+                        return error(pair[1] == null ? "nothing importable at " + id : pair[1]);
+                    }
+                    src = pair[1];
+                } else {
+                    src = pair[0];
+                }
+                if (src == null) {
+                    return error("nothing importable at " + id);
                 }
                 try {
                     org.vekendian.nexus.lua.Globals globals = (org.vekendian.nexus.lua.Globals) this.env;
                     java.io.ByteArrayInputStream in =
-                            new java.io.ByteArrayInputStream(pair[1].getBytes("UTF-8"));
+                            new java.io.ByteArrayInputStream(src.getBytes("UTF-8"));
                     LuaValue chunk = globals.getLuaValue(in, "nexus.modules.import:" + id, "t", globals);
                     return chunk.call();
                 } catch (Throwable t) {
@@ -565,7 +577,7 @@ public final class NexusLua {
             }
             Object result = LuaBridge.call(this.script, "modules.invoke", packed.toString());
             if (result == null) {
-                return LuaValue.LUA_BOOLEAN2;
+                return LuaValue.LUA_BOOLEAN;
             }
             if (!(result instanceof String[])) {
                 return error(String.valueOf(result));
@@ -583,10 +595,10 @@ public final class NexusLua {
             String value = envelope[1];
             char type = this.ret.length() > 0 ? this.ret.charAt(0) : 's';
             if (type == 'v') {
-                return LuaValue.LUA_BOOLEAN2;
+                return LuaValue.LUA_BOOLEAN;
             }
             if (type == 'b') {
-                return "true".equals(value) ? LuaValue.LUA_BOOLEAN2 : LuaValue.LUA_BOOLEAN;
+                return "true".equals(value) ? LuaValue.LUA_BOOLEAN : LuaValue.LUA_BOOLEAN2;
             }
             if (type == 'n') {
                 try {

@@ -338,16 +338,16 @@ public abstract class KeyboardHelper {
 
     public static void handleShow(AlertDialog alertDialog) {
         nexusStyleDialog(alertDialog);
-        nexusStylePrimary(alertDialog);
-        try {
-            org.vekendian.nexus.modules.NexusHost.clampDialogHeight(alertDialog);
-        } catch (Throwable ignored) {
-        }
         try {
             alertDialog.show();
+            nexusStylePrimary(alertDialog);
             nexusRegisterDialog(alertDialog);
         } catch (WindowManager.BadTokenException unused) {
             getAlertDialog(alertDialog);
+        }
+        try {
+            org.vekendian.nexus.modules.NexusHost.clampDialogHeight(alertDialog);
+        } catch (Throwable ignored) {
         }
     }
 

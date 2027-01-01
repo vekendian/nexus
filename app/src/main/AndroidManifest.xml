@@ -28,7 +28,7 @@
     <uses-feature android:name="android.permission.RECORD_AUDIO" android:required="false"/>
     <permission android:name="org.vekendian.nexus.FLEET" android:protectionLevel="signature"/>
     <instrumentation android:name="org.vekendian.nexus.entry.Instrumentation" android:targetPackage="${applicationId}"/>
-    <application android:allowBackup="true" android:extractNativeLibs="true" android:hardwareAccelerated="false" android:icon="@drawable/ic_gg_48dp" android:isGame="true" android:label="Nexus" android:name="org.vekendian.nexus.entry.Application" android:theme="@style/FixTheme" plague="white">
+    <application android:allowBackup="false" android:extractNativeLibs="true" android:hardwareAccelerated="false" android:icon="@drawable/ic_gg_48dp" android:isGame="true" android:label="Nexus" android:name="org.vekendian.nexus.entry.Application" android:theme="@style/FixTheme" plague="white">
         <meta-data android:name="android.max_aspect" android:value="3.0"/>
         <receiver android:enabled="true" android:exported="true" android:name="org.vekendian.nexus.entry.Receiver">
             <intent-filter>

@@ -98,7 +98,7 @@ public class NewSearchClickListener extends ErrorClickListener {
                     newSearch = false;
                 }
                 BusyDialogFailClickListener.isWrite(query, types, false, 536870912, memoryFrom, memoryTo, newSearch, this.searcher3.getResultLimit(), 1048576);
-                MainService.instance.handleCurrentTab2(1);
+                MainService.instance.handleCurrentTab2(2);
                 Tools.handleWeakReference2(this.weakReference);
                 Tools.handleWeakReference(this.weakReference);
             }
@@ -116,7 +116,7 @@ public class NewSearchClickListener extends ErrorClickListener {
                 newSearch = true;
             }
             BusyDialogFailClickListener.isWrite(query, types, false, 536870912, memoryFrom, memoryTo, newSearch, this.searcher3.getResultLimit(), 1048576);
-            MainService.instance.handleCurrentTab2(1);
+            MainService.instance.handleCurrentTab2(2);
             Tools.handleWeakReference2(this.weakReference);
         } catch (NumberFormatException e) {
             ErrorClickListener.handleError(e, this.searcher3.getValueInput());

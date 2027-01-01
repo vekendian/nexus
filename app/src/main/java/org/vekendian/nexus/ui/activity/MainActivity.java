@@ -862,7 +862,9 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
                         WriteHelper.getThrowable(e);
                     }
                 }
-                MainService.instance.runE1();
+                if (MainService.instance != null) {
+                    MainService.instance.runE1();
+                }
                 break;
             case R.id.btn_stop_service /* 2131034134 */:
                 WriteHelper.getD("Pushed exit");

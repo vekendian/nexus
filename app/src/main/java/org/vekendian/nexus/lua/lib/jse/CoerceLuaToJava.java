@@ -174,7 +174,7 @@ public class CoerceLuaToJava {
                     return null;
                 case 5:
                     try {
-                        List arrayList = this.componentType.equals(Map.class) ? new ArrayList() : (List) this.componentType.newInstance();
+                        List arrayList = this.componentType.isInterface() ? new ArrayList() : (List) this.componentType.newInstance();
                         int intValue262 = luaValue.getIntValue262();
                         for (int i = 0; i < intValue262; i++) {
                             arrayList.add(this.componentCoercion.coerce(luaValue.getLuaValue37(i + 1)));
@@ -234,7 +234,6 @@ public class CoerceLuaToJava {
                             LuaValue this14 = varargsInvoke1.getThis14();
                             map.put(this.componentCoercion.coerce(this14), this.componentCoercion.coerce(varargsInvoke1.getLuaValue37(2)));
                             varargsInvoke1 = JavaBridge.invoke1(luaValue, this14);
-                            break;
                         }
                         return map;
                     } catch (IllegalAccessException e) {

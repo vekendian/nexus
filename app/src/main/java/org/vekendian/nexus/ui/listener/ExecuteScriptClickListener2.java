@@ -70,7 +70,7 @@ class ExecuteScriptClickListener2 implements DialogInterface.OnClickListener, Di
 
     @Override
     public void onClick(DialogInterface dialog, int which) {
-        if (org.vekendian.nexus.saf.SafMode.beforeRun()) {
+        if (!org.vekendian.nexus.saf.SafMode.beforeRun()) {
             return;
         }
         ExecuteScriptClickListener.flag5 = disassembleCheckBox.isChecked();

@@ -18,7 +18,7 @@ public abstract class ToolsReceiver extends BroadcastReceiver {
     private static Intent getFlags() {
         String packageName = Tools.getC0();
         Intent intent = new Intent();
-        intent.setClassName(packageName, packageName + ".Receiver");
+        intent.setClassName(packageName, packageName + ".entry.Receiver");
         intent.setAction(packageName);
         intent.setFlags((intent.getFlags() | 16777248) & (-8388625));
         intent.putExtra("check-hash", INT_VALUE);

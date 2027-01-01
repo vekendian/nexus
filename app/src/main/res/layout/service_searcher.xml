@@ -152,6 +152,13 @@
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content" />
             </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:id="@id/nexus_search_mode_row" android:paddingTop="12.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:visibility="gone">
+                <org.vekendian.nexus.widget.TextView android:textAppearance="@style/SmallText" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:layout_marginRight="12.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nexus_str_search_mode" />
+                <org.vekendian.nexus.widget.Button android:textSize="@dimen/button_text_size" android:id="@id/nexus_search_mode_single" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_weight="1.0" android:text="@string/nexus_str_search_single" android:textAllCaps="false" />
+                <org.vekendian.nexus.widget.Button android:textSize="@dimen/button_text_size" android:id="@id/nexus_search_mode_parallel" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="8.0dip" android:layout_weight="1.0" android:text="@string/nexus_str_search_parallel" android:textAllCaps="false" />
+            </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.TextView android:textAppearance="@style/SmallText" android:id="@id/nexus_search_workers" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="4.0dip" android:textColor="@color/nexus_text2" android:visibility="gone" />
+            <org.vekendian.nexus.widget.TextView android:textAppearance="@style/SmallText" android:id="@id/nexus_search_progress" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:textColor="@color/nexus_text2" android:visibility="gone" />
             <org.vekendian.nexus.widget.LinearLayout
                 android:orientation="horizontal"
                 android:id="@id/mode_hacking_row"

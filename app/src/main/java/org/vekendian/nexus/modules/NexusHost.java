@@ -189,7 +189,9 @@ public final class NexusHost {
             pending = null;
             importUri(uri);
         }
-        powerOn();
+        if (org.vekendian.nexus.host.NexusMain.nexusPower) {
+            powerOn();
+        }
     }
 
     /**
@@ -1857,7 +1859,7 @@ public final class NexusHost {
             for (Class<?> type = adapter.getClass(); type != null
                     && rowsField == null; type = type.getSuperclass()) {
                 try {
-                    rowsField = type.getDeclaredField("a");
+                    rowsField = type.getDeclaredField("viewArray");
                 } catch (NoSuchFieldException ignored) {
                 }
             }
@@ -4512,7 +4514,7 @@ public final class NexusHost {
             Object service = instance.get(null);
             if (service != null) {
                 service.getClass().getMethod("handleCurrentTab2", Integer.TYPE)
-                        .invoke(service, 1);
+                        .invoke(service, 2);
             }
         } catch (Throwable ignored) {
         }

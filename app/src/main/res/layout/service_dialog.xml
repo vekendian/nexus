@@ -53,6 +53,9 @@
                         android:layout_height="48.0dip"
                         android:src="@drawable/ic_tune_white_24dp" />
                 </org.vekendian.nexus.widget.FrameLayout>
+                <org.vekendian.nexus.widget.FrameLayout android:layout_gravity="center" android:id="@id/nexus_tab_agent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48.0dip">
+                    <org.vekendian.nexus.widget.ImageView android:layout_gravity="center" android:id="@id/nexus_agent_tab_icon" android:padding="12.0dip" android:layout_width="48.0dip" android:layout_height="48.0dip" android:src="@drawable/nexus_ic_agent" android:contentDescription="@string/nexus_str_tab_agent" />
+                </org.vekendian.nexus.widget.FrameLayout>
                 <org.vekendian.nexus.widget.FrameLayout
                     android:layout_gravity="center"
                     android:id="@id/search_tab"
@@ -115,6 +118,9 @@
                         android:layout_width="48.0dip"
                         android:layout_height="48.0dip"
                         android:src="@drawable/ic_format_list_bulleted_white_24dp" />
+                </org.vekendian.nexus.widget.FrameLayout>
+                <org.vekendian.nexus.widget.FrameLayout android:layout_gravity="center" android:id="@id/nexus_tab_debug" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48.0dip">
+                    <org.vekendian.nexus.widget.ImageView android:layout_gravity="center" android:id="@id/nexus_debug_tab_icon" android:padding="12.0dip" android:layout_width="48.0dip" android:layout_height="48.0dip" android:src="@drawable/nexus_ic_bug" android:contentDescription="@string/nexus_str_tab_debug" />
                 </org.vekendian.nexus.widget.FrameLayout>
             </org.vekendian.nexus.widget.LinearLayout>
             <org.vekendian.nexus.widget.ImageButtonView
@@ -362,7 +368,9 @@
                         android:text="@string/empty_list" />
                 </org.vekendian.nexus.widget.ScrollView>
             </org.vekendian.nexus.widget.LinearLayout>
-        </org.vekendian.nexus.widget.FrameLayout>
+        
+            <org.vekendian.nexus.widget.LinearLayout android:orientation="vertical" android:id="@id/nexus_panel_debug" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+            <org.vekendian.nexus.widget.LinearLayout android:orientation="vertical" android:id="@id/nexus_panel_agent" android:layout_width="fill_parent" android:layout_height="fill_parent" /></org.vekendian.nexus.widget.FrameLayout>
         <org.vekendian.nexus.widget.TextButtonView
             android:textAppearance="@style/SmallText"
             android:gravity="center"

@@ -29,7 +29,7 @@ import java.lang.reflect.Method;
  */
 public final class LinkLua {
 
-    private static final String SCRIPT = "android.ext.Script";
+    private static final String SCRIPT = "org.vekendian.nexus.script.Script";
     private static final long JOIN_MS = 2000L;
 
     private static Method runMethod;

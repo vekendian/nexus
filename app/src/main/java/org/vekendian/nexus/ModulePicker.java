@@ -27,7 +27,11 @@ public class ModulePicker extends Activity {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.putExtra("android.intent.extra.MIME_TYPES", new String[] {
                 "application/octet-stream",
-                "application/vnd.android.dex-archive"
+                "application/vnd.android.dex-archive",
+                "text/plain",
+                "application/x-lua",
+                "application/java-archive",
+                "application/zip"
         });
         startActivityForResult(intent, REQUEST);
     }

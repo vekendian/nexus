@@ -145,7 +145,7 @@ public class LuajavaLib extends VarArgFunction {
             int length2 = jSONArray.length();
             for (int i3 = INIT; i3 < length2; i3++) {
                 try {
-                    luaTable.handleXmE2(i3, asTable(jSONArray.get(i3)));
+                    luaTable.handleXmE2(i3 + 1, asTable(jSONArray.get(i3)));
                 } catch (JSONException e2) {
                     e2.printStackTrace();
                 }
@@ -208,7 +208,9 @@ public class LuajavaLib extends VarArgFunction {
 
     public static Varargs castOf(Varargs varargs) {
         try {
-            return CoerceJavaToLua.coerce(VgetClass(varargs, 1).cast(VgetClass(varargs, NEWINSTANCE)));
+            Object obj = JavaBridge.touserdata(varargs.getLuaValue37(1));
+            Class<?> cls = VgetClass(varargs, NEWINSTANCE);
+            return CoerceJavaToLua.coerce(cls.cast(obj));
         } catch (Exception e) {
             return LuaValue.LUA_VALUE5;
         }
@@ -383,7 +385,9 @@ public class LuajavaLib extends VarArgFunction {
                         return objInvoke instanceof LuaValue ? (LuaValue) objInvoke : LuaValue.LUA_VALUE5;
                     case LOADDEX /* 6 */:
                         try {
-                            return CoerceJavaToLua.coerce(new DexClassLoader(varargs.getE(1), varargs.getE(NEWINSTANCE), (String) null, ((Context) JavaBridge.checkuserdataV(varargs, NEW)).getClassLoader()));
+                            DexClassLoader loader = new DexClassLoader(varargs.getE(1), varargs.getE(NEWINSTANCE), (String) null, ((Context) JavaBridge.checkuserdataV(varargs, NEW)).getClassLoader());
+                            JavaBridge.registerDex(loader);
+                            return CoerceJavaToLua.coerce(loader);
                         } catch (Exception e3) {
                             return LuaValue.LUA_VALUE5;
                         }
@@ -394,10 +398,9 @@ public class LuajavaLib extends VarArgFunction {
                     case METHODS /* 9 */:
                     case GETMETHODS /* 10 */:
                         LuaTable luaTable2 = new LuaTable();
-                        Method[] methods = Class.forName(varargs.getE(1)).getMethods();
-                        while (i < methods.length) {
-                            luaTable2.handleXmY1(i + 1, LuaValue.getLuaString11(methods[i].toString()));
-                            i++;
+                        Method[] methods = classForName(varargs.getE(1)).getMethods();
+                        for (int mi = 0; mi < methods.length; mi++) {
+                            luaTable2.handleXmY1(mi + 1, LuaValue.getLuaString11(methods[mi].toString()));
                         }
                         return luaTable2;
                     case INSTANCEOF /* 11 */:

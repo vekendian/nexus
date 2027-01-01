@@ -710,6 +710,10 @@ public class Script extends TwoArgFunction implements CallbackE {
 
     private void runU3() {
         Globals globals = this.globals2;
+        try {
+            org.vekendian.nexus.modules.JavaGuiCleanup.begin(this);
+        } catch (Throwable ignored) {
+        }
         globals.callbackE = this;
         ExpectedFoundHelper.handleGlobals(globals);
         LuaCompiler.install(globals);
@@ -953,7 +957,9 @@ public class Script extends TwoArgFunction implements CallbackE {
         if (thread == null || !thread.isAlive()) {
             return null;
         }
-        String name = script.text4;
+        Object src = script.file3;
+        String name = src instanceof File ? ((File) src).getName()
+                : (script.text4 != null && !"agent".equals(script.text4) ? script.text4 : "script");
         return name == null ? "" : name;
     }
 
@@ -1115,7 +1121,16 @@ public class Script extends TwoArgFunction implements CallbackE {
         env.getLuaValue29("package").getLuaValue29("loaded").handleI2("nexus", gg);
         env.handleI2("gg", gg);
         env.getLuaValue29("package").getLuaValue29("loaded").handleI2("gg", gg);
-        org.vekendian.nexus.lua.NexusLua.install(this.text4, env);
+        String principal;
+        if ("agent".equals(this.text4)) {
+            principal = "agent";
+        } else if (this.file3 instanceof File) {
+            principal = ((File) this.file3).getAbsolutePath();
+        } else {
+            Object src = this.file3;
+            principal = "script:" + Integer.toHexString(src == null ? 0 : src.toString().hashCode());
+        }
+        org.vekendian.nexus.lua.NexusLua.install(principal, env);
         LuaValue osLib = env.getLuaValue29("os");
         osLib.handleI2("exit", new Exit());
         osLib.handleI2("remove", new Wrap(this, "os.remove", osLib.getLuaValue29("remove"), 1));
@@ -3283,6 +3298,12 @@ public class Script extends TwoArgFunction implements CallbackE {
             try {
                 org.vekendian.nexus.modules.JavaGuiCleanup.cleanupForScript(
                         this.script6, this);
+            } catch (Throwable ignored) {
+            }
+            try {
+                if (org.vekendian.nexus.lua.JavaBridge.G == this.script6.globals2) {
+                    org.vekendian.nexus.lua.JavaBridge.G = null;
+                }
             } catch (Throwable ignored) {
             }
         }
