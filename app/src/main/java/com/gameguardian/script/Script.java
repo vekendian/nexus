@@ -3274,6 +3274,12 @@ public class Script extends TwoArgFunction implements CallbackE {
             }
             this.script6.runK3();
             mainService.handleScript(this.script6);
+        
+            try {
+                org.vekendian.nexus.modules.JavaGuiCleanup.cleanupForScript(
+                        this.script6, this);
+            } catch (Throwable ignored) {
+            }
         }
 
         /** "Restart" button of the script-ended dialog: runs the same script file again. */

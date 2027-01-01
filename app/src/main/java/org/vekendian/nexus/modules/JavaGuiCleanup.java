@@ -212,6 +212,12 @@ public final class JavaGuiCleanup {
                         removeView(pair[0], pair[1]);
                     }
                     sweepModuleWindows(loaders);
+                    for (ClassLoader loader : loaders) {
+                        try {
+                            com.gameguardian.lua.Hlp.unregisterDex(loader);
+                        } catch (Throwable ignored) {
+                        }
+                    }
                 }
             };
             if (Looper.myLooper() == Looper.getMainLooper()) {

@@ -2,14 +2,18 @@ package com.gameguardian.lua;
 
 import com.gameguardian.lua.lib.jse.CoerceJavaToLua;
 import dalvik.system.DexClassLoader;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 
 /* JADX INFO: loaded from: /tmp/luajava/out.dex */
 public class Hlp {
     public static Globals G;
     public static LuaTable mt = new LuaTable();
+    /** Weak so a module loader the registry has released can be collected. */
     public static ArrayList dexes = new ArrayList();
+    /** Class name -> WeakReference<Class>; classes keep their loader alive. */
     public static HashMap imported = new HashMap();
 
     public static void At(String str, LuaValue luaValue) {
@@ -37,47 +41,53 @@ public class Hlp {
     }
 
     public static LuaValue ImportExecute(String str) {
-        if (!dexes.isEmpty()) {
-            for (int size = dexes.size() - 1; size >= 0; size--) {
-                try {
-                    Class clsLoadClass = ((DexClassLoader) dexes.get(size)).loadClass(str);
-                    imported.put(str, clsLoadClass);
-                    LuaValue luaValueCoerce = CoerceJavaToLua.coerce(clsLoadClass);
-                    At(clsLoadClass.getName(), luaValueCoerce);
-                    return luaValueCoerce;
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+        ClassLoader[] loaders = liveDexes();
+        for (int i = loaders.length - 1; i >= 0; i--) {
+            try {
+                Class<?> cls = loaders[i].loadClass(str);
+                imported.put(str, new WeakReference<Class>(cls));
+                LuaValue coerced = CoerceJavaToLua.coerce(cls);
+                At(cls.getName(), coerced);
+                return coerced;
+            } catch (Throwable ignored) {
             }
         }
-        if (imported.isEmpty() || !imported.containsKey(str)) {
+        Class<?> cls = importedClass(str);
+        if (cls == null) {
             try {
-                Class<?> cls = Class.forName(str);
-                imported.put(str, cls);
-                LuaValue luaValueCoerce2 = CoerceJavaToLua.coerce(cls);
-                At(cls.getName(), luaValueCoerce2);
-                return luaValueCoerce2;
+                cls = Class.forName(str);
+                imported.put(str, new WeakReference<Class>(cls));
             } catch (ClassNotFoundException e2) {
-                e2.printStackTrace();
-            }
-        } else {
-            Class cls2 = (Class) imported.get(str);
-            if (cls2 != null) {
-                LuaValue luaValueCoerce3 = CoerceJavaToLua.coerce(cls2);
-                At(cls2.getName(), luaValueCoerce3);
-                return luaValueCoerce3;
-            }
-            try {
-                Class<?> cls3 = Class.forName(str);
-                imported.put(str, cls3);
-                LuaValue luaValueCoerce4 = CoerceJavaToLua.coerce(cls3);
-                At(cls3.getName(), luaValueCoerce4);
-                return luaValueCoerce4;
-            } catch (ClassNotFoundException e3) {
-                e3.printStackTrace();
+                return LuaValue.LUA_VALUE5;
             }
         }
-        return LuaValue.LUA_VALUE5;
+        LuaValue coerced = CoerceJavaToLua.coerce(cls);
+        At(cls.getName(), coerced);
+        return coerced;
+    }
+
+    private static Class<?> importedClass(String str) {
+        Object ref = imported.get(str);
+        if (ref instanceof WeakReference) {
+            return (Class<?>) ((WeakReference) ref).get();
+        }
+        return null;
+    }
+
+    /** Strong snapshot of the still-live dex loaders; dead refs are pruned. */
+    private static ClassLoader[] liveDexes() {
+        ArrayList out = new ArrayList();
+        Iterator it = dexes.iterator();
+        while (it.hasNext()) {
+            Object ref = it.next();
+            Object loader = ref instanceof WeakReference ? ((WeakReference) ref).get() : ref;
+            if (loader == null) {
+                it.remove();
+            } else {
+                out.add(loader);
+            }
+        }
+        return (ClassLoader[]) out.toArray(new ClassLoader[out.size()]);
     }
 
     public static Object checkuserdata(LuaValue luaValue) {
@@ -104,9 +114,10 @@ public class Hlp {
     }
 
     public static Class classForNameInDexes(String str) {
-        for (int size = dexes.size() - 1; size >= 0; size--) {
+        ClassLoader[] loaders = liveDexes();
+        for (int i = loaders.length - 1; i >= 0; i--) {
             try {
-                return ((ClassLoader) dexes.get(size)).loadClass(str);
+                return loaders[i].loadClass(str);
             } catch (Throwable unused) {
             }
         }
@@ -159,10 +170,39 @@ public class Hlp {
     }
 
     public static void registerDex(ClassLoader classLoader) {
-        if (classLoader == null || dexes.contains(classLoader)) {
+        if (classLoader == null) {
             return;
         }
-        dexes.add(classLoader);
+        ClassLoader[] live = liveDexes();
+        for (int i = 0; i < live.length; i++) {
+            if (live[i] == classLoader) {
+                return;
+            }
+        }
+        dexes.add(new WeakReference(classLoader));
+    }
+
+    /** Drops a released module loader and every class it resolved. */
+    public static void unregisterDex(ClassLoader classLoader) {
+        if (classLoader == null) {
+            return;
+        }
+        Iterator it = dexes.iterator();
+        while (it.hasNext()) {
+            Object ref = it.next();
+            Object loader = ref instanceof WeakReference ? ((WeakReference) ref).get() : ref;
+            if (loader == null || loader == classLoader) {
+                it.remove();
+            }
+        }
+        Iterator entries = imported.entrySet().iterator();
+        while (entries.hasNext()) {
+            Object value = ((java.util.Map.Entry) entries.next()).getValue();
+            Class<?> cls = value instanceof WeakReference ? (Class<?>) ((WeakReference) value).get() : null;
+            if (cls == null || cls.getClassLoader() == classLoader) {
+                entries.remove();
+            }
+        }
     }
 
     public static Object touserdata(LuaValue luaValue) {
