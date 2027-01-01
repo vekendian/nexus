@@ -934,6 +934,10 @@ public abstract class LuaValue extends Varargs {
         return false;
     }
 
+    /** LuaJava hook: stores the receiver on a looked-up JavaMethod value (no-op in the core). */
+    public void setuservalue(LuaValue value) {
+    }
+
     protected LuaValue getLuaValue32(String expected) {
         throw new LuaValueException("bad argument: " + expected + " expected, got " + getE2());
     }

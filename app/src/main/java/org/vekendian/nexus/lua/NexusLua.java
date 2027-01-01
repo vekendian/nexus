@@ -172,6 +172,10 @@ public final class NexusLua {
             table.handleI2("install", new Fn(script, "modules.install"));
             table.handleI2("uninstall", new Fn(script, "modules.uninstall"));
             table.handleI2("list", new Fn(script, "modules.list"));
+            try {
+                table.handleI2("import", new Import(script, env));
+            } catch (Throwable ignored) {
+            }
             nexus.handleI2("modules", table);
         }
     }
@@ -386,6 +390,72 @@ public final class NexusLua {
 
         private static String field(String[] fields, int index) {
             return index < fields.length ? fields[index] : "";
+        }
+    }
+
+    /**
+     * The {@code nexus.modules.import(name)} builder for Lua modules: probes
+     * {@code modules.source} and loadstrings the code in the caller's own
+     * Globals, returning the chunk's value (the module table). JAR/DEX export
+     * bridging (Java classes through the LuaJava layer) is still to come.
+     */
+    static final class Import extends com.gameguardian.lua.lib.VarArgFunction {
+        private final String script;
+        private final LuaValue env;
+
+        Import(String script, LuaValue env) {
+            this.script = script;
+            this.env = env;
+        }
+
+        @Override
+        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+            if (!LuaBridge.ready()) {
+                return error("module system is not running");
+            }
+            LuaValue arg = args.getLuaValue36(1, LuaValue.LUA_VALUE5);
+            String id = arg.getXmB0();
+            if (!Perm.check(this.script, "modules.import")) {
+                return error("permission denied");
+            }
+            Object spec = LuaBridge.call(this.script, "modules.spec", id);
+            if (spec instanceof String) {
+                return error((String) spec);
+            }
+            if (spec instanceof String[] && ((String[]) spec).length > 0) {
+                return error("java module import needs the LuaJava layer");
+            }
+            Object source = LuaBridge.call(this.script, "modules.source", id);
+            if (source == null) {
+                return error("nothing importable at " + id);
+            }
+            if (source instanceof String) {
+                return error((String) source);
+            }
+            if (source instanceof String[]) {
+                String[] pair = (String[]) source;
+                if (pair.length != 2) {
+                    return error("nothing importable at " + id);
+                }
+                if (!"r".equals(pair[0])) {
+                    return error(pair.length > 1 && pair[1] != null ? pair[1] : "nothing importable at " + id);
+                }
+                try {
+                    com.gameguardian.lua.Globals globals = (com.gameguardian.lua.Globals) this.env;
+                    java.io.ByteArrayInputStream in =
+                            new java.io.ByteArrayInputStream(pair[1].getBytes("UTF-8"));
+                    LuaValue chunk = globals.getLuaValue(in, "nexus.modules.import:" + id, "t", globals);
+                    return chunk.call();
+                } catch (Throwable t) {
+                    return error(t.toString());
+                }
+            }
+            return error("nothing importable at " + id);
+        }
+
+        private static com.gameguardian.lua.Varargs error(String message) {
+            return LuaValue.getVarargs24(new LuaValue[]{
+                    LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
         }
     }
 }
