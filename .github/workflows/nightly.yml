@@ -75,7 +75,7 @@ jobs:
         run: |
           TAG="nightly"
           TITLE="Nexus Nightly"
-          NOTES="Rolling nightly build of \`main\` — version \`${NAME}\`.
+          NOTES="Rolling nightly build of main — version ${NAME}.
           Built from ${GITHUB_SHA::7} by [run ${GITHUB_RUN_NUMBER}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}).
           Unsigned debug build; refreshed every night at 03:00 UTC."
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
