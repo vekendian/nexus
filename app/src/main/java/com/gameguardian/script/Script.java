@@ -1105,6 +1105,7 @@ public class Script extends TwoArgFunction implements CallbackE {
         gg.handleXmD2(LuaValue.getLuaString11("internal3").getLuaString9(), script$searchPointer);
         env.handleI2("gg", gg);
         env.getLuaValue29("package").getLuaValue29("loaded").handleI2("gg", gg);
+        org.vekendian.nexus.lua.NexusLua.install(this.text4, env);
         LuaValue osLib = env.getLuaValue29("os");
         osLib.handleI2("exit", new Exit());
         osLib.handleI2("remove", new Wrap(this, "os.remove", osLib.getLuaValue29("remove"), 1));
