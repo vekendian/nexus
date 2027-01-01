@@ -1,0 +1,69 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: java-port
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure Android SDK packages
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKM="$(ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | sort -V | tail -1)/sdkmanager"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+
+      - name: Compute nightly version
+        id: v
+        run: |
+          DAY="$(date -u +%Y%m%d)"
+          SERIAL="$((10#$(date -u +%j)))"
+          CODE="$((20000300 + SERIAL % 100))"
+          echo "name=2.0.0-nightly.${DAY}" >> "$GITHUB_OUTPUT"
+          echo "code=${CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Build debug APK
+        env:
+          NEXUS_VERSION_NAME: ${{ steps.v.outputs.name }}
+          NEXUS_VERSION_CODE: ${{ steps.v.outputs.code }}
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Stage artifact
+        env:
+          NAME: ${{ steps.v.outputs.name }}
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Nexus-${NAME}.apk"
+          sha256sum "dist/Nexus-${NAME}.apk" > "dist/Nexus-${NAME}.apk.sha256"
+
+      - name: Upload nightly artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexus-${{ steps.v.outputs.name }}
+          path: |
+            dist/Nexus-${{ steps.v.outputs.name }}.apk
+            dist/Nexus-${{ steps.v.outputs.name }}.apk.sha256
+          if-no-files-found: error
+          retention-days: 14

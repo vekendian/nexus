@@ -7,12 +7,19 @@ android {
     compileSdk 34
     buildToolsVersion '34.0.0'
 
+    // Version can be overridden by the release workflow:
+    //   -PnexusVersionName=2.0.0-beta.1 -PnexusVersionCode=20000101
+    def nexusVersionName = (project.findProperty('nexusVersionName')
+            ?: System.getenv('NEXUS_VERSION_NAME') ?: '2.0.0-dev').toString()
+    def nexusVersionCode = (project.findProperty('nexusVersionCode')
+            ?: System.getenv('NEXUS_VERSION_CODE') ?: '20000300').toString().toInteger()
+
     defaultConfig {
         applicationId 'org.vekendian.nexus'
         minSdk 21
         targetSdk 24
-        versionCode 3
-        versionName '1.2.0'
+        versionCode nexusVersionCode
+        versionName nexusVersionName
         multiDexEnabled false
     }
 

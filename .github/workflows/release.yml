@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without the leading v, e.g. 2.0.0-alpha.1"
+        required: true
+      channel:
+        description: "Channel"
+        required: true
+        type: choice
+        default: alpha
+        options:
+          - alpha
+          - beta
+          - stable
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve version
+        id: v
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, re, sys
+          ref = os.environ.get('GITHUB_REF_TYPE')
+          if ref == 'tag':
+              raw = os.environ['GITHUB_REF_NAME']
+              version = raw[1:] if raw.startswith('v') else raw
+              tag = raw
+          else:
+              version = os.environ['INPUT_VERSION'].lstrip('v')
+              tag = 'v' + version
+          m = re.match(r'^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta)\.(\d+))?$', version)
+          if not m:
+              print('::error::version must look like X.Y.Z, X.Y.Z-alpha.N or X.Y.Z-beta.N')
+              sys.exit(1)
+          major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+          channel = m.group(4) or 'stable'
+          build = int(m.group(5) or 0)
+          if os.environ.get('INPUT_CHANNEL') and ref != 'tag' and channel != os.environ['INPUT_CHANNEL']:
+              print('::error::input channel does not match the version suffix')
+              sys.exit(1)
+          base = major * 10_000_000 + minor * 100_000 + patch * 1_000
+          offsets = {'stable': 0, 'beta': 100, 'alpha': 200}
+          code = base + offsets[channel] + (build if channel != 'stable' else 0)
+          print(f'version={version}')
+          print(f'tag={tag}')
+          print(f'channel={channel}')
+          print(f'code={code}')
+          print(f'prerelease={"true" if channel != "stable" else "false"}')
+          PY
+
+      - name: Ensure Android SDK packages
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKM="$(ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | sort -V | tail -1)/sdkmanager"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+
+      - name: Write the signing key
+        env:
+          NEXUS_KEYSTORE_B64: ${{ secrets.NEXUS_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$NEXUS_KEYSTORE_B64" ]; then
+            echo "::error::NEXUS_KEYSTORE_B64 is not set (docs/RELEASE-CHANNELS.md)"
+            exit 1
+          fi
+          mkdir -p keystore
+          printf '%s' "$NEXUS_KEYSTORE_B64" | base64 -d > keystore/release.jks
+
+      - name: Build release APK
+        env:
+          GG_KEYSTORE_PASSWORD: ${{ secrets.NEXUS_KEYSTORE_PASSWORD }}
+          GG_KEY_ALIAS: ${{ secrets.NEXUS_KEY_ALIAS }}
+          GG_KEY_PASSWORD: ${{ secrets.NEXUS_KEY_PASSWORD }}
+          NEXUS_VERSION_NAME: ${{ steps.v.outputs.version }}
+          NEXUS_VERSION_CODE: ${{ steps.v.outputs.code }}
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Stage release files
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/Nexus-${VERSION}.apk"
+          (cd dist && sha256sum "Nexus-${VERSION}.apk" > "Nexus-${VERSION}.apk.sha256")
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          VERSION: ${{ steps.v.outputs.version }}
+          CHANNEL: ${{ steps.v.outputs.channel }}
+          PRERELEASE: ${{ steps.v.outputs.prerelease }}
+        run: |
+          args=("$TAG" "dist/Nexus-${VERSION}.apk" "dist/Nexus-${VERSION}.apk.sha256"
+                --title "Nexus ${VERSION}" --generate-notes --target "$GITHUB_SHA")
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          fi
+          NOTES="docs/release-notes/${TAG}.md"
+          if [ -f "$NOTES" ]; then
+            args+=(--notes-file "$NOTES")
+          fi
+          gh release create "${args[@]}"

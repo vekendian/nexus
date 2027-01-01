@@ -169,6 +169,12 @@ tools/                       build, verification and repair helpers
 legacy/                      retired Nexus v1 APK patcher (archived, not used)
 ```
 
+## Releases
+
+Nexus ships through four channels — **nightly**, **alpha**, **beta** and
+**stable**. Versioning, tag patterns, workflows and the promotion checklist
+are documented in [`docs/RELEASE-CHANNELS.md`](docs/RELEASE-CHANNELS.md).
+
 ## Credits
 
 - **GameGuardian 101.4 remapped Java source** — by [cutewi](https://github.com/cutewi),
