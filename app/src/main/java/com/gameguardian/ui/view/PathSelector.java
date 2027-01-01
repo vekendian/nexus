@@ -338,10 +338,11 @@ public class PathSelector extends Button implements View.OnClickListener {
         }
 
         private void goUp() {
-            File parentFile = this.currentDir.getParentFile();
+            File parentFile = org.vekendian.nexus.saf.SafBrowse.up(this.currentDir);
+            if (parentFile == null) {
+                parentFile = new File("/");
+            }
             this.currentDir = parentFile;
-            if (parentFile == null)
-                this.currentDir = new File("/");
         }
 
         private void reloadList() {
@@ -497,6 +498,7 @@ public class PathSelector extends Button implements View.OnClickListener {
                 builder.setPositiveButton(DHelper.getF(R.string.ok), this);
             AlertDialog dialog = builder.create();
             this.selectorDialog = dialog;
+            dialog.setOnDismissListener(org.vekendian.nexus.saf.SafBrowse.DISMISS);
             KeyboardHelper.getAlertDialog(dialog);
         }
 

@@ -99,7 +99,7 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
     private MemoryFilterAction filterAction = null;
 
     public MemoryEditorAdapter() {
-        this.valueFormat = Tools.getSharedPreferences2().getInt("memory-editor-format", -15999);
+        this.valueFormat = Tools.getSharedPreferences2().getInt("memory-editor-format", -32383);
         syncCheckedPositions();
         byte[] bytes = new byte[8200];
         this.pageBytes = bytes;
@@ -329,6 +329,12 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
             arm64Builder.append(';');
             arm64Text = arm64Builder.toString();
         }
+        if ((format & 0x4000) != 0 && hasValue) {
+            String x64 = org.vekendian.nexus.disasm.X86Disasm.disasmLong(address, value);
+            if (x64 != null && x64.length() > 0) {
+                arm64Text = arm64Text == null ? x64 : arm64Text + "\n" + x64;
+            }
+        }
         int size = showWithSize(holder.textView13, arm64Text, armSize, 4);
         boolean isByteSize = false;
         long maskedValue = value;
@@ -399,7 +405,7 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
             return formatColors;
         }
         int codeColor = Tools.getD0(R.color.region_code);
-        int[] colors = {-1, -1, -1, -1, codeColor, Tools.getD0(R.color.region_system_code), codeColor, NumberNameHelper.getTypeByte(4), NumberNameHelper.getTypeByte(16), NumberNameHelper.getTypeByte(64), NumberNameHelper.getTypeByte(2), NumberNameHelper.getTypeByte(1), NumberNameHelper.getTypeByte(32), NumberNameHelper.getTypeByte(8)};
+        int[] colors = {-1, -1, -1, -1, codeColor, Tools.getD0(R.color.region_system_code), codeColor, NumberNameHelper.getTypeByte(4), NumberNameHelper.getTypeByte(16), NumberNameHelper.getTypeByte(64), NumberNameHelper.getTypeByte(2), NumberNameHelper.getTypeByte(1), NumberNameHelper.getTypeByte(32), NumberNameHelper.getTypeByte(8), org.vekendian.nexus.modules.NexusHost.x64Color()};
         formatColors = colors;
         return colors;
     }
@@ -413,9 +419,9 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
     private int getFormatTypes() {
         int format = this.valueFormat;
         if (format != this.cachedTypesFormat) {
-            int[] typeByFormatBit = {0, 0, 0, 0, 4, 2, 4, 4, 16, 64, 2, 1, 32, 8};
+            int[] typeByFormatBit = {0, 0, 0, 0, 4, 2, 4, 4, 16, 64, 2, 1, 32, 8, 0};
             int types = 0;
-            for (int bit = 0; bit < 14; bit++) {
+            for (int bit = 0; bit < 15; bit++) {
                 if (((1 << bit) & format) != 0) {
                     types |= typeByFormatBit[bit];
                 }
@@ -433,7 +439,7 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
     }
 
     public static CharSequence[] getFormatNames() {
-        return new CharSequence[]{DHelper.getF(R.string.format_hex), DHelper.getF(R.string.format_rhex), DHelper.getF(R.string.format_string), "UTF-16LE", Tools.getConfigNumberLocale(DHelper.getF(R.string.format_asm_opcodes), "ARM (x32)"), Tools.getConfigNumberLocale(DHelper.getF(R.string.format_asm_opcodes), "Thumb"), Tools.getConfigNumberLocale(DHelper.getF(R.string.format_asm_opcodes), "ARM (x64)"), DHelper.getF(R.string.type_dword), DHelper.getF(R.string.type_float), DHelper.getF(R.string.type_double), DHelper.getF(R.string.type_word), DHelper.getF(R.string.type_byte), DHelper.getF(R.string.type_qword), DHelper.getF(R.string.type_xor)};
+        return new CharSequence[]{DHelper.getF(R.string.format_hex), DHelper.getF(R.string.format_rhex), DHelper.getF(R.string.format_string), "UTF-16LE", Tools.getConfigNumberLocale(DHelper.getF(R.string.format_asm_opcodes), "ARM (x32)"), Tools.getConfigNumberLocale(DHelper.getF(R.string.format_asm_opcodes), "Thumb"), Tools.getConfigNumberLocale(DHelper.getF(R.string.format_asm_opcodes), "ARM (x64)"), DHelper.getF(R.string.type_dword), DHelper.getF(R.string.type_float), DHelper.getF(R.string.type_double), DHelper.getF(R.string.type_word), DHelper.getF(R.string.type_byte), DHelper.getF(R.string.type_qword), DHelper.getF(R.string.type_xor), Tools.getConfigNumberLocale(DHelper.getF(R.string.format_asm_opcodes), "X86_64")};
     }
 
     private View inflateServiceMemoryItem(ViewGroup parent) {
@@ -496,7 +502,7 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
         if (formatShortNames != null) {
             return formatShortNames;
         }
-        CharSequence[] names = new CharSequence[14];
+        CharSequence[] names = new CharSequence[15];
         names[0] = DHelper.getF(R.string.hex);
         names[1] = DHelper.getF(R.string.rhex);
         names[2] = "S";
@@ -511,8 +517,9 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
         names[11] = DHelper.getF(R.string.type_byte_short);
         names[12] = DHelper.getF(R.string.type_qword_short);
         names[13] = DHelper.getF(R.string.type_xor_short);
+        names[14] = "X64";
         int[] colors = getFormatColors();
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < 15; i++) {
             names[i] = Tools.applySpan(names[i], colors[i]);
         }
         formatShortNames = names;
@@ -629,7 +636,7 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
         int highlighted = this.highlightedPosition;
         long highlightedAddress = highlighted < 0 ? -1L : getAddressAt(highlighted);
         this.valueFormat = format;
-        new ToolsHelper7().getPutInt("memory-editor-format", this.valueFormat, -15999).commit();
+        new ToolsHelper7().getPutInt("memory-editor-format", this.valueFormat, -32383).commit();
         notifyDataSetChanged();
         if (oldShift != getRowShift()) {
             scrollState.intValue = getPositionOf(firstAddress);
@@ -948,7 +955,7 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
         @Override
         public void onClick(DialogInterface dialog, int which) {
             boolean forSavedList = this.flag;
-            int mask = forSavedList ? 0 : -15999;
+            int mask = forSavedList ? 0 : -32383;
             if (which == DialogInterface.BUTTON_POSITIVE) {
                 boolean[] checkedItems = this.zArr2;
                 for (int bit = 0; bit < checkedItems.length; bit++) {

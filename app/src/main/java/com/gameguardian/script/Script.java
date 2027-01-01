@@ -834,7 +834,7 @@ public class Script extends TwoArgFunction implements CallbackE {
             Globals globals = this.globals2;
             LuaStringHelper2.printStream3 = globals.printStream3;
             handleGlobals(globals);
-            chunk.call();
+            nexusResult = chunk.call();
             LuaStringHelper2.printStream3 = previousOut;
             if (logWriter != null) {
                 scriptDebugLog = null;
@@ -875,6 +875,80 @@ public class Script extends TwoArgFunction implements CallbackE {
     public Script getStart() {
         this.thread.start();
         return this;
+    }
+
+    // ------------------------------------------------------------ Nexus ---
+
+    /** Last chunk return value; read by luaExec() once the script thread ends. */
+    public static volatile com.gameguardian.lua.LuaValue nexusResult;
+
+    /** Runs one agent chunk in a fresh Script and returns its captured result. */
+    public static String lua(String source) {
+        Script script = new Script(source, 0, "agent");
+        Globals globals = script.globals2;
+        try {
+            byte[] bytes = source.getBytes("UTF-8");
+            globals.getLuaValue(new ByteArrayInputStream(bytes), "@nexus-link", "t", globals);
+        } catch (Throwable e) {
+            throw new RuntimeException(e.getMessage() == null ? e.toString() : e.getMessage(), e);
+        }
+        return luaExec(script);
+    }
+
+    /** Runs a script file from the device the way the execute dialog does. */
+    public static String luaFile(String path) {
+        File file = new File(path);
+        if (!file.isFile()) {
+            throw new RuntimeException("no such file: " + path);
+        }
+        return luaExec(new Script(file, 0, "agent"));
+    }
+
+    private static String luaExec(Script script) {
+        nexusResult = null;
+        if (MainService.instance != null) {
+            MainService.instance.script2 = script;
+        }
+        script.getStart();
+        Thread thread = script.thread;
+        while (thread.isAlive()) {
+            try {
+                thread.join(50L);
+            } catch (InterruptedException e) {
+                thread.interrupt();
+                throw new RuntimeException("agent run interrupted");
+            }
+        }
+        if (MainService.instance != null && MainService.instance.script2 == script) {
+            MainService.instance.script2 = null;
+        }
+        com.gameguardian.lua.LuaValue result = nexusResult;
+        if (result != null) {
+            return result.toString();
+        }
+        String log = script.scriptLogger.toString().trim();
+        if (log.length() == 0) {
+            log = "agent script ended without a result";
+        }
+        throw new RuntimeException(log);
+    }
+
+    /** Label of the script the user is running, or null when free. */
+    public static String luaBusyLabel() {
+        MainService service = MainService.instance;
+        if (service == null) {
+            return null;
+        }
+        Script script = service.script2;
+        if (script == null) {
+            return null;
+        }
+        Thread thread = script.thread;
+        if (thread == null || !thread.isAlive()) {
+            return null;
+        }
+        String name = script.text4;
+        return name == null ? "" : name;
     }
 
     void handleZ2(String message) {

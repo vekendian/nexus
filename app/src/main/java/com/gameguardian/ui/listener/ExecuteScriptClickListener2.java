@@ -70,6 +70,9 @@ class ExecuteScriptClickListener2 implements DialogInterface.OnClickListener, Di
 
     @Override
     public void onClick(DialogInterface dialog, int which) {
+        if (org.vekendian.nexus.saf.SafMode.beforeRun()) {
+            return;
+        }
         ExecuteScriptClickListener.flag5 = disassembleCheckBox.isChecked();
         ExecuteScriptClickListener.flag6 = loadCheckBox.isChecked();
         ExecuteScriptClickListener.flag7 = logCheckBox.isChecked();
@@ -171,10 +174,13 @@ class ExecuteScriptClickListener2 implements DialogInterface.OnClickListener, Di
         scriptInput.setPathType(1);
         layout.findViewById(R.id.file_selector).setTag(scriptInput);
         Config.fitIcon((ImageView) layout.findViewById(R.id.examples)).setOnClickListener(this);
-        // URLs are obfuscated with a Caesar shift of 3 (decoded by MainActivityToolsClickListener2).
-        layout.findViewById(R.id.download_scripts).setOnClickListener(new OpenUrlClickListener("kwws=22jdphjxdugldq1qhw2iruxp2ilohv2fdwhjru|290oxd0vfulswv2"));
-        layout.findViewById(R.id.help).setOnClickListener(new OpenUrlClickListener("kwws=22jdphjxdugldq1qhw2khos2"));
-        layout.findViewById(R.id.help_extract).setOnClickListener(this);
+        // nexus_saf_mode: the Help button becomes the Normal/SAF mode switch and
+        // the "..." file picker is replaced by the SAF folder picker.
+        View safModeToggle = layout.findViewById(R.id.help);
+        View safFolder = layout.findViewById(R.id.nexus_saf_folder);
+        View safFolderText = layout.findViewById(R.id.nexus_saf_folder_text);
+        View safScriptText = layout.findViewById(R.id.nexus_saf_script_text);
+        org.vekendian.nexus.saf.SafMode.install(safModeToggle, null, scriptInput, safFolder, safFolderText, safScriptText);
         debugOptionsView = layout.findViewById(R.id.debug);
         EditTextPath debugInput = (EditTextPath) layout.findViewById(R.id.path);
         debugPathEdit = debugInput;
