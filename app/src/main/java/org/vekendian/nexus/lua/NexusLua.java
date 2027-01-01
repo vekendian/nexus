@@ -422,8 +422,24 @@ public final class NexusLua {
             if (spec instanceof String) {
                 return error((String) spec);
             }
-            if (spec instanceof String[] && ((String[]) spec).length > 0) {
-                return error("java module import needs the LuaJava layer");
+            if (spec instanceof String[]) {
+                String[] recs = (String[]) spec;
+                if (recs.length > 0) {
+                    LuaTable table = new LuaTable();
+                    for (String rec : recs) {
+                        String[] fields = rec.split("\t");
+                        if (fields.length < 3) {
+                            continue;
+                        }
+                        table.handleI2(fields[0], new Jfn(this.script, id, fields));
+                    }
+                    registerLoader(id);
+                    table.getXmK2(classTable(id));
+                    return table;
+                }
+                if (registerLoader(id)) {
+                    return classTable(id);
+                }
             }
             Object source = LuaBridge.call(this.script, "modules.source", id);
             if (source == null) {
@@ -451,6 +467,144 @@ public final class NexusLua {
                 }
             }
             return error("nothing importable at " + id);
+        }
+
+        private boolean registerLoader(String id) {
+            Object loader = LuaBridge.call(this.script, "modules.loader", id);
+            if (loader instanceof ClassLoader) {
+                com.gameguardian.lua.Hlp.registerDex((ClassLoader) loader);
+                return true;
+            }
+            return false;
+        }
+
+        private static com.gameguardian.lua.Varargs error(String message) {
+            return LuaValue.getVarargs24(new LuaValue[]{
+                    LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
+        }
+    }
+
+    private static LuaTable classTable(String id) {
+        LuaTable table = new LuaTable();
+        LuaTable mt = new LuaTable();
+        mt.handleI2("__index", new Cls(id));
+        table.getXmK2(mt);
+        return table;
+    }
+
+    /** __index of the import table: resolves a class lazily through the module loader. */
+    static final class Cls extends com.gameguardian.lua.lib.VarArgFunction {
+        private final String id;
+
+        Cls(String id) {
+            this.id = id;
+        }
+
+        @Override
+        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+            LuaValue key = args.getLuaValue36(2, LuaValue.LUA_VALUE5);
+            if (!key.isN1()) {
+                return LuaValue.LUA_VALUE5;
+            }
+            String name = key.getXmB0();
+            Class<?> cls = com.gameguardian.lua.Hlp.classForNameInDexes(this.id + "." + name);
+            if (cls == null) {
+                cls = com.gameguardian.lua.Hlp.classForNameInDexes(name);
+            }
+            if (cls == null) {
+                return LuaValue.LUA_VALUE5;
+            }
+            return com.gameguardian.lua.lib.jse.CoerceJavaToLua.coerce(cls);
+        }
+    }
+
+    /** One exported method of an imported JAR/DEX module. */
+    static final class Jfn extends com.gameguardian.lua.lib.VarArgFunction {
+        private final String script;
+        private final String jar;
+        private final String method;
+        private final String pspec;
+        private final String ret;
+
+        Jfn(String script, String jar, String[] fields) {
+            this.script = script;
+            this.jar = jar;
+            this.method = fields.length >= 3 ? fields[0] : "";
+            this.pspec = fields.length >= 3 ? fields[1] : "";
+            this.ret = fields.length >= 3 ? fields[2] : "";
+        }
+
+        @Override
+        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+            if (!LuaBridge.ready()) {
+                return error("module system is not running");
+            }
+            if (!Perm.check(this.script, "modules.import")) {
+                return error("permission denied");
+            }
+            int n = args.getU();
+            StringBuilder packed = new StringBuilder();
+            packed.append(this.jar).append('\t').append(this.method).append('\t').append(this.pspec).append('\t');
+            for (int i = 1; i <= n; i++) {
+                if (i != 1) {
+                    packed.append('\t');
+                }
+                LuaValue arg = args.getLuaValue36(i, LuaValue.LUA_VALUE5);
+                if (arg == LuaValue.LUA_VALUE5) {
+                    continue;
+                }
+                packed.append(escape(arg.getXmB0()));
+            }
+            Object result = LuaBridge.call(this.script, "modules.invoke", packed.toString());
+            if (result == null) {
+                return LuaValue.LUA_BOOLEAN2;
+            }
+            if (!(result instanceof String[])) {
+                return error(String.valueOf(result));
+            }
+            String[] envelope = (String[]) result;
+            if (envelope.length != 2) {
+                return error("malformed result from module");
+            }
+            if ("e".equals(envelope[0])) {
+                return error(envelope[1]);
+            }
+            if (!"r".equals(envelope[0])) {
+                return error("malformed result from module");
+            }
+            String value = envelope[1];
+            char type = this.ret.length() > 0 ? this.ret.charAt(0) : 's';
+            if (type == 'v') {
+                return LuaValue.LUA_BOOLEAN2;
+            }
+            if (type == 'b') {
+                return "true".equals(value) ? LuaValue.LUA_BOOLEAN2 : LuaValue.LUA_BOOLEAN;
+            }
+            if (type == 'n') {
+                try {
+                    return com.gameguardian.lua.LuaDouble.getLuaNumber(Double.parseDouble(value));
+                } catch (NumberFormatException e) {
+                    return error("not a number returned by module: " + e.toString());
+                }
+            }
+            return LuaString.getBytes(value);
+        }
+
+        private static String escape(String text) {
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '\\') {
+                    out.append("\\\\");
+                } else if (c == '\t') {
+                    out.append("\\t");
+                } else if (c == '\n') {
+                    out.append("\\n");
+                } else {
+                    out.append(c);
+                }
+            }
+            return out.toString();
         }
 
         private static com.gameguardian.lua.Varargs error(String message) {

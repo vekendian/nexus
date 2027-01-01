@@ -723,6 +723,11 @@ public class Script extends TwoArgFunction implements CallbackE {
         globals.getCall11(new Script$IoLibSafe(this));
         globals.getCall11(new OsLibSafe(this));
         globals.getCall11(new DebugLib());
+        try {
+            com.gameguardian.lua.Hlp.G = globals;
+            globals.getCall11(new com.gameguardian.lua.lib.jse.LuajavaLib());
+        } catch (Throwable ignored) {
+        }
         runV3();
     }
 
