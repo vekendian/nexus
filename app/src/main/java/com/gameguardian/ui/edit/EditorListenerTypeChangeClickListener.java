@@ -217,9 +217,9 @@ class EditorListenerTypeChangeClickListener implements View.OnClickListener, Ada
     private void recordEditInScript(boolean singleItemEdit, boolean addToSavedList, String valueText) {
         if (singleItemEdit) {
             int currentTab = MainService.instance.getCurrentTab2();
-            if (currentTab == 1 && MainService.instance.longValue4 == 1)
+            if (currentTab == 2 && MainService.instance.longValue4 == 1)
                 selectionSource = SOURCE_SEARCH_RESULTS;
-            else if (currentTab == 2 && MainService.instance.savedListAdapter5.getCount() == 1)
+            else if (currentTab == 3 && MainService.instance.savedListAdapter5.getCount() == 1)
                 selectionSource = SOURCE_SAVED_LIST;
             else
                 return;

@@ -132,12 +132,12 @@ public class ItemContextMenu implements AdapterView.OnItemLongClickListener {
         addAction(actionArgs, labels, icons, addressText, DHelper.getF(R.string.copy_address) + ' ' + addressText, R.drawable.ic_content_copy_white_24dp);
         int currentTab = MainService.instance.getCurrentTab2();
         int disasmFlags;
-        if (currentTab == 1) {
+        if (currentTab == 2) {
             disasmFlags = SearchResultsAdapter.resultsFormat;
-        } else if (currentTab == 3) {
+        } else if (currentTab == 4) {
             disasmFlags = MainService.instance.serviceMemoryItemAdapter.valueFormat;
         } else {
-            disasmFlags = currentTab == 2 ? SavedListAdapter.savedListFormat : 0;
+            disasmFlags = currentTab == 3 ? SavedListAdapter.savedListFormat : 0;
         }
         String arm32Opcode = null;
         String thumbOpcode = null;
@@ -178,6 +178,10 @@ public class ItemContextMenu implements AdapterView.OnItemLongClickListener {
                 arch++;
             }
         }
+        String x86Opcode = null;
+        if ((disasmFlags & 0x4000) != 0) {
+            x86Opcode = org.vekendian.nexus.disasm.X86Disasm.disasmLong(address, value);
+        }
         int valueCount = collectValueTexts(address, value, type, offerHex);
         for (int i = 0; i < valueCount; i++) {
             addAction(actionArgs, labels, icons, valueTexts[i], DHelper.getF(R.string.copy_value) + ' ' + valueTexts[i], R.drawable.ic_content_copy_white_24dp);
@@ -187,8 +191,8 @@ public class ItemContextMenu implements AdapterView.OnItemLongClickListener {
                 addAction(actionArgs, labels, icons, reversedHexTexts[i], DHelper.getF(R.string.copy_rhex_value) + ' ' + reversedHexTexts[i], R.drawable.ic_content_copy_white_24dp);
             }
         }
-        String[] opcodes = {arm32Opcode, thumbOpcode, arm64Opcode};
-        for (int arch = 0; arch < 3; arch++) {
+        String[] opcodes = {arm32Opcode, thumbOpcode, arm64Opcode, x86Opcode};
+        for (int arch = 0; arch < 4; arch++) {
             String disassembly = opcodes[arch];
             if (disassembly == null) {
                 continue;
@@ -219,7 +223,10 @@ public class ItemContextMenu implements AdapterView.OnItemLongClickListener {
         if (arch == 1) {
             return THUMB;
         }
-        return arch == 2 ? ARM64 : null;
+        if (arch == 2) {
+            return ARM64;
+        }
+        return arch == 3 ? "X86_64" : null;
     }
 
     /**

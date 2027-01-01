@@ -650,7 +650,7 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
 
     /** Shows the value-format multi-choice dialog for the memory editor or (on the saved tab) the saved list. */
     public void showFormatDialog() {
-        boolean forSavedList = MainService.instance.getCurrentTab2() == 2;
+        boolean forSavedList = MainService.instance.getCurrentTab2() == 3;
         CharSequence[] formatNames = getFormatNames();
         int format = this.valueFormat;
         if (forSavedList) {

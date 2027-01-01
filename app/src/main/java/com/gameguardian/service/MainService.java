@@ -299,7 +299,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
         this.z1_d3 = null;
         this.sparseBooleanArray = new SparseBooleanArray();
         this.arrayList3 = new ArrayList();
-        this.intArray = new int[3];
+        this.intArray = new int[5];
         this.runnable2 = new Task9(this);
         this.runnable3 = null;
         this.flag5 = true;
@@ -1250,9 +1250,11 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
         this.textView5 = (TextView) tabHost.findViewById(R.id.saved_tab_counter);
         tabHost.setup();
         showTabIndicatorHolo("settings", R.id.config_page, R.id.config_tab_icon);
+        showTabIndicatorHolo("agent", R.id.nexus_panel_agent, R.id.nexus_agent_tab_icon);
         showTabIndicatorHolo("search", R.id.search_page, R.id.search_tab_icon);
         showTabIndicatorHolo("saved", R.id.saved_page, R.id.saved_tab_icon);
         showTabIndicatorHolo("memory", R.id.memory_editor_page, R.id.memory_tab_icon);
+        showTabIndicatorHolo("debug", R.id.nexus_panel_debug, R.id.nexus_debug_tab_icon);
         TabWidget tabWidget = tabHost.getTabWidget();
         for (int i = 0; i < tabWidget.getTabCount(); i++) {
             View tabView = tabWidget.getChildTabViewAt(i);
@@ -1260,11 +1262,15 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
             if (i == 0) {
                 id = R.id.config_tab;
             } else if (i == 1) {
-                id = R.id.search_tab;
+                id = R.id.nexus_tab_agent;
             } else if (i == 2) {
-                id = R.id.saved_tab;
+                id = R.id.search_tab;
             } else if (i == 3) {
+                id = R.id.saved_tab;
+            } else if (i == 4) {
                 id = R.id.memory_tab;
+            } else if (i == 5) {
+                id = R.id.nexus_tab_debug;
             } else {
                 tabView = null;
                 id = 0;
@@ -1456,6 +1462,10 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
             WriteHelper.getG("Something going wrong", new RuntimeException("mainDialog != null"));
             this.exitDialog.dismiss();
         }
+        try {
+            org.vekendian.nexus.modules.NexusHost.forceSearchTabIfAgent(this.tabHost2);
+        } catch (Throwable ignored) {
+        }
         this.exitDialog = new ExitDialog(context, this.tabHost2);
         int i = 0;
         while (true) {
@@ -1488,6 +1498,56 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
         }
         runL1();
         handleRunnable(null);
+    }
+
+    /** Nexus: hide the toolbar on the Debug/Agent tabs and hand the host to them. */
+    public void nexusDebugTab(int currentTab) {
+        TabHost tabHost = this.tabHost2;
+        try {
+            org.vekendian.nexus.modules.NexusHost.tintFloatChrome(tabHost);
+        } catch (Throwable ignored) {
+        }
+        View toolbar = tabHost == null ? null : tabHost.findViewById(R.id.toolbar_row);
+        if (toolbar == null) {
+            return;
+        }
+        if (currentTab == 5) {
+            toolbar.setVisibility(8);
+            try {
+                org.vekendian.nexus.debug.DebugHost.onTabShown(tabHost);
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
+        if (currentTab == 1) {
+            toolbar.setVisibility(8);
+            try {
+                org.vekendian.nexus.link.AgentHost.onTabShown(tabHost);
+            } catch (Throwable ignored) {
+            }
+            try {
+                org.vekendian.nexus.debug.DebugHost.onTabHidden();
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
+        if (currentTab == 0) {
+            toolbar.setVisibility(0);
+            try {
+                org.vekendian.nexus.debug.DebugHost.onTabHidden();
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
+        toolbar.setVisibility(8);
+        try {
+            org.vekendian.nexus.modules.NexusHost.populateSettingsValues(tabHost);
+        } catch (Throwable ignored) {
+        }
+        try {
+            org.vekendian.nexus.debug.DebugHost.onTabHidden();
+        } catch (Throwable ignored) {
+        }
     }
 
     public void handleD0(int i) {
@@ -2423,7 +2483,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
         if (!flag17) {
             return;
         }
-        int toolbarIndex = getCurrentTab2() - 1;
+        int toolbarIndex = getCurrentTab2() - 2;
         int orientation = Tools.getD1();
         boolean showToolbarRow = (Config.toolbars & (1 << ((toolbarIndex * 2) + orientation))) != 0;
         int backgroundMask = Config.backgrounds;
@@ -3235,10 +3295,10 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
             MainService mainService = MainService.instance;
             int currentTab = mainService.getCurrentTab2();
             mainService.view12.setVisibility(currentTab >= 1 ? 0 : 8);
-            mainService.textView7.setVisibility(currentTab != 3 ? 0 : 8);
-            mainService.view15.setVisibility(currentTab == 1 ? 0 : 8);
-            mainService.view13.setVisibility(currentTab == 3 ? 0 : 8);
-            mainService.textView10.setVisibility(currentTab == 2 ? 0 : 8);
+            mainService.textView7.setVisibility(currentTab != 4 ? 0 : 8);
+            mainService.view15.setVisibility(currentTab == 2 ? 0 : 8);
+            mainService.view13.setVisibility(currentTab == 4 ? 0 : 8);
+            mainService.textView10.setVisibility(currentTab == 3 ? 0 : 8);
             mainService.runVisibility();
             mainService.view10 = mainService.tabHost2.getCurrentView();
             Tools.isCallOnClick(mainService.imageButton2);
@@ -3247,6 +3307,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
             if (configListAdapter != null) {
                 configListAdapter.showServiceConfig(currentTab == 0);
             }
+            mainService.nexusDebugTab(currentTab);
         }
     }
 
@@ -4392,7 +4453,7 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
 
             private FilterClickServiceFilterClickListener_2(FilterClickListener_2 owner) {
                 this.q0Var2 = owner;
-                int[] flags = {1, 2, 4, 8, 16, 32, 64};
+                int[] flags = {1, 2, 4, 8, 16, 32, 64, 0x4000};
                 this.formatFlags = flags;
                 this.formatCheckBoxes = new CheckBox[flags.length];
             }
@@ -4492,13 +4553,14 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
                 fractionalEdit = (com.gameguardian.ui.edit.EditText) layout.findViewById(R.id.eFractional);
                 pointerCheckBox = (CheckBox) layout.findViewById(R.id.cPointer);
                 pointerSpinner = (SystemSpinner) layout.findViewById(R.id.sPointer);
-                int[] formatCheckBoxIds = {R.id.value_hex, R.id.value_rhex, R.id.value_string, R.id.value_java, R.id.value_arm, R.id.value_thumb, R.id.value_arm8};
+                int[] formatCheckBoxIds = {R.id.value_hex, R.id.value_rhex, R.id.value_string, R.id.value_java, R.id.value_arm, R.id.value_thumb, R.id.value_arm8, R.id.nexus_x86_check};
                 CharSequence[] formatNames = MemoryEditorAdapter.getFormatNames();
                 int[] formatColors = MemoryEditorAdapter.getFormatColors();
                 for (int i = 0; i < formatFlags.length; i++) {
                     CheckBox formatCheckBox = (CheckBox) layout.findViewById(formatCheckBoxIds[i]);
-                    formatCheckBox.setTextColor(formatColors[i]);
-                    formatCheckBox.setText(formatNames[i]);
+                    int formatIndex = i == 7 ? 14 : i;
+                    formatCheckBox.setTextColor(formatColors[formatIndex]);
+                    formatCheckBox.setText(formatNames[formatIndex]);
                     formatCheckBox.setChecked((SearchResultsAdapter.resultsFormat & formatFlags[i]) != 0);
                     // Without an id the format boxes are skipped by syncViewState(); they are stored separately.
                     formatCheckBox.setId(View.NO_ID);

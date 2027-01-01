@@ -313,11 +313,11 @@ public class HexConverter extends ImageButtonView implements View.OnClickListene
                     }
                 }
                 currentTab = MainService.instance.getCurrentTab2();
-                if (currentTab == 1) {
+                if (currentTab == 2) {
                     disasmFlags = SearchResultsAdapter.resultsFormat;
-                } else if (currentTab == 3) {
+                } else if (currentTab == 4) {
                     disasmFlags = MainService.instance.serviceMemoryItemAdapter.valueFormat;
-                } else if (currentTab == 2) {
+                } else if (currentTab == 3) {
                     disasmFlags = SavedListAdapter.savedListFormat;
                 } else {
                     disasmFlags = 0;
@@ -498,11 +498,11 @@ public class HexConverter extends ImageButtonView implements View.OnClickListene
             values.add(utf16Text);
         }
         currentTab = MainService.instance.getCurrentTab2();
-        if (currentTab == 1) {
+        if (currentTab == 2) {
             disasmFlags = SearchResultsAdapter.resultsFormat;
-        } else if (currentTab == 3) {
+        } else if (currentTab == 4) {
             disasmFlags = MainService.instance.serviceMemoryItemAdapter.valueFormat;
-        } else if (currentTab == 2) {
+        } else if (currentTab == 3) {
             disasmFlags = SavedListAdapter.savedListFormat;
         } else {
             disasmFlags = 0;
