@@ -347,10 +347,6 @@ public abstract class ToolsActivity extends Activity {
                 throw e;
             }
         }
-        if (WriteHelper.getWrite(runtimeException).contains(getPackageName())) {
-            this.view2 = null;
-            super.setContentView(layoutResID - 1);
-        }
     }
 
     @Override
