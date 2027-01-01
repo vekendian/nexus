@@ -5,11 +5,11 @@ import android.content.DialogInterface;
 import android.os.Handler;
 import android.os.Looper;
 
-import com.gameguardian.R;
-import com.gameguardian.core.KeyboardHelper;
-import com.gameguardian.lua.LuaString;
-import com.gameguardian.lua.LuaTable;
-import com.gameguardian.lua.LuaValue;
+import org.vekendian.nexus.R;
+import org.vekendian.nexus.core.KeyboardHelper;
+import org.vekendian.nexus.lua.LuaString;
+import org.vekendian.nexus.lua.LuaTable;
+import org.vekendian.nexus.lua.LuaValue;
 
 import org.vekendian.nexus.modules.LuaBridge;
 import org.vekendian.nexus.modules.NexusHost;
@@ -181,7 +181,7 @@ public final class NexusLua {
     }
 
     /** One {@code nexus.modules.<op>} function carrying its op and script. */
-    static final class Fn extends com.gameguardian.lua.lib.VarArgFunction {
+    static final class Fn extends org.vekendian.nexus.lua.lib.VarArgFunction {
         private final String script;
         private final String op;
 
@@ -191,7 +191,7 @@ public final class NexusLua {
         }
 
         @Override
-        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+        public org.vekendian.nexus.lua.Varargs invoke(org.vekendian.nexus.lua.Varargs args) {
             if (!LuaBridge.ready()) {
                 return error("module system is not running");
             }
@@ -218,12 +218,12 @@ public final class NexusLua {
             return result(result);
         }
 
-        private static com.gameguardian.lua.Varargs error(String message) {
+        private static org.vekendian.nexus.lua.Varargs error(String message) {
             return LuaValue.getVarargs24(new LuaValue[]{
                     LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
         }
 
-        private static com.gameguardian.lua.Varargs result(Object value) {
+        private static org.vekendian.nexus.lua.Varargs result(Object value) {
             if (value == null) {
                 return LuaValue.LUA_BOOLEAN2;
             }
@@ -275,7 +275,7 @@ public final class NexusLua {
                     str.intValue25 + str.intValue26);
         }
 
-        private static com.gameguardian.lua.Varargs tableInstall(LuaTable table, String explicitPath) {
+        private static org.vekendian.nexus.lua.Varargs tableInstall(LuaTable table, String explicitPath) {
             byte[] content = contentBytes(table);
             String path = stringField(table, "path");
             if (explicitPath != null) {
@@ -315,7 +315,7 @@ public final class NexusLua {
         }
     }
 
-    static final class WatchFn extends com.gameguardian.lua.lib.VarArgFunction {
+    static final class WatchFn extends org.vekendian.nexus.lua.lib.VarArgFunction {
         private final String script;
         private final String op;
 
@@ -325,7 +325,7 @@ public final class NexusLua {
         }
 
         @Override
-        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+        public org.vekendian.nexus.lua.Varargs invoke(org.vekendian.nexus.lua.Varargs args) {
             if (!Perm.check(this.script, this.op)) {
                 return error("permission denied");
             }
@@ -342,12 +342,12 @@ public final class NexusLua {
             return result(value);
         }
 
-        private static com.gameguardian.lua.Varargs error(String message) {
+        private static org.vekendian.nexus.lua.Varargs error(String message) {
             return LuaValue.getVarargs24(new LuaValue[]{
                     LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
         }
 
-        private static com.gameguardian.lua.Varargs result(Object value) {
+        private static org.vekendian.nexus.lua.Varargs result(Object value) {
             if (value == null) {
                 return LuaValue.LUA_BOOLEAN2;
             }
@@ -399,7 +399,7 @@ public final class NexusLua {
      * Globals, returning the chunk's value (the module table). JAR/DEX export
      * bridging (Java classes through the LuaJava layer) is still to come.
      */
-    static final class Import extends com.gameguardian.lua.lib.VarArgFunction {
+    static final class Import extends org.vekendian.nexus.lua.lib.VarArgFunction {
         private final String script;
         private final LuaValue env;
 
@@ -409,7 +409,7 @@ public final class NexusLua {
         }
 
         @Override
-        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+        public org.vekendian.nexus.lua.Varargs invoke(org.vekendian.nexus.lua.Varargs args) {
             if (!LuaBridge.ready()) {
                 return error("module system is not running");
             }
@@ -457,7 +457,7 @@ public final class NexusLua {
                     return error(pair.length > 1 && pair[1] != null ? pair[1] : "nothing importable at " + id);
                 }
                 try {
-                    com.gameguardian.lua.Globals globals = (com.gameguardian.lua.Globals) this.env;
+                    org.vekendian.nexus.lua.Globals globals = (org.vekendian.nexus.lua.Globals) this.env;
                     java.io.ByteArrayInputStream in =
                             new java.io.ByteArrayInputStream(pair[1].getBytes("UTF-8"));
                     LuaValue chunk = globals.getLuaValue(in, "nexus.modules.import:" + id, "t", globals);
@@ -472,13 +472,13 @@ public final class NexusLua {
         private boolean registerLoader(String id) {
             Object loader = LuaBridge.call(this.script, "modules.loader", id);
             if (loader instanceof ClassLoader) {
-                com.gameguardian.lua.JavaBridge.registerDex((ClassLoader) loader);
+                org.vekendian.nexus.lua.JavaBridge.registerDex((ClassLoader) loader);
                 return true;
             }
             return false;
         }
 
-        private static com.gameguardian.lua.Varargs error(String message) {
+        private static org.vekendian.nexus.lua.Varargs error(String message) {
             return LuaValue.getVarargs24(new LuaValue[]{
                     LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
         }
@@ -493,7 +493,7 @@ public final class NexusLua {
     }
 
     /** __index of the import table: resolves a class lazily through the module loader. */
-    static final class ClassResolver extends com.gameguardian.lua.lib.VarArgFunction {
+    static final class ClassResolver extends org.vekendian.nexus.lua.lib.VarArgFunction {
         private final String id;
 
         ClassResolver(String id) {
@@ -501,25 +501,25 @@ public final class NexusLua {
         }
 
         @Override
-        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+        public org.vekendian.nexus.lua.Varargs invoke(org.vekendian.nexus.lua.Varargs args) {
             LuaValue key = args.getLuaValue36(2, LuaValue.LUA_VALUE5);
             if (!key.isN1()) {
                 return LuaValue.LUA_VALUE5;
             }
             String name = key.getXmB0();
-            Class<?> cls = com.gameguardian.lua.JavaBridge.classForNameInDexes(this.id + "." + name);
+            Class<?> cls = org.vekendian.nexus.lua.JavaBridge.classForNameInDexes(this.id + "." + name);
             if (cls == null) {
-                cls = com.gameguardian.lua.JavaBridge.classForNameInDexes(name);
+                cls = org.vekendian.nexus.lua.JavaBridge.classForNameInDexes(name);
             }
             if (cls == null) {
                 return LuaValue.LUA_VALUE5;
             }
-            return com.gameguardian.lua.lib.jse.CoerceJavaToLua.coerce(cls);
+            return org.vekendian.nexus.lua.lib.jse.CoerceJavaToLua.coerce(cls);
         }
     }
 
     /** One exported method of an imported JAR/DEX module. */
-    static final class ExportedMethod extends com.gameguardian.lua.lib.VarArgFunction {
+    static final class ExportedMethod extends org.vekendian.nexus.lua.lib.VarArgFunction {
         private final String script;
         private final String jar;
         private final String method;
@@ -535,7 +535,7 @@ public final class NexusLua {
         }
 
         @Override
-        public com.gameguardian.lua.Varargs invoke(com.gameguardian.lua.Varargs args) {
+        public org.vekendian.nexus.lua.Varargs invoke(org.vekendian.nexus.lua.Varargs args) {
             if (!LuaBridge.ready()) {
                 return error("module system is not running");
             }
@@ -582,7 +582,7 @@ public final class NexusLua {
             }
             if (type == 'n') {
                 try {
-                    return com.gameguardian.lua.LuaDouble.getLuaNumber(Double.parseDouble(value));
+                    return org.vekendian.nexus.lua.LuaDouble.getLuaNumber(Double.parseDouble(value));
                 } catch (NumberFormatException e) {
                     return error("not a number returned by module: " + e.toString());
                 }
@@ -607,7 +607,7 @@ public final class NexusLua {
             return out.toString();
         }
 
-        private static com.gameguardian.lua.Varargs error(String message) {
+        private static org.vekendian.nexus.lua.Varargs error(String message) {
             return LuaValue.getVarargs24(new LuaValue[]{
                     LuaValue.LUA_VALUE5, LuaString.getBytes(message)});
         }

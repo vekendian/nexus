@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.ui.view.ShowApp
+<org.vekendian.nexus.ui.view.ShowApp
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="60.0dip"
     android:layout_height="20.0dip"

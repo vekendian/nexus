@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.ScrollView
+<org.vekendian.nexus.widget.ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:paddingLeft="6.0dip"
     android:paddingRight="6.0dip"
@@ -7,28 +7,28 @@
     android:layout_height="fill_parent"
     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
-    <com.gameguardian.widget.LinearLayout
+    <org.vekendian.nexus.widget.LinearLayout
         android:orientation="vertical"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content">
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/MediumText"
             android:layout_gravity="center_vertical"
             android:id="@id/message"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Example of message text" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="horizontal"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.TextView
+            <org.vekendian.nexus.widget.TextView
                 android:textAppearance="@style/MediumText"
                 android:layout_gravity="center_vertical"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/file" />
-            <com.gameguardian.ui.edit.EditTextPath
+            <org.vekendian.nexus.ui.edit.EditTextPath
                 android:layout_gravity="center_vertical"
                 android:id="@id/file"
                 android:layout_width="0.0dip"
@@ -40,53 +40,53 @@
                 android:imeOptions="actionDone"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-            <com.gameguardian.ui.view.PathSelector
+            <org.vekendian.nexus.ui.view.PathSelector
                 android:textSize="@dimen/button_text_size"
                 android:layout_gravity="center"
                 android:id="@id/path_selector"
                 android:layout_width="48.0dip"
                 android:layout_height="48.0dip"
                 android:textAllCaps="false" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="vertical"
             android:id="@id/save_stuff"
             android:visibility="gone"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:id="@id/as_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/as_text" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="vertical"
             android:id="@id/load_stuff"
             android:visibility="gone"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.RadioGroup
+            <org.vekendian.nexus.widget.RadioGroup
                 android:orientation="vertical"
                 android:id="@id/mode"
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content">
-                <com.gameguardian.widget.RadioButton
+                <org.vekendian.nexus.widget.RadioButton
                     android:textSize="@dimen/button_text_size"
                     android:id="@id/mode_0"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/load_0"
                     android:textAllCaps="false" />
-                <com.gameguardian.widget.RadioButton
+                <org.vekendian.nexus.widget.RadioButton
                     android:textSize="@dimen/button_text_size"
                     android:id="@id/mode_1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/load_1"
                     android:textAllCaps="false" />
-                <com.gameguardian.widget.RadioButton
+                <org.vekendian.nexus.widget.RadioButton
                     android:textSize="@dimen/button_text_size"
                     android:id="@id/mode_2"
                     android:layout_width="wrap_content"
@@ -94,7 +94,7 @@
                     android:checked="true"
                     android:text="@string/load_2"
                     android:textAllCaps="false" />
-            </com.gameguardian.widget.RadioGroup>
-        </com.gameguardian.widget.LinearLayout>
-    </com.gameguardian.widget.LinearLayout>
-</com.gameguardian.widget.ScrollView>
+            </org.vekendian.nexus.widget.RadioGroup>
+        </org.vekendian.nexus.widget.LinearLayout>
+    </org.vekendian.nexus.widget.LinearLayout>
+</org.vekendian.nexus.widget.ScrollView>

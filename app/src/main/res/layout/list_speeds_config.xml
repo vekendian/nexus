@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.ScrollView
+<org.vekendian.nexus.widget.ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
     android:layout_height="fill_parent"
     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
-    <com.gameguardian.widget.LinearLayout
+    <org.vekendian.nexus.widget.LinearLayout
         android:orientation="vertical"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content">
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/MediumText"
             android:id="@id/message"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/speedhack_speeds" />
-        <com.gameguardian.ui.edit.EditTextSpeeds
+        <org.vekendian.nexus.ui.edit.EditTextSpeeds
             android:layout_gravity="center_vertical"
             android:id="@id/speeds"
             android:layout_width="fill_parent"
@@ -26,13 +26,13 @@
             android:imeOptions="actionDone"
             android:textColor="@color/nexus_text"
             android:textColorHint="@color/nexus_text2" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/MediumText"
             android:layout_gravity="center_vertical"
             android:id="@id/hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
-        <com.gameguardian.widget.TextButtonView
+        <org.vekendian.nexus.widget.TextButtonView
             android:textAppearance="@style/SmallText"
             android:gravity="center_vertical"
             android:layout_gravity="center_vertical"
@@ -40,5 +40,5 @@
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:text="@string/default_" />
-    </com.gameguardian.widget.LinearLayout>
-</com.gameguardian.widget.ScrollView>
+    </org.vekendian.nexus.widget.LinearLayout>
+</org.vekendian.nexus.widget.ScrollView>

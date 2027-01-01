@@ -1,72 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.TabHost
+<org.vekendian.nexus.widget.TabHost
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:background="@color/nexus_scrim"
     android:layout_width="fill_parent"
     android:layout_height="fill_parent">
-    <com.gameguardian.widget.LinearLayout
+    <org.vekendian.nexus.widget.LinearLayout
         android:orientation="vertical"
         android:layout_width="fill_parent"
         android:layout_height="fill_parent">
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:id="@id/tabs"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.FrameLayout
+            <org.vekendian.nexus.widget.FrameLayout
                 android:layout_gravity="bottom"
                 android:layout_width="48.0dip"
                 android:layout_height="48.0dip"
                 android:layout_weight="0.0">
-                <com.gameguardian.widget.ImageButtonView
+                <org.vekendian.nexus.widget.ImageButtonView
                     android:id="@id/app_icon"
                     android:layout_width="48.0dip"
                     android:layout_height="48.0dip"
                     android:src="@drawable/ic_gg_48dp" />
-                <com.gameguardian.widget.ImageView
+                <org.vekendian.nexus.widget.ImageView
                     android:id="@id/small_icon"
                     android:layout_width="20.0dip"
                     android:layout_height="20.0dip"
                     android:src="@drawable/ic_gg_48dp" />
-            </com.gameguardian.widget.FrameLayout>
-            <com.gameguardian.widget.TabWidget
+            </org.vekendian.nexus.widget.FrameLayout>
+            <org.vekendian.nexus.widget.TabWidget
                 android:layout_gravity="bottom"
                 android:id="@android:id/tabs"
                 android:layout_width="0.0dip"
                 android:layout_height="wrap_content"
                 android:layout_weight="1.0" />
-            <com.gameguardian.widget.LinearLayout
+            <org.vekendian.nexus.widget.LinearLayout
                 android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content">
-                <com.gameguardian.widget.FrameLayout
+                <org.vekendian.nexus.widget.FrameLayout
                     android:layout_gravity="center"
                     android:id="@id/config_tab"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="48.0dip">
-                    <com.gameguardian.widget.ImageView
+                    <org.vekendian.nexus.widget.ImageView
                         android:layout_gravity="center"
                         android:id="@id/config_tab_icon"
                         android:padding="12.0dip"
                         android:layout_width="48.0dip"
                         android:layout_height="48.0dip"
                         android:src="@drawable/ic_tune_white_24dp" />
-                </com.gameguardian.widget.FrameLayout>
-                <com.gameguardian.widget.FrameLayout
+                </org.vekendian.nexus.widget.FrameLayout>
+                <org.vekendian.nexus.widget.FrameLayout
                     android:layout_gravity="center"
                     android:id="@id/search_tab"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="48.0dip">
-                    <com.gameguardian.widget.ImageView
+                    <org.vekendian.nexus.widget.ImageView
                         android:layout_gravity="center"
                         android:id="@id/search_tab_icon"
                         android:padding="12.0dip"
                         android:layout_width="48.0dip"
                         android:layout_height="48.0dip"
                         android:src="@drawable/ic_magnify_white_24dp" />
-                    <com.gameguardian.widget.TextView
+                    <org.vekendian.nexus.widget.TextView
                         android:textAppearance="@style/SmallText"
                         android:textColor="#ffffffff"
                         android:gravity="center"
@@ -77,21 +77,21 @@
                         android:layout_height="wrap_content"
                         android:text="21"
                         android:elevation="2.0dip" />
-                </com.gameguardian.widget.FrameLayout>
-                <com.gameguardian.widget.FrameLayout
+                </org.vekendian.nexus.widget.FrameLayout>
+                <org.vekendian.nexus.widget.FrameLayout
                     android:layout_gravity="center"
                     android:id="@id/saved_tab"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="48.0dip">
-                    <com.gameguardian.widget.ImageView
+                    <org.vekendian.nexus.widget.ImageView
                         android:layout_gravity="center"
                         android:id="@id/saved_tab_icon"
                         android:padding="12.0dip"
                         android:layout_width="48.0dip"
                         android:layout_height="48.0dip"
                         android:src="@drawable/ic_content_save_white_24dp" />
-                    <com.gameguardian.widget.TextView
+                    <org.vekendian.nexus.widget.TextView
                         android:textAppearance="@style/SmallText"
                         android:textColor="#ffffffff"
                         android:gravity="center"
@@ -102,22 +102,22 @@
                         android:layout_height="wrap_content"
                         android:text="74"
                         android:elevation="2.0dip" />
-                </com.gameguardian.widget.FrameLayout>
-                <com.gameguardian.widget.FrameLayout
+                </org.vekendian.nexus.widget.FrameLayout>
+                <org.vekendian.nexus.widget.FrameLayout
                     android:layout_gravity="center"
                     android:id="@id/memory_tab"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content">
-                    <com.gameguardian.widget.ImageView
+                    <org.vekendian.nexus.widget.ImageView
                         android:layout_gravity="center"
                         android:id="@id/memory_tab_icon"
                         android:padding="12.0dip"
                         android:layout_width="48.0dip"
                         android:layout_height="48.0dip"
                         android:src="@drawable/ic_format_list_bulleted_white_24dp" />
-                </com.gameguardian.widget.FrameLayout>
-            </com.gameguardian.widget.LinearLayout>
-            <com.gameguardian.widget.ImageButtonView
+                </org.vekendian.nexus.widget.FrameLayout>
+            </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.ImageButtonView
                 android:layout_gravity="center"
                 android:id="@id/menu_btn_land"
                 android:padding="12.0dip"
@@ -125,7 +125,7 @@
                 android:layout_height="48.0dip"
                 android:src="@drawable/ic_menu_white_24dp"
                 android:layout_weight="0.0" />
-            <com.gameguardian.widget.ImageButtonView
+            <org.vekendian.nexus.widget.ImageButtonView
                 android:layout_gravity="center"
                 android:id="@id/back_btn"
                 android:padding="12.0dip"
@@ -133,13 +133,13 @@
                 android:layout_height="48.0dip"
                 android:src="@drawable/ic_close_white_24dp"
                 android:layout_weight="0.0" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.LinearLayout
             android:id="@id/info_row"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:layout_weight="0.0">
-            <com.gameguardian.widget.ImageButton
+            <org.vekendian.nexus.widget.ImageButton
                 android:layout_gravity="center_vertical"
                 android:id="@id/process_pause"
                 android:layout_width="32.0dip"
@@ -148,7 +148,7 @@
                 android:minWidth="0.0dip"
                 android:minHeight="0.0dip"
                 android:layout_weight="0.0" />
-            <com.gameguardian.widget.TextButtonView
+            <org.vekendian.nexus.widget.TextButtonView
                 android:textAppearance="@style/SmallText"
                 android:gravity="center_vertical"
                 android:layout_gravity="center_vertical"
@@ -158,13 +158,13 @@
                 android:layout_marginRight="6.0dip"
                 android:text="@string/failed_run_daemon"
                 android:layout_weight="10.0" />
-            <com.gameguardian.widget.LinearLayout
+            <org.vekendian.nexus.widget.LinearLayout
                 android:layout_gravity="center_vertical"
                 android:id="@id/info_mem"
                 android:layout_width="0.0dip"
                 android:layout_height="fill_parent"
                 android:layout_weight="10.0">
-                <com.gameguardian.widget.TextButtonView
+                <org.vekendian.nexus.widget.TextButtonView
                     android:textAppearance="@style/SmallText"
                     android:gravity="center_vertical"
                     android:layout_gravity="center_vertical"
@@ -174,7 +174,7 @@
                     android:layout_marginRight="6.0dip"
                     android:text="@string/no_filter"
                     android:layout_weight="10.0" />
-                <com.gameguardian.widget.TextButtonView
+                <org.vekendian.nexus.widget.TextButtonView
                     android:textAppearance="@style/SmallText"
                     android:gravity="center_vertical"
                     android:layout_gravity="center_vertical"
@@ -183,19 +183,19 @@
                     android:layout_height="fill_parent"
                     android:text="h,D,F"
                     android:layout_weight="0.0" />
-            </com.gameguardian.widget.LinearLayout>
-            <com.gameguardian.widget.LinearLayout
+            </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.LinearLayout
                 android:layout_gravity="center_vertical"
                 android:id="@id/info_cnt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content">
-                <com.gameguardian.widget.ProgressBar
+                <org.vekendian.nexus.widget.ProgressBar
                     android:layout_gravity="center_vertical"
                     android:id="@id/count_wait"
                     android:layout_width="26.0dip"
                     android:layout_height="26.0dip"
                     style="?android:progressBarStyleSmall" />
-                <com.gameguardian.widget.TextButtonView
+                <org.vekendian.nexus.widget.TextButtonView
                     android:textAppearance="@style/SmallText"
                     android:gravity="center_vertical"
                     android:layout_gravity="center_vertical"
@@ -204,8 +204,8 @@
                     android:layout_height="fill_parent"
                     android:text="(0)"
                     android:layout_weight="0.0" />
-            </com.gameguardian.widget.LinearLayout>
-            <com.gameguardian.widget.TextButtonView
+            </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.TextButtonView
                 android:textAppearance="@style/SmallText"
                 android:gravity="center_vertical"
                 android:layout_gravity="center_vertical"
@@ -214,7 +214,7 @@
                 android:layout_height="fill_parent"
                 android:text="h,D,F"
                 android:layout_weight="0.0" />
-            <com.gameguardian.widget.ImageButton
+            <org.vekendian.nexus.widget.ImageButton
                 android:layout_gravity="center_vertical"
                 android:id="@id/menu_btn"
                 android:layout_width="32.0dip"
@@ -222,7 +222,7 @@
                 android:src="@drawable/ic_menu_white_18dp"
                 android:minWidth="0.0dip"
                 android:minHeight="0.0dip" />
-            <com.gameguardian.widget.ImageButton
+            <org.vekendian.nexus.widget.ImageButton
                 android:layout_gravity="center_vertical"
                 android:id="@id/list_refresh"
                 android:layout_width="32.0dip"
@@ -231,41 +231,41 @@
                 android:minWidth="0.0dip"
                 android:minHeight="0.0dip"
                 android:layout_weight="0.0" />
-        </com.gameguardian.widget.LinearLayout>
+        </org.vekendian.nexus.widget.LinearLayout>
         <View
             android:background="@color/nexus_divider"
             android:layout_width="fill_parent"
             android:layout_height="1.0dip" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="vertical"
             android:id="@id/toolbar_row"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.LinearLayout
+            <org.vekendian.nexus.widget.LinearLayout
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content"
                 android:baselineAligned="false">
-                <com.gameguardian.widget.WrapLayout
+                <org.vekendian.nexus.widget.WrapLayout
                     android:layout_gravity="center_vertical"
                     android:id="@id/search_toolbar"
                     android:layout_width="0.0dip"
                     android:layout_height="48.0dip"
                     android:layout_weight="1.0" />
-                <com.gameguardian.widget.WrapLayout
+                <org.vekendian.nexus.widget.WrapLayout
                     android:layout_gravity="center_vertical"
                     android:id="@id/saved_toolbar"
                     android:visibility="gone"
                     android:layout_width="0.0dip"
                     android:layout_height="48.0dip"
                     android:layout_weight="1.0" />
-                <com.gameguardian.widget.WrapLayout
+                <org.vekendian.nexus.widget.WrapLayout
                     android:layout_gravity="center_vertical"
                     android:id="@id/memory_toolbar"
                     android:visibility="gone"
                     android:layout_width="0.0dip"
                     android:layout_height="48.0dip"
                     android:layout_weight="1.0" />
-                <com.gameguardian.widget.ImageButtonView
+                <org.vekendian.nexus.widget.ImageButtonView
                     android:layout_gravity="center_vertical"
                     android:id="@id/more_btn"
                     android:padding="12.0dip"
@@ -273,97 +273,97 @@
                     android:layout_height="48.0dip"
                     android:src="@drawable/ic_menu_white_24dp"
                     android:layout_weight="0.0" />
-            </com.gameguardian.widget.LinearLayout>
+            </org.vekendian.nexus.widget.LinearLayout>
             <View
                 android:background="@color/nexus_divider"
                 android:layout_width="fill_parent"
                 android:layout_height="1.0dip" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.FrameLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.FrameLayout
             android:id="@android:id/tabcontent"
             android:layout_width="fill_parent"
             android:layout_height="0.0dip"
             android:layout_weight="1.0">
-            <com.gameguardian.widget.LinearLayout
+            <org.vekendian.nexus.widget.LinearLayout
                 android:orientation="vertical"
                 android:id="@id/search_page"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent">
-                <com.gameguardian.widget.ListView
+                <org.vekendian.nexus.widget.ListView
                     android:id="@id/addr_list"
                     android:visibility="gone"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
                     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb" />
-                <com.gameguardian.widget.ScrollView
+                <org.vekendian.nexus.widget.ScrollView
                     android:id="@id/nothing_found_view"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
                     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
-                    <com.gameguardian.widget.TextView
+                    <org.vekendian.nexus.widget.TextView
                         android:textAppearance="@style/MediumText"
                         android:id="@id/nothing_found_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/search_hint" />
-                </com.gameguardian.widget.ScrollView>
-            </com.gameguardian.widget.LinearLayout>
-            <com.gameguardian.widget.LinearLayout
+                </org.vekendian.nexus.widget.ScrollView>
+            </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.LinearLayout
                 android:orientation="vertical"
                 android:id="@id/memory_editor_page"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent">
-                <com.gameguardian.widget.ListView
+                <org.vekendian.nexus.widget.ListView
                     android:id="@id/mem_listview"
                     android:layout_width="fill_parent"
                     android:layout_height="fill_parent"
                     android:fastScrollEnabled="true"
                     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
                     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb" />
-            </com.gameguardian.widget.LinearLayout>
-            <com.gameguardian.widget.LinearLayout
+            </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.LinearLayout
                 android:id="@id/config_page"
                 android:background="@color/nexus_surface"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent">
-                <com.gameguardian.widget.ListView
+                <org.vekendian.nexus.widget.ListView
                     android:id="@id/config_list"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
                     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb" />
-            </com.gameguardian.widget.LinearLayout>
-            <com.gameguardian.widget.LinearLayout
+            </org.vekendian.nexus.widget.LinearLayout>
+            <org.vekendian.nexus.widget.LinearLayout
                 android:orientation="vertical"
                 android:id="@id/saved_page"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent">
-                <com.gameguardian.widget.ListView
+                <org.vekendian.nexus.widget.ListView
                     android:id="@id/saved_list"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
                     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb" />
-                <com.gameguardian.widget.ScrollView
+                <org.vekendian.nexus.widget.ScrollView
                     android:id="@id/empty_list_view"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:layout_weight="1.0"
                     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
                     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
-                    <com.gameguardian.widget.TextView
+                    <org.vekendian.nexus.widget.TextView
                         android:textAppearance="@style/MediumText"
                         android:id="@id/empty_list_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/empty_list" />
-                </com.gameguardian.widget.ScrollView>
-            </com.gameguardian.widget.LinearLayout>
-        </com.gameguardian.widget.FrameLayout>
-        <com.gameguardian.widget.TextButtonView
+                </org.vekendian.nexus.widget.ScrollView>
+            </org.vekendian.nexus.widget.LinearLayout>
+        </org.vekendian.nexus.widget.FrameLayout>
+        <org.vekendian.nexus.widget.TextButtonView
             android:textAppearance="@style/SmallText"
             android:gravity="center"
             android:id="@id/status_bar"
@@ -372,5 +372,5 @@
             android:layout_marginRight="60.0dip"
             android:text="8.40.0  +  Ch,Jh,Ca,Cd,Cb,A,S,O"
             android:layout_weight="0.0" />
-    </com.gameguardian.widget.LinearLayout>
-</com.gameguardian.widget.TabHost>
+    </org.vekendian.nexus.widget.LinearLayout>
+</org.vekendian.nexus.widget.TabHost>

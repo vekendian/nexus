@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.LinearLayout
+<org.vekendian.nexus.widget.LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:paddingTop="3.0dip"
     android:paddingBottom="3.0dip"
     android:descendantFocusability="afterDescendants"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content">
-    <com.gameguardian.widget.TextView
+    <org.vekendian.nexus.widget.TextView
         android:textAppearance="@style/MediumText"
         android:gravity="center"
         android:layout_gravity="center"
@@ -14,32 +14,32 @@
         android:layout_height="wrap_content"
         android:text="\#"
         android:layout_weight="0.0" />
-    <com.gameguardian.widget.TextView
+    <org.vekendian.nexus.widget.TextView
         android:textAppearance="@style/MediumText"
         android:id="@id/app"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="App"
         android:layout_weight="1.0" />
-    <com.gameguardian.widget.TextView
+    <org.vekendian.nexus.widget.TextView
         android:textAppearance="@style/MediumText"
         android:id="@id/java"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Java"
         android:layout_weight="1.0" />
-    <com.gameguardian.widget.TextView
+    <org.vekendian.nexus.widget.TextView
         android:textAppearance="@style/MediumText"
         android:id="@id/system"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="System"
         android:layout_weight="1.0" />
-    <com.gameguardian.widget.TextView
+    <org.vekendian.nexus.widget.TextView
         android:textAppearance="@style/MediumText"
         android:id="@id/other"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Other"
         android:layout_weight="1.0" />
-</com.gameguardian.widget.LinearLayout>
+</org.vekendian.nexus.widget.LinearLayout>

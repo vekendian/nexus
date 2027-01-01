@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.LinearLayout
+<org.vekendian.nexus.widget.LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:gravity="center_vertical"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
     android:layout_margin="0.0dip"
     android:background="@drawable/nexus_bg_row">
-    <com.gameguardian.widget.ImageView
+    <org.vekendian.nexus.widget.ImageView
         android:layout_gravity="center_vertical"
         android:id="@id/icon"
         android:padding="12.0dip"
@@ -14,11 +14,11 @@
         android:layout_height="48.0dip"
         android:layout_margin="0.0dip"
         android:src="@drawable/ic_file_white_24dp" />
-    <com.gameguardian.widget.LinearLayout
+    <org.vekendian.nexus.widget.LinearLayout
         android:orientation="vertical"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content">
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:textStyle="bold"
             android:gravity="left"
@@ -26,11 +26,11 @@
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:text="some_name" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="horizontal"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.TextView
+            <org.vekendian.nexus.widget.TextView
                 android:textAppearance="@style/SmallText"
                 android:gravity="left"
                 android:layout_gravity="left"
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:text="2000-12-31 17:34:55"
                 android:layout_weight="1.0" />
-            <com.gameguardian.widget.TextView
+            <org.vekendian.nexus.widget.TextView
                 android:textAppearance="@style/SmallText"
                 android:gravity="right"
                 android:layout_gravity="right"
@@ -47,6 +47,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="12.34 MB" />
-        </com.gameguardian.widget.LinearLayout>
-    </com.gameguardian.widget.LinearLayout>
-</com.gameguardian.widget.LinearLayout>
+        </org.vekendian.nexus.widget.LinearLayout>
+    </org.vekendian.nexus.widget.LinearLayout>
+</org.vekendian.nexus.widget.LinearLayout>

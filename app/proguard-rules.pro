@@ -1,4 +1,4 @@
 # The reconstruction keeps its (readable) class layout and entry points.
--keep class com.gameguardian.** { *; }
+-keep class org.vekendian.nexus.** { *; }
 -dontobfuscate
 -dontoptimize

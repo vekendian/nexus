@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.ScrollView
+<org.vekendian.nexus.widget.ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
     android:layout_height="fill_parent"
     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
-    <com.gameguardian.widget.LinearLayout
+    <org.vekendian.nexus.widget.LinearLayout
         android:orientation="vertical"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content">
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.TextView
+            <org.vekendian.nexus.widget.TextView
                 android:layout_gravity="center"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/max_show_rec" />
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/eMaxShow"
                 android:layout_width="wrap_content"
@@ -26,22 +26,22 @@
                 android:imeOptions="actionNext"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-        </com.gameguardian.widget.LinearLayout>
+        </org.vekendian.nexus.widget.LinearLayout>
         <View
             android:background="@color/nexus_divider"
             android:layout_width="fill_parent"
             android:layout_height="1.0dip" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/cAddrGreat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/address" />
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/eAddrGreat"
                 android:layout_width="wrap_content"
@@ -51,18 +51,18 @@
                 android:imeOptions="actionNext"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/cAddrLess"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/address" />
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/eAddrLess"
                 android:layout_width="wrap_content"
@@ -72,22 +72,22 @@
                 android:imeOptions="actionNext"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-        </com.gameguardian.widget.LinearLayout>
+        </org.vekendian.nexus.widget.LinearLayout>
         <View
             android:background="@color/nexus_divider"
             android:layout_width="fill_parent"
             android:layout_height="1.0dip" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/cValGreat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/number" />
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/eValGreat"
                 android:layout_width="wrap_content"
@@ -95,18 +95,18 @@
                 android:imeOptions="actionNext"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/cValLess"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/number" />
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/eValLess"
                 android:layout_width="wrap_content"
@@ -114,22 +114,22 @@
                 android:imeOptions="actionNext"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-        </com.gameguardian.widget.LinearLayout>
+        </org.vekendian.nexus.widget.LinearLayout>
         <View
             android:background="@color/nexus_divider"
             android:layout_width="fill_parent"
             android:layout_height="1.0dip" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/cType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/type" />
-            <com.gameguardian.ui.view.MultiChoiceButton
+            <org.vekendian.nexus.ui.view.MultiChoiceButton
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/sType"
@@ -137,24 +137,24 @@
                 android:layout_height="wrap_content"
                 android:minWidth="48.0dip"
                 android:text="D,F,E,W,B,Q,X" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/cFractional"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/fractional" />
-            <com.gameguardian.ui.view.SystemSpinner
+            <org.vekendian.nexus.ui.view.SystemSpinner
                 android:layout_gravity="center_vertical"
                 android:id="@id/sFractional"
                 android:layout_width="48.0dip"
                 android:layout_height="wrap_content"
                 android:text="≠" />
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/eFractional"
                 android:layout_width="wrap_content"
@@ -163,18 +163,18 @@
                 android:imeOptions="actionDone"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">
-            <com.gameguardian.widget.CheckBox
+            <org.vekendian.nexus.widget.CheckBox
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/cPointer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/pointer" />
-            <com.gameguardian.ui.view.MultiChoiceButton
+            <org.vekendian.nexus.ui.view.MultiChoiceButton
                 android:textAppearance="@style/SmallText"
                 android:layout_gravity="center"
                 android:id="@id/sPointer"
@@ -182,60 +182,60 @@
                 android:layout_height="wrap_content"
                 android:minWidth="48.0dip"
                 android:text="-,RO,W,X,WX" />
-        </com.gameguardian.widget.LinearLayout>
+        </org.vekendian.nexus.widget.LinearLayout>
         <View
             android:background="@color/nexus_divider"
             android:layout_width="fill_parent"
             android:layout_height="1.0dip" />
-        <com.gameguardian.widget.CheckBox
+        <org.vekendian.nexus.widget.CheckBox
             android:textAppearance="@style/SmallText"
             android:layout_gravity="start|center"
             android:id="@id/value_hex"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/format_hex" />
-        <com.gameguardian.widget.CheckBox
+        <org.vekendian.nexus.widget.CheckBox
             android:textAppearance="@style/SmallText"
             android:layout_gravity="start|center"
             android:id="@id/value_rhex"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/format_rhex" />
-        <com.gameguardian.widget.CheckBox
+        <org.vekendian.nexus.widget.CheckBox
             android:textAppearance="@style/SmallText"
             android:layout_gravity="start|center"
             android:id="@id/value_string"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/format_string" />
-        <com.gameguardian.widget.CheckBox
+        <org.vekendian.nexus.widget.CheckBox
             android:textAppearance="@style/SmallText"
             android:layout_gravity="start|center"
             android:id="@id/value_java"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/format_string" />
-        <com.gameguardian.widget.CheckBox
+        <org.vekendian.nexus.widget.CheckBox
             android:textAppearance="@style/SmallText"
             android:layout_gravity="start|center"
             android:id="@id/value_arm"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/format_asm_opcodes" />
-        <com.gameguardian.widget.CheckBox
+        <org.vekendian.nexus.widget.CheckBox
             android:textAppearance="@style/SmallText"
             android:layout_gravity="start|center"
             android:id="@id/value_thumb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/format_asm_opcodes" />
-        <com.gameguardian.widget.CheckBox
+        <org.vekendian.nexus.widget.CheckBox
             android:textAppearance="@style/SmallText"
             android:layout_gravity="start|center"
             android:id="@id/value_arm8"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/format_asm_opcodes" />
-        <com.gameguardian.widget.CheckBox android:textAppearance="@style/SmallText" android:layout_gravity="start|center" android:id="@id/nexus_x86_check" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/format_asm_opcodes" />
-    </com.gameguardian.widget.LinearLayout>
-</com.gameguardian.widget.ScrollView>
+        <org.vekendian.nexus.widget.CheckBox android:textAppearance="@style/SmallText" android:layout_gravity="start|center" android:id="@id/nexus_x86_check" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/format_asm_opcodes" />
+    </org.vekendian.nexus.widget.LinearLayout>
+</org.vekendian.nexus.widget.ScrollView>

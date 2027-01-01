@@ -469,7 +469,7 @@ public final class WatchHost {
             cmd.append(' ').append(arg);
         }
         try {
-            Method r = Class.forName("com.gameguardian.core.GgNoopHelper")
+            Method r = Class.forName("org.vekendian.nexus.core.GgNoopHelper")
                     .getMethod("getContains", String.class, String.class, Boolean.TYPE);
             Object process = r.invoke(null, cmd.toString(), null, Boolean.FALSE);
             if (process instanceof Process) {
@@ -502,7 +502,7 @@ public final class WatchHost {
     /** The attached package via the same reflection seam LinkLua uses. */
     public static String targetPackage() {
         try {
-            Method lua = Class.forName("com.gameguardian.script.Script")
+            Method lua = Class.forName("org.vekendian.nexus.script.Script")
                     .getMethod("lua", String.class);
             Object result = lua.invoke(null, "return gg.getTargetPackage()");
             return result == null ? null : String.valueOf(result);
@@ -514,7 +514,7 @@ public final class WatchHost {
     /** Null means free (same contract as LinkLua.busyLabel). */
     public static String busyLabel() {
         try {
-            Method method = Class.forName("com.gameguardian.script.Script")
+            Method method = Class.forName("org.vekendian.nexus.script.Script")
                     .getMethod("luaBusyLabel");
             Object result = method.invoke(null);
             return (String) result;

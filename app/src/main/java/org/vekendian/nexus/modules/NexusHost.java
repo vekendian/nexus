@@ -226,7 +226,7 @@ public final class NexusHost {
      */
     private static void retintFloatFrameNow() {
         try {
-            Class<?> mainService = Class.forName("com.gameguardian.service.MainService");
+            Class<?> mainService = Class.forName("org.vekendian.nexus.service.MainService");
             java.lang.reflect.Field instanceField = findField(mainService, "instance");
             if (instanceField == null) {
                 return;
@@ -1945,7 +1945,7 @@ public final class NexusHost {
             return "";
         }
         try {
-            Class<?> configClass = Class.forName("com.gameguardian.config.Config");
+            Class<?> configClass = Class.forName("org.vekendian.nexus.config.Config");
             Object item = configClass.getMethod("getOption", Integer.TYPE)
                     .invoke(null, rowId);
             if (item == null) {
@@ -3561,7 +3561,7 @@ public final class NexusHost {
      */
     public static void ensureLaBConfig() {
         try {
-            Class<?> laB = Class.forName("com.gameguardian.ui.base.FixThemeThemeContext");
+            Class<?> laB = Class.forName("org.vekendian.nexus.ui.base.FixThemeThemeContext");
             java.lang.reflect.Field field = findField(laB, "configuration3");
             if (field == null) {
                 return;
@@ -3587,7 +3587,7 @@ public final class NexusHost {
      */
     private static void syncLaBConfig(int mode) {
         try {
-            Class<?> laB = Class.forName("com.gameguardian.ui.base.FixThemeThemeContext");
+            Class<?> laB = Class.forName("org.vekendian.nexus.ui.base.FixThemeThemeContext");
             java.lang.reflect.Field field = findField(laB, "configuration3");
             if (field == null) {
                 return;
@@ -4507,7 +4507,7 @@ public final class NexusHost {
 
     private static void switchToSearchTab() {
         try {
-            Class<?> mainService = Class.forName("com.gameguardian.service.MainService");
+            Class<?> mainService = Class.forName("org.vekendian.nexus.service.MainService");
             java.lang.reflect.Field instance = mainService.getField("instance");
             Object service = instance.get(null);
             if (service != null) {
@@ -4520,7 +4520,7 @@ public final class NexusHost {
 
     private static String scriptLuaString(Context context, String chunk) {
         try {
-            Method lua = Class.forName("com.gameguardian.script.Script")
+            Method lua = Class.forName("org.vekendian.nexus.script.Script")
                     .getMethod("lua", String.class);
             Object result = lua.invoke(null, chunk);
             return result == null ? "" : String.valueOf(result);

@@ -116,7 +116,7 @@ public final class Diag {
      *  classpath, and this class must compile against the android jar alone. */
     private static Context mainServiceContext() {
         try {
-            Class<?> ms = Class.forName("com.gameguardian.service.MainService");
+            Class<?> ms = Class.forName("org.vekendian.nexus.service.MainService");
             return (Context) ms.getField("context").get(null);
         } catch (Throwable t) {
             log("  could not read MainService.context: " + describe(t)

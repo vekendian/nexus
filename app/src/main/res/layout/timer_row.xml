@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.LinearLayout
+<org.vekendian.nexus.widget.LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:paddingTop="3.0dip"
     android:paddingBottom="3.0dip"
@@ -7,7 +7,7 @@
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/nexus_bg_row">
-    <com.gameguardian.widget.TextView
+    <org.vekendian.nexus.widget.TextView
         android:textAppearance="@style/MediumText"
         android:gravity="center"
         android:layout_gravity="center"
@@ -16,24 +16,24 @@
         android:layout_height="wrap_content"
         android:text="16"
         android:layout_weight="0.0" />
-    <com.gameguardian.widget.CheckBox
+    <org.vekendian.nexus.widget.CheckBox
         android:id="@id/app"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_weight="1.0" />
-    <com.gameguardian.widget.CheckBox
+    <org.vekendian.nexus.widget.CheckBox
         android:id="@id/java"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_weight="1.0" />
-    <com.gameguardian.widget.CheckBox
+    <org.vekendian.nexus.widget.CheckBox
         android:id="@id/system"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_weight="1.0" />
-    <com.gameguardian.widget.CheckBox
+    <org.vekendian.nexus.widget.CheckBox
         android:id="@id/other"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_weight="1.0" />
-</com.gameguardian.widget.LinearLayout>
+</org.vekendian.nexus.widget.LinearLayout>

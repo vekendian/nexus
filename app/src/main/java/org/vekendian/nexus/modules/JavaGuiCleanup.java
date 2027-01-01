@@ -102,7 +102,7 @@ public final class JavaGuiCleanup {
             return active;
         }
         try {
-            Class<?> service = Class.forName("com.gameguardian.service.MainService");
+            Class<?> service = Class.forName("org.vekendian.nexus.service.MainService");
             Object current = field(service, "script2");
             return current != null ? current : thread;
         } catch (Throwable t) {
@@ -145,7 +145,7 @@ public final class JavaGuiCleanup {
 
     private static void cleanup(Object script, Thread thread) {
         try {
-            Class<?> s = Class.forName("com.gameguardian.script.Script");
+            Class<?> s = Class.forName("org.vekendian.nexus.script.Script");
             final ArrayList<Object[]> views = new ArrayList<Object[]>();
             final ArrayList<Object> dialogs = new ArrayList<Object>();
             final ArrayList<ClassLoader> loaders = new ArrayList<ClassLoader>();
@@ -214,7 +214,7 @@ public final class JavaGuiCleanup {
                     sweepModuleWindows(loaders);
                     for (ClassLoader loader : loaders) {
                         try {
-                            com.gameguardian.lua.JavaBridge.unregisterDex(loader);
+                            org.vekendian.nexus.lua.JavaBridge.unregisterDex(loader);
                         } catch (Throwable ignored) {
                         }
                     }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.ScrollView
+<org.vekendian.nexus.widget.ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:paddingLeft="6.0dip"
     android:paddingRight="6.0dip"
@@ -7,21 +7,21 @@
     android:layout_height="fill_parent"
     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
-    <com.gameguardian.widget.LinearLayout
+    <org.vekendian.nexus.widget.LinearLayout
         android:orientation="vertical"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content">
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center_vertical"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/copy_from" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="horizontal"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/memory_from"
                 android:layout_width="0.0dip"
@@ -30,23 +30,23 @@
                 android:imeOptions="actionNext"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-            <com.gameguardian.ui.view.RegionList
+            <org.vekendian.nexus.ui.view.RegionList
                 android:layout_gravity="center_vertical"
                 android:id="@id/region_from"
                 android:layout_width="48.0dip"
                 android:layout_height="48.0dip" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.TextView
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center_vertical"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/paste_to" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="horizontal"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/memory_dst"
                 android:layout_width="0.0dip"
@@ -55,23 +55,23 @@
                 android:imeOptions="actionNext"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-            <com.gameguardian.ui.view.RegionList
+            <org.vekendian.nexus.ui.view.RegionList
                 android:layout_gravity="center_vertical"
                 android:id="@id/region_dst"
                 android:layout_width="48.0dip"
                 android:layout_height="48.0dip" />
-        </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.TextView
+        </org.vekendian.nexus.widget.LinearLayout>
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center_vertical"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/count_bytes" />
-        <com.gameguardian.widget.LinearLayout
+        <org.vekendian.nexus.widget.LinearLayout
             android:orientation="horizontal"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
-            <com.gameguardian.ui.edit.EditText
+            <org.vekendian.nexus.ui.edit.EditText
                 android:layout_gravity="center_vertical"
                 android:id="@id/count_bytes"
                 android:layout_width="0.0dip"
@@ -80,11 +80,11 @@
                 android:imeOptions="actionGo"
                 android:textColor="@color/nexus_text"
                 android:textColorHint="@color/nexus_text2" />
-            <com.gameguardian.ui.view.HexConverter
+            <org.vekendian.nexus.ui.view.HexConverter
                 android:layout_gravity="center_vertical"
                 android:id="@id/bytes_converter"
                 android:layout_width="48.0dip"
                 android:layout_height="48.0dip" />
-        </com.gameguardian.widget.LinearLayout>
-    </com.gameguardian.widget.LinearLayout>
-</com.gameguardian.widget.ScrollView>
+        </org.vekendian.nexus.widget.LinearLayout>
+    </org.vekendian.nexus.widget.LinearLayout>
+</org.vekendian.nexus.widget.ScrollView>

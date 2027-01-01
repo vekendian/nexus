@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.ScrollView
+<org.vekendian.nexus.widget.ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:scrollbarSize="24.0dip"
     android:scrollbarAlwaysDrawVerticalTrack="true"
@@ -14,8 +14,8 @@
     android:fadeScrollbars="false"
     android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
     android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
-    <com.gameguardian.widget.TextView
+    <org.vekendian.nexus.widget.TextView
         android:id="@id/logcat_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
-</com.gameguardian.widget.ScrollView>
+</org.vekendian.nexus.widget.ScrollView>

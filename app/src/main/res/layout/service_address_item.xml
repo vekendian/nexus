@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.LinearLayout
+<org.vekendian.nexus.widget.LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:descendantFocusability="blocksDescendants"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/nexus_bg_row">
-    <com.gameguardian.widget.CheckBox
+    <org.vekendian.nexus.widget.CheckBox
         android:layout_gravity="center|left"
         android:id="@id/ch"
         android:paddingRight="16.0dip"
@@ -14,12 +14,12 @@
         android:layout_width="@dimen/checkbox_item_width"
         android:layout_height="48.0dip"
         android:layout_weight="0.0" />
-    <com.gameguardian.widget.WrapLayout
+    <org.vekendian.nexus.widget.WrapLayout
         android:layout_gravity="center|left"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1.0">
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:textColor="@color/address"
             android:layout_gravity="center|left"
@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="A9CC4040\nA9CC4040" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center"
             android:id="@id/value_hex"
@@ -37,7 +37,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="ABCDABCDABCDABCDh;" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center"
             android:id="@id/value_rhex"
@@ -46,7 +46,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="ABCDABCDABCDABCDr;" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center"
             android:id="@id/value_string"
@@ -55,7 +55,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="'HACKfailSKIPpass';" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center"
             android:id="@id/value_java"
@@ -64,7 +64,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="'HACKfailSKIPpass';" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:textColor="@color/region_code"
             android:layout_gravity="center"
@@ -74,7 +74,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="MOV PC, LR;" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:textColor="@color/region_system_code"
             android:layout_gravity="center"
@@ -84,7 +84,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="MOV PC, LR;" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:textColor="@color/region_code"
             android:layout_gravity="center"
@@ -95,7 +95,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="MOV PC, LR;" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:layout_gravity="center"
             android:id="@id/addr_item_value"
@@ -104,15 +104,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="4 567 993 892\n123 456 789" />
-    </com.gameguardian.widget.WrapLayout>
-    <com.gameguardian.widget.LinearLayout
+    </org.vekendian.nexus.widget.WrapLayout>
+    <org.vekendian.nexus.widget.LinearLayout
         android:layout_gravity="center"
         android:orientation="vertical"
         android:id="@id/addr_item_info"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_weight="0.0">
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:gravity="right"
             android:layout_gravity="center|right"
@@ -121,7 +121,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="D" />
-        <com.gameguardian.widget.TextView
+        <org.vekendian.nexus.widget.TextView
             android:textAppearance="@style/SmallText"
             android:gravity="right"
             android:layout_gravity="center|right"
@@ -130,8 +130,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Jh" />
-    </com.gameguardian.widget.LinearLayout>
-    <com.gameguardian.widget.ImageButtonView
+    </org.vekendian.nexus.widget.LinearLayout>
+    <org.vekendian.nexus.widget.ImageButtonView
         android:layout_gravity="center|right"
         android:id="@id/addr_item_remove"
         android:padding="12.0dip"
@@ -139,4 +139,4 @@
         android:layout_height="48.0dip"
         android:src="@drawable/ic_delete_white_24dp"
         android:layout_weight="0.0" />
-</com.gameguardian.widget.LinearLayout>
+</org.vekendian.nexus.widget.LinearLayout>

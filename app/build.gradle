@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.gameguardian'
+    namespace 'org.vekendian.nexus'
     compileSdk 34
     buildToolsVersion '34.0.0'
 

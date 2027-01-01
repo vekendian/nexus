@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="34" android:compileSdkVersionCodename="14" cache="Application" package="com.gameguardian" plague="black" platformBuildVersionCode="34" platformBuildVersionName="14">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="34" android:compileSdkVersionCodename="14" cache="Application" package="org.vekendian.nexus" plague="black" platformBuildVersionCode="34" platformBuildVersionName="14">
     <uses-permission android:name="android.permission.ACCESS_SUPERUSER"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.READ_CLIPBOARD"/>
@@ -27,15 +27,15 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <uses-feature android:name="android.permission.RECORD_AUDIO" android:required="false"/>
     <permission android:name="org.vekendian.nexus.FLEET" android:protectionLevel="signature"/>
-    <instrumentation android:name="com.application.entry.Instrumentation" android:targetPackage="${applicationId}"/>
-    <application android:allowBackup="true" android:extractNativeLibs="true" android:hardwareAccelerated="false" android:icon="@drawable/ic_gg_48dp" android:isGame="true" android:label="Nexus" android:name="com.application.entry.Application" android:theme="@style/FixTheme" plague="white">
+    <instrumentation android:name="org.vekendian.nexus.entry.Instrumentation" android:targetPackage="${applicationId}"/>
+    <application android:allowBackup="true" android:extractNativeLibs="true" android:hardwareAccelerated="false" android:icon="@drawable/ic_gg_48dp" android:isGame="true" android:label="Nexus" android:name="org.vekendian.nexus.entry.Application" android:theme="@style/FixTheme" plague="white">
         <meta-data android:name="android.max_aspect" android:value="3.0"/>
-        <receiver android:enabled="true" android:exported="true" android:name="com.application.entry.Receiver">
+        <receiver android:enabled="true" android:exported="true" android:name="org.vekendian.nexus.entry.Receiver">
             <intent-filter>
                 <action android:name="${applicationId}"/>
             </intent-filter>
         </receiver>
-        <activity android:banner="@drawable/tv_sw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="false" android:icon="@mipmap/ic_sw_48dp" android:label="Cute" android:launchMode="singleInstance" android:name="com.application.entry.MainActivity">
+        <activity android:banner="@drawable/tv_sw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="false" android:icon="@mipmap/ic_sw_48dp" android:label="Cute" android:launchMode="singleInstance" android:name="org.vekendian.nexus.entry.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -45,9 +45,9 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:banner="@drawable/tv_hw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="true" android:icon="@mipmap/ic_hw_48dp" android:label="Cute" android:launchMode="singleInstance" android:name="com.application.entry.ActivityMain"/>
-        <provider android:authorities="${applicationId}" android:exported="false" android:grantUriPermissions="true" android:name="com.application.entry.FileProvider"/>
-        <service android:exported="false" android:name="com.application.entry.AnalyticsService"/>
+        <activity android:banner="@drawable/tv_hw" android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode" android:hardwareAccelerated="true" android:icon="@mipmap/ic_hw_48dp" android:label="Cute" android:launchMode="singleInstance" android:name="org.vekendian.nexus.entry.ActivityMain"/>
+        <provider android:authorities="${applicationId}" android:exported="false" android:grantUriPermissions="true" android:name="org.vekendian.nexus.entry.FileProvider"/>
+        <service android:exported="false" android:name="org.vekendian.nexus.entry.AnalyticsService"/>
         <activity android:name="org.vekendian.nexus.ModulePicker" android:excludeFromRecents="true" android:exported="false" android:theme="@style/FixTheme"/>
         <activity android:name="org.vekendian.nexus.ScriptPicker" android:excludeFromRecents="true" android:exported="false" android:theme="@style/FixTheme"/>
         <provider android:name="org.vekendian.nexus.fleet.FleetProvider" android:authorities="org.vekendian.nexus.fleet" android:exported="true" android:permission="org.vekendian.nexus.FLEET"/>

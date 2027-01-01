@@ -217,7 +217,7 @@ public final class ScanHost {
             all = new ArrayList<Long>(job.hits);
         }
         try {
-            java.lang.reflect.Method lua = Class.forName("com.gameguardian.script.Script")
+            java.lang.reflect.Method lua = Class.forName("org.vekendian.nexus.script.Script")
                     .getMethod("lua", String.class);
             for (int at = 0; at < all.size(); at += 500) {
                 StringBuilder chunk = new StringBuilder("return gg.loadResults({");

@@ -9,10 +9,10 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.gameguardian.R;
-import com.gameguardian.config.Config;
-import com.gameguardian.service.MainService;
-import com.gameguardian.util.Tools;
+import org.vekendian.nexus.R;
+import org.vekendian.nexus.config.Config;
+import org.vekendian.nexus.service.MainService;
+import org.vekendian.nexus.util.Tools;
 
 import org.vekendian.nexus.link.LinkHost;
 import org.vekendian.nexus.modules.NexusAnim;
