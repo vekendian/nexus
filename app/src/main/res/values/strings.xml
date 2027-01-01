@@ -36,7 +36,7 @@ On some firmware, hints cause the __app_name__ to crash."</string>
     <string name="any">0__tilde____tilde__0</string>
     <string name="any_value">any value</string>
     <string name="apos">"'"</string>
-    <string name="app_name">GameGuardian</string>
+    <string name="app_name">Nexus</string>
     <string name="app_short_name_hw">Game (HW)</string>
     <string name="app_short_name_sw">Game (SW)</string>
     <string name="append">Append</string>
@@ -397,8 +397,8 @@ __small_is_bad__"</string>
     <string name="fuzzy_smaller">Value decreased</string>
     <string name="game_dead">Game dead</string>
     <string name="game_protected">Game is protected.</string>
-    <string name="game_settings">Settings for the game:</string>
-    <string name="global_settings">Global settings:</string>
+    <string name="game_settings">Game Settings:</string>
+    <string name="global_settings">Global Settings:</string>
     <string name="go_to_game">Go back to the game, if a lot of values are found</string>
     <string name="go_to_game_and_restore">Go back to the game, if a lot of values are found and restore the search mode on next open</string>
     <string name="goto1">Goto</string>
@@ -1747,7 +1747,7 @@ The game may stop working after that. If this happens, reinstall the game from t
     <string name="type_xor">Xor</string>
     <string name="type_xor_short">X</string>
     <string name="typical_values">Typical values</string>
-    <string name="ui_settings">UI settings:</string>
+    <string name="ui_settings">UI Settings:</string>
     <string name="unhandled_exception">Unhandled exception. Send the below info to the development team?</string>
     <string name="union">Group search</string>
     <string name="union_need_two_numbers">For group search there must be at least two numbers</string>
@@ -1790,7 +1790,7 @@ On some firmware, sounds cause the __app_name__ to crash."</string>
     <string name="value_format">Value format</string>
     <string name="value_request">Enter a value to search for</string>
     <string name="version">Version:</string>
-    <string name="version_number">101.4</string>
+    <string name="version_number">1.2.0</string>
     <string name="vexp">VirtualXposed</string>
     <string name="video">Videos</string>
     <string name="video_tutorials">Video tutorials and guides how to hack</string>

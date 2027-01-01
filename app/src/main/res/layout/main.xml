@@ -1,34 +1,943 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.LinearLayout android:orientation="vertical" android:id="@id/root" android:layout_width="fill_parent" android:layout_height="fill_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.gameguardian.widget.LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/loader" android:paddingLeft="5.0dip" android:paddingRight="5.0dip" android:paddingBottom="5.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent">
-        <com.gameguardian.widget.LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
-            <com.gameguardian.widget.ProgressBar android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10.0dip" />
-            <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/loading" />
+<com.gameguardian.widget.LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:id="@id/root"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent">
+    <com.gameguardian.widget.LinearLayout
+        android:gravity="center"
+        android:orientation="vertical"
+        android:id="@id/loader"
+        android:paddingLeft="5.0dip"
+        android:paddingRight="5.0dip"
+        android:paddingBottom="5.0dip"
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent">
+        <com.gameguardian.widget.LinearLayout
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+            <com.gameguardian.widget.ProgressBar
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="10.0dip" />
+            <com.gameguardian.widget.TextView
+                android:textAppearance="@style/MediumText"
+                android:layout_gravity="center_vertical"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/loading" />
         </com.gameguardian.widget.LinearLayout>
     </com.gameguardian.widget.LinearLayout>
-    <com.gameguardian.widget.LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/installer" android:paddingLeft="5.0dip" android:paddingRight="5.0dip" android:paddingBottom="5.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent">
-        <com.gameguardian.widget.LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
-            <com.gameguardian.widget.ProgressBar android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10.0dip" />
-            <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:layout_gravity="center_vertical" android:id="@id/installing" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <com.gameguardian.widget.LinearLayout
+        android:gravity="center"
+        android:orientation="vertical"
+        android:id="@id/installer"
+        android:paddingLeft="5.0dip"
+        android:paddingRight="5.0dip"
+        android:paddingBottom="5.0dip"
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent">
+        <com.gameguardian.widget.LinearLayout
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+            <com.gameguardian.widget.ProgressBar
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="10.0dip" />
+            <com.gameguardian.widget.TextView
+                android:textAppearance="@style/MediumText"
+                android:layout_gravity="center_vertical"
+                android:id="@id/installing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
         </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:gravity="center" android:id="@id/progress_bar_text" android:layout_width="fill_parent" android:layout_height="wrap_content" />
-        <com.gameguardian.widget.ProgressBar android:id="@id/progress_bar" android:paddingTop="15.0dip" android:paddingBottom="15.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:indeterminate="true" style="?android:progressBarStyleHorizontal" />
-        <com.gameguardian.widget.Button android:textAppearance="@style/MediumText" android:id="@id/abort_button" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="15.0dip" android:text="@string/skip_" android:textAllCaps="false" />
+        <com.gameguardian.widget.TextView
+            android:textAppearance="@style/MediumText"
+            android:gravity="center"
+            android:id="@id/progress_bar_text"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content" />
+        <com.gameguardian.widget.ProgressBar
+            android:id="@id/progress_bar"
+            android:paddingTop="15.0dip"
+            android:paddingBottom="15.0dip"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="0"
+            android:indeterminate="true"
+            style="?android:progressBarStyleHorizontal"  android:progressDrawable="@drawable/nexus_progress_float" />
+        <com.gameguardian.widget.Button
+            android:textAppearance="@style/MediumText"
+            android:id="@id/abort_button"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15.0dip"
+            android:text="@string/skip_"
+            android:textAllCaps="false"
+            android:background="@drawable/nexus_bg_button"
+            android:tag="nexus_accent_button"
+            android:textColor="@color/nexus_btn_text" />
     </com.gameguardian.widget.LinearLayout>
-    <com.gameguardian.widget.LinearLayout android:orientation="vertical" android:id="@id/starter" android:layout_width="fill_parent" android:layout_height="fill_parent">
-        <com.gameguardian.widget.ScrollView android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
-            <com.gameguardian.widget.TextView android:id="@id/front_text" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <com.gameguardian.widget.LinearLayout
+        android:orientation="vertical"
+        android:id="@id/starter"
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent">
+                <com.gameguardian.widget.ScrollView
+            android:layout_width="fill_parent"
+            android:layout_height="0.0dip"
+            android:layout_weight="1.0">
+            <com.gameguardian.widget.LinearLayout
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="20.0dip"
+                android:paddingRight="20.0dip"
+                android:paddingTop="20.0dip"
+                android:paddingBottom="12.0dip">
+                <com.gameguardian.widget.TextView
+                    android:id="@id/front_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+                <com.gameguardian.widget.LinearLayout
+                    android:id="@id/nexus_panel_home"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <com.gameguardian.widget.LinearLayout
+                        android:layout_width="fill_parent"
+                        android:layout_height="40.0dip"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:letterSpacing="0.3"
+                            android:tag="nexus_accent_text"
+                            android:text="@string/nexus_str_header_nexus"
+                            android:textColor="@color/nexus_orange"
+                            android:textSize="16.0sp"
+                            android:textStyle="bold" />
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/nexus_bg_tag"
+                            android:paddingLeft="10.0dip"
+                            android:paddingRight="10.0dip"
+                            android:paddingTop="4.0dip"
+                            android:paddingBottom="4.0dip"
+                            android:text="1.2.0"
+                            android:textColor="@color/nexus_text2"
+                            android:textSize="12.0sp"
+                            android:textStyle="bold" />
+                    </com.gameguardian.widget.LinearLayout>
+                    <com.gameguardian.widget.FrameLayout
+                        android:id="@id/nexus_power_card"
+                        android:layout_width="fill_parent"
+                        android:layout_height="108.0dip"
+                        android:layout_marginTop="16.0dip"
+                        android:background="@drawable/nexus_bg_ring_off">
+                        <com.gameguardian.widget.ImageView
+                            android:id="@id/nexus_power_icon"
+                            android:layout_width="60.0dip"
+                            android:layout_height="60.0dip"
+                            android:layout_gravity="right|center_vertical"
+                            android:layout_marginRight="20.0dip"
+                            android:alpha="0.8"
+                            android:src="@drawable/nexus_ic_power"
+                            android:tint="@color/nexus_text2" />
+                        <com.gameguardian.widget.LinearLayout
+                            android:layout_width="fill_parent"
+                            android:layout_height="fill_parent"
+                            android:gravity="center_vertical"
+                            android:orientation="vertical"
+                            android:padding="22.0dip">
+                            <com.gameguardian.widget.TextView
+                                android:id="@id/nexus_power_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/nexus_str_iface_stopped"
+                                android:textColor="@color/nexus_text"
+                                android:textSize="22.0sp"
+                                android:textStyle="bold" />
+                            <com.gameguardian.widget.TextView
+                                android:id="@id/nexus_power_sub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4.0dip"
+                                android:alpha="0.85"
+                                android:text="@string/nexus_str_float_hidden"
+                                android:textColor="@color/nexus_on_container"
+                                android:textSize="14.0sp" />
+                        </com.gameguardian.widget.LinearLayout>
+                    </com.gameguardian.widget.FrameLayout>
+                    <com.gameguardian.widget.TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:layout_marginTop="24.0dip"
+                        android:layout_marginBottom="14.0dip"
+                        android:letterSpacing="0.1"
+                        android:text="@string/nexus_str_header_quick"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+                    <com.gameguardian.widget.LinearLayout
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+                        <com.gameguardian.widget.LinearLayout
+                            android:id="@id/nexus_shortcut_start"
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:layout_marginRight="6.0dip"
+                            android:background="@drawable/nexus_bg_card_click"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="16.0dip">
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="@drawable/nexus_ic_play"
+                                android:tag="nexus_accent_icon"
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
+                            <com.gameguardian.widget.TextView
+                                android:layout_width="0.0dip"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:text="@string/start"
+                                android:textColor="@color/nexus_text"
+                                android:textSize="14.0sp"
+                                android:textStyle="bold" />
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="18.0dip"
+                                android:layout_height="18.0dip"
+                                android:src="@drawable/nexus_ic_chevron"
+                                android:tint="@color/nexus_text2" />
+                        </com.gameguardian.widget.LinearLayout>
+                        <com.gameguardian.widget.LinearLayout
+                            android:id="@id/nexus_shortcut_exit"
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:layout_marginLeft="6.0dip"
+                            android:background="@drawable/nexus_bg_card_click"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="16.0dip">
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="@drawable/nexus_ic_exit"
+                                android:tag="nexus_accent_icon"
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
+                            <com.gameguardian.widget.TextView
+                                android:layout_width="0.0dip"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:text="@string/exit"
+                                android:textColor="@color/nexus_text"
+                                android:textSize="14.0sp"
+                                android:textStyle="bold" />
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="18.0dip"
+                                android:layout_height="18.0dip"
+                                android:src="@drawable/nexus_ic_chevron"
+                                android:tint="@color/nexus_text2" />
+                        </com.gameguardian.widget.LinearLayout>
+                    </com.gameguardian.widget.LinearLayout>                    <com.gameguardian.widget.TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:layout_marginTop="24.0dip"
+                        android:layout_marginBottom="14.0dip"
+                        android:letterSpacing="0.1"
+                        android:text="@string/nexus_str_header_env"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+                    <com.gameguardian.widget.LinearLayout
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+                        <com.gameguardian.widget.LinearLayout
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:layout_marginRight="6.0dip"
+                            android:background="@drawable/nexus_bg_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="16.0dip">
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="@drawable/nexus_ic_phone"
+                                android:tag="nexus_accent_icon"
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
+                            <com.gameguardian.widget.LinearLayout
+                                android:layout_width="0.0dip"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:orientation="vertical">
+                                <com.gameguardian.widget.TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/nexus_str_env_device"
+                                    android:textColor="@color/nexus_text2"
+                                    android:textSize="11.0sp" />
+                                <com.gameguardian.widget.TextView
+                                    android:id="@id/nexus_env_device"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2.0dip"
+                                    android:text="--"
+                                    android:textColor="@color/nexus_text"
+                                    android:textSize="14.0sp"
+                                    android:textStyle="bold" />
+                            </com.gameguardian.widget.LinearLayout>
+                        </com.gameguardian.widget.LinearLayout>
+                        <com.gameguardian.widget.LinearLayout
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:layout_marginLeft="6.0dip"
+                            android:background="@drawable/nexus_bg_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="16.0dip">
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="@drawable/nexus_ic_android"
+                                android:tag="nexus_accent_icon"
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
+                            <com.gameguardian.widget.LinearLayout
+                                android:layout_width="0.0dip"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:orientation="vertical">
+                                <com.gameguardian.widget.TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/nexus_str_env_android"
+                                    android:textColor="@color/nexus_text2"
+                                    android:textSize="11.0sp" />
+                                <com.gameguardian.widget.TextView
+                                    android:id="@id/nexus_env_android"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2.0dip"
+                                    android:text="--"
+                                    android:textColor="@color/nexus_text"
+                                    android:textSize="14.0sp"
+                                    android:textStyle="bold" />
+                            </com.gameguardian.widget.LinearLayout>
+                        </com.gameguardian.widget.LinearLayout>
+                    </com.gameguardian.widget.LinearLayout>
+                    <com.gameguardian.widget.LinearLayout
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12.0dip"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+                        <com.gameguardian.widget.LinearLayout
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:layout_marginRight="6.0dip"
+                            android:background="@drawable/nexus_bg_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="16.0dip">
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="@drawable/nexus_ic_shield"
+                                android:tag="nexus_accent_icon"
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
+                            <com.gameguardian.widget.LinearLayout
+                                android:layout_width="0.0dip"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:orientation="vertical">
+                                <com.gameguardian.widget.TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/nexus_str_env_root_status"
+                                    android:textColor="@color/nexus_text2"
+                                    android:textSize="11.0sp" />
+                                <com.gameguardian.widget.TextView
+                                    android:id="@id/nexus_env_root"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2.0dip"
+                                    android:text="--"
+                                    android:textColor="@color/nexus_text"
+                                    android:textSize="14.0sp"
+                                    android:textStyle="bold" />
+                            </com.gameguardian.widget.LinearLayout>
+                        </com.gameguardian.widget.LinearLayout>
+                        <com.gameguardian.widget.LinearLayout
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:layout_marginLeft="6.0dip"
+                            android:background="@drawable/nexus_bg_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="16.0dip">
+                            <com.gameguardian.widget.ImageView
+                                android:layout_width="22.0dip"
+                                android:layout_height="22.0dip"
+                                android:src="@drawable/nexus_ic_chip"
+                                android:tag="nexus_accent_icon"
+                                android:tint="@color/nexus_orange"
+                                android:importantForAccessibility="no" />
+                            <com.gameguardian.widget.LinearLayout
+                                android:layout_width="0.0dip"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12.0dip"
+                                android:layout_weight="1.0"
+                                android:orientation="vertical">
+                                <com.gameguardian.widget.TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/nexus_str_env_abi"
+                                    android:textColor="@color/nexus_text2"
+                                    android:textSize="11.0sp" />
+                                <com.gameguardian.widget.TextView
+                                    android:id="@id/nexus_env_abi"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2.0dip"
+                                    android:text="--"
+                                    android:textColor="@color/nexus_text"
+                                    android:textSize="14.0sp"
+                                    android:textStyle="bold" />
+                            </com.gameguardian.widget.LinearLayout>
+                        </com.gameguardian.widget.LinearLayout>
+                    </com.gameguardian.widget.LinearLayout>
+                </com.gameguardian.widget.LinearLayout>
+
+                <com.gameguardian.widget.LinearLayout
+                    android:id="@id/nexus_panel_extensions"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <com.gameguardian.widget.TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:layout_marginTop="8.0dip"
+                        android:layout_marginBottom="16.0dip"
+                        android:letterSpacing="0.1"
+                        android:text="@string/nexus_str_header_extensions"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+                    <com.gameguardian.widget.LinearLayout
+                        android:id="@+id/nexus_extensions_list"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                    <com.gameguardian.widget.TextView
+                        android:id="@+id/nexus_extensions_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:layout_marginBottom="12.0dip"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                    <com.gameguardian.widget.TextView
+                        android:id="@+id/nexus_extensions_empty"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nexus_bg_card_sm"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="24.0dip"
+                        android:text="@string/nexus_str_no_extensions"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="13.0sp" />
+                    <com.gameguardian.widget.Button
+                        android:id="@+id/nexus_extensions_retry"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12.0dip"
+                        android:text="@string/nexus_str_extensions_retry"
+                        android:visibility="gone"
+                        android:background="@drawable/nexus_bg_button"
+                        android:tag="nexus_accent_button"
+                        android:textColor="@color/nexus_btn_text"
+                        android:textAllCaps="false" />
+
+                </com.gameguardian.widget.LinearLayout>
+
+                <com.gameguardian.widget.LinearLayout
+                    android:id="@id/nexus_panel_settings"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <com.gameguardian.widget.TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:layout_marginTop="8.0dip"
+                        android:layout_marginBottom="16.0dip"
+                        android:letterSpacing="0.1"
+                        android:text="@string/nexus_str_header_settings"
+                        android:textColor="@color/nexus_text2"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+                    <com.gameguardian.widget.LinearLayout
+                        android:id="@id/nexus_row_check"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nexus_bg_card_click"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16.0dip">
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="22.0dip"
+                            android:layout_height="22.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_check"
+                            android:tag="nexus_accent_icon"
+                            android:tint="@color/nexus_orange" />
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="12.0dip"
+                            android:layout_weight="1.0"
+                            android:text="@string/check"
+                            android:textColor="@color/nexus_text"
+                            android:textSize="15.0sp" />
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="18.0dip"
+                            android:layout_height="18.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_chevron"
+                            android:tint="@color/nexus_text2" />
+                    </com.gameguardian.widget.LinearLayout>
+                    <com.gameguardian.widget.LinearLayout
+                        android:id="@id/nexus_row_language"
+                        android:layout_marginTop="12.0dip"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nexus_bg_card_click"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16.0dip">
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="22.0dip"
+                            android:layout_height="22.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_language"
+                            android:tag="nexus_accent_icon"
+                            android:tint="@color/nexus_orange" />
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="12.0dip"
+                            android:layout_weight="1.0"
+                            android:text="@string/language"
+                            android:textColor="@color/nexus_text"
+                            android:textSize="15.0sp" />
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="18.0dip"
+                            android:layout_height="18.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_chevron"
+                            android:tint="@color/nexus_text2" />
+                    </com.gameguardian.widget.LinearLayout>
+                    <com.gameguardian.widget.LinearLayout
+                        android:id="@id/nexus_row_help"
+                        android:layout_marginTop="12.0dip"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nexus_bg_card_click"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16.0dip">
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="22.0dip"
+                            android:layout_height="22.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_help"
+                            android:tag="nexus_accent_icon"
+                            android:tint="@color/nexus_orange" />
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="12.0dip"
+                            android:layout_weight="1.0"
+                            android:text="@string/help"
+                            android:textColor="@color/nexus_text"
+                            android:textSize="15.0sp" />
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="18.0dip"
+                            android:layout_height="18.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_chevron"
+                            android:tint="@color/nexus_text2" />
+                    </com.gameguardian.widget.LinearLayout>
+                    <com.gameguardian.widget.LinearLayout
+                        android:id="@id/nexus_row_fix"
+                        android:layout_marginTop="12.0dip"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nexus_bg_card_click"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16.0dip">
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="22.0dip"
+                            android:layout_height="22.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_build"
+                            android:tag="nexus_accent_icon"
+                            android:tint="@color/nexus_orange" />
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="12.0dip"
+                            android:layout_weight="1.0"
+                            android:text="@string/fix_it"
+                            android:textColor="@color/nexus_text"
+                            android:textSize="15.0sp" />
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="18.0dip"
+                            android:layout_height="18.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_chevron"
+                            android:tint="@color/nexus_text2" />
+                    </com.gameguardian.widget.LinearLayout>
+                    <com.gameguardian.widget.LinearLayout
+                        android:id="@id/nexus_row_accent"
+                        android:layout_marginTop="12.0dip"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nexus_bg_card_click"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16.0dip">
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="22.0dip"
+                            android:layout_height="22.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_palette"
+                            android:tag="nexus_accent_icon"
+                            android:tint="@color/nexus_orange" />
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="12.0dip"
+                            android:layout_weight="1.0"
+                            android:text="@string/nexus_str_accent"
+                            android:textColor="@color/nexus_text"
+                            android:textSize="15.0sp" />
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="18.0dip"
+                            android:layout_height="18.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_chevron"
+                            android:tint="@color/nexus_text2" />
+                    </com.gameguardian.widget.LinearLayout>
+                    <com.gameguardian.widget.LinearLayout
+                        android:id="@id/nexus_row_theme"
+                        android:layout_marginTop="12.0dip"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nexus_bg_card_click"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16.0dip">
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="22.0dip"
+                            android:layout_height="22.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_theme"
+                            android:tag="nexus_accent_icon"
+                            android:tint="@color/nexus_orange" />
+                        <com.gameguardian.widget.TextView
+                            android:layout_width="0.0dip"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="12.0dip"
+                            android:layout_weight="1.0"
+                            android:text="@string/nexus_str_theme"
+                            android:textColor="@color/nexus_text"
+                            android:textSize="15.0sp" />
+                        <com.gameguardian.widget.ImageView
+                            android:layout_width="18.0dip"
+                            android:layout_height="18.0dip"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/nexus_ic_chevron"
+                            android:tint="@color/nexus_text2" />
+                    </com.gameguardian.widget.LinearLayout>
+                </com.gameguardian.widget.LinearLayout>
+            </com.gameguardian.widget.LinearLayout>
         </com.gameguardian.widget.ScrollView>
-        <com.gameguardian.widget.LinearLayout android:layout_width="fill_parent" android:layout_height="wrap_content" android:baselineAligned="false">
-            <com.gameguardian.widget.Button android:id="@id/language" android:layout_width="0.0dip" android:layout_height="wrap_content" android:minWidth="48.0dip" android:text="@string/language_" android:layout_weight="1.0" android:textAllCaps="false" />
-            <com.gameguardian.widget.Button android:id="@id/help" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="48.0dip" android:text="@string/help" android:textAllCaps="false" />
-            <com.gameguardian.widget.Button android:id="@id/fix_it" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="48.0dip" android:text="@string/fix_it" android:textAllCaps="false" />
+                <com.gameguardian.widget.LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:visibility="gone">
+            <com.gameguardian.widget.Button
+                android:id="@id/language"
+                android:layout_width="0.0dip"
+                android:layout_height="wrap_content"
+                android:minWidth="48.0dip"
+                android:text="@string/language_"
+                android:layout_weight="1.0"
+                android:textAllCaps="false"
+                android:background="@drawable/nexus_bg_button"
+                android:tag="nexus_accent_button"
+                android:textColor="@color/nexus_btn_text" />
+            <com.gameguardian.widget.Button
+                android:id="@id/help"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48.0dip"
+                android:text="@string/help"
+                android:textAllCaps="false"
+                android:background="@drawable/nexus_bg_button"
+                android:tag="nexus_accent_button"
+                android:textColor="@color/nexus_btn_text" />
+            <com.gameguardian.widget.Button
+                android:id="@id/fix_it"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48.0dip"
+                android:text="@string/fix_it"
+                android:textAllCaps="false"
+                android:background="@drawable/nexus_bg_button"
+                android:tag="nexus_accent_button"
+                android:textColor="@color/nexus_btn_text" />
         </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.LinearLayout android:layout_width="fill_parent" android:layout_height="wrap_content" android:baselineAligned="false">
-            <com.gameguardian.widget.Button android:id="@id/btn_stop_service" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="48.0dip" android:text="@string/exit" android:textAllCaps="false" />
-            <com.gameguardian.widget.Button android:id="@id/check" android:layout_width="0.0dip" android:layout_height="wrap_content" android:minWidth="48.0dip" android:text="@string/check" android:layout_weight="1.0" android:textAllCaps="false" />
-            <com.gameguardian.widget.Button android:id="@id/btn_start_usage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="48.0dip" android:text="@string/start" android:textAllCaps="false" />
+                <com.gameguardian.widget.LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:visibility="gone">
+            <com.gameguardian.widget.Button
+                android:id="@id/btn_stop_service"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48.0dip"
+                android:text="@string/exit"
+                android:textAllCaps="false"
+                android:background="@drawable/nexus_bg_button"
+                android:tag="nexus_accent_button"
+                android:textColor="@color/nexus_btn_text" />
+            <com.gameguardian.widget.Button
+                android:id="@id/check"
+                android:layout_width="0.0dip"
+                android:layout_height="wrap_content"
+                android:minWidth="48.0dip"
+                android:text="@string/check"
+                android:layout_weight="1.0"
+                android:textAllCaps="false"
+                android:background="@drawable/nexus_bg_button"
+                android:tag="nexus_accent_button"
+                android:textColor="@color/nexus_btn_text" />
+            <com.gameguardian.widget.Button
+                android:id="@id/btn_start_usage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="48.0dip"
+                                android:text="@string/start"
+                android:textAllCaps="false"
+                android:background="@drawable/nexus_bg_button"
+                android:tag="nexus_accent_button"
+                android:textColor="@color/nexus_btn_text" />
+        </com.gameguardian.widget.LinearLayout>
+        <com.gameguardian.widget.ImageView
+            android:id="@+id/nexus_extensions_add"
+            android:layout_width="56.0dip"
+            android:layout_height="56.0dip"
+            android:layout_gravity="end"
+            android:layout_marginRight="20.0dip"
+            android:layout_marginBottom="20.0dip"
+            android:background="@drawable/nexus_bg_fab"
+            android:tag="nexus_accent_bg"
+            android:stateListAnimator="@animator/nexus_press_scale"
+            android:clickable="true"
+            android:contentDescription="@string/nexus_str_extensions_add"
+            android:focusable="true"
+            android:src="@drawable/nexus_ic_plus"
+            android:visibility="gone" />
+        <com.gameguardian.widget.LinearLayout
+            android:id="@+id/nexus_navbar"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/nexus_bg_nav"
+            android:baselineAligned="false"
+            android:gravity="center"
+            android:layout_marginLeft="16.0dip"
+            android:layout_marginRight="16.0dip"
+            android:layout_marginBottom="10.0dip"
+            android:orientation="horizontal"
+            android:paddingTop="11.0dip"
+            android:paddingBottom="11.0dip">
+            <com.gameguardian.widget.LinearLayout
+                android:id="@id/nexus_tab_home"
+                android:layout_width="0.0dip"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:contentDescription="@string/nexus_str_tab_home"
+                android:orientation="vertical">
+                <com.gameguardian.widget.LinearLayout
+                    android:id="@id/nexus_pill_home"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40.0dip"
+                    android:tag="nexus_accent_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:background="@drawable/nexus_bg_pill"
+                    android:paddingLeft="10.0dip"
+                    android:paddingRight="10.0dip">
+                    <com.gameguardian.widget.ImageView
+                        android:id="@id/nexus_icon_home"
+                        android:layout_width="20.0dip"
+                        android:layout_height="20.0dip"
+                        android:src="@drawable/nexus_ic_home"
+                        android:tint="@color/nexus_on_orange" />
+                    <com.gameguardian.widget.TextView
+                        android:id="@id/nexus_lbl_home"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/nexus_str_tab_home"
+                        android:textColor="@color/nexus_on_orange"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold" />
+                </com.gameguardian.widget.LinearLayout>
+            </com.gameguardian.widget.LinearLayout>
+            <com.gameguardian.widget.LinearLayout
+                android:id="@id/nexus_tab_extensions"
+                android:layout_width="0.0dip"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:contentDescription="@string/nexus_str_tab_extensions"
+                android:orientation="vertical">
+                <com.gameguardian.widget.LinearLayout
+                    android:id="@id/nexus_pill_extensions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40.0dip"
+                    android:tag="nexus_accent_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="10.0dip"
+                    android:paddingRight="10.0dip">
+                    <com.gameguardian.widget.ImageView
+                        android:id="@id/nexus_icon_extensions"
+                        android:layout_width="20.0dip"
+                        android:layout_height="20.0dip"
+                        android:src="@drawable/nexus_ic_extensions"
+                        android:tint="@color/nexus_text2" />
+                    <com.gameguardian.widget.TextView
+                        android:id="@id/nexus_lbl_extensions"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/nexus_str_tab_extensions"
+                        android:textColor="@color/nexus_on_orange"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </com.gameguardian.widget.LinearLayout>
+            </com.gameguardian.widget.LinearLayout>
+            <com.gameguardian.widget.LinearLayout
+                android:id="@id/nexus_tab_settings"
+                android:layout_width="0.0dip"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:contentDescription="@string/nexus_str_tab_settings"
+                android:orientation="vertical">
+                <com.gameguardian.widget.LinearLayout
+                    android:id="@id/nexus_pill_settings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40.0dip"
+                    android:tag="nexus_accent_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="10.0dip"
+                    android:paddingRight="10.0dip">
+                    <com.gameguardian.widget.ImageView
+                        android:id="@id/nexus_icon_settings"
+                        android:layout_width="20.0dip"
+                        android:layout_height="20.0dip"
+                        android:src="@drawable/nexus_ic_settings"
+                        android:tint="@color/nexus_text2" />
+                    <com.gameguardian.widget.TextView
+                        android:id="@id/nexus_lbl_settings"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="6.0dip"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/nexus_str_tab_settings"
+                        android:textColor="@color/nexus_on_orange"
+                        android:textSize="12.0sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </com.gameguardian.widget.LinearLayout>
+            </com.gameguardian.widget.LinearLayout>
         </com.gameguardian.widget.LinearLayout>
     </com.gameguardian.widget.LinearLayout>
 </com.gameguardian.widget.LinearLayout>

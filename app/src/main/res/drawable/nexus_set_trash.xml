@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings row icon (floating interface): trash Fill follows
+     nexus_text so it adapts to light/dark + dynamic accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/nexus_text"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5,6.5 L19,6.5 M9,6.5 L9,4.5 L15,4.5 L15,6.5 M7,6.5 L8,20 L16,20 L17,6.5 M10.5,10.5 L10.5,16 M13.5,10.5 L13.5,16" />
+</vector>

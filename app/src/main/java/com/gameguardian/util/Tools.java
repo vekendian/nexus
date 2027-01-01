@@ -3609,7 +3609,7 @@ Throwable th = null;
                 if (message == null) {
                     message = "null";
                 }
-                ToastHelper.showToast(Toast.makeText(context, DHelper.getG(message), this.intValue));
+                org.vekendian.nexus.modules.NexusToast.showText(context, DHelper.getG(message), this.intValue);
             } catch (Throwable e) {
                 WriteHelper.getS("Toast fail", e);
             }

@@ -1,14 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.gameguardian.widget.LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content">
-        <com.gameguardian.widget.ImageButtonView android:layout_gravity="center_vertical" android:id="@id/add" android:padding="12.0dip" android:layout_width="48.0dip" android:layout_height="48.0dip" android:layout_margin="0.0dip" android:src="@drawable/ic_folder_plus_white_24dp" />
-        <com.gameguardian.widget.ImageButtonView android:layout_gravity="center_vertical" android:id="@id/sort" android:padding="12.0dip" android:layout_width="48.0dip" android:layout_height="48.0dip" android:layout_margin="0.0dip" android:src="@drawable/ic_sort_name_white_24dp" />
-        <com.gameguardian.widget.TextView android:textAppearance="@style/SmallText" android:layout_gravity="center_vertical" android:id="@id/path" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="/please/do/not.remove.this/if/you/do/not/want/pro/version" android:layout_weight="1.0" />
-        <com.gameguardian.widget.ImageButtonView android:layout_gravity="center_vertical" android:id="@id/up" android:padding="12.0dip" android:layout_width="48.0dip" android:layout_height="48.0dip" android:layout_margin="0.0dip" android:src="@drawable/ic_folder_upload_white_24dp" />
+<com.gameguardian.widget.LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent">
+    <com.gameguardian.widget.LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+        <com.gameguardian.widget.ImageButtonView
+            android:layout_gravity="center_vertical"
+            android:id="@id/add"
+            android:padding="12.0dip"
+            android:layout_width="48.0dip"
+            android:layout_height="48.0dip"
+            android:layout_margin="0.0dip"
+            android:src="@drawable/ic_folder_plus_white_24dp" />
+        <com.gameguardian.widget.ImageButtonView
+            android:layout_gravity="center_vertical"
+            android:id="@id/sort"
+            android:padding="12.0dip"
+            android:layout_width="48.0dip"
+            android:layout_height="48.0dip"
+            android:layout_margin="0.0dip"
+            android:src="@drawable/ic_sort_name_white_24dp" />
+        <com.gameguardian.widget.TextView
+            android:textAppearance="@style/SmallText"
+            android:layout_gravity="center_vertical"
+            android:id="@id/path"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="/please/do/not.remove.this/if/you/do/not/want/pro/version"
+            android:layout_weight="1.0" />
+        <com.gameguardian.widget.ImageButtonView
+            android:layout_gravity="center_vertical"
+            android:id="@id/up"
+            android:padding="12.0dip"
+            android:layout_width="48.0dip"
+            android:layout_height="48.0dip"
+            android:layout_margin="0.0dip"
+            android:src="@drawable/ic_folder_upload_white_24dp" />
     </com.gameguardian.widget.LinearLayout>
-    <com.gameguardian.widget.LinearLayout android:orientation="vertical" android:paddingRight="3.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent" android:minWidth="10000.0dip" android:minHeight="10000.0dip">
-        <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:gravity="center" android:layout_gravity="center" android:id="@id/failed" android:layout_width="fill_parent" android:layout_height="fill_parent" android:text="@string/failed_list_dir" />
-        <com.gameguardian.widget.ListView android:id="@id/files" android:layout_width="fill_parent" android:layout_height="fill_parent" android:fastScrollEnabled="true" />
+    <com.gameguardian.widget.LinearLayout
+        android:orientation="vertical"
+        android:paddingRight="3.0dip"
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent"
+        android:minWidth="10000.0dip"
+        android:minHeight="10000.0dip">
+        <com.gameguardian.widget.TextView
+            android:textAppearance="@style/MediumText"
+            android:gravity="center"
+            android:layout_gravity="center"
+            android:id="@id/failed"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:text="@string/failed_list_dir" />
+        <com.gameguardian.widget.ListView
+            android:id="@id/files"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:fastScrollEnabled="true"
+            android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
+            android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb" />
     </com.gameguardian.widget.LinearLayout>
 </com.gameguardian.widget.LinearLayout>

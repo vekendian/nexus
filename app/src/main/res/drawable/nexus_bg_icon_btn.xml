@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Square icon-button surface (module remove): the tag tile with a ripple,
+     at a 48dp target. The ripple colour is a token so light theme rows get a
+     dark ripple instead of invisible white. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/nexus_ripple">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/nexus_surface_alt" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</ripple>

@@ -1,11 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.LinearLayout android:orientation="vertical" android:paddingLeft="20.0dip" android:paddingRight="20.0dip" android:paddingBottom="10.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.gameguardian.widget.LinearLayout android:layout_width="fill_parent" android:layout_height="wrap_content">
-        <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:layout_gravity="center_vertical" android:id="@id/config_icon_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/config_icon_text" android:layout_weight="1.0" />
-        <com.gameguardian.widget.ImageView android:layout_gravity="center|right" android:id="@id/config_icon_example" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_gg_48dp" />
+<com.gameguardian.widget.LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:paddingLeft="20.0dip"
+    android:paddingRight="20.0dip"
+    android:paddingBottom="10.0dip"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content">
+    <com.gameguardian.widget.LinearLayout
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+        <com.gameguardian.widget.TextView
+            android:textAppearance="@style/MediumText"
+            android:layout_gravity="center_vertical"
+            android:id="@id/config_icon_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/config_icon_text"
+            android:layout_weight="1.0" />
+        <com.gameguardian.widget.ImageView
+            android:layout_gravity="center|right"
+            android:id="@id/config_icon_example"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_gg_48dp" />
     </com.gameguardian.widget.LinearLayout>
-    <com.gameguardian.widget.SeekBar android:id="@id/transparency" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="10" />
-    <com.gameguardian.widget.SeekBar android:id="@id/hide" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="31" />
-    <com.gameguardian.widget.SeekBar android:id="@id/size" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="1" />
+    <com.gameguardian.widget.SeekBar
+        android:id="@id/transparency"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:max="10" />
+    <com.gameguardian.widget.SeekBar
+        android:id="@id/hide"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:max="31" />
+    <com.gameguardian.widget.SeekBar
+        android:id="@id/size"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:max="1" />
 </com.gameguardian.widget.LinearLayout>

@@ -641,9 +641,16 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         }
         TextView frontText = (TextView) rootView.findViewById(R.id.front_text);
         this.frontTextRef = new WeakReference(frontText);
-        int[] buttonIds = {R.id.btn_stop_service, R.id.btn_start_usage, R.id.check, R.id.fix_it, R.id.language, R.id.help};
-        for (int i = 0; i < 6; i++) {
+        int[] buttonIds = {R.id.btn_stop_service, R.id.btn_start_usage, R.id.check, R.id.fix_it, R.id.language, R.id.help,
+                R.id.nexus_tab_home, R.id.nexus_tab_extensions, R.id.nexus_tab_settings,
+                R.id.nexus_shortcut_start, R.id.nexus_shortcut_exit,
+                R.id.nexus_row_check, R.id.nexus_row_language, R.id.nexus_row_help, R.id.nexus_row_fix,
+                R.id.nexus_extensions_add, R.id.nexus_row_accent, R.id.nexus_row_theme};
+        for (int i = 0; i < buttonIds.length; i++) {
             View button = rootView.findViewById(buttonIds[i]);
+            if (button == null) {
+                continue;
+            }
             if (button instanceof TextView) {
                 TextView buttonText = (TextView) button;
                 buttonText.setText(DHelper.getG(buttonText.getText().toString()));
@@ -816,6 +823,10 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         sb.append(this.installerMode ? "Installer: " : "");
         sb.append("onActivityResult()");
         WriteHelper.getD(sb.toString());
+        if (requestCode == 0x4e58 && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            org.vekendian.nexus.modules.NexusHost.parkFromActivity(this, data.getData());
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
         if (this.installerMode) {
             ManualInstallHelper.handleFailedInstall(requestCode, resultCode, data);
@@ -837,6 +848,9 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
 
     @Override
     public void onClick(View v) {
+        if (org.vekendian.nexus.host.NexusMain.onClick(this, v)) {
+            return;
+        }
         switch (v.getId()) {
             case R.id.btn_start_usage /* 2131034133 */:
                 if (FloatWindowParams.floatingWindowsEnabled) {
@@ -975,7 +989,9 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         sb.append("onPause()");
         WriteHelper.getD(sb.toString());
         setInForeground(false);
-        if (!this.installerMode && MainService.instance != null && !MoreHelper.isU() && FloatWindowParams.floatingWindowsEnabled) {
+        if (!this.installerMode && MainService.instance != null && !MoreHelper.isU() && FloatWindowParams.floatingWindowsEnabled
+                && org.vekendian.nexus.host.NexusMain.nexusPower
+                && MainService.instance.hotPoint2 != null && MainService.instance.hotPoint2.isFlag2()) {
             MainService.instance.runE1();
         }
         super.onPause();
@@ -998,6 +1014,7 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         WriteHelper.getD(sb.toString());
         setInForeground(true);
         attachStarter(true);
+        org.vekendian.nexus.host.NexusMain.onPostResume(this);
         super.onPostResume();
     }
 
@@ -1038,6 +1055,7 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         setInForeground(true);
         attachStarter(true);
         super.onResume();
+        org.vekendian.nexus.host.NexusMain.onResume(this);
         if (MoreHelper.getInt() != 1) {
             MoreHelper.runC();
         }

@@ -519,7 +519,7 @@ public class LastRunFailedHelper implements Thread.UncaughtExceptionHandler {
         public void run() {
             try {
                 Looper.prepare();
-                ToastHelper.showToast(Toast.makeText(ToastHelper.getToastContext(), this.text, 1));
+                org.vekendian.nexus.modules.NexusToast.showText(ToastHelper.getToastContext(), this.text, 1);
                 Looper.loop();
             } catch (Throwable unused) {
             }

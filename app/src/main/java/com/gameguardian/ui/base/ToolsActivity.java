@@ -66,7 +66,7 @@ public abstract class ToolsActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(FixThemeThemeContext.getContext3(newBase));
+        super.attachBaseContext(org.vekendian.nexus.modules.NexusHost.wrapUiMode(FixThemeThemeContext.getContext3(newBase)));
     }
 
     @Override

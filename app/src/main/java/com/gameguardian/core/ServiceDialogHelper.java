@@ -442,7 +442,10 @@ public abstract class ServiceDialogHelper {
     }
 
     private static void runStart3() {
-        new DaemonThread(new UpdateCheckTask(), "checkNewVersion").start();
+        // nexus_no_update_check: a newer official version is not installable
+        // without losing Nexus, so keep the update flag false and never start
+        // the background check thread.
+        boolean2 = Boolean.FALSE;
     }
 
     static void runNeedAllowBackground() {

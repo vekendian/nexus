@@ -118,6 +118,9 @@ import com.gameguardian.util.ToolsHelperProcessName;
 
 
 public class Script extends TwoArgFunction implements CallbackE {
+    public static java.util.ArrayList s1;
+    public static java.util.ArrayList s2;
+
     private static volatile int intValue8;
     private static WeakReference weakReference3 = new WeakReference(null);
     static volatile ArrayList arrayList12 = null;

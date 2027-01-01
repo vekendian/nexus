@@ -48,7 +48,39 @@ public abstract class KeyboardHelper {
     }
 
     public static AlertDialog.Builder getBuilder2(Context context) {
-        return new AlertDialog.Builder(context);
+        return org.vekendian.nexus.modules.NexusHost.dialogBuilder(context);
+    }
+
+    private static void nexusStyleDialog(AlertDialog dialog) {
+        try {
+            Context context = dialog.getContext();
+            Window window = dialog.getWindow();
+            if (window != null && context != null) {
+                window.setBackgroundDrawable(context.getResources().getDrawable(R.drawable.nexus_bg_dialog));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void nexusStylePrimary(AlertDialog dialog) {
+        try {
+            Button button = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+            if (button != null) {
+                button.setBackgroundResource(R.drawable.nexus_bg_primary);
+                button.setTextColor(0xff1a1a1c);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void nexusRegisterDialog(AlertDialog dialog) {
+        try {
+            if (com.gameguardian.script.Script.s1 == null) {
+                com.gameguardian.script.Script.s1 = new ArrayList();
+            }
+            com.gameguardian.script.Script.s1.add(dialog);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Dismisses every tracked overlay dialog that is still showing. */
@@ -247,8 +279,15 @@ public abstract class KeyboardHelper {
 
     /** Shows the dialog and, while the service runs, configures it as an overlay window with the internal keyboard. */
     static void handleKeyboard(AlertDialog alertDialog) {
+        nexusStyleDialog(alertDialog);
         handleOnShowListener(alertDialog, null);
         alertDialog.show();
+        nexusRegisterDialog(alertDialog);
+        nexusStylePrimary(alertDialog);
+        try {
+            org.vekendian.nexus.modules.NexusHost.clampDialogHeight(alertDialog);
+        } catch (Throwable ignored) {
+        }
         if (isServiceStopped()) {
             return;
         }
@@ -298,8 +337,15 @@ public abstract class KeyboardHelper {
     }
 
     public static void handleShow(AlertDialog alertDialog) {
+        nexusStyleDialog(alertDialog);
+        nexusStylePrimary(alertDialog);
+        try {
+            org.vekendian.nexus.modules.NexusHost.clampDialogHeight(alertDialog);
+        } catch (Throwable ignored) {
+        }
         try {
             alertDialog.show();
+            nexusRegisterDialog(alertDialog);
         } catch (WindowManager.BadTokenException unused) {
             getAlertDialog(alertDialog);
         }

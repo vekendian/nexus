@@ -128,6 +128,10 @@ public class FixThemeThemeContext extends ContextThemeWrapper {
             configuration = Tools.getContext2().getResources().getConfiguration();
         }
         Configuration localizedConfig = getConfiguration(configuration);
+        try {
+            org.vekendian.nexus.modules.NexusHost.applyUiModeToConfig(localizedConfig);
+        } catch (Throwable ignored) {
+        }
         if (localizedConfig.equals(configuration3)) {
             return;
         }
@@ -230,6 +234,12 @@ public class FixThemeThemeContext extends ContextThemeWrapper {
 
     @Override
     public Resources getResources() {
+        if (configuration3 == null) {
+            try {
+                org.vekendian.nexus.modules.NexusHost.ensureLaBConfig();
+            } catch (Throwable ignored) {
+            }
+        }
         Configuration globalConfig = configuration3;
         Configuration appliedConfig = this.configuration4;
         Resources resources = this.resources4;

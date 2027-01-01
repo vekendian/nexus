@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scrollbar thumb: neutral grey scrubber. The runtime accent walk
+     tints it to the current accent where reflection reaches it;
+     where it cannot, grey (never the static theme orange) shows. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/nexus_scroll_thumb_pressed" />
+            <corners android:radius="3dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/nexus_scroll_thumb" />
+            <corners android:radius="3dp" />
+        </shape>
+    </item>
+</selector>

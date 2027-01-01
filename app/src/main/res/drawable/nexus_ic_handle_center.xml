@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text-selection handle (centre): teardrop pointing down, palette ink so it stays visible (dark on light, light on
+     dark) where the runtime tint
+     (NexusHost.applySelectionLook) cannot reach the lazily
+     loaded handle; the tint overrides this fill when it lands. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path
+        android:fillColor="@color/nexus_text"
+        android:pathData="M24,4 C32,4 39,11 39,19 C39,27 32,34 24,47 C16,34 9,27 9,19 C9,11 16,4 24,4 z" />
+</vector>

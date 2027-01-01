@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checkbox state selector, tinted per state at runtime
+     (accent checked / text2 unchecked) by NexusHost.applyCheckboxLook:
+     the framework checkbox keeps its static orange theme tint. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true"
+        android:drawable="@drawable/nexus_ic_checkbox_checked" />
+    <item android:drawable="@drawable/nexus_ic_checkbox_unchecked" />
+</selector>

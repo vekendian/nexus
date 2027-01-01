@@ -8,11 +8,11 @@ android {
     buildToolsVersion '34.0.0'
 
     defaultConfig {
-        applicationId 'com.gameguardian.remap'
+        applicationId 'org.vekendian.nexus'
         minSdk 21
         targetSdk 24
-        versionCode 16155
-        versionName '101.4'
+        versionCode 3
+        versionName '1.2.0'
         multiDexEnabled false
     }
 

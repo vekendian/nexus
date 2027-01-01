@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings row icon (floating interface): wait Fill follows
+     nexus_text so it adapts to light/dark + dynamic accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/nexus_text"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6,3.5 L18,3.5 M6,20.5 L18,20.5 M7,3.5 L7,7 C7,10 10,11 12,12 C14,11 17,10 17,7 L17,3.5 M7,20.5 L7,17 C7,14 10,13 12,12 C14,13 17,14 17,17 L17,20.5" />
+</vector>

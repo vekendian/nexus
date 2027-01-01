@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.ListView android:layout_width="fill_parent" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android" />
+<com.gameguardian.widget.ListView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content"
+    android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
+    android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb" />

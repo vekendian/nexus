@@ -1,14 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gameguardian.widget.ScrollView android:paddingLeft="6.0dip" android:paddingRight="6.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <com.gameguardian.widget.LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
-        <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:layout_gravity="center_vertical" android:id="@id/message" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Example of message text" />
-        <com.gameguardian.widget.TextView android:textAppearance="@style/SmallText" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/hint" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/type_edit_limit" />
-        <com.gameguardian.widget.LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content">
-            <com.gameguardian.ui.edit.EditText android:layout_gravity="center_vertical" android:id="@id/number" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:imeOptions="actionDone" />
-            <com.gameguardian.ui.view.HexConverter android:layout_gravity="center_vertical" android:id="@id/number_converter" android:layout_width="48.0dip" android:layout_height="48.0dip" />
-            <com.gameguardian.widget.TextView android:textAppearance="@style/MediumText" android:layout_gravity="center_vertical" android:id="@id/unit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/milliseconds_short" />
+<com.gameguardian.widget.ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:paddingLeft="6.0dip"
+    android:paddingRight="6.0dip"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:scrollbarThumbHorizontal="@drawable/nexus_scrollbar_thumb"
+    android:scrollbarThumbVertical="@drawable/nexus_scrollbar_thumb">
+    <com.gameguardian.widget.LinearLayout
+        android:orientation="vertical"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+        <com.gameguardian.widget.TextView
+            android:textAppearance="@style/MediumText"
+            android:layout_gravity="center_vertical"
+            android:id="@id/message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Example of message text" />
+        <com.gameguardian.widget.TextView
+            android:textAppearance="@style/SmallText"
+            android:gravity="center_vertical"
+            android:layout_gravity="center_vertical"
+            android:id="@id/hint"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/type_edit_limit" />
+        <com.gameguardian.widget.LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <com.gameguardian.ui.edit.EditText
+                android:layout_gravity="center_vertical"
+                android:id="@id/number"
+                android:layout_width="0.0dip"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:imeOptions="actionDone"
+                android:textColor="@color/nexus_text"
+                android:textColorHint="@color/nexus_text2" />
+            <com.gameguardian.ui.view.HexConverter
+                android:layout_gravity="center_vertical"
+                android:id="@id/number_converter"
+                android:layout_width="48.0dip"
+                android:layout_height="48.0dip" />
+            <com.gameguardian.widget.TextView
+                android:textAppearance="@style/MediumText"
+                android:layout_gravity="center_vertical"
+                android:id="@id/unit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/milliseconds_short" />
         </com.gameguardian.widget.LinearLayout>
-        <com.gameguardian.widget.TextButtonView android:textAppearance="@style/SmallText" android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/default_" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/default_" />
+        <com.gameguardian.widget.TextButtonView
+            android:textAppearance="@style/SmallText"
+            android:gravity="center_vertical"
+            android:layout_gravity="center_vertical"
+            android:id="@id/default_"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/default_" />
     </com.gameguardian.widget.LinearLayout>
 </com.gameguardian.widget.ScrollView>

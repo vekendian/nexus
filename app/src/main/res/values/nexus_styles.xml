@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nexus dialog theme.
+
+  FixTheme sets android:alertDialogTheme + android:dialogTheme to @style/NexusDialog.
+  FixTheme is declared on <application> in the manifest, and android/ext/f.c is
+  redirected through NexusHost.dialogBuilder so every GG dialog builder gets a
+  NexusDialog-themed Context — including ones built from the service context —
+  without touching any of the ~300 AlertDialog.Builder call sites.
+
+  Two items used to live here and were deliberately removed:
+
+    android:windowBackground       Dead. android/ext/f.smali method t() installs
+                                   nexus_bg_dialog on the Window in code, and that
+                                   is the only path every GG dialog takes.
+    android:backgroundDimAmount    Dead. Left unset so the framework default (0.6)
+                                   applies; the smali path does not touch dim.
+
+  The button styles are the same one style everywhere:
+
+    NexusDialogContentButton   the global button: the orange pill, carried by
+                          android:buttonStyle here and on FixTheme, by the
+                          layout rule in transform_gg_surface, and by normal
+                          dialog content — every Button wears it
+    NexusDialogBarButton       the alert bar variant: the same pill wrapped in
+                          a 3dp horizontal inset, because AlertDialog's bar
+                          stretches its equal-weight buttons edge to edge and
+                          three unfilled pills would fuse into one orange slab
+
+  Orange used to belong to one button per screen. Now every button is the
+  orange pill, bar buttons included; the bare-text NexusDialogButton style is
+  gone.
+-->
+<resources>
+    <!-- Global: the orange pill every button wears -->
+    <style name="NexusDialogContentButton" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/nexus_bg_button</item>
+        <item name="android:textColor">@color/nexus_btn_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:minHeight">35dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- Bar: the same pill inside a 3dp inset so adjacent bar buttons keep a
+         gap. The AlertDialog bar stretches its equal-weight buttons, so the
+         gap has to live in the drawable: these buttons are created in code,
+         and layout margins from a style are ignored on code-created views. -->
+    <style name="NexusDialogBarButton" parent="@style/NexusDialogContentButton">
+        <item name="android:background">@drawable/nexus_bg_button_bar</item>
+    </style>
+
+    <!-- Primary: filled orange button for dialog content (used programmatically) -->
+    <style name="NexusDialogPrimaryButton" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/nexus_bg_primary</item>
+        <item name="android:textColor">@color/nexus_on_orange</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- Global weight: the theme points textViewStyle and editTextStyle here,
+         so every TextView and EditText GameGuardian inflates arrives bold
+         without touching each layout. The family is inherited, so monospace
+         stays monospace. -->
+    <style name="NexusText" parent="@android:style/Widget.TextView">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="NexusEditText" parent="@android:style/Widget.EditText">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+
+    <style name="NexusDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:textColorPrimary">@color/nexus_text</item>
+        <item name="android:textColorSecondary">@color/nexus_text2</item>
+        <item name="android:textColorAlertDialogListItem">@color/nexus_text</item>
+        <item name="android:colorAccent">@color/nexus_orange</item>
+        <item name="android:textColorHighlight">@color/nexus_highlight</item>
+        <item name="android:textSelectHandle">@drawable/nexus_ic_handle_center</item>
+        <item name="android:textSelectHandleLeft">@drawable/nexus_ic_handle_left</item>
+        <item name="android:textSelectHandleRight">@drawable/nexus_ic_handle_right</item>
+        <item name="android:buttonStyle">@style/NexusDialogContentButton</item>
+        <item name="android:windowEnterAnimation">@anim/nexus_dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/nexus_dialog_out</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/NexusDialogBarButton</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/NexusDialogBarButton</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/NexusDialogBarButton</item>
+    </style>
+</resources>
