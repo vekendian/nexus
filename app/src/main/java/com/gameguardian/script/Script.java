@@ -272,6 +272,7 @@ public class Script extends TwoArgFunction implements CallbackE {
         handleArrayList(constList, ggTable, "ASM_ARM", 4);
         handleArrayList(constList, ggTable, "ASM_THUMB", 5);
         handleArrayList(constList, ggTable, "ASM_ARM64", 6);
+        handleArrayList(constList, ggTable, "ASM_X86_64", 7);
     }
 
     public static void handleCurrentThread(GgNoopHelper6 reader) {
@@ -1597,8 +1598,21 @@ public class Script extends TwoArgFunction implements CallbackE {
         @Override
         public Varargs getNumberName(Varargs varargs) {
             long address = varargs.getF(2);
-            int opcode = varargs.getD(3);
             int asmType = varargs.getD(1);
+            if (asmType == 7) {
+                LuaValue arg = varargs.getLuaValue37(3);
+                String text;
+                if (arg instanceof LuaString) {
+                    text = org.vekendian.nexus.disasm.X86Disasm.disasmHex(address, arg.getIndexOf4());
+                } else {
+                    text = org.vekendian.nexus.disasm.X86Disasm.disasmInt(address, varargs.getD(3));
+                }
+                if (text != null) {
+                    return LuaString.getBytes(text);
+                }
+                return LuaValue.getLuaValue22(1, "gg.disasm", "x86_64 disassembler unavailable");
+            }
+            int opcode = varargs.getD(3);
             if (asmType == 4) {
                 return LuaString.getBytes(AsmFailedHelper3.getReplace(new AsmFailedHelper3(), address, opcode));
             }
