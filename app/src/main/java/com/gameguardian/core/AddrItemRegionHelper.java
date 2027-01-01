@@ -55,11 +55,13 @@ public abstract class AddrItemRegionHelper {
     public void handleBackgroundColor(boolean checked, int highlightPosition) {
         int color;
         if (checked) {
-            color = -2139864428;
+            color = org.vekendian.nexus.modules.NexusHost.rowSelectedColor(MainService.context);
         } else {
-            color = this.intValue2 == highlightPosition ? -2137746366 : 0;
+            color = this.intValue2 == highlightPosition
+                    ? org.vekendian.nexus.modules.NexusHost.rowHighlightColor(MainService.context) : 0;
         }
         this.view2.setBackgroundColor(color);
+        org.vekendian.nexus.modules.NexusHost.tintRowTexts(this.view2);
     }
 
     /** True when the screen orientation changed since this row was inflated. */

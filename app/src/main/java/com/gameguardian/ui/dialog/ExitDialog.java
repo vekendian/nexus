@@ -74,6 +74,10 @@ public class ExitDialog extends Dialog implements DialogInterface.OnDismissListe
         params.verticalMargin = 0.0f;
         params.verticalWeight = 1.0f;
         params.dimAmount = 0.0f;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            params.layoutInDisplayCutoutMode = 1;
+        }
+        params.flags |= 0x100;
         return params;
     }
 

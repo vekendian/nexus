@@ -107,6 +107,7 @@ public class SearchResultsAdapter extends SectionedBaseAdapter implements AddrIt
             holder.textView3.setText("null");
             holder.textView14.setText("null");
             MemoryEditorAdapter.bindValueFormats(holder, 0, 0, 0, false, 0);
+            org.vekendian.nexus.modules.NexusHost.tintRowTexts(convertView);
             return convertView;
         }
         int color = item.getM2();
@@ -123,6 +124,7 @@ public class SearchResultsAdapter extends SectionedBaseAdapter implements AddrIt
         holder.textView3.setText(item.getCharSequence4());
         holder.textView14.setText(RegionList.getCharSequence(item.longValue));
         MemoryEditorAdapter.bindValueFormats(holder, item.longValue, item.longValue2, resultsFormat, true, item.getD());
+        org.vekendian.nexus.modules.NexusHost.tintRowTexts(convertView);
         return convertView;
     }
 

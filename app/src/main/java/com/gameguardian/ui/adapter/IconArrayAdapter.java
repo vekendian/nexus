@@ -70,12 +70,14 @@ public class IconArrayAdapter<T> extends android.widget.ArrayAdapter<T> {
             textView = (TextView) convertView;
         }
         if (!(item instanceof ToolsClickListener) || textView == null) {
+            org.vekendian.nexus.modules.NexusHost.tintRowTexts(convertView);
             return convertView;
         }
         Drawable icon = ((ToolsClickListener) item).getDrawable2();
         if (icon != null) {
             Tools.handleTextView(textView, icon, Config.getIconSizeDp());
         }
+        org.vekendian.nexus.modules.NexusHost.tintRowTexts(convertView);
         return convertView;
     }
 }

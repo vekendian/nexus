@@ -91,6 +91,9 @@ public abstract class ErrorClickListener extends ToolsClickListener implements D
 
     @Override
     public void onClick(DialogInterface dialog, int which) {
+        if (org.vekendian.nexus.modules.NexusHost.tryRunParallelSearch(this, which)) {
+            return;
+        }
         if (which == -1 || which == -3) {
             intValue2 = which;
             onClick(null);
@@ -183,6 +186,10 @@ public abstract class ErrorClickListener extends ToolsClickListener implements D
         Tools.isButton(dialog, -3, -3, this);
         SearchForm searcher = searcher3;
         if (searcher != null) {
+            try {
+                org.vekendian.nexus.modules.NexusHost.installSearchParallel(searcher);
+            } catch (Throwable ignored) {
+            }
             searcher.focusInitialInput();
         }
     }

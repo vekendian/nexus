@@ -84,6 +84,9 @@ public abstract class FloatPanel extends LinearLayout {
             Class.forName(strArrSplit[5]).getField(strArrSplit[6]).set(numValueOf, null);
             this.layoutParams.width = (int) Tools.getDisplayMetrics(40.0f);
             this.layoutParams.height = (int) Tools.getDisplayMetrics(40.0f);
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                this.layoutParams.layoutInDisplayCutoutMode = 1;
+            }
         } catch (Throwable unused) {
         }
         if (isInEditMode()) {
@@ -131,6 +134,9 @@ public abstract class FloatPanel extends LinearLayout {
             Class.forName(strArrSplit[5]).getField(strArrSplit[6]).set(numValueOf, null);
             this.layoutParams.width = (int) Tools.getDisplayMetrics(40.0f);
             this.layoutParams.height = (int) Tools.getDisplayMetrics(40.0f);
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                this.layoutParams.layoutInDisplayCutoutMode = 1;
+            }
         } catch (Throwable unused) {
         }
         if (isInEditMode()) {

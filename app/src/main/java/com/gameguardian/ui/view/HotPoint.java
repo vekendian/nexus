@@ -106,7 +106,7 @@ public class HotPoint extends FloatPanel implements View.OnClickListener, View.O
     }
 
     public int getSizePx() {
-        return (int) Tools.getDisplayMetrics(48 - (this.intValue8 * 2));
+        return (int) Tools.getDisplayMetrics(56 - (this.intValue8 * 2));
     }
 
     public int getVanishingTime() {
@@ -221,6 +221,9 @@ public class HotPoint extends FloatPanel implements View.OnClickListener, View.O
         windowManager$LayoutParams3.alpha = 1.0f;
         windowManager$LayoutParams3.width = -2;
         windowManager$LayoutParams3.height = -2;
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            windowManager$LayoutParams3.layoutInDisplayCutoutMode = 1;
+        }
     }
 
     @Override
@@ -423,7 +426,11 @@ public class HotPoint extends FloatPanel implements View.OnClickListener, View.O
         @Override
         public void run() {
             HotPoint hotPoint = this.hotPoint2;
-            Tools.handleTextView(hotPoint.textView2, this.drawable2, 24 - hotPoint.intValue8);
+            ImageView icon = hotPoint.imageView3;
+            if (icon != null) {
+                icon.setImageDrawable(this.drawable2);
+                org.vekendian.nexus.modules.NexusHost.tintFloatFrame(icon);
+            }
         }
     }
 

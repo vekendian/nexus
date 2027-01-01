@@ -270,7 +270,7 @@ public abstract class ClickEditHelper {
 
         private void updatePinIcon(ClickEditEditText holder) {
             if (holder.clickEditHelper2.flag) {
-                applyPinState(holder, R.drawable.ic_pin_off_white_24dp, -2139864428);
+                applyPinState(holder, R.drawable.ic_pin_off_white_24dp, org.vekendian.nexus.modules.NexusHost.rowSelectedColor(holder.view2.getContext()));
             } else {
                 applyPinState(holder, R.drawable.ic_pin_white_24dp, 0);
             }

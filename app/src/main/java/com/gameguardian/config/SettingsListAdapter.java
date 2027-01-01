@@ -605,6 +605,11 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
     }
 
     private void handleIcCellphoneScreenshot(TextView textView) {
+        // nexus_no_stock_icons: the Nexus rows carry their own icons from
+        // the layout; GameGuardian's stock compound-drawable icons are off.
+        if (true) {
+            return;
+        }
         int iconRes;
         switch (textView.getId()) {
             case R.id.config_autopause /* 2131034151 */:
@@ -845,6 +850,16 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
             return;
         }
         switch (id) {
+            case R.id.nexus_row_permissions:
+                org.vekendian.nexus.modules.NexusHost.permissions(view.getContext(), new int[]{
+                        R.string.nexus_str_perm_title, R.string.nexus_str_perm_allow,
+                        R.string.nexus_str_perm_ask, R.string.nexus_str_perm_allow_all,
+                        R.string.nexus_str_perm_ask_all, R.string.nexus_str_perm_reset,
+                        R.string.nexus_str_perm_reset_done, R.string.nexus_str_perm_close,
+                        R.string.nexus_str_perm_install, R.string.nexus_str_perm_uninstall,
+                        R.string.nexus_str_perm_list, R.string.nexus_str_perm_import,
+                        R.string.nexus_str_perm_watch});
+                break;
             case R.id.about /* 2131034113 */:
                 StringBuilder about = new StringBuilder();
                 about.append("__version__ ");
@@ -1054,7 +1069,7 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
                     highlight = option.flag2;
                 }
                 if (highlight) {
-                    textView.setBackgroundColor(-2137746366);
+                    textView.setBackgroundColor(org.vekendian.nexus.modules.NexusHost.rowHighlightColor(textView.getContext()));
                 }
             }
         }
