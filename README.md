@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/nexus-icon.png" alt="Nexus icon" width="128" height="128" />
+
 # Nexus v2
 
 **The modern GameGuardian mod — rebuilt from source, remapped to readable Java, extended with a first-class Lua module runtime.**
