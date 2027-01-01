@@ -1,15 +1,15 @@
 package com.gameguardian.lua.lib;
 
-import com.gameguardian.lua.Hlp;
+import com.gameguardian.lua.JavaBridge;
 import com.gameguardian.lua.LuaValue;
 import com.gameguardian.lua.Varargs;
 
 /* JADX INFO: compiled from: src */
 /* JADX INFO: loaded from: /tmp/luajava/out.dex */
-final class BaseLib$import extends VarArgFunction {
+final class BaseLibImport extends VarArgFunction {
     final /* synthetic */ BaseLib a;
 
-    BaseLib$import(BaseLib this$0) {
+    BaseLibImport(BaseLib this$0) {
         this.a = this$0;
     }
 
@@ -27,9 +27,9 @@ final class BaseLib$import extends VarArgFunction {
     public LuaValue loadClass(String className) {
         if (className.contains("*")) {
             String strSubstring = className.substring(0, className.length() - 1);
-            Hlp.mt.getXmU0(LuaValue.getLuaString11("pak")).handleG2(strSubstring, 1);
+            JavaBridge.mt.getXmU0(LuaValue.getLuaString11("pak")).handleG2(strSubstring, 1);
             return LuaValue.getLuaString11(strSubstring);
         }
-        return Hlp.ImportExecute(className);
+        return JavaBridge.ImportExecute(className);
     }
 }

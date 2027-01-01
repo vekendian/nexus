@@ -431,7 +431,7 @@ public final class NexusLua {
                         if (fields.length < 3) {
                             continue;
                         }
-                        table.handleI2(fields[0], new Jfn(this.script, id, fields));
+                        table.handleI2(fields[0], new ExportedMethod(this.script, id, fields));
                     }
                     registerLoader(id);
                     table.getXmK2(classTable(id));
@@ -472,7 +472,7 @@ public final class NexusLua {
         private boolean registerLoader(String id) {
             Object loader = LuaBridge.call(this.script, "modules.loader", id);
             if (loader instanceof ClassLoader) {
-                com.gameguardian.lua.Hlp.registerDex((ClassLoader) loader);
+                com.gameguardian.lua.JavaBridge.registerDex((ClassLoader) loader);
                 return true;
             }
             return false;
@@ -487,16 +487,16 @@ public final class NexusLua {
     private static LuaTable classTable(String id) {
         LuaTable table = new LuaTable();
         LuaTable mt = new LuaTable();
-        mt.handleI2("__index", new Cls(id));
+        mt.handleI2("__index", new ClassResolver(id));
         table.getXmK2(mt);
         return table;
     }
 
     /** __index of the import table: resolves a class lazily through the module loader. */
-    static final class Cls extends com.gameguardian.lua.lib.VarArgFunction {
+    static final class ClassResolver extends com.gameguardian.lua.lib.VarArgFunction {
         private final String id;
 
-        Cls(String id) {
+        ClassResolver(String id) {
             this.id = id;
         }
 
@@ -507,9 +507,9 @@ public final class NexusLua {
                 return LuaValue.LUA_VALUE5;
             }
             String name = key.getXmB0();
-            Class<?> cls = com.gameguardian.lua.Hlp.classForNameInDexes(this.id + "." + name);
+            Class<?> cls = com.gameguardian.lua.JavaBridge.classForNameInDexes(this.id + "." + name);
             if (cls == null) {
-                cls = com.gameguardian.lua.Hlp.classForNameInDexes(name);
+                cls = com.gameguardian.lua.JavaBridge.classForNameInDexes(name);
             }
             if (cls == null) {
                 return LuaValue.LUA_VALUE5;
@@ -519,14 +519,14 @@ public final class NexusLua {
     }
 
     /** One exported method of an imported JAR/DEX module. */
-    static final class Jfn extends com.gameguardian.lua.lib.VarArgFunction {
+    static final class ExportedMethod extends com.gameguardian.lua.lib.VarArgFunction {
         private final String script;
         private final String jar;
         private final String method;
         private final String pspec;
         private final String ret;
 
-        Jfn(String script, String jar, String[] fields) {
+        ExportedMethod(String script, String jar, String[] fields) {
             this.script = script;
             this.jar = jar;
             this.method = fields.length >= 3 ? fields[0] : "";

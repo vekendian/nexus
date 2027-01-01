@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 
 /* JADX INFO: loaded from: /tmp/luajava/out.dex */
-public class Hlp {
+public class JavaBridge {
     public static Globals G;
     public static LuaTable mt = new LuaTable();
     /** Weak so a module loader the registry has released can be collected. */

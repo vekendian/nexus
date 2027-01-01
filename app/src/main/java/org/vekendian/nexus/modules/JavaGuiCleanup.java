@@ -214,7 +214,7 @@ public final class JavaGuiCleanup {
                     sweepModuleWindows(loaders);
                     for (ClassLoader loader : loaders) {
                         try {
-                            com.gameguardian.lua.Hlp.unregisterDex(loader);
+                            com.gameguardian.lua.JavaBridge.unregisterDex(loader);
                         } catch (Throwable ignored) {
                         }
                     }

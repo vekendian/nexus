@@ -55,12 +55,12 @@ class JavaClass extends JavaInstance implements CoerceJavaToLua.Coercion {
     }
 
     @Override // com.gameguardian.lua.lib.jse.JavaInstance, com.gameguardian.lua.LuaUserdata
-    public LuaValue U0(LuaValue luaValue) {
-        return luaValue.isM1() ? CoerceJavaToLua.coerce(Array.newInstance((Class<?>) touserdata(), luaValue.getXmY22())) : super.U0(luaValue);
+    public LuaValue getXmU0(LuaValue luaValue) {
+        return luaValue.isM1() ? CoerceJavaToLua.coerce(Array.newInstance((Class<?>) touserdata(), luaValue.getXmY22())) : super.getXmU0(luaValue);
     }
 
     public LuaValue call() {
-        return U0(NEW).call();
+        return getXmU0(NEW).call();
     }
 
     @Override // com.gameguardian.lua.lib.jse.JavaInstance
@@ -70,7 +70,7 @@ class JavaClass extends JavaInstance implements CoerceJavaToLua.Coercion {
             return CoerceJavaToLua.coerce(CoerceLuaToJava.coerce(luaValue, cls));
         }
         if (!luaValue.isXmO1()) {
-            return U0(NEW).call(luaValue);
+            return getXmU0(NEW).call(luaValue);
         }
         if (cls.isInterface()) {
             return LuajavaLib.createProxy(cls, luaValue);
@@ -82,11 +82,11 @@ class JavaClass extends JavaInstance implements CoerceJavaToLua.Coercion {
     }
 
     public LuaValue call(LuaValue luaValue, LuaValue luaValue2) {
-        return U0(NEW).call(luaValue, luaValue2);
+        return getXmU0(NEW).call(luaValue, luaValue2);
     }
 
     public LuaValue call(LuaValue luaValue, LuaValue luaValue2, LuaValue luaValue3) {
-        return U0(NEW).call(luaValue, luaValue2, luaValue3);
+        return getXmU0(NEW).call(luaValue, luaValue2, luaValue3);
     }
 
     @Override // com.gameguardian.lua.lib.jse.CoerceJavaToLua.Coercion
@@ -192,6 +192,6 @@ class JavaClass extends JavaInstance implements CoerceJavaToLua.Coercion {
                 return List.class.isAssignableFrom(cls) ? CoerceJavaToLua.coerce(new CoerceLuaToJava.ListCoercion(cls).coerce(this14)) : CoerceJavaToLua.coerce(new CoerceLuaToJava.ArrayCoercion(cls).coerce(this14));
             }
         }
-        return U0(NEW).invoke(varargs);
+        return getXmU0(NEW).invoke(varargs);
     }
 }

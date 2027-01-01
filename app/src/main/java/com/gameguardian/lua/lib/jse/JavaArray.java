@@ -30,7 +30,7 @@ class JavaArray extends LuaUserdata {
 
     JavaArray(Object obj) {
         super(obj);
-        k2(array_metatable);
+        getXmK2(array_metatable);
     }
 
     @Override // com.gameguardian.lua.LuaUserdata
@@ -41,7 +41,7 @@ class JavaArray extends LuaUserdata {
     }
 
     @Override // com.gameguardian.lua.LuaUserdata
-    public LuaValue U0(LuaValue luaValue) {
+    public LuaValue getXmU0(LuaValue luaValue) {
         if (luaValue.equals(LENGTH)) {
             return LuaValue.getLuaLong(Array.getLength(this.m_instance));
         }
@@ -49,16 +49,16 @@ class JavaArray extends LuaUserdata {
             return CoerceJavaToLua.coerce(this.m_instance.getClass());
         }
         if (!luaValue.isXmJ1()) {
-            return super.U0(luaValue);
+            return super.getXmU0(luaValue);
         }
         int xmY22 = luaValue.getXmY22() - 1;
         return (xmY22 < 0 || xmY22 >= Array.getLength(this.m_instance)) ? LuaValue.LUA_VALUE5 : CoerceJavaToLua.coerce(Array.get(this.m_instance, luaValue.getXmY22() - 1));
     }
 
     @Override // com.gameguardian.lua.LuaUserdata
-    public void j2(LuaValue luaValue, LuaValue luaValue2) {
+    public void handleXmJ2(LuaValue luaValue, LuaValue luaValue2) {
         if (!luaValue.isXmJ1()) {
-            super.j2(luaValue, luaValue2);
+            super.handleXmJ2(luaValue, luaValue2);
             return;
         }
         int xmY22 = luaValue.getXmY22() - 1;

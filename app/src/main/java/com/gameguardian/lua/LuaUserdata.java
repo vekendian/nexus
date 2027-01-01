@@ -14,45 +14,37 @@ public class LuaUserdata extends LuaValue {
         this.m_metatable = luaValue;
     }
 
-    @Override
+
+
+    public Varargs A(LuaValue luaValue) {
+        return badArgument("table");
+    }
+
     public int getIntValue13() {
         return 7;
     }
 
-    @Override
     public String getXmD2() {
         return "userdata";
     }
 
-    public Varargs A(LuaValue luaValue) {
-        return h("table");
-    }
-
-    public int C2() {
-        return 7;
-    }
-
-    public String D2() {
-        return "userdata";
-    }
-
-    public boolean P0(LuaValue luaValue) {
+    public boolean isXmP0(LuaValue luaValue) {
         LuaValue luaValue62;
-        if (Hlp.raweq(luaValue, this)) {
+        if (JavaBridge.raweq(luaValue, this)) {
             return true;
         }
-        return this.m_metatable != null && Hlp.isuserdata(luaValue) && (luaValue62 = luaValue.getLuaValue62()) != null && Hlp.eqmtcall(this, this.m_metatable, luaValue, luaValue62);
+        return this.m_metatable != null && JavaBridge.isuserdata(luaValue) && (luaValue62 = luaValue.getLuaValue62()) != null && JavaBridge.eqmtcall(this, this.m_metatable, luaValue, luaValue62);
     }
 
-    public boolean T1(LuaValue luaValue) {
-        return Hlp.raweq(luaValue, this);
+    public boolean isXmT1(LuaValue luaValue) {
+        return JavaBridge.raweq(luaValue, this);
     }
 
-    public LuaValue U0(LuaValue luaValue) {
+    public LuaValue getXmU0(LuaValue luaValue) {
         return this.m_metatable != null ? LuaValue.getCall3(this, luaValue) : LuaValue.LUA_VALUE5;
     }
 
-    public LuaValue V0() {
+    public LuaValue getLuaValue62() {
         return this.m_metatable;
     }
 
@@ -61,18 +53,18 @@ public class LuaUserdata extends LuaValue {
     }
 
     public Object checkuserdata(Class cls) {
-        return cls.isAssignableFrom(this.m_instance.getClass()) ? this.m_instance : h(cls.getName());
+        return cls.isAssignableFrom(this.m_instance.getClass()) ? this.m_instance : badArgument(cls.getName());
     }
 
     public LuaValue eq(LuaValue luaValue) {
-        return P0(luaValue) ? LuaValue.LUA_BOOLEAN : LuaValue.LUA_BOOLEAN2;
+        return isXmP0(luaValue) ? LuaValue.LUA_BOOLEAN : LuaValue.LUA_BOOLEAN2;
     }
 
     public boolean eqmt(LuaValue luaValue) {
-        if (this.m_metatable == null || !Hlp.isuserdata(luaValue)) {
+        if (this.m_metatable == null || !JavaBridge.isuserdata(luaValue)) {
             return false;
         }
-        return Hlp.eqmtcall(this, this.m_metatable, luaValue, luaValue.getLuaValue62());
+        return JavaBridge.eqmtcall(this, this.m_metatable, luaValue, luaValue.getLuaValue62());
     }
 
     public boolean equals(Object obj) {
@@ -85,7 +77,7 @@ public class LuaUserdata extends LuaValue {
         return false;
     }
 
-    public String g0() {
+    public String getIndexOf4() {
         return String.valueOf(this.m_instance);
     }
 
@@ -108,7 +100,7 @@ public class LuaUserdata extends LuaValue {
         return luaValue.isN1() ? luaValue.getXmB0() : luaValue;
     }
 
-    public LuaValue h(String str) {
+    public LuaValue badArgument(String str) {
         return getLuaValue32(str);
     }
 
@@ -128,13 +120,13 @@ public class LuaUserdata extends LuaValue {
         return cls.isAssignableFrom(this.m_instance.getClass());
     }
 
-    public void j2(LuaValue luaValue, LuaValue luaValue2) {
+    public void handleXmJ2(LuaValue luaValue, LuaValue luaValue2) {
         if (this.m_metatable == null || !LuaValue.isCall2(this, luaValue, luaValue2)) {
             LuaValue.getLuaValue19("cannot set " + luaValue + " for userdata");
         }
     }
 
-    public LuaValue k2(LuaValue luaValue) {
+    public LuaValue getXmK2(LuaValue luaValue) {
         this.m_metatable = luaValue;
         return this;
     }
@@ -145,7 +137,7 @@ public class LuaUserdata extends LuaValue {
 
     public Object optuserdata(Class cls, Object obj) {
         if (!cls.isAssignableFrom(this.m_instance.getClass())) {
-            h(cls.getName());
+            badArgument(cls.getName());
         }
         return this.m_instance;
     }

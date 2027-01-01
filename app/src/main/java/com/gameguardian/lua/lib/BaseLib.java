@@ -198,7 +198,7 @@ public class BaseLib extends TwoArgFunction implements CallbackF {
         env.handleI2("pairs", new Pairs(baseLib$next));
         env.handleI2("ipairs", new Ipairs());
         try {
-            env.handleI2("import", new BaseLib$import(this));
+            env.handleI2("import", new BaseLibImport(this));
         } catch (Throwable ignored) {
         }
         return env;

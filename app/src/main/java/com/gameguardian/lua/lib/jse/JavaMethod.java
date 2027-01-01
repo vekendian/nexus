@@ -1,7 +1,7 @@
 package com.gameguardian.lua.lib.jse;
 
 import com.gameguardian.script.Script;
-import com.gameguardian.lua.Hlp;
+import com.gameguardian.lua.JavaBridge;
 import com.gameguardian.lua.LuaFunction;
 import com.gameguardian.lua.LuaValue;
 import com.gameguardian.lua.LuaValueException;
@@ -60,22 +60,22 @@ class JavaMethod extends JavaMember {
         }
 
         public LuaValue call() {
-            return invokeBestMethod(Hlp.touserdata(this.uservalue), LuaValue.LUA_VALUE6);
+            return invokeBestMethod(JavaBridge.touserdata(this.uservalue), LuaValue.LUA_VALUE6);
         }
 
         public LuaValue call(LuaValue luaValue) {
             LuaValue luaValue2 = this.uservalue;
-            return luaValue != luaValue2 ? invokeBestMethod(Hlp.touserdata(luaValue2), luaValue) : invokeBestMethod(Hlp.touserdata(luaValue2), LuaValue.LUA_VALUE6);
+            return luaValue != luaValue2 ? invokeBestMethod(JavaBridge.touserdata(luaValue2), luaValue) : invokeBestMethod(JavaBridge.touserdata(luaValue2), LuaValue.LUA_VALUE6);
         }
 
         public LuaValue call(LuaValue luaValue, LuaValue luaValue2) {
             LuaValue luaValue3 = this.uservalue;
-            return invokeBestMethod(Hlp.touserdata(luaValue3), luaValue != luaValue3 ? LuaValue.getVarargs23(luaValue, luaValue2) : luaValue2);
+            return invokeBestMethod(JavaBridge.touserdata(luaValue3), luaValue != luaValue3 ? LuaValue.getVarargs23(luaValue, luaValue2) : luaValue2);
         }
 
         public LuaValue call(LuaValue luaValue, LuaValue luaValue2, LuaValue luaValue3) {
             LuaValue luaValue4 = this.uservalue;
-            return invokeBestMethod(Hlp.touserdata(luaValue4), luaValue != luaValue4 ? LuaValue.getVarargs22(luaValue, luaValue2, luaValue3) : LuaValue.getVarargs23(luaValue2, luaValue3));
+            return invokeBestMethod(JavaBridge.touserdata(luaValue4), luaValue != luaValue4 ? LuaValue.getVarargs22(luaValue, luaValue2, luaValue3) : LuaValue.getVarargs23(luaValue2, luaValue3));
         }
 
         public Varargs invoke(Varargs varargs) {
@@ -83,7 +83,7 @@ class JavaMethod extends JavaMember {
             if (varargs.getU() > 0 && varargs.getLuaValue37(1) == luaValue) {
                 varargs = varargs.getVarargs29(2);
             }
-            return invokeBestMethod(Hlp.touserdata(luaValue), varargs);
+            return invokeBestMethod(JavaBridge.touserdata(luaValue), varargs);
         }
 
         public void setuservalue(LuaValue luaValue) {
@@ -124,22 +124,22 @@ class JavaMethod extends JavaMember {
     }
 
     public LuaValue call() {
-        return invokeMethod(Hlp.touserdata(this.uservalue), LuaValue.LUA_VALUE6);
+        return invokeMethod(JavaBridge.touserdata(this.uservalue), LuaValue.LUA_VALUE6);
     }
 
     public LuaValue call(LuaValue luaValue) {
         LuaValue luaValue2 = this.uservalue;
-        return luaValue != luaValue2 ? invokeMethod(Hlp.touserdata(luaValue2), luaValue) : invokeMethod(Hlp.touserdata(luaValue2), LuaValue.LUA_VALUE6);
+        return luaValue != luaValue2 ? invokeMethod(JavaBridge.touserdata(luaValue2), luaValue) : invokeMethod(JavaBridge.touserdata(luaValue2), LuaValue.LUA_VALUE6);
     }
 
     public LuaValue call(LuaValue luaValue, LuaValue luaValue2) {
         LuaValue luaValue3 = this.uservalue;
-        return invokeMethod(Hlp.touserdata(luaValue3), luaValue != luaValue3 ? LuaValue.getVarargs23(luaValue, luaValue2) : luaValue2);
+        return invokeMethod(JavaBridge.touserdata(luaValue3), luaValue != luaValue3 ? LuaValue.getVarargs23(luaValue, luaValue2) : luaValue2);
     }
 
     public LuaValue call(LuaValue luaValue, LuaValue luaValue2, LuaValue luaValue3) {
         LuaValue luaValue4 = this.uservalue;
-        return invokeMethod(Hlp.touserdata(luaValue4), luaValue != luaValue4 ? LuaValue.getVarargs22(luaValue, luaValue2, luaValue3) : LuaValue.getVarargs23(luaValue2, luaValue3));
+        return invokeMethod(JavaBridge.touserdata(luaValue4), luaValue != luaValue4 ? LuaValue.getVarargs22(luaValue, luaValue2, luaValue3) : LuaValue.getVarargs23(luaValue2, luaValue3));
     }
 
     public Varargs invoke(Varargs varargs) {
@@ -147,7 +147,7 @@ class JavaMethod extends JavaMember {
         if (varargs.getU() > 0 && varargs.getLuaValue37(1) == luaValue) {
             varargs = varargs.getVarargs29(2);
         }
-        return invokeMethod(Hlp.touserdata(luaValue), varargs);
+        return invokeMethod(JavaBridge.touserdata(luaValue), varargs);
     }
 
     /* JADX INFO: Thrown type has an unknown type hierarchy: com.gameguardian.lua.LuaValueException */

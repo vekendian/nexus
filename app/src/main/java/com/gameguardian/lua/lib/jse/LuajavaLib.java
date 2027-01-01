@@ -1,7 +1,7 @@
 package com.gameguardian.lua.lib.jse;
 
 import android.content.Context;
-import com.gameguardian.lua.Hlp;
+import com.gameguardian.lua.JavaBridge;
 import com.gameguardian.lua.LuaTable;
 import com.gameguardian.lua.LuaUserdata;
 import com.gameguardian.lua.LuaValue;
@@ -91,8 +91,8 @@ public class LuajavaLib extends VarArgFunction {
     public static Class VgetClass(Varargs varargs, int i) {
         try {
             Class<?> cls = Class.forName("java.lang.Class");
-            if (Hlp.isuserdataV(varargs, i)) {
-                return Hlp.checkuserdataV(varargs, i).getClass();
+            if (JavaBridge.isuserdataV(varargs, i)) {
+                return JavaBridge.checkuserdataV(varargs, i).getClass();
             }
             if (!varargs.isF0(i)) {
                 return cls;
@@ -215,7 +215,7 @@ public class LuajavaLib extends VarArgFunction {
     }
 
     public static LuaUserdata createProxy(Class cls, LuaValue luaValue) {
-        return Hlp.userdataOf(Proxy.newProxyInstance(cls.getClassLoader(), new Class[]{cls}, new ProxyInvocationHandler(luaValue)));
+        return JavaBridge.userdataOf(Proxy.newProxyInstance(cls.getClassLoader(), new Class[]{cls}, new ProxyInvocationHandler(luaValue)));
     }
 
     public static Varargs instanceOf(Varargs varargs) {
@@ -330,7 +330,7 @@ public class LuajavaLib extends VarArgFunction {
         try {
             return Class.forName(str);
         } catch (ClassNotFoundException e) {
-            Class<?> clsClassForNameInDexes = Hlp.classForNameInDexes(str);
+            Class<?> clsClassForNameInDexes = JavaBridge.classForNameInDexes(str);
             if (clsClassForNameInDexes != null) {
                 return clsClassForNameInDexes;
             }
@@ -363,7 +363,7 @@ public class LuajavaLib extends VarArgFunction {
                     case NEWINSTANCE /* 2 */:
                     case NEW /* 3 */:
                         LuaValue luaValue38 = varargs.getLuaValue37(1);
-                        return JavaClass.forClass(this.aj == NEWINSTANCE ? classForName(luaValue38.getIndexOf4()) : (Class) Hlp.checkuserdata(luaValue38, Class.class)).getConstructor().invoke(varargs.getVarargs29(NEWINSTANCE));
+                        return JavaClass.forClass(this.aj == NEWINSTANCE ? classForName(luaValue38.getIndexOf4()) : (Class) JavaBridge.checkuserdata(luaValue38, Class.class)).getConstructor().invoke(varargs.getVarargs29(NEWINSTANCE));
                     case CREATEPROXY /* 4 */:
                         int u = varargs.getU() - 1;
                         if (u <= 0) {
@@ -374,7 +374,7 @@ public class LuajavaLib extends VarArgFunction {
                         for (int i2 = INIT; i2 < u; i2++) {
                             clsArr[i2] = classForName(varargs.getE(i2 + 1));
                         }
-                        return Hlp.userdataOf(Proxy.newProxyInstance(clsArr[INIT].getClassLoader(), clsArr, new ProxyInvocationHandler(luaTable9)));
+                        return JavaBridge.userdataOf(Proxy.newProxyInstance(clsArr[INIT].getClassLoader(), clsArr, new ProxyInvocationHandler(luaTable9)));
                     case LOADLIB /* 5 */:
                         String e = varargs.getE(1);
                         String e2 = varargs.getE(NEWINSTANCE);
@@ -383,12 +383,12 @@ public class LuajavaLib extends VarArgFunction {
                         return objInvoke instanceof LuaValue ? (LuaValue) objInvoke : LuaValue.LUA_VALUE5;
                     case LOADDEX /* 6 */:
                         try {
-                            return CoerceJavaToLua.coerce(new DexClassLoader(varargs.getE(1), varargs.getE(NEWINSTANCE), (String) null, ((Context) Hlp.checkuserdataV(varargs, NEW)).getClassLoader()));
+                            return CoerceJavaToLua.coerce(new DexClassLoader(varargs.getE(1), varargs.getE(NEWINSTANCE), (String) null, ((Context) JavaBridge.checkuserdataV(varargs, NEW)).getClassLoader()));
                         } catch (Exception e3) {
                             return LuaValue.LUA_VALUE5;
                         }
                     case ASTABLE /* 7 */:
-                        return asTable(Hlp.checkuserdataV(varargs, 1));
+                        return asTable(JavaBridge.checkuserdataV(varargs, 1));
                     case TOARRAY /* 8 */:
                         return toArray(varargs.getLuaTable9(1), varargs.getE(NEWINSTANCE));
                     case METHODS /* 9 */:

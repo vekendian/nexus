@@ -1,6 +1,6 @@
 package com.gameguardian.lua.lib.jse;
 
-import com.gameguardian.lua.Hlp;
+import com.gameguardian.lua.JavaBridge;
 import com.gameguardian.lua.LuaFunction;
 import com.gameguardian.lua.LuaString;
 import com.gameguardian.lua.LuaTable;
@@ -58,7 +58,7 @@ public class CoerceLuaToJava {
                     }
                     return objNewInstance;
                 case 7:
-                    return Hlp.touserdata(luaValue);
+                    return JavaBridge.touserdata(luaValue);
                 default:
                     return null;
             }
@@ -75,7 +75,7 @@ public class CoerceLuaToJava {
                     }
                     return check(luaValue);
                 case 7:
-                    return CoerceLuaToJava.inheritanceLevels(this.componentType, Hlp.touserdata(luaValue).getClass().getComponentType());
+                    return CoerceLuaToJava.inheritanceLevels(this.componentType, JavaBridge.touserdata(luaValue).getClass().getComponentType());
                 default:
                     return CoerceLuaToJava.SCORE_UNCOERCIBLE;
             }
@@ -133,7 +133,7 @@ public class CoerceLuaToJava {
                 case 5:
                     return LuajavaLib.createProxy(this.componentType, luaValue);
                 case 7:
-                    return Hlp.touserdata(luaValue);
+                    return JavaBridge.touserdata(luaValue);
                 default:
                     return null;
             }
@@ -148,7 +148,7 @@ public class CoerceLuaToJava {
                 case 6:
                     return 0;
                 case 7:
-                    return CoerceLuaToJava.inheritanceLevels(this.componentType, Hlp.touserdata(luaValue).getClass());
+                    return CoerceLuaToJava.inheritanceLevels(this.componentType, JavaBridge.touserdata(luaValue).getClass());
                 default:
                     return CoerceLuaToJava.SCORE_UNCOERCIBLE;
             }
@@ -191,7 +191,7 @@ public class CoerceLuaToJava {
                 default:
                     return null;
             }
-            return Hlp.touserdata(luaValue);
+            return JavaBridge.touserdata(luaValue);
         }
 
         @Override // com.gameguardian.lua.lib.jse.CoerceLuaToJava.Coercion
@@ -202,7 +202,7 @@ public class CoerceLuaToJava {
                 case 5:
                     return 0;
                 case 7:
-                    return CoerceLuaToJava.inheritanceLevels(this.componentType, Hlp.touserdata(luaValue).getClass());
+                    return CoerceLuaToJava.inheritanceLevels(this.componentType, JavaBridge.touserdata(luaValue).getClass());
                 default:
                     return CoerceLuaToJava.SCORE_UNCOERCIBLE;
             }
@@ -229,11 +229,11 @@ public class CoerceLuaToJava {
                 case 5:
                     try {
                         Map map = this.componentType.equals(Map.class) ? new HashMap() : (Map) this.componentType.newInstance();
-                        Varargs varargsInvoke1 = Hlp.invoke1(luaValue, LuaValue.LUA_VALUE5);
+                        Varargs varargsInvoke1 = JavaBridge.invoke1(luaValue, LuaValue.LUA_VALUE5);
                         while (varargsInvoke1 != LuaValue.LUA_VALUE5) {
                             LuaValue this14 = varargsInvoke1.getThis14();
                             map.put(this.componentCoercion.coerce(this14), this.componentCoercion.coerce(varargsInvoke1.getLuaValue37(2)));
-                            varargsInvoke1 = Hlp.invoke1(luaValue, this14);
+                            varargsInvoke1 = JavaBridge.invoke1(luaValue, this14);
                             break;
                         }
                         return map;
@@ -248,7 +248,7 @@ public class CoerceLuaToJava {
                 default:
                     return null;
             }
-            return Hlp.touserdata(luaValue);
+            return JavaBridge.touserdata(luaValue);
         }
 
         @Override // com.gameguardian.lua.lib.jse.CoerceLuaToJava.Coercion
@@ -259,7 +259,7 @@ public class CoerceLuaToJava {
                 case 5:
                     return 0;
                 case 7:
-                    return CoerceLuaToJava.inheritanceLevels(this.componentType, Hlp.touserdata(luaValue).getClass());
+                    return CoerceLuaToJava.inheritanceLevels(this.componentType, JavaBridge.touserdata(luaValue).getClass());
                 default:
                     return CoerceLuaToJava.SCORE_UNCOERCIBLE;
             }
@@ -431,7 +431,7 @@ public class CoerceLuaToJava {
                 case 6:
                     return this.targetType.isInterface() ? LuajavaLib.createProxy(this.targetType, luaValue).touserdata() : luaValue;
                 case 7:
-                    return Hlp.optuserdata(luaValue, this.targetType, null);
+                    return JavaBridge.optuserdata(luaValue, this.targetType, null);
             }
         }
 
@@ -460,7 +460,7 @@ public class CoerceLuaToJava {
                     }
                     return CoerceLuaToJava.inheritanceLevels(this.targetType, LuaFunction.class);
                 case 7:
-                    return CoerceLuaToJava.inheritanceLevels(this.targetType, Hlp.touserdata(luaValue).getClass());
+                    return CoerceLuaToJava.inheritanceLevels(this.targetType, JavaBridge.touserdata(luaValue).getClass());
             }
         }
 

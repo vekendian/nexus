@@ -1,6 +1,6 @@
 package com.gameguardian.lua.lib.jse;
 
-import com.gameguardian.lua.Hlp;
+import com.gameguardian.lua.JavaBridge;
 import com.gameguardian.lua.LuaTable;
 import com.gameguardian.lua.LuaUserdata;
 import com.gameguardian.lua.LuaValue;
@@ -67,7 +67,7 @@ class JavaInstance extends LuaUserdata {
 
     /* JADX INFO: Thrown type has an unknown type hierarchy: com.gameguardian.lua.LuaValueException */
     @Override // com.gameguardian.lua.LuaUserdata
-    public LuaValue U0(LuaValue luaValue) throws LuaValueException {
+    public LuaValue getXmU0(LuaValue luaValue) throws LuaValueException {
         LuaValue method;
         Field field;
         Class innerClass;
@@ -165,7 +165,7 @@ class JavaInstance extends LuaUserdata {
             }
         }
         if (!luaValue.isXmX0(CLASS)) {
-            return super.U0(luaValue);
+            return super.getXmU0(luaValue);
         }
         this.jclass.finalValueCache.put(luaValue, this.jclass);
         return this.jclass;
@@ -178,7 +178,7 @@ class JavaInstance extends LuaUserdata {
         }
         Field field = this.jclass.getField(luaValue);
         if (field == null) {
-            return U0(luaValue);
+            return getXmU0(luaValue);
         }
         try {
             return CoerceJavaToLua.coerce(field.get(this.m_instance));
@@ -194,12 +194,12 @@ class JavaInstance extends LuaUserdata {
         }
         LuaValue this14 = LuaValue.LUA_VALUE5;
         while (true) {
-            Varargs varargsInvoke1 = Hlp.invoke1(luaValue, this14);
+            Varargs varargsInvoke1 = JavaBridge.invoke1(luaValue, this14);
             if (varargsInvoke1.isF0(1)) {
                 return this;
             }
             this14 = varargsInvoke1.getThis14();
-            j2(this14, varargsInvoke1.getLuaValue37(TYPE_METHOD));
+            handleXmJ2(this14, varargsInvoke1.getLuaValue37(TYPE_METHOD));
         }
     }
 
@@ -210,12 +210,12 @@ class JavaInstance extends LuaUserdata {
             if (this14.isXmO1()) {
                 LuaValue this15 = LuaValue.LUA_VALUE5;
                 while (true) {
-                    Varargs varargsInvoke1 = Hlp.invoke1(this14, this15);
+                    Varargs varargsInvoke1 = JavaBridge.invoke1(this14, this15);
                     if (varargsInvoke1.isF0(1)) {
                         return this;
                     }
                     this15 = varargsInvoke1.getThis14();
-                    j2(this15, varargsInvoke1.getLuaValue37(TYPE_METHOD));
+                    handleXmJ2(this15, varargsInvoke1.getLuaValue37(TYPE_METHOD));
                 }
             }
         }
@@ -224,7 +224,7 @@ class JavaInstance extends LuaUserdata {
 
     /* JADX INFO: Thrown type has an unknown type hierarchy: com.gameguardian.lua.LuaValueException */
     @Override // com.gameguardian.lua.LuaUserdata
-    public void j2(LuaValue luaValue, LuaValue luaValue2) throws LuaValueException {
+    public void handleXmJ2(LuaValue luaValue, LuaValue luaValue2) throws LuaValueException {
         Field field;
         if (this.jclass == null) {
             this.jclass = JavaClass.forClass(this.m_instance.getClass());
