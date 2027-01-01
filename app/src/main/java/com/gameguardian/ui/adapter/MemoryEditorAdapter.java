@@ -651,20 +651,21 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
     /** Shows the value-format multi-choice dialog for the memory editor or (on the saved tab) the saved list. */
     public void showFormatDialog() {
         boolean forSavedList = MainService.instance.getCurrentTab2() == 3;
-        CharSequence[] formatNames = getFormatNames();
-        int format = this.valueFormat;
-        if (forSavedList) {
-            formatNames = Arrays.copyOf(formatNames, 7);
-            format = SavedListAdapter.savedListFormat;
-        }
-        boolean[] checkedItems = new boolean[formatNames.length];
+        CharSequence[] allNames = getFormatNames();
         CharSequence[] shortNames = getFormatShortNames();
         int[] colors = getFormatColors();
-        for (int bit = 0; bit < formatNames.length; bit++) {
-            formatNames[bit] = Tools.applySpan(shortNames[bit] + ": " + formatNames[bit], colors[bit]);
-            checkedItems[bit] = ((1 << bit) & format) != 0;
+        int[] order = forSavedList
+                ? new int[]{0, 1, 2, 3, 4, 5, 6, 14}
+                : new int[]{0, 1, 2, 3, 4, 5, 6, 14, 7, 8, 9, 10, 11, 12, 13};
+        int format = forSavedList ? SavedListAdapter.savedListFormat : this.valueFormat;
+        CharSequence[] formatNames = new CharSequence[order.length];
+        boolean[] checkedItems = new boolean[order.length];
+        for (int pos = 0; pos < order.length; pos++) {
+            int bit = order[pos];
+            formatNames[pos] = Tools.applySpan(shortNames[bit] + ": " + allNames[bit], colors[bit]);
+            checkedItems[pos] = ((1 << bit) & format) != 0;
         }
-        FormatDialogApplyListener listener = new FormatDialogApplyListener(this, forSavedList, checkedItems);
+        FormatDialogApplyListener listener = new FormatDialogApplyListener(this, forSavedList, checkedItems, order);
         KeyboardHelper.handleBuilder(KeyboardHelper.getBuilder2(Tools.getContext3()).setCustomTitle(Tools.getView2(R.string.value_format)).setMultiChoiceItems(formatNames, checkedItems, new FormatChoiceToggleListener(this, checkedItems)).setPositiveButton(DHelper.getF(R.string.yes), listener).setNeutralButton(DHelper.getF(R.string.reset_button), listener).setNegativeButton(DHelper.getF(R.string.no), (DialogInterface.OnClickListener) null));
     }
 
@@ -944,12 +945,15 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
 
         final boolean[] zArr2;
 
+        final int[] bits;
+
         final MemoryEditorAdapter n1Var2;
 
-        FormatDialogApplyListener(MemoryEditorAdapter adapter, boolean forSavedList, boolean[] checkedItems) {
+        FormatDialogApplyListener(MemoryEditorAdapter adapter, boolean forSavedList, boolean[] checkedItems, int[] bits) {
             this.n1Var2 = adapter;
             this.flag = forSavedList;
             this.zArr2 = checkedItems;
+            this.bits = bits;
         }
 
         @Override
@@ -958,8 +962,9 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
             int mask = forSavedList ? 0 : -32383;
             if (which == DialogInterface.BUTTON_POSITIVE) {
                 boolean[] checkedItems = this.zArr2;
-                for (int bit = 0; bit < checkedItems.length; bit++) {
-                    mask = checkedItems[bit] ? mask | (1 << bit) : mask & (~(1 << bit));
+                for (int pos = 0; pos < checkedItems.length; pos++) {
+                    int bit = this.bits[pos];
+                    mask = checkedItems[pos] ? mask | (1 << bit) : mask & (~(1 << bit));
                 }
             }
             if (forSavedList) {
@@ -967,7 +972,11 @@ public class MemoryEditorAdapter extends LongClickForwardingAdapter implements A
                 return;
             }
             // The memory editor needs at least one visible format; fall back to UTF-16.
-            if ((((1 << this.zArr2.length) - 1) & mask) == 0) {
+            int visible = 0;
+            for (int bit : this.bits) {
+                visible |= 1 << bit;
+            }
+            if ((visible & mask) == 0) {
                 mask |= 8;
             }
             this.n1Var2.setValueFormat(mask);
