@@ -166,7 +166,6 @@ app/
 
 docs/                        reconstruction notes + remap tables (docs/remap)
 tools/                       build, verification and repair helpers
-legacy/                      retired Nexus v1 APK patcher (archived, not used)
 ```
 
 ## Releases
@@ -181,8 +180,8 @@ are documented in [`docs/RELEASE-CHANNELS.md`](docs/RELEASE-CHANNELS.md).
   from [`cutewi/gameguardian-source`](https://github.com/cutewi/gameguardian-source).
   Nexus v2 is built on that reconstruction; without it this project would not
   exist.
-- **Nexus** — Vekendian Organization. Original v1 APK patcher archived under
-  [`legacy/`](legacy/README.md).
+- **Nexus** — Vekendian Organization. The original v1 APK patcher is archived on
+  the [`legacy`](../../tree/legacy) branch.
 - GameGuardian is a commercial product of GameGuardian Ltd. Nexus is not
   affiliated with or endorsed by GameGuardian Ltd.
 
