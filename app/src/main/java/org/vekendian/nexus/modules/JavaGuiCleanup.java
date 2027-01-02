@@ -174,8 +174,23 @@ public final class JavaGuiCleanup {
                 }
                 Object raw1 = field(s, "s1");
                 if (raw1 instanceof ArrayList) {
-                    dialogs.addAll((List<?>) raw1);
-                    ((ArrayList<?>) raw1).clear();
+                    ArrayList<?> src = (ArrayList<?>) raw1;
+                    ArrayList<Object> keep = new ArrayList<Object>(src.size());
+                    for (Object entry : src) {
+                        if (entry instanceof Object[] && ((Object[]) entry).length >= 2) {
+                            Object[] pair = (Object[]) entry;
+                            if (ownedBy(pair, script, thread)) {
+                                dialogs.add(pair[0]);
+                            } else {
+                                keep.add(entry);
+                            }
+                        } else {
+                            // Untagged dialog recorded by the legacy smali hook:
+                            // no owner information, so dismiss it as before.
+                            dialogs.add(entry);
+                        }
+                    }
+                    setField(s, "s1", keep);
                 }
             }
             // Module loaders are keyed by the same owner as the tracked

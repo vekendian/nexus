@@ -53,7 +53,8 @@ public class LuaUserdata extends LuaValue {
     }
 
     public Object checkuserdata(Class cls) {
-        return cls.isAssignableFrom(this.m_instance.getClass()) ? this.m_instance : badArgument(cls.getName());
+        return this.m_instance != null && cls.isAssignableFrom(this.m_instance.getClass())
+                ? this.m_instance : badArgument(cls.getName());
     }
 
     public LuaValue eq(LuaValue luaValue) {
@@ -72,7 +73,8 @@ public class LuaUserdata extends LuaValue {
             return true;
         }
         if (obj instanceof LuaUserdata) {
-            return this.m_instance.equals(((LuaUserdata) obj).m_instance);
+            Object other = ((LuaUserdata) obj).m_instance;
+            return this.m_instance == null ? other == null : this.m_instance.equals(other);
         }
         return false;
     }
@@ -105,7 +107,7 @@ public class LuaUserdata extends LuaValue {
     }
 
     public int hashCode() {
-        return this.m_instance.hashCode();
+        return this.m_instance == null ? 0 : this.m_instance.hashCode();
     }
 
     public boolean isnil() {
@@ -117,7 +119,7 @@ public class LuaUserdata extends LuaValue {
     }
 
     public boolean isuserdata(Class cls) {
-        return cls.isAssignableFrom(this.m_instance.getClass());
+        return this.m_instance != null && cls.isAssignableFrom(this.m_instance.getClass());
     }
 
     public void handleXmJ2(LuaValue luaValue, LuaValue luaValue2) {
@@ -136,8 +138,8 @@ public class LuaUserdata extends LuaValue {
     }
 
     public Object optuserdata(Class cls, Object obj) {
-        if (!cls.isAssignableFrom(this.m_instance.getClass())) {
-            badArgument(cls.getName());
+        if (this.m_instance == null || !cls.isAssignableFrom(this.m_instance.getClass())) {
+            return obj;
         }
         return this.m_instance;
     }
@@ -147,7 +149,14 @@ public class LuaUserdata extends LuaValue {
     }
 
     public boolean raweq(LuaUserdata luaUserdata) {
-        return this == luaUserdata || (this.m_metatable == luaUserdata.m_metatable && this.m_instance.equals(luaUserdata.m_instance));
+        if (this == luaUserdata) {
+            return true;
+        }
+        if (this.m_metatable != luaUserdata.m_metatable) {
+            return false;
+        }
+        Object other = luaUserdata.m_instance;
+        return this.m_instance == null ? other == null : this.m_instance.equals(other);
     }
 
     public boolean toboolean() {

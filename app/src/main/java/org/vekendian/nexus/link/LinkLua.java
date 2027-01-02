@@ -144,31 +144,25 @@ public final class LinkLua {
         Worker work = new Worker(source, file, requestId);
         Thread next = new Thread(work, "nexus-link");
         next.setDaemon(true);
-        Thread previous;
         synchronized (gate) {
-            previous = worker;
-            worker = next;
-        }
-        if (previous != null && previous.isAlive()) {
-            previous.interrupt();
-            joinFor(previous, JOIN_MS);
-            if (previous.isAlive()) {
-                // The old chunk still owns the Lua state, so the new one must
-                // not start: leave the worker pointing at the one that is
-                // running and let the agent ask the user.
-                synchronized (gate) {
-                    if (worker == next) {
-                        worker = previous;
-                    }
+            Thread previous = worker;
+            if (previous != null && previous.isAlive()) {
+                previous.interrupt();
+                joinFor(previous, JOIN_MS);
+                if (previous.isAlive()) {
+                    // The old chunk still owns the Lua state, so the new one
+                    // must not start. Keep the gate held across check/join/start
+                    // so two callers cannot both sneak past the check.
+                    LinkActivity.record(System.currentTimeMillis(), LinkActivity.STUCK,
+                            file ? "run-file" : "run", requestId,
+                            source, "",
+                            "previous run ignored its interrupt", 0L);
+                    throw new LinkBusy(LinkBusy.STUCK, "");
                 }
-                LinkActivity.record(System.currentTimeMillis(), LinkActivity.STUCK,
-                        file ? "run-file" : "run", requestId,
-                        source, "",
-                        "previous run ignored its interrupt", 0L);
-                throw new LinkBusy(LinkBusy.STUCK, "");
             }
+            worker = next;
+            next.start();
         }
-        next.start();
         if (timeoutMs > 0) {
             joinFor(next, timeoutMs);
             if (next.isAlive()) {

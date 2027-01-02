@@ -20,13 +20,14 @@ import org.vekendian.nexus.modules.WatchHost;
  * manifest — only apps signed with our key can call in.
  *
  * <p>{@code call("info")} returns a Bundle; {@code query()} returns the
- * same fields as one cursor row. Fields: {@code url} ("127.0.0.1:port"),
- * {@code token}, {@code target} (attached package or ""), {@code linkOn}
- * (1 when the listener is bound).
+ * same fields as one cursor row. Fields: {@code url} ("host:port"), {@code token},
+ * {@code target} (attached package or ""), {@code linkOn} (1 when the listener
+ * is bound), {@code tls} (1 when the link is the pinned wireless TLS listener)
+ * and {@code fingerprint} (the TLS certificate pin).
  */
 public final class FleetProvider extends ContentProvider {
 
-    private static final String[] COLUMNS = {"url", "token", "target", "linkOn"};
+    private static final String[] COLUMNS = {"url", "token", "target", "linkOn", "tls", "fingerprint"};
 
     @Override
     public boolean onCreate() {
@@ -41,18 +42,24 @@ public final class FleetProvider extends ContentProvider {
         Bundle out = new Bundle();
         Context context = getContext();
         boolean on = false;
+        boolean tls = false;
         int port = 0;
+        String host = "127.0.0.1";
         String token = "";
         if (context != null) {
             on = LinkHost.running();
+            tls = LinkHost.servingWireless();
             port = LinkHost.port();
             if (port == 0) {
                 port = LinkHost.rememberedPort(context);
             }
+            host = LinkHost.displayAddress(context);
             token = LinkHost.token(context);
         }
-        out.putString("url", "127.0.0.1:" + port);
+        out.putString("url", host + ":" + port);
         out.putString("token", token);
+        out.putInt("tls", tls ? 1 : 0);
+        out.putString("fingerprint", context == null ? "" : LinkHost.fingerprint(context));
         String target = "";
         try {
             String pkg = WatchHost.targetPackage();
@@ -74,7 +81,9 @@ public final class FleetProvider extends ContentProvider {
                     info.getString("url", ""),
                     info.getString("token", ""),
                     info.getString("target", ""),
-                    info.getInt("linkOn", 0)});
+                    info.getInt("linkOn", 0),
+                    info.getInt("tls", 0),
+                    info.getString("fingerprint", "")});
         }
         return cursor;
     }

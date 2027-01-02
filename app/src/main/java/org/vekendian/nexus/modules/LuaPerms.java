@@ -59,8 +59,10 @@ final class LuaPerms {
      */
     static boolean anyScriptOverride(Context context, String cap) {
         String suffix = ":" + cap;
-        for (String key : prefs(context).getAll().keySet()) {
-            if (key.startsWith(KEY_PREFIX_SCRIPT) && key.endsWith(suffix)) {
+        for (java.util.Map.Entry<String, ?> entry : prefs(context).getAll().entrySet()) {
+            String key = entry.getKey();
+            if (key != null && key.startsWith(KEY_PREFIX_SCRIPT) && key.endsWith(suffix)
+                    && Boolean.TRUE.equals(entry.getValue())) {
                 return true;
             }
         }

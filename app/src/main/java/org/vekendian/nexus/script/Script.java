@@ -844,7 +844,7 @@ public class Script extends TwoArgFunction implements CallbackE {
             Globals globals = this.globals2;
             LuaStringHelper2.printStream3 = globals.printStream3;
             handleGlobals(globals);
-            nexusResult = chunk.call();
+            this.nexusResult = chunk.call();
             LuaStringHelper2.printStream3 = previousOut;
             if (logWriter != null) {
                 scriptDebugLog = null;
@@ -890,7 +890,7 @@ public class Script extends TwoArgFunction implements CallbackE {
     // ------------------------------------------------------------ Nexus ---
 
     /** Last chunk return value; read by luaExec() once the script thread ends. */
-    public static volatile org.vekendian.nexus.lua.LuaValue nexusResult;
+    volatile org.vekendian.nexus.lua.LuaValue nexusResult;
 
     /** Runs one agent chunk in a fresh Script and returns its captured result. */
     public static String lua(String source) {
@@ -915,9 +915,17 @@ public class Script extends TwoArgFunction implements CallbackE {
     }
 
     private static String luaExec(Script script) {
-        nexusResult = null;
-        if (MainService.instance != null) {
-            MainService.instance.script2 = script;
+        script.nexusResult = null;
+        MainService service = MainService.instance;
+        if (service != null && service.script2 != null) {
+            Script busy = service.script2;
+            if (busy.thread != null && busy.thread.isAlive()) {
+                throw new RuntimeException("another script is already running: "
+                        + luaBusyLabel());
+            }
+        }
+        if (service != null) {
+            service.script2 = script;
         }
         script.getStart();
         Thread thread = script.thread;
@@ -932,7 +940,7 @@ public class Script extends TwoArgFunction implements CallbackE {
         if (MainService.instance != null && MainService.instance.script2 == script) {
             MainService.instance.script2 = null;
         }
-        org.vekendian.nexus.lua.LuaValue result = nexusResult;
+        org.vekendian.nexus.lua.LuaValue result = script.nexusResult;
         if (result != null) {
             return result.toString();
         }

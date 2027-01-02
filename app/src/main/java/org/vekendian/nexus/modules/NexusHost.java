@@ -93,7 +93,8 @@ public final class NexusHost {
 
     private static ModuleApiImpl api;
     private static Context app;
-    private static Activity activity;
+    private static java.lang.ref.WeakReference<Activity> activityRef =
+            new java.lang.ref.WeakReference<Activity>(null);
     private static int rawId;
     private static volatile Uri pending;
     private static NexusExecutor executor;
@@ -175,7 +176,7 @@ public final class NexusHost {
             app = host.getApplicationContext();
             api = new ModuleApiImpl();
         }
-        activity = host;
+        activityRef = new java.lang.ref.WeakReference<Activity>(host);
         rawId = rawResId;
         applySystemBars(host);
         applyAccentToTree(host.getWindow() == null ? null
@@ -212,7 +213,7 @@ public final class NexusHost {
         if (host == null) {
             return;
         }
-        activity = host;
+        activityRef = new java.lang.ref.WeakReference<Activity>(host);
         ids = new int[] { listId, emptyId, cardLayoutId, titleId, metaId, descId,
                 removeId, strExecutor, strLoaded, strIdle, strRunning,
                 strFinished, strStopped, strError, strRemoveTitle,
@@ -351,7 +352,11 @@ public final class NexusHost {
     }
 
     static Activity activity() {
-        return activity;
+        Activity a = activityRef.get();
+        if (a == null || a.isDestroyed() || a.isFinishing()) {
+            return null;
+        }
+        return a;
     }
 
     /**
@@ -537,7 +542,8 @@ public final class NexusHost {
      * floating interface.
      */
     private static Context dialogContext() {
-        Context base = app != null ? app : activity;
+        Activity live = activity();
+        Context base = live != null ? live : app;
         return base == null ? null : themedContext(base);
     }
 
@@ -574,7 +580,10 @@ public final class NexusHost {
      * dialogs that are shown inside an Activity.
      */
     public static AlertDialog.Builder dialogBuilder(Context base) {
-        return base == null ? null : new AlertDialog.Builder(themedContext(base));
+        if (base == null) {
+            return dialogBuilder();
+        }
+        return new AlertDialog.Builder(themedContext(base));
     }
 
     /**
@@ -759,7 +768,8 @@ public final class NexusHost {
      * renderer, which have no pinned colour id to reference.
      */
     public static int x64Color() {
-        Context context = app != null ? app : activity;
+        Activity liveActivity = activity();
+        Context context = liveActivity != null ? liveActivity : app;
         return context == null ? 0xffffc773
                 : colorValue(wrapUiMode(context), "nexus_x64", 0xffffc773);
     }
@@ -983,7 +993,7 @@ public final class NexusHost {
 
     private static void importFailed(final String why) {
         log("import failed: " + why);
-        final Activity a = activity;
+        final Activity a = activity();
         if (a == null || app == null) {
             return;
         }
@@ -1129,7 +1139,7 @@ public final class NexusHost {
                 public void onClick(View v) {
                     failure = null;
                     ensureExecutor();
-                    final Activity a = activity;
+                    final Activity a = activity();
                     if (a != null && ids != null) {
                         draw(a, ids);
                     }
@@ -1337,14 +1347,14 @@ public final class NexusHost {
      * off the main thread, and findViewById/setText need it back.
      */
     static void rerender() {
-        final Activity a = activity;
+        final Activity a = activity();
         final int[] r = ids;
         if (a == null || r == null) {
             return;
         }
         a.runOnUiThread(new Runnable() {
             public void run() {
-                activity = a;
+                activityRef = new java.lang.ref.WeakReference<Activity>(a);
                 draw(a, r);
             }
         });
@@ -1355,7 +1365,7 @@ public final class NexusHost {
         if (s == null) {
             return;
         }
-        final Activity a = activity;
+        final Activity a = activity();
         final int[] r = ids;
         if (a == null || r == null) {
             removeModule(s);
@@ -1751,7 +1761,7 @@ public final class NexusHost {
 
     /** Re-import over an installed module: confirm, swap, keep its toggles. */
     private static void askReplace(final Uri uri, final ModuleInfo existing) {
-        final Activity a = activity;
+        final Activity a = activity();
         final Context ui = dialogContext();
         if (a == null || ui == null) {
             importNow(uri, null);
@@ -3507,6 +3517,17 @@ public final class NexusHost {
             cfg.uiMode = (cfg.uiMode & ~mask) | (mode == UI_DARK
                     ? android.content.res.Configuration.UI_MODE_NIGHT_YES
                     : android.content.res.Configuration.UI_MODE_NIGHT_NO);
+            if (base instanceof Activity) {
+                // createConfigurationContext() returns a plain ContextImpl with
+                // no window token, so dialogs built on it fail with
+                // BadTokenException unless they are overlays. A themed wrapper
+                // keeps the Activity as its base (token intact) while applying
+                // the forced configuration to its resources.
+                android.view.ContextThemeWrapper wrapper =
+                        new android.view.ContextThemeWrapper(base, 0);
+                wrapper.applyOverrideConfiguration(cfg);
+                return wrapper;
+            }
             return base.createConfigurationContext(cfg);
         } catch (Throwable t) {
             log("wrapUiMode failed: " + ModuleLoader.describe(t));
@@ -4021,6 +4042,8 @@ public final class NexusHost {
         String token = "";
         String target = "";
         boolean linkOn;
+        boolean tls;
+        String fingerprint = "";
     }
 
     /**
@@ -4202,6 +4225,8 @@ public final class NexusHost {
                     worker.token = bundle.getString("token", "");
                     worker.target = bundle.getString("target", "");
                     worker.linkOn = bundle.getInt("linkOn", 0) != 0;
+                    worker.tls = bundle.getInt("tls", 0) != 0;
+                    worker.fingerprint = bundle.getString("fingerprint", "");
                     out.add(worker);
                 } catch (Throwable ignored) {
                     // Not a fleet sibling (or not answering): skip it.
@@ -4222,6 +4247,10 @@ public final class NexusHost {
         List<FleetWorker> out = new ArrayList<FleetWorker>();
         for (FleetWorker worker : discoverFleet(context)) {
             if (!worker.linkOn || worker.url.length() == 0) {
+                continue;
+            }
+            if (worker.tls && worker.fingerprint.length() == 0) {
+                // A TLS worker we cannot pin must never be contacted.
                 continue;
             }
             if (mine != null && mine.length() > 0
@@ -4393,8 +4422,11 @@ public final class NexusHost {
     private static String postRun(FleetWorker worker, String chunk, int timeoutMs)
             throws Exception {
         java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
-                new java.net.URL("http://" + worker.url + "/v1/run?timeout_ms="
-                        + timeoutMs).openConnection();
+                new java.net.URL((worker.tls ? "https://" : "http://") + worker.url
+                        + "/v1/run?timeout_ms=" + timeoutMs).openConnection();
+        if (worker.tls) {
+            pinTls(conn, worker.fingerprint);
+        }
         conn.setConnectTimeout(5000);
         conn.setReadTimeout(timeoutMs + 10000);
         conn.setRequestMethod("POST");
@@ -4424,6 +4456,56 @@ public final class NexusHost {
         org.json.JSONObject json = new org.json.JSONObject(body.toString());
         Object result = json.opt("result");
         return result == null ? "" : String.valueOf(result);
+    }
+
+    /** Trust exactly the certificate whose SHA-256 matches the fleet worker's pin. */
+    private static void pinTls(java.net.HttpURLConnection conn, final String pin)
+            throws Exception {
+        final String expected = pin.replace(":", "").toLowerCase(java.util.Locale.US);
+        javax.net.ssl.TrustManager[] trust = new javax.net.ssl.TrustManager[]{
+                new javax.net.ssl.X509TrustManager() {
+                    public void checkClientTrusted(java.security.cert.X509Certificate[] chain,
+                                                   String authType)
+                            throws java.security.cert.CertificateException {
+                        throw new java.security.cert.CertificateException("client certs not used");
+                    }
+
+                    public void checkServerTrusted(java.security.cert.X509Certificate[] chain,
+                                                   String authType)
+                            throws java.security.cert.CertificateException {
+                        if (chain == null || chain.length == 0) {
+                            throw new java.security.cert.CertificateException("no certificate");
+                        }
+                        try {
+                            java.security.MessageDigest md =
+                                    java.security.MessageDigest.getInstance("SHA-256");
+                            byte[] digest = md.digest(chain[0].getEncoded());
+                            StringBuilder hex = new StringBuilder(digest.length * 2);
+                            for (byte b : digest) {
+                                hex.append(String.format("%02x", b & 0xff));
+                            }
+                            if (!hex.toString().equals(expected)) {
+                                throw new java.security.cert.CertificateException(
+                                        "certificate pin mismatch");
+                            }
+                        } catch (java.security.cert.CertificateException e) {
+                            throw e;
+                        } catch (Exception e) {
+                            throw new java.security.cert.CertificateException(e);
+                        }
+                    }
+
+                    public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+                        return new java.security.cert.X509Certificate[0];
+                    }
+                }
+        };
+        javax.net.ssl.SSLContext context = javax.net.ssl.SSLContext.getInstance("TLS");
+        context.init(null, trust, new java.security.SecureRandom());
+        if (conn instanceof javax.net.ssl.HttpsURLConnection) {
+            ((javax.net.ssl.HttpsURLConnection) conn)
+                    .setSSLSocketFactory(context.getSocketFactory());
+        }
     }
 
     private static List<long[]> primaryIntervals(Context context) {

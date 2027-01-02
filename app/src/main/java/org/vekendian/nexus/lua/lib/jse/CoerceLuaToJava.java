@@ -515,7 +515,7 @@ public class CoerceLuaToJava {
     }
 
     static {
-        Map mapSynchronizedMap = Collections.synchronizedMap(new HashMap());
+        Map mapSynchronizedMap = new java.util.concurrent.ConcurrentHashMap();
         COERCIONS = mapSynchronizedMap;
         BoolCoercion boolCoercion = new BoolCoercion();
         NumericCoercion numericCoercion = new NumericCoercion(0);
@@ -564,7 +564,10 @@ public class CoerceLuaToJava {
         } else {
             listCoercion = List.class.isAssignableFrom(cls) ? new ListCoercion(cls) : new ObjectCoercion(cls);
         }
-        map.put(cls, listCoercion);
+        if (cls.getClassLoader() == null) {
+            // Never pin a class (and its module loader) in a static cache.
+            map.put(cls, listCoercion);
+        }
         return listCoercion;
     }
 

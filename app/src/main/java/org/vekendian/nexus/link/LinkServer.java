@@ -836,7 +836,8 @@ public final class LinkServer {
                 first = false;
                 body.append(event);
             }
-            body.append("],\"cursor\":").append(since + events.size());
+            body.append("],\"cursor\":")
+                    .append(org.vekendian.nexus.modules.WatchHost.cursor(spec));
             body.append(",\"hits\":").append(spec.hits);
             body.append(",\"lost\":").append(spec.lost);
             body.append(",\"status\":").append(quote(spec.status));

@@ -82,7 +82,8 @@ public class CoerceJavaToLua {
     }
 
     static {
-        HashMap map = new HashMap();
+        java.util.concurrent.ConcurrentHashMap map =
+                new java.util.concurrent.ConcurrentHashMap();
         COERCIONS = map;
         BoolCoercion boolCoercion = new BoolCoercion();
         IntCoercion intCoercion = new IntCoercion();
@@ -120,7 +121,11 @@ public class CoerceJavaToLua {
                 coercion = obj instanceof LuaValue ? luaCoercion : instanceCoercion;
             }
             coercion2 = coercion;
-            map.put(cls, coercion2);
+            // Only bootstrap classes are cached: caching classes from an app
+            // or module loader would pin that loader for the process lifetime.
+            if (cls.getClassLoader() == null) {
+                map.put(cls, coercion2);
+            }
         }
         return coercion2.coerce(obj);
     }

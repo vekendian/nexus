@@ -75,10 +75,17 @@ public abstract class KeyboardHelper {
 
     private static void nexusRegisterDialog(AlertDialog dialog) {
         try {
+            Object owner = org.vekendian.nexus.modules.JavaGuiCleanup.currentOwner();
+            if (owner == null
+                    || (owner instanceof Thread
+                    && owner == android.os.Looper.getMainLooper().getThread())) {
+                // No script is running: an app dialog must survive script teardown.
+                return;
+            }
             if (org.vekendian.nexus.script.Script.s1 == null) {
                 org.vekendian.nexus.script.Script.s1 = new ArrayList();
             }
-            org.vekendian.nexus.script.Script.s1.add(dialog);
+            org.vekendian.nexus.script.Script.s1.add(new Object[]{dialog, owner});
         } catch (Throwable ignored) {
         }
     }

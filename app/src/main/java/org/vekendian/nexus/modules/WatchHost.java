@@ -57,6 +57,8 @@ public final class WatchHost {
         public volatile int pid;
 
         final List<String> events = new ArrayList<String>();
+        /** Sequence number of events.get(0), or of the next event when empty. */
+        long baseSeq;
         Process process;
 
         Spec(long id, long address, String module, long offset, String type,
@@ -72,10 +74,14 @@ public final class WatchHost {
             this.createdMs = System.currentTimeMillis();
         }
 
-        /** Events from index {@code since} onward (stored-events cursor). */
+        /** Events from absolute sequence number {@code since} onward. */
         synchronized List<String> eventsSince(long since) {
-            int from = (int) Math.min(Math.max(since, 0L), events.size());
+            int from = (int) Math.min(Math.max(since - this.baseSeq, 0L), events.size());
             return new ArrayList<String>(events.subList(from, events.size()));
+        }
+
+        synchronized long cursor() {
+            return this.baseSeq + events.size();
         }
 
         synchronized int storedEvents() {
@@ -123,6 +129,11 @@ public final class WatchHost {
     /** Stored events for a spec from a stored-events cursor onward. */
     public static List<String> eventsSince(Spec spec, long since) {
         return spec == null ? new ArrayList<String>() : spec.eventsSince(since);
+    }
+
+    /** The absolute cursor to poll from next. */
+    public static long cursor(Spec spec) {
+        return spec == null ? 0L : spec.cursor();
     }
 
     public Spec find(long id) {
@@ -294,6 +305,8 @@ public final class WatchHost {
             spec.events.add(line);
             while (spec.events.size() > MAX_EVENTS) {
                 spec.events.remove(0);
+                spec.baseSeq++;
+                spec.lost++;
             }
         }
     }

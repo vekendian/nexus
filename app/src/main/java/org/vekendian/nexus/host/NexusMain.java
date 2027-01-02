@@ -232,10 +232,6 @@ public final class NexusMain {
         if (icon != null) {
             ((ImageView) icon).setColorFilter(ON_ICON, PorterDuff.Mode.SRC_IN);
         }
-        View glow = activity.findViewById(R.id.nexus_power_glow);
-        if (glow != null) {
-            glow.animate().alpha(1f).setDuration(300L).start();
-        }
     }
 
     private static void powerOffUi(Activity activity) {
@@ -255,10 +251,6 @@ public final class NexusMain {
         View icon = activity.findViewById(R.id.nexus_power_icon);
         if (icon != null) {
             ((ImageView) icon).setColorFilter(IDLE_ICON, PorterDuff.Mode.SRC_IN);
-        }
-        View glow = activity.findViewById(R.id.nexus_power_glow);
-        if (glow != null) {
-            glow.animate().alpha(0f).setDuration(300L).start();
         }
     }
 

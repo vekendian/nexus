@@ -101,7 +101,8 @@ public class JavaBridge {
     public static Object checkuserdata(LuaValue luaValue, Class cls) {
         if (luaValue instanceof LuaUserdata) {
             LuaUserdata luaUserdata = (LuaUserdata) luaValue;
-            if (cls.isAssignableFrom(luaUserdata.m_instance.getClass())) {
+            if (luaUserdata.m_instance != null
+                    && cls.isAssignableFrom(luaUserdata.m_instance.getClass())) {
                 return luaUserdata.m_instance;
             }
         }
@@ -150,12 +151,12 @@ public class JavaBridge {
     public static Object optuserdata(LuaValue luaValue, Class cls, Object obj) {
         if (luaValue instanceof LuaUserdata) {
             LuaUserdata luaUserdata = (LuaUserdata) luaValue;
-            if (cls.isAssignableFrom(luaUserdata.m_instance.getClass())) {
+            if (luaUserdata.m_instance != null
+                    && cls.isAssignableFrom(luaUserdata.m_instance.getClass())) {
                 return luaUserdata.m_instance;
             }
         }
-        LuaValue.getLuaValue19(cls.getName());
-        return null;
+        return obj;
     }
 
     public static boolean raweq(LuaValue luaValue, LuaUserdata luaUserdata) {

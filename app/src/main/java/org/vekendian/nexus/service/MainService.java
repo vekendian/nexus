@@ -1532,18 +1532,18 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
             return;
         }
         if (currentTab == 0) {
-            toolbar.setVisibility(0);
+            toolbar.setVisibility(8);
+            try {
+                org.vekendian.nexus.modules.NexusHost.populateSettingsValues(tabHost);
+            } catch (Throwable ignored) {
+            }
             try {
                 org.vekendian.nexus.debug.DebugHost.onTabHidden();
             } catch (Throwable ignored) {
             }
             return;
         }
-        toolbar.setVisibility(8);
-        try {
-            org.vekendian.nexus.modules.NexusHost.populateSettingsValues(tabHost);
-        } catch (Throwable ignored) {
-        }
+        toolbar.setVisibility(0);
         try {
             org.vekendian.nexus.debug.DebugHost.onTabHidden();
         } catch (Throwable ignored) {
@@ -3292,9 +3292,12 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
 
         @Override
         public void onTabChanged(String tabId) {
-            MainService mainService = MainService.instance;
+            MainService mainService = this.mainService2;
+            if (mainService == null || mainService.tabHost2 == null) {
+                return;
+            }
             int currentTab = mainService.getCurrentTab2();
-            mainService.view12.setVisibility(currentTab >= 1 ? 0 : 8);
+            mainService.view12.setVisibility(currentTab >= 2 && currentTab <= 4 ? 0 : 8);
             mainService.textView7.setVisibility(currentTab != 4 ? 0 : 8);
             mainService.view15.setVisibility(currentTab == 2 ? 0 : 8);
             mainService.view13.setVisibility(currentTab == 4 ? 0 : 8);
