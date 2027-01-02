@@ -2143,22 +2143,6 @@ public final class NexusHost {
     /** Opt-out for buttons that must keep their designed colours. */
     public static final String TAG_NO_ACCENT_TINT = "nexus_no_accent_tint";
 
-    /**
-     * Panel-show hook (from {@code MainService.c1()}): the restored tab
-     * is never Agent (1) — the panel launches on Search (2) instead.
-     * Tapping Agent after open is unaffected.
-     */
-    public static void forceSearchTabIfAgent(View root) {
-        try {
-            if (root instanceof android.widget.TabHost
-                    && ((android.widget.TabHost) root).getCurrentTab() == 1) {
-                ((android.widget.TabHost) root).setCurrentTab(2);
-            }
-        } catch (Throwable t) {
-            log("forceSearchTabIfAgent failed: " + ModuleLoader.describe(t));
-        }
-    }
-
     /** The accent colour for the current choice (never throws). */
     public static int accentColor(Context context) {
         int orange = 0xFFFF7A00;

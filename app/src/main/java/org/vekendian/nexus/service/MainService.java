@@ -1462,11 +1462,13 @@ public class MainService extends SharedPreferencesHelper implements View.OnClick
             WriteHelper.getG("Something going wrong", new RuntimeException("mainDialog != null"));
             this.exitDialog.dismiss();
         }
+        this.exitDialog = new ExitDialog(context, this.tabHost2);
         try {
-            org.vekendian.nexus.modules.NexusHost.forceSearchTabIfAgent(this.tabHost2);
+            // Re-entering the panel keeps the previously selected tab (including
+            // Agent/Debug); refresh its host since no tab-change event fires.
+            nexusDebugTab(this.tabHost2.getCurrentTab());
         } catch (Throwable ignored) {
         }
-        this.exitDialog = new ExitDialog(context, this.tabHost2);
         int i = 0;
         while (true) {
             WrapLayout[] wrapLayoutArr = this.wrapLayoutArray;
