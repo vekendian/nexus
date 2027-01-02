@@ -75,9 +75,13 @@ jobs:
         run: |
           TAG="nightly"
           TITLE="Nexus Nightly"
-          NOTES="Rolling nightly build of main — version ${NAME}.
-          Built from ${GITHUB_SHA::7} by [run ${GITHUB_RUN_NUMBER}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}).
-          Unsigned debug build; refreshed every night at 03:00 UTC."
+          NOTES="Rolling nightly build of \`main\` — version ${NAME}.
+
+          - Built from commit ${GITHUB_SHA::7} by [run ${GITHUB_RUN_NUMBER}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}).
+          - Includes the latest fixes on \`main\`; assets are replaced on every build.
+          - Verify the download with the attached \`.sha256\` file before installing.
+
+          Unsigned debug build; refreshed every night at 03:00 UTC (or on manual dispatch)."
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/Nexus-${NAME}.apk dist/Nexus-${NAME}.apk.sha256 --clobber -R "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --prerelease -R "$GITHUB_REPOSITORY"
