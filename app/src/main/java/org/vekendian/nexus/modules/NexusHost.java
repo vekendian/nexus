@@ -600,13 +600,9 @@ public final class NexusHost {
      * that funnel.
      */
     /**
-     * Cap a dialog window at 85% of the screen height. Long content
-     * (the process picker is the usual offender) otherwise grows the
-     * window past the screen and pushes the buttons off it; capped,
-     * the content scrolls inside its own bounds. Deferred with
-     * {@code decor.post} so it also works when called just before
-     * {@code show()}: by the time the runnable runs, layout is done.
-     * Hooked from the f.t funnel, f.w and {@link #showDialog}.
+     * Cap a dialog window at 85% of the screen height so long content (the
+     * process picker is the usual offender) scrolls inside the dialog instead
+     * of pushing the buttons off-screen. Applied once after the first layout.
      */
     public static void clampDialogHeight(final android.app.Dialog dialog) {
         try {
@@ -615,55 +611,21 @@ public final class NexusHost {
             }
             final Window window = dialog.getWindow();
             final View decor = window.getDecorView();
+            applyDialogAccent(dialog);
             decor.post(new Runnable() {
                 public void run() {
-                    try {
-                        if (!dialog.isShowing()) {
-                            return;
-                        }
-                        applyDialogAccent(dialog);
-                        // Second pass next frame: list rows (dialog choice
-                        // items) bind during the first layout, after this
-                        // runnable may have run, and would otherwise keep
-                        // the static orange checkmarks.
-                        decor.post(new Runnable() {
-                            public void run() {
-                                if (dialog.isShowing()) {
-                                    applyDialogAccent(dialog);
-                                }
-                            }
-                        });
-                        // List rows bind during the first layout, which
-                        // the posted runnables above can both precede —
-                        // choice rows then keep stock checkmarks and
-                        // stock-white span colours. One extra pass on
-                        // the first global layout (rows exist by then)
-                        // catches them; the listener removes itself.
-                        decor.getViewTreeObserver()
-                                .addOnGlobalLayoutListener(
-                                new android.view.ViewTreeObserver
-                                        .OnGlobalLayoutListener() {
-                                    @Override
-                                    public void onGlobalLayout() {
-                                        try {
-                                            decor.getViewTreeObserver()
-                                                    .removeOnGlobalLayoutListener(this);
-                                        } catch (Throwable ignored) {
-                                        }
-                                        if (dialog.isShowing()) {
-                                            applyDialogAccent(dialog);
-                                        }
-                                    }
-                                });
-                        int max = (int) (decor.getResources().getDisplayMetrics()
-                                .heightPixels * 0.85f);
-                        if (decor.getHeight() > max) {
-                            WindowManager.LayoutParams lp = window.getAttributes();
+                    if (!dialog.isShowing()) {
+                        return;
+                    }
+                    applyDialogAccent(dialog);
+                    int max = (int) (decor.getResources().getDisplayMetrics()
+                            .heightPixels * 0.85f);
+                    if (decor.getHeight() > max) {
+                        WindowManager.LayoutParams lp = window.getAttributes();
+                        if (lp.height != max) {
                             lp.height = max;
                             window.setAttributes(lp);
                         }
-                    } catch (Throwable t) {
-                        log("clampDialogHeight failed: " + ModuleLoader.describe(t));
                     }
                 }
             });

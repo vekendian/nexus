@@ -176,14 +176,22 @@ are documented in [`docs/RELEASE-CHANNELS.md`](docs/RELEASE-CHANNELS.md).
 
 ## Credits
 
+- **GameGuardian 101.4** — original application, Lua API, native daemon and
+  resources; all rights belong to its authors (gameguardian.net).
 - **GameGuardian 101.4 remapped Java source** — by [cutewi](https://github.com/cutewi),
   from [`cutewi/gameguardian-source`](https://github.com/cutewi/gameguardian-source).
   Nexus v2 is built on that reconstruction; without it this project would not
   exist.
+- **pwatch** — hardware watchpoint sidecar by
+  [ri-char](https://github.com/ri-char), from
+  [`ri-char/pwatch`](https://github.com/ri-char/pwatch).
+- **LuaJ / LuaJava** — Lua interpreter and Java bridge, originally from the
+  Kepler Project / luaj.org.
 - **Nexus** — Vekendian Organization. The original v1 APK patcher is archived on
   the [`legacy`](../../tree/legacy) branch.
-- GameGuardian is a commercial product of GameGuardian Ltd. Nexus is not
-  affiliated with or endorsed by GameGuardian Ltd.
+- GameGuardian is a commercial product of GameGuardian Ltd. Nexus is an
+  independent modification and is not affiliated with or endorsed by
+  GameGuardian Ltd.
 
 ## License
 

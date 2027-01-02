@@ -866,15 +866,24 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
                 break;
             case R.id.about /* 2131034113 */:
                 StringBuilder about = new StringBuilder();
-                about.append("__version__ ");
-                float versionScale = 1;
-                about.append((108.5f * versionScale) - 7.1f);
-                about.append(" (");
-                about.append((int) (((versionScale * 16586.3f) - 431.3f) + 0.5f));
-                about.append(")\n\n__developers__\n");
-                about.append(DEVS);
-                about.append("\n__special_thanks__\n\tdanilo_scala,\n\tYoungBai,\n\tKorean L,\n\tiAndroHacker,\n\tMobile46,\n\treduxpl,\n\tjan.eike.kottlarz,\n\ttimo.szillat,\n\tSubZero5,\n\tZuiXan,\n\tAlex,\n\tGanjar Sukmara,\n\tdd09david,\n\tvenomx961,\n\tchatzopoulosapostolos,\n\tWanderMax,\n\tIvan Maldonado,\n\tvesper7dd,\n\tSelfDestruct68,\n\tmallachri,\n\tAzhar Dripana,\n\tIlya Kushnir,\n\twasao0807,\n\tAlex NG,\n\tjeroen.wilmink,\n\tpodluka,\n\tAnty0,\n\tkiilerman496,\n\tthex3only,\n\tmustafayasir6,\n\tHavergal Samosir Jr.,\n\timpykid,\n\t28ado1,\n\tElectroz,\n\tvincensius.august,\n\tRuan Carlos,\n\tNurMarvin,\n\tSkullboyq,\n\tYakiaaa,\n\tag2s20150609,\n\tanitamoellerga,\n\tcoolapk_ooops,\n\tpandecheng,\n\tpkjisoo32,\n\tLeam19999,\n\tminecraft172zzz,\n\tTodd Justin York,\n\tGedablo,\n\trootddos511,\n\t楊萬林,\n\tchetraclr,\n\tcub.madrax,\n\tntnhiu,\n\tbuivanxia10,\n\twl02082201,\n\tBacklift,\n\tvonxom,\n\tPeter Cuevas H,\n\talg1.66336611,\n\tHoangthinh99hp,\n\tJackH4L,\n\tspacemaker2906,\n\tva3kama3eredeti,\n\tAustin Andrews,\n\tsaqibpiash,\n\tsuuyout,\n\tsljivics,\n\tDartel,\n\tdoungvichetra2,\n\t0968688218channa,\n\tCaptainTF,\n\tdbinkv1,\n\tronaldmoura,\n\tlafrite.cassee,\n\tJazeks,\n\tNightMareNivek,\n\tprefix309,\n\tmilad19s,\n\tliato.games,\n\tCmP,\n\t1701silentspawn,\n\tgood7773good7773good7773,\n\tATAA SY,\n\tkhiemhocrot.98,\n\ta0193143,\n\tYaroslav,\n\tzam5355,\n\tlonglix,\n\tsssidiki4,\n\tGeorge,\n\t冰鍊,\n\tFloatKey.");
-                builder = KeyboardHelper.getBuilder().setCustomTitle(Tools.getView2(R.string.about)).setMessage(DHelper.getG(about.toString())).setNeutralButton(DHelper.getF(R.string.copy), new CopyVersionInfoListener(this)).setPositiveButton(DHelper.getF(R.string.site), new OpenUrlClickListener(null));
+                String versionName = "2.0.0";
+                try {
+                    versionName = view.getContext().getPackageManager()
+                            .getPackageInfo(view.getContext().getPackageName(), 0).versionName;
+                } catch (Throwable ignored) {
+                }
+                about.append("Nexus ").append(versionName).append("\n\n");
+                about.append("A modern, rebranded GameGuardian-compatible memory editor.\n\n");
+                about.append("Contributors:\n");
+                about.append(" • Vekendian — Nexus maintainer and v2 Java port\n");
+                about.append(" • cutewi — GameGuardian 101.4 Java source remap (github.com/cutewi/gameguardian-source)\n");
+                about.append(" • ri-char — pwatch hardware watchpoints (github.com/ri-char/pwatch)\n\n");
+                about.append("Credits:\n");
+                about.append(" • GameGuardian — original application, Lua API, native daemon and resources; all rights belong to the GameGuardian authors (gameguardian.net)\n");
+                about.append(" • LuaJ / LuaJava (Kepler Project) — Lua interpreter and Java bridge\n");
+                about.append(" • GameGuardian community — translations, testing and special thanks\n\n");
+                about.append("Nexus is an independent modification and is not affiliated with the GameGuardian project.");
+                builder = KeyboardHelper.getBuilder().setCustomTitle(Tools.getView2(R.string.nexus_str_about_title)).setMessage(about.toString()).setNeutralButton(DHelper.getF(R.string.copy), new CopyVersionInfoListener(this)).setPositiveButton(DHelper.getF(R.string.nexus_str_github), new OpenUrlClickListener("https://github.com/vekendian/nexus"));
                 negativeText = DHelper.getF(R.string.ok);
                 finalBuilder = builder.setNegativeButton(negativeText, (DialogInterface.OnClickListener) null);
                 KeyboardHelper.handleBuilder(finalBuilder);
