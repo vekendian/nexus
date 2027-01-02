@@ -516,6 +516,32 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
         return position;
     }
 
+    /** Expand __name__ placeholders in every TextView inside an inflated settings page. */
+    private static void expandPlaceholderText(View view) {
+        if (view == null) {
+            return;
+        }
+        if (view instanceof TextView) {
+            TextView tv = (TextView) view;
+            CharSequence text = tv.getText();
+            if (text != null) {
+                String raw = text.toString();
+                if (raw.indexOf("__") >= 0) {
+                    String expanded = DHelper.getG(raw);
+                    if (!expanded.equals(raw)) {
+                        tv.setText(expanded);
+                    }
+                }
+            }
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                expandPlaceholderText(group.getChildAt(i));
+            }
+        }
+    }
+
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
         View[] views = this.viewArray;
@@ -541,6 +567,7 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
         this.weakReference = new WeakReference((TextView) viewGroup.findViewById(R.id.game_section));
         this.weakReference2 = new WeakReference((TextView) viewGroup.findViewById(R.id.config_icon_text));
         this.weakReference3 = new WeakReference((ImageView) viewGroup.findViewById(R.id.config_icon_example));
+        expandPlaceholderText(viewGroup);
         ArrayList items = new ArrayList();
         for (int i = 0; i < viewGroup.getChildCount(); i++) {
             try {
