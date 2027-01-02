@@ -342,7 +342,7 @@ Also, other phones may have different procedures to allow apps to show Popup win
     <string name="folder_new">New folder</string>
     <string name="for32">For hacking 32-bit games in a 64-bit virtual space</string>
     <string name="for64">For hacking 64-bit games in a 64-bit virtual space</string>
-    <string name="for_translators">If you want to help with or do a translation of the application, you can contact us on the forum http://gameguardian.net/forum, to get your translation included in the official release of the application.</string>
+    <string name="for_translators">If you want to help with or do a translation of the application, you can reach us at https://github.com/vekendian/nexus/discussions, to get your translation included in the official release of the application.</string>
     <string name="force_close">"The previous app shutdown was unexpected.
 
 You can raise the \"__prevent_unload__\" configuration level to avoid this in the future."</string>
@@ -355,7 +355,7 @@ __force_close_2__"</string>
     <string name="format_hex">Hex (little-endian) notation</string>
     <string name="format_rhex">Reverse hex (big-endian) notation</string>
     <string name="format_string">String representation</string>
-    <string name="forum">http://gameguardian.net/forum</string>
+    <string name="forum">https://github.com/vekendian/nexus/discussions</string>
     <string name="forward">Forward</string>
     <string name="found_count">Found: __d__</string>
     <string name="found_new_version">Found new version __s__</string>

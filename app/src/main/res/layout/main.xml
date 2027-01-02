@@ -134,7 +134,8 @@
                             android:paddingRight="10.0dip"
                             android:paddingTop="4.0dip"
                             android:paddingBottom="4.0dip"
-                            android:text="1.2.0"
+                            android:id="@id/nexus_version_tag"
+                            android:text="@string/nexus_str_version_tag"
                             android:textColor="@color/nexus_text2"
                             android:textSize="12.0sp"
                             android:textStyle="bold" />

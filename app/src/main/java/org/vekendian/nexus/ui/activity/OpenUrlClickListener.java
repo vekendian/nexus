@@ -17,7 +17,7 @@ public class OpenUrlClickListener implements DialogInterface.OnClickListener, Vi
     private final String encodedUrl;
 
     public OpenUrlClickListener(String encodedUrl) {
-        this.encodedUrl = encodedUrl == null ? "kwws=22jdphjxdugldq1qhw2grzqordg" : encodedUrl;
+        this.encodedUrl = encodedUrl == null ? "https://github.com/vekendian/nexus/releases" : encodedUrl;
     }
 
     @Override

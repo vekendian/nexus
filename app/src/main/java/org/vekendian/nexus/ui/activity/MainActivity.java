@@ -127,7 +127,7 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
             textView.setText(cachedText);
             return;
         }
-        String introText = DHelper.getF(R.string.download) + Tools.removeNewLinesChars("#kwws=22jdphjxdugldq1qhw2grzqordg") + "\n\n" + DHelper.getF(R.string.front_text) + "\n\n";
+        String introText = DHelper.getF(R.string.download) + "https://github.com/vekendian/nexus/releases" + "\n\n" + DHelper.getF(R.string.front_text) + "\n\n";
         String faqText = DHelper.getG("     32. __help_faq_32_q__\r\n        __help_faq_32_b__\r\n\r\n__rtfm__");
         Tools.handleTextView2(textView, introText + faqText + ("\n\n" + DHelper.getF(R.string.help_front)));
         Tools.getPointerExecutable(textView.getText());

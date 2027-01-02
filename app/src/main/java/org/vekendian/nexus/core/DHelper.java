@@ -66,7 +66,7 @@ public abstract class DHelper {
             DeclaredFieldHelper cache = new DeclaredFieldHelper();
             ArrayList pinnedIds = intArray.length == 0 ? new ArrayList() : null;
             int appNameId = getD2(Tools.removeNewLinesChars("dssbqdph"), "string");
-            String appName = Tools.removeNewLinesChars("JdphJxdugldq").intern();
+            String appName = "Nexus".intern();
             if (pinnedIds != null) {
                 pinnedIds.add(Integer.valueOf(appNameId));
             }
@@ -80,7 +80,7 @@ public abstract class DHelper {
                 }
                 cache.put(R.string.d, "%d");
             }
-            String forumUrl = Tools.removeNewLinesChars("kwws=22jdphjxdugldq1qhw2iruxp");
+            String forumUrl = "https://github.com/vekendian/nexus/discussions";
             if (pinnedIds != null) {
                 pinnedIds.add(Integer.valueOf(R.string.forum));
             }

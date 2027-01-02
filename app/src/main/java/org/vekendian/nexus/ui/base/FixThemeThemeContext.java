@@ -264,17 +264,43 @@ public class FixThemeThemeContext extends ContextThemeWrapper {
                     WriteHelper.getThrowable(e);
                 }
                 resources = configContext == null ? baseResources : configContext.getResources();
+                if (!hasAppResources(resources)) {
+                    // Some Android builds return a configuration context whose
+                    // Resources contain only framework assets. Inflating any of
+                    // our layouts from that object fails with
+                    // Resources$NotFoundException, so keep the base Resources
+                    // (which carry this APK's asset paths) instead.
+                    resources = baseResources;
+                }
                 fallbackResources = baseResources;
             } else {
                 resources = baseResources;
                 fallbackResources = resources;
             }
         }
-        if (resources == null) {
-            resources = fallbackResources == null ? super.getResources() : fallbackResources;
+        if (resources == null || !hasAppResources(resources)) {
+            resources = fallbackResources != null && hasAppResources(fallbackResources)
+                    ? fallbackResources : super.getResources();
+        }
+        if (!hasAppResources(resources)) {
+            Context app = getApplicationContext();
+            if (app != null && hasAppResources(app.getResources())) {
+                resources = app.getResources();
+            }
         }
         this.resources4 = resources;
         return resources;
+    }
+
+    private static boolean hasAppResources(Resources resources) {
+        if (resources == null) {
+            return false;
+        }
+        try {
+            return "Nexus".equals(resources.getString(R.string.app_name));
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     @Override

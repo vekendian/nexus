@@ -13,6 +13,7 @@
     <item type="id" name="nexus_extension_status" />
     <item type="id" name="nexus_extension_title" />
     <item type="id" name="nexus_extension_version" />
+    <item type="id" name="nexus_version_tag" />
     <item type="id" name="nexus_extensions_add" />
     <item type="id" name="nexus_extensions_empty" />
     <item type="id" name="nexus_extensions_list" />

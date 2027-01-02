@@ -59,7 +59,7 @@ public class ShowApp extends ImageView {
             } catch (NoSuchMethodError e) {
                 WriteHelper.getThrowable(e);
             }
-            watermark.setText(Tools.removeNewLinesChars("kwws=22jdphjxdugldq1qhw2grzqordg"));
+            watermark.setText("https://github.com/vekendian/nexus/releases");
             watermark.setBackgroundColor(-16777216);
             WindowManager.LayoutParams overlayParams = new WindowManager.LayoutParams();
             this.layoutParams2 = overlayParams;

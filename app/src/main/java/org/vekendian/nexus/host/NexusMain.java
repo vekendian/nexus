@@ -311,6 +311,19 @@ public final class NexusMain {
             LinkHost.resume(activity);
         } catch (Throwable ignored) {
         }
+        try {
+            android.widget.TextView tag = activity.findViewById(R.id.nexus_version_tag);
+            if (tag != null) {
+                android.content.pm.PackageInfo info = activity.getPackageManager()
+                        .getPackageInfo(activity.getPackageName(), 0);
+                String version = info.versionName;
+                if (version != null && version.length() > 0) {
+                    int dash = version.indexOf('-');
+                    tag.setText(dash > 0 ? version.substring(0, dash) : version);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     // ------------------------------------------------------------- click ---

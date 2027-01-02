@@ -185,6 +185,7 @@
     <string name="nexus_str_module_dependencies">Dependencies</string>
     <string name="nexus_str_module_remove">Remove</string>
     <string name="nexus_str_module_copied">Copied</string>
+    <string name="nexus_str_version_tag">2.0.0</string>
     <string name="nexus_str_module_replace">Replace</string>
     <string name="nexus_str_module_replace_title">Replace this module?</string>
     <string name="nexus_str_module_replace_msg">%1$s is already installed. Replace it with the picked file?</string>

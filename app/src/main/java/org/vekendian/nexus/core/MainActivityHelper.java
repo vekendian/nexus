@@ -45,7 +45,7 @@ public abstract class MainActivityHelper {
             packageName = APPLICATION_ID;
         }
         TEXT3 = packageName.intern();
-        TEXT4 = "Lcar$GameGuardian~Lcar$".replace("Lcar$", "").split("~", 2)[0].intern();
+        TEXT4 = "Nexus".intern();
     }
 
     public static final void runA() {
