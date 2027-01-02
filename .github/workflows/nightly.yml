@@ -39,9 +39,10 @@ jobs:
         id: v
         run: |
           DAY="$(date -u +%Y%m%d)"
+          TIME="$(date -u +%H%M)"
           SERIAL="$((10#$(date -u +%j)))"
           CODE="$((20000300 + SERIAL % 100))"
-          echo "name=2.0.0-nightly.${DAY}" >> "$GITHUB_OUTPUT"
+          echo "name=2.0.0-nightly.${DAY}.${TIME}" >> "$GITHUB_OUTPUT"
           echo "code=${CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Build debug APK
