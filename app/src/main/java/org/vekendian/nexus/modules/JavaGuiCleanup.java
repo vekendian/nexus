@@ -13,6 +13,9 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.vekendian.nexus.script.Script;
+import org.vekendian.nexus.service.MainService;
+
 /**
  * Removes the Java views and dialogs a finished script or module created
  * through luajava, so they cannot outlive the Lua that made them.
@@ -102,8 +105,8 @@ public final class JavaGuiCleanup {
             return active;
         }
         try {
-            Class<?> service = Class.forName("org.vekendian.nexus.service.MainService");
-            Object current = field(service, "script2");
+            MainService service = MainService.instance;
+            Object current = service == null ? null : service.script2;
             return current != null ? current : thread;
         } catch (Throwable t) {
             return thread;
@@ -145,19 +148,16 @@ public final class JavaGuiCleanup {
 
     private static void cleanup(Object script, Thread thread) {
         try {
-            Class<?> s = Class.forName("org.vekendian.nexus.script.Script");
             final ArrayList<Object[]> views = new ArrayList<Object[]>();
             final ArrayList<Object> dialogs = new ArrayList<Object>();
             final ArrayList<ClassLoader> loaders = new ArrayList<ClassLoader>();
             // The tracking sites lock on Script.class; hold the same monitor
             // while partitioning so no addView can slip between read and
             // write-back and vanish from both lists.
-            synchronized (s) {
-                Object raw2 = field(s, "s2");
-                if (raw2 instanceof ArrayList) {
-                    ArrayList<?> src = (ArrayList<?>) raw2;
-                    ArrayList<Object> keep = new ArrayList<Object>(src.size());
-                    for (Object entry : src) {
+            synchronized (Script.class) {
+                if (Script.s2 != null) {
+                    ArrayList<Object> keep = new ArrayList<Object>(Script.s2.size());
+                    for (Object entry : Script.s2) {
                         Object[] pair = entry instanceof Object[] ? (Object[]) entry : null;
                         if (pair != null && pair.length >= 2 && ownedBy(pair, script, thread)) {
                             views.add(pair);
@@ -170,13 +170,11 @@ public final class JavaGuiCleanup {
                             keep.add(entry);
                         }
                     }
-                    setField(s, "s2", keep);
+                    Script.s2 = keep;
                 }
-                Object raw1 = field(s, "s1");
-                if (raw1 instanceof ArrayList) {
-                    ArrayList<?> src = (ArrayList<?>) raw1;
-                    ArrayList<Object> keep = new ArrayList<Object>(src.size());
-                    for (Object entry : src) {
+                if (Script.s1 != null) {
+                    ArrayList<Object> keep = new ArrayList<Object>(Script.s1.size());
+                    for (Object entry : Script.s1) {
                         if (entry instanceof Object[] && ((Object[]) entry).length >= 2) {
                             Object[] pair = (Object[]) entry;
                             if (ownedBy(pair, script, thread)) {
@@ -190,7 +188,7 @@ public final class JavaGuiCleanup {
                             dialogs.add(entry);
                         }
                     }
-                    setField(s, "s1", keep);
+                    Script.s1 = keep;
                 }
             }
             // Module loaders are keyed by the same owner as the tracked

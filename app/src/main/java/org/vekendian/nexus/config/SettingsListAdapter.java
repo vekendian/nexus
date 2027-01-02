@@ -98,6 +98,11 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
 
     private View[] viewArray = ContainerArrays.EMPTY_VIEWS;
 
+    /** Nexus: prebuilt page rows for accent/value repaint. */
+    public View[] nexusRows() {
+        return this.viewArray;
+    }
+
     public SettingsListAdapter() {
         HotPoint hotPoint = MainService.instance.hotPoint2;
         applyIconSettings(hotPoint.getLayoutAlpha(), hotPoint.getVanishingTime(), null, null, hotPoint.getSize());

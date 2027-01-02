@@ -1,5 +1,8 @@
 package org.vekendian.nexus.modules;
 
+import org.vekendian.nexus.service.MainService;
+import org.vekendian.nexus.script.Script;
+
 import org.vekendian.nexus.R;
 
 import android.app.Activity;
@@ -231,43 +234,22 @@ public final class NexusHost {
      */
     private static void retintFloatFrameNow() {
         try {
-            Class<?> mainService = Class.forName("org.vekendian.nexus.service.MainService");
-            java.lang.reflect.Field instanceField = findField(mainService, "instance");
-            if (instanceField == null) {
+            MainService service = MainService.instance;
+            if (service == null) {
                 return;
             }
-            instanceField.setAccessible(true);
-            Object instance = instanceField.get(null);
-            if (instance == null) {
-                return;
-            }
-            java.lang.reflect.Field hotPointField = findField(mainService, "hotPoint2");
-            if (hotPointField == null) {
-                return;
-            }
-            hotPointField.setAccessible(true);
-            Object hotPoint = hotPointField.get(instance);
-            if (!(hotPoint instanceof View)) {
+            View hotPoint = service.hotPoint2;
+            if (hotPoint == null) {
                 log("retintFloatFrameNow: no HotPoint view yet");
                 return;
             }
-            View icon = findByName((View) hotPoint, "hot_point_icon");
+            View icon = findByName(hotPoint, "hot_point_icon");
             log("retintFloatFrameNow: icon=" + (icon != null)
-                    + " mode=" + accentMode(((View) hotPoint).getContext()));
+                    + " mode=" + accentMode(hotPoint.getContext()));
             tintFloatFrame(icon);
-            // The panel tab strip is part of the same chrome: retint it
-            // here so an accent change lands even before the next tab tap.
-            // populateSettingsValues does the same for the settings page
-            // bands (its View[] pass reaches the prebuilt page views even
-            // while the panel is closed or already showing that tab).
-            java.lang.reflect.Field tabHostField = findField(mainService, "tabHost2");
-            if (tabHostField != null) {
-                tabHostField.setAccessible(true);
-                Object tabHost = tabHostField.get(instance);
-                if (tabHost instanceof View) {
-                    tintFloatChrome((View) tabHost);
-                    populateSettingsValues((View) tabHost);
-                }
+            if (service.tabHost2 != null) {
+                tintFloatChrome(service.tabHost2);
+                populateSettingsValues(service.tabHost2);
             }
         } catch (Throwable t) {
             log("retintFloatFrameNow failed: " + ModuleLoader.describe(t));
@@ -1829,23 +1811,11 @@ public final class NexusHost {
             if (adapter == null) {
                 return;
             }
-            java.lang.reflect.Field rowsField = null;
-            for (Class<?> type = adapter.getClass(); type != null
-                    && rowsField == null; type = type.getSuperclass()) {
-                try {
-                    rowsField = type.getDeclaredField("viewArray");
-                } catch (NoSuchFieldException ignored) {
-                }
-            }
-            if (rowsField == null) {
+            if (!(adapter instanceof org.vekendian.nexus.config.SettingsListAdapter)) {
                 return;
             }
-            rowsField.setAccessible(true);
-            Object rows = rowsField.get(adapter);
-            if (!(rows instanceof View[])) {
-                return;
-            }
-            for (View row : (View[]) rows) {
+            View[] rows = ((org.vekendian.nexus.config.SettingsListAdapter) adapter).nexusRows();
+            for (View row : rows) {
                 // The prebuilt page views live in this array before the
                 // ListView attaches them, and this hook runs inside the
                 // tab-change callback — ahead of that layout pass — so
@@ -4565,12 +4535,8 @@ public final class NexusHost {
 
     private static void switchToSearchTab() {
         try {
-            Class<?> mainService = Class.forName("org.vekendian.nexus.service.MainService");
-            java.lang.reflect.Field instance = mainService.getField("instance");
-            Object service = instance.get(null);
-            if (service != null) {
-                service.getClass().getMethod("handleCurrentTab2", Integer.TYPE)
-                        .invoke(service, 2);
+            if (MainService.instance != null) {
+                MainService.instance.handleCurrentTab2(2);
             }
         } catch (Throwable ignored) {
         }
@@ -4578,10 +4544,8 @@ public final class NexusHost {
 
     private static String scriptLuaString(Context context, String chunk) {
         try {
-            Method lua = Class.forName("org.vekendian.nexus.script.Script")
-                    .getMethod("lua", String.class);
-            Object result = lua.invoke(null, chunk);
-            return result == null ? "" : String.valueOf(result);
+            String result = Script.lua(chunk);
+            return result == null ? "" : result;
         } catch (Throwable t) {
             log("scriptLua failed: " + ModuleLoader.describe(t));
             return null;

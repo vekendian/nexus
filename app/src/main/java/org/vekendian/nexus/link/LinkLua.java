@@ -1,18 +1,11 @@
 package org.vekendian.nexus.link;
 
 import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+
+import org.vekendian.nexus.script.Script;
 
 /**
- * Serialises agent runs and owns the only call into the patched
- * {@code android.ext.Script}.
- *
- * <p>Reflection, not a direct reference: {@code Script} lives in GameGuardian's
- * tree, which this package is compiled without. {@code luapatch} adds
- * {@code Script.lua(String)} and {@code Script.luaBusyLabel()} to that class;
- * everything below talks to them by name, and a build that lost the patch
- * fails here with NoSuchMethodException instead of linking against a method
- * that does not exist.
+ * Serialises agent runs and owns the only call into {@link Script}.
  *
  * <p>Three states, and they are the whole point of this class:
  * <ul>
@@ -29,11 +22,8 @@ import java.lang.reflect.Method;
  */
 public final class LinkLua {
 
-    private static final String SCRIPT = "org.vekendian.nexus.script.Script";
     private static final long JOIN_MS = 2000L;
 
-    private static Method runMethod;
-    private static Method labelMethod;
 
     /** The run exceeded its deadline and was interrupted (HTTP 504). */
     public static final class LinkTimeout extends RuntimeException {
@@ -58,25 +48,6 @@ public final class LinkLua {
     /** The worker currently running, or the last one to finish. */
     private volatile Thread worker;
 
-    /** Declared by the patch; a missing one is a build error, not a runtime one. */
-    private static synchronized Method method(String name, Class<?>... args)
-            throws ReflectiveOperationException {
-        if ("lua".equals(name)) {
-            if (runMethod == null) {
-                runMethod = Class.forName(SCRIPT).getMethod("lua", args);
-            }
-            return runMethod;
-        }
-        if ("luaFile".equals(name)) {
-            // Not cached in a field of its own: one call per run, and the
-            // reflective lookup is noise next to a script execution.
-            return Class.forName(SCRIPT).getMethod("luaFile", args);
-        }
-        if (labelMethod == null) {
-            labelMethod = Class.forName(SCRIPT).getMethod("luaBusyLabel");
-        }
-        return labelMethod;
-    }
 
     /**
      * The label of the script blocking the link, or null when the link is free.
@@ -87,9 +58,8 @@ public final class LinkLua {
      */
     public String busyLabel() {
         try {
-            return (String) method("luaBusyLabel").invoke(null);
+            return Script.luaBusyLabel();
         } catch (Throwable t) {
-            // No patch, no link. Refusing beats running into an unknown state.
             return "unknown";
         }
     }
@@ -276,8 +246,7 @@ public final class LinkLua {
         public void run() {
             long started = System.currentTimeMillis();
             try {
-                result = (String) method(file ? "luaFile" : "lua", String.class)
-                        .invoke(null, source);
+                result = file ? Script.luaFile(source) : Script.lua(source);
             } catch (Throwable t) {
                 error = t;
             }
