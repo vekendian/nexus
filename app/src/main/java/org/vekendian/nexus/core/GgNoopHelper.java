@@ -51,7 +51,7 @@ public abstract class GgNoopHelper {
         SharedPreferences preferences = Tools.getSharedPreferences2();
         text2 = preferences.getString("su", "su");
         flag = preferences.getBoolean("sh", false);
-        STRING_ARRAY = new String[]{"/debug_ramdisk", "/sbin", "/su/bin", "/magisk/.core/bin", "/magisk/phh/bin", "/system/xbin"};
+        STRING_ARRAY = new String[]{"/debug_ramdisk", "/sbin", "/su/bin", "/magisk/.core/bin", "/magisk/phh/bin", "/system/xbin", "/system/bin", "/system/sbin", "/vendor/bin", "/odm/bin"};
         intValue = 0;
         OBJECT = new Object();
         flag2 = false;
@@ -172,6 +172,17 @@ public abstract class GgNoopHelper {
             return "sh";
         }
         return suCommand != null ? suCommand : text2;
+    }
+
+    /** Forget the cached root verdict so the next probe asks su again. */
+    public static void resetProbe() {
+        synchronized (OBJECT) {
+            flag2 = false;
+            flag3 = false;
+            intValue2 = 0;
+            e2_c2 = null;
+            text = "";
+        }
     }
 
     public static void handleStart(GgNoopCallback callback) {

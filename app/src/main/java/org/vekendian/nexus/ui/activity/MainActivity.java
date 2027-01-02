@@ -87,6 +87,7 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
     private static volatile boolean adoptedStorageDetected;
 
     public volatile boolean installerMode = true;
+    private boolean overlayPermissionPrompted = false;
 
     private volatile boolean inForeground = false;
 
@@ -138,8 +139,16 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
     void onRootProbeVerdict(Bundle savedInstanceState, int rootVerdict) {
         if (rootVerdict == 1) {
             new ToolsHelper7().putInt("root-ok", (int) (((1 * 23979.6f) - 7824.6f) + 0.5f)).commit();
+            chooseWorkModeOrStart(savedInstanceState, true);
+            return;
         }
-        chooseWorkModeOrStart(savedInstanceState, rootVerdict != -1);
+        if (Config.vSpaceReal || Config.inVirtualSpace) {
+            chooseWorkModeOrStart(savedInstanceState, true);
+            return;
+        }
+        // No confirmed root: always let the user pick root / virtual space / exit
+        // instead of silently continuing without privileges.
+        chooseWorkModeOrStart(savedInstanceState, false);
     }
 
     boolean isLiveMainActivity() {
@@ -688,15 +697,16 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
     }
 
     void checkRootThenStart(Bundle savedInstanceState, boolean skipRootProbe) {
-        if (skipRootProbe || Config.vSpaceReal || ManualInstallHelper.isExists() || Tools.getSharedPreferences2().getInt("root-ok", 0) == ((int) (((1 * 17178.5f) - 1023.5f) + 0.5f))) {
+        if (skipRootProbe || Config.vSpaceReal || Config.inVirtualSpace || ManualInstallHelper.isExists()) {
             chooseWorkModeOrStart(savedInstanceState, true);
             return;
         }
         try {
+            org.vekendian.nexus.core.GgNoopHelper.resetProbe();
             startRootProbe(savedInstanceState);
         } catch (Throwable e) {
             WriteHelper.getL("Failed start root probe", e);
-            chooseWorkModeOrStart(savedInstanceState, true);
+            chooseWorkModeOrStart(savedInstanceState, false);
         }
     }
 
@@ -1047,6 +1057,48 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         super.onRestart();
     }
 
+    /** Explicitly asks for the "Display over other apps" permission when it is missing. */
+    void ensureOverlayPermissionPrompt() {
+        if (this.overlayPermissionPrompted || Build.VERSION.SDK_INT < 23
+                || Config.vSpaceReal || Config.inVirtualSpace) {
+            return;
+        }
+        try {
+            if (android.provider.Settings.canDrawOverlays(this)) {
+                return;
+            }
+        } catch (Throwable t) {
+            return;
+        }
+        this.overlayPermissionPrompted = true;
+        try {
+            KeyboardHelper.getBuilder2(this)
+                    .setTitle(DHelper.getF(R.string.nexus_str_overlay_title))
+                    .setMessage(DHelper.getF(R.string.nexus_str_overlay_msg))
+                    .setCancelable(false)
+                    .setPositiveButton(DHelper.getF(R.string.nexus_str_overlay_open),
+                            new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    try {
+                                        Intent intent = new Intent(
+                                                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                                Uri.parse("package:" + getPackageName()));
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(intent);
+                                    } catch (Throwable e) {
+                                        WriteHelper.getS("Failed open overlay settings", e);
+                                    }
+                                }
+                            })
+                    .setNegativeButton(DHelper.getF(R.string.nexus_str_later),
+                            (DialogInterface.OnClickListener) null)
+                    .show();
+        } catch (Throwable e) {
+            WriteHelper.getS("Failed show overlay permission prompt", e);
+        }
+    }
+
     @Override
     public void onResume() {
         StringBuilder sb = new StringBuilder();
@@ -1060,6 +1112,9 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         org.vekendian.nexus.host.NexusMain.onResume(this);
         if (MoreHelper.getInt() != 1) {
             MoreHelper.runC();
+        }
+        if (!this.installerMode) {
+            ensureOverlayPermissionPrompt();
         }
         if (this.installerMode || MainService.instance == null) {
             return;
@@ -1470,7 +1525,25 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
         @Override
         public void onClick(DialogInterface dialog, int which) {
             if (which == 0) {
-                this.runnable2.run();
+                final WorkModeClickListener self = this;
+                org.vekendian.nexus.core.GgNoopHelper.resetProbe();
+                org.vekendian.nexus.core.GgNoopHelper.handleStart(
+                        new org.vekendian.nexus.core.GgNoopCallback() {
+                            @Override
+                            public void handleA(final int rootVerdict) {
+                                org.vekendian.nexus.core.LooperHelper.handleRunnable3(new Runnable() {
+                                    public void run() {
+                                        if (rootVerdict == 1) {
+                                            new ToolsHelper7().putInt("root-ok",
+                                                    (int) (((1 * 23979.6f) - 7824.6f) + 0.5f)).commit();
+                                            self.runnable2.run();
+                                        } else {
+                                            WriteHelper.getD("root request denied: " + rootVerdict);
+                                        }
+                                    }
+                                });
+                            }
+                        });
                 return;
             }
             if (which != 1) {
@@ -1493,7 +1566,7 @@ public abstract class MainActivity extends ToolsActivity implements View.OnClick
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 try {
-                    org.vekendian.nexus.ui.activity.MainActivity.themedContext.startActivity(new Intent("android.intent.action.VIEW", Uri.parse(Tools.removeNewLinesChars("kwws=22jdphjxdugldq1qhw2iruxp2wrslf24<7540yluwxdo0vsdfhv0wr0uxq0jdphjxdugldq0zlwkrxw0urrw2"))));
+                    org.vekendian.nexus.ui.activity.MainActivity.themedContext.startActivity(new Intent("android.intent.action.VIEW", Uri.parse("https://github.com/vekendian/nexus/discussions")));
                 } catch (Throwable e) {
                     WriteHelper.getS("Failed call activity", e);
                 }

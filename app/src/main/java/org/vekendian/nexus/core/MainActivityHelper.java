@@ -20,7 +20,7 @@ public abstract class MainActivityHelper {
     public static final String APP_CLASS_PACKAGE = "org.vekendian.nexus.entry";
 
     /** applicationId of this build (app/build.gradle); differs from the installer id {@link #TEXT}. */
-    public static final String APPLICATION_ID = "org.vekendian.nexus.remap";
+    public static final String APPLICATION_ID = "org.vekendian.nexus";
 
     static final String TEXT2 ="@ame@uardian".replace('@', 'G').intern();
 

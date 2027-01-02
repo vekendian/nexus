@@ -186,6 +186,10 @@
     <string name="nexus_str_module_remove">Remove</string>
     <string name="nexus_str_module_copied">Copied</string>
     <string name="nexus_str_version_tag">2.0.0</string>
+    <string name="nexus_str_overlay_title">Allow display over other apps</string>
+    <string name="nexus_str_overlay_msg">Nexus needs the "Display over other apps" permission to show the floating menu and dialogs over your game. Tap Open settings, enable Nexus, then return.</string>
+    <string name="nexus_str_overlay_open">Open settings</string>
+    <string name="nexus_str_later">Later</string>
     <string name="nexus_str_module_replace">Replace</string>
     <string name="nexus_str_module_replace_title">Replace this module?</string>
     <string name="nexus_str_module_replace_msg">%1$s is already installed. Replace it with the picked file?</string>

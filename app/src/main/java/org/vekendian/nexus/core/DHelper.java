@@ -111,36 +111,48 @@ public abstract class DHelper {
         }
     }
 
-    /** Replaces every {@code __name__} placeholder with the string resource of that name. */
+    /** Replaces every {@code __name__} placeholder with the string resource of that name.
+     * Expansion is repeated until the text stops changing so nested placeholders
+     * (e.g. {@code __pkg__} -> {@code __pkg_1____pkg_2__}) are resolved too. */
     private static String expandPlaceholders(String input) {
-        String result;
         if (input == null) {
             input = "null";
         }
         if (input.indexOf('_') < 0) {
             return input;
         }
+        String result = input;
         try {
-            Matcher matcher = placeholderPattern.matcher(input);
-            result = input;
-            while (matcher.find()) {
-                try {
+            for (int pass = 0; pass < 8; pass++) {
+                Matcher matcher = placeholderPattern.matcher(result);
+                StringBuffer sb = new StringBuffer(result.length());
+                boolean changed = false;
+                while (matcher.find()) {
+                    String name = matcher.group(1);
+                    String replacement = null;
                     try {
-                        int id = getD2(matcher.group(1), "string");
+                        int id = getD2(name, "string");
                         if (id != 0) {
-                            result = result.replace(matcher.group(0), getCachedString(id));
+                            replacement = getCachedString(id);
                         }
                     } catch (Throwable e) {
                         WriteHelper.getL("Exception for: " + input, e);
                     }
-                } catch (Throwable e) {
-                    // Only reached when logging the inner failure throws.
-                    WriteHelper.getL("Exception on: " + input, e);
-                    return result;
+                    if (replacement != null && !replacement.equals(matcher.group(0))) {
+                        matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+                        changed = true;
+                    } else {
+                        matcher.appendReplacement(sb, Matcher.quoteReplacement(matcher.group(0)));
+                    }
+                }
+                matcher.appendTail(sb);
+                result = sb.toString();
+                if (!changed) {
+                    break;
                 }
             }
         } catch (Throwable e) {
-            result = input;
+            WriteHelper.getThrowable(e);
         }
         return result;
     }
