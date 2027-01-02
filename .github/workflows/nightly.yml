@@ -78,7 +78,7 @@ jobs:
           NOTES="Rolling nightly build of \`main\` — version ${NAME}.
 
           - Built from commit ${GITHUB_SHA::7} by [run ${GITHUB_RUN_NUMBER}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}).
-          - Includes the latest fixes on \`main\`; assets are replaced on every build.
+          - Includes the latest fixes on \`main\`; only the latest build is kept on this release.
           - Verify the download with the attached \`.sha256\` file before installing.
 
           Unsigned debug build; refreshed every night at 03:00 UTC (or on manual dispatch)."
@@ -89,3 +89,9 @@ jobs:
             gh release create "$TAG" dist/Nexus-${NAME}.apk dist/Nexus-${NAME}.apk.sha256 \
               --title "$TITLE" --notes "$NOTES" --prerelease --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY"
           fi
+          # Keep the rolling release to just the current build.
+          for asset in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); do
+            if [ "$asset" != "Nexus-${NAME}.apk" ] && [ "$asset" != "Nexus-${NAME}.apk.sha256" ]; then
+              gh release delete-asset "$TAG" "$asset" -y -R "$GITHUB_REPOSITORY" >/dev/null
+            fi
+          done
