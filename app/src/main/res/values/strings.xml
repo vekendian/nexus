@@ -1790,7 +1790,7 @@ On some firmware, sounds cause the __app_name__ to crash."</string>
     <string name="value_format">Value format</string>
     <string name="value_request">Enter a value to search for</string>
     <string name="version">Version:</string>
-    <string name="version_number">1.2.0</string>
+    <string name="version_number">2.0.0</string>
     <string name="vexp">VirtualXposed</string>
     <string name="video">Videos</string>
     <string name="video_tutorials">Video tutorials and guides how to hack</string>
