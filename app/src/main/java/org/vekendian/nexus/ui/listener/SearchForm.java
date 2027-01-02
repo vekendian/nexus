@@ -454,6 +454,15 @@ public class SearchForm implements DialogInterface.OnClickListener, TextWatcher,
         return typeSpinner.getSelected();
     }
 
+    /** Nexus: direct accessors so callers do not need reflection. */
+    public int nexusMode() {
+        return this.mode;
+    }
+
+    public View nexusRootView() {
+        return this.rootView;
+    }
+
     public View getRootView() {
         return rootView;
     }

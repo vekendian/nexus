@@ -1,6 +1,7 @@
 package org.vekendian.nexus.modules;
 
 import org.vekendian.nexus.service.MainService;
+import org.vekendian.nexus.ui.listener.SearchForm;
 import org.vekendian.nexus.script.Script;
 
 import org.vekendian.nexus.R;
@@ -1891,16 +1892,15 @@ public final class NexusHost {
             return "";
         }
         try {
-            Class<?> configClass = Class.forName("org.vekendian.nexus.config.Config");
-            Object item = configClass.getMethod("getOption", Integer.TYPE)
-                    .invoke(null, rowId);
+            org.vekendian.nexus.config.ConfigOption item =
+                    org.vekendian.nexus.config.Config.getOption(rowId);
             if (item == null) {
                 return "";
             }
-            boolean boolItem = readBooleanField(item, "flag2");
+            boolean boolItem = item.nexusPerProcess();
             String value = null;
             try {
-                Object combined = item.getClass().getMethod("getDisplayText").invoke(item);
+                CharSequence combined = item.getDisplayText();
                 if (combined != null) {
                     value = stripLabelPrefix(combined.toString(), label);
                 }
@@ -1908,7 +1908,7 @@ public final class NexusHost {
                 // Fall through to the field-based value below.
             }
             if (value == null || value.length() == 0) {
-                int d = readIntField(item, "intValue6");
+                int d = item.intValue6;
                 value = boolItem
                         ? (d != 0 ? "1" : "0")
                         : Integer.toString(d);
@@ -1967,37 +1967,6 @@ public final class NexusHost {
         int sp = t.lastIndexOf(' ');
         return sp >= 0 ? t.substring(sp + 1).trim() : t;
     }
-
-    private static int readIntField(Object target, String name) {
-        for (Class<?> type = target.getClass(); type != null;
-                type = type.getSuperclass()) {
-            try {
-                java.lang.reflect.Field field = type.getDeclaredField(name);
-                field.setAccessible(true);
-                return field.getInt(target);
-            } catch (NoSuchFieldException ignored) {
-            } catch (Throwable t) {
-                return 0;
-            }
-        }
-        return 0;
-    }
-
-    private static boolean readBooleanField(Object target, String name) {
-        for (Class<?> type = target.getClass(); type != null;
-             type = type.getSuperclass()) {
-            try {
-                java.lang.reflect.Field field = type.getDeclaredField(name);
-                field.setAccessible(true);
-                return field.getBoolean(target);
-            } catch (NoSuchFieldException ignored) {
-            } catch (Throwable t) {
-                return false;
-            }
-        }
-        return false;
-    }
-
 
     // ------------------------------------------------------- accent colour ---
 
@@ -2344,258 +2313,18 @@ public final class NexusHost {
      * reflective, with the neutral layout drawable as fallback.
      */
     private static void applyScrollChrome(View view, int accent) {
-        // Overscroll edge glow takes the static theme accent and
-        // there is no public recolour on current releases (the
-        // factory/fields moved behind hidden API), so the glow is
-        // switched off instead of staying orange under a
-        // follow-system picker. The reflective paths below still
-        // tint where a release exposes them (older APIs).
         try {
             view.setOverScrollMode(View.OVER_SCROLL_NEVER);
         } catch (Throwable ignored) {
         }
-        boolean factoryDone = false;
-        try {
-            java.lang.reflect.Method factoryGetter =
-                    findMethodInHierarchy(View.class, "getEdgeEffectFactory");
-            if (factoryGetter != null) {
-                factoryGetter.setAccessible(true);
-                Object factory = factoryGetter.invoke(view);
-                factory.getClass().getMethod("setColor", int.class)
-                        .invoke(factory, accent);
-                factoryDone = true;
-            }
-        } catch (Throwable ignored) {
-        }
-        if (!factoryDone) {
-            try {
-                java.lang.reflect.Field factoryField =
-                        View.class.getDeclaredField("mEdgeEffectFactory");
-                factoryField.setAccessible(true);
-                Object factory = factoryField.get(view);
-                if (factory != null) {
-                    factory.getClass().getMethod("setColor", int.class)
-                            .invoke(factory, accent);
-                    factoryDone = true;
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-        if (!factoryDone) {
-            for (String name : new String[] {"mEdgeGlowTop",
-                    "mEdgeGlowBottom", "mEdgeGlowLeft", "mEdgeGlowRight"}) {
-                try {
-                    java.lang.reflect.Field field =
-                            View.class.getDeclaredField(name);
-                    field.setAccessible(true);
-                    Object effect = field.get(view);
-                    if (effect instanceof android.widget.EdgeEffect) {
-                        ((android.widget.EdgeEffect) effect)
-                                .setColor(accent);
-                    }
-                } catch (Throwable ignored) {
-                }
-            }
-        }
-        try {
-            java.lang.reflect.Field field =
-                    View.class.getDeclaredField("mScrollBarDrawable");
-            field.setAccessible(true);
-            Object holder = field.get(view);
-            if (holder != null) {
-                for (java.lang.reflect.Field inner :
-                        holder.getClass().getDeclaredFields()) {
-                    if (!inner.getName().toLowerCase().contains("thumb")) {
-                        continue;
-                    }
-                    try {
-                        inner.setAccessible(true);
-                        Object thumb = inner.get(holder);
-                        if (thumb instanceof android.graphics.drawable.Drawable) {
-                            ((android.graphics.drawable.Drawable) thumb).mutate()
-                                    .setTintList(android.content.res.ColorStateList
-                                            .valueOf((accent & 0x00FFFFFF) | 0x99000000));
-                        }
-                    } catch (Throwable ignored) {
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        try {
-            java.lang.reflect.Field field =
-                    View.class.getDeclaredField("mScrollBarThumb");
-            field.setAccessible(true);
-            Object thumb = field.get(view);
-            if (thumb instanceof android.graphics.drawable.Drawable) {
-                ((android.graphics.drawable.Drawable) thumb).mutate()
-                        .setTintList(android.content.res.ColorStateList
-                                .valueOf((accent & 0x00FFFFFF) | 0x99000000));
-            }
-        } catch (Throwable ignored) {
-        }
     }
 
-    private static java.lang.reflect.Method findMethodInHierarchy(
-            Class<?> type, String name) {
-        for (Class<?> current = type; current != null;
-                current = current.getSuperclass()) {
-            try {
-                return current.getDeclaredMethod(name);
-            } catch (NoSuchMethodException ignored) {
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Retint an edit field's selection highlight and handle droplets
-     * to the current accent. The highlight is public API; the
-     * handles are tinted by the framework from the static theme
-     * accent at load time, so they are reached reflectively
-     * (best-effort: field names vary across releases, and the
-     * handles are created lazily — force the load where the hook
-     * exists, then tint whatever is there).
-     */
-    private static void applySelectionLook(final TextView text,
-            final int accent) {
+    /** Tint an edit field's selection highlight to the current accent. */
+    private static void applySelectionLook(final TextView text, final int accent) {
         try {
             text.setHighlightColor((accent & 0x00FFFFFF) | (0x4D << 24));
         } catch (Throwable ignored) {
         }
-        tintHandles(text, accent);
-        // Handles load lazily at selection time (after this walk), so
-        // re-tint on every selection change as well. Fields are
-        // replaced, not stacked, on repeated walks; GG's fields use
-        // editor-action listeners, not selection listeners. The
-        // listener type is absent from the compile stub, hence the
-        // reflective proxy registration.
-        try {
-            Class<?> listenerType = Class.forName(
-                    "android.widget.TextView$OnSelectionChangedListener");
-            Object listener = java.lang.reflect.Proxy.newProxyInstance(
-                    text.getClass().getClassLoader(),
-                    new Class<?>[] {listenerType},
-                    new java.lang.reflect.InvocationHandler() {
-                        @Override
-                        public Object invoke(Object proxy,
-                                java.lang.reflect.Method method,
-                                Object[] args) {
-                            if ("onSelectionChanged".equals(
-                                    method.getName())) {
-                                tintHandles(text, accent);
-                            }
-                            return null;
-                        }
-                    });
-            TextView.class.getMethod("setOnSelectionChangedListener",
-                    listenerType).invoke(text, listener);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static void tintHandles(TextView text, int accent) {
-        try {
-            java.lang.reflect.Field editorField =
-                    TextView.class.getDeclaredField("mEditor");
-            editorField.setAccessible(true);
-            Object editor = editorField.get(text);
-            if (editor == null) {
-                return;
-            }
-            try {
-                java.lang.reflect.Method load = editor.getClass()
-                        .getDeclaredMethod("loadHandleDrawables");
-                load.setAccessible(true);
-                load.invoke(editor);
-            } catch (Throwable ignored) {
-            }
-            // Known field names first…
-            String[] names = {"mSelectHandleLeft", "mSelectHandleRight",
-                    "mSelectHandleCenter", "mHandleLeft", "mHandleRight",
-                    "mHandleCenter"};
-            for (String name : names) {
-                try {
-                    java.lang.reflect.Field field = findFieldInHierarchy(
-                            editor.getClass(), name);
-                    if (field == null) {
-                        continue;
-                    }
-                    field.setAccessible(true);
-                    tintHandleObject(field.get(editor), accent);
-                } catch (Throwable ignored) {
-                }
-            }
-            // …then a generic sweep: newer releases moved the handles
-            // into a selection controller (views, not drawables).
-            java.util.ArrayList<Object> candidates =
-                    new java.util.ArrayList<Object>();
-            candidates.add(editor);
-            for (java.lang.reflect.Field field :
-                    editor.getClass().getDeclaredFields()) {
-                if (!field.getName().toLowerCase().contains("controller")) {
-                    continue;
-                }
-                try {
-                    field.setAccessible(true);
-                    Object controller = field.get(editor);
-                    if (controller != null) {
-                        candidates.add(controller);
-                    }
-                } catch (Throwable ignored) {
-                }
-            }
-            for (Object candidate : candidates) {
-                sweepHandleFields(candidate, accent, 0);
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static void tintHandleObject(Object value, int accent) {
-        if (value instanceof android.graphics.drawable.Drawable) {
-            ((android.graphics.drawable.Drawable) value).mutate()
-                    .setTintList(android.content.res.ColorStateList
-                            .valueOf(accent));
-        } else if (value instanceof android.widget.ImageView) {
-            ((android.widget.ImageView) value).setColorFilter(accent);
-        }
-    }
-
-    private static void sweepHandleFields(Object holder, int accent,
-            int depth) {
-        if (holder == null || depth > 1) {
-            return;
-        }
-        for (java.lang.reflect.Field field :
-                holder.getClass().getDeclaredFields()) {
-            if (!field.getName().toLowerCase().contains("handle")) {
-                continue;
-            }
-            try {
-                field.setAccessible(true);
-                Object value = field.get(holder);
-                if (value instanceof android.graphics.drawable.Drawable
-                        || value instanceof android.widget.ImageView) {
-                    tintHandleObject(value, accent);
-                } else if (value != null) {
-                    sweepHandleFields(value, accent, depth + 1);
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-    }
-
-    private static java.lang.reflect.Field findFieldInHierarchy(
-            Class<?> type, String name) {
-        for (Class<?> current = type; current != null;
-                current = current.getSuperclass()) {
-            try {
-                return current.getDeclaredField(name);
-            } catch (NoSuchFieldException ignored) {
-            }
-        }
-        return null;
     }
 
     /**
@@ -3223,15 +2952,15 @@ public final class NexusHost {
                                         .notifyDataSetChanged();
                                 break;
                             }
-                            try {
-                                java.lang.reflect.Method wrapped = adapter.getClass()
-                                        .getMethod("getWrappedAdapter");
-                                Object inner = wrapped.invoke(adapter);
+                            if (adapter instanceof android.widget.HeaderViewListAdapter) {
+                                android.widget.ListAdapter inner =
+                                        ((android.widget.HeaderViewListAdapter) adapter)
+                                                .getWrappedAdapter();
                                 if (inner == null || inner == adapter) {
                                     break;
                                 }
                                 adapter = inner;
-                            } catch (Throwable ignored) {
+                            } else {
                                 break;
                             }
                         }
@@ -3528,13 +3257,7 @@ public final class NexusHost {
      */
     public static void ensureLaBConfig() {
         try {
-            Class<?> laB = Class.forName("org.vekendian.nexus.ui.base.FixThemeThemeContext");
-            java.lang.reflect.Field field = findField(laB, "configuration3");
-            if (field == null) {
-                return;
-            }
-            field.setAccessible(true);
-            if (field.get(null) instanceof Configuration) {
+            if (org.vekendian.nexus.ui.base.FixThemeThemeContext.getGlobalConfiguration() != null) {
                 return;
             }
         } catch (Throwable ignored) {
@@ -3554,22 +3277,12 @@ public final class NexusHost {
      */
     private static void syncLaBConfig(int mode) {
         try {
-            Class<?> laB = Class.forName("org.vekendian.nexus.ui.base.FixThemeThemeContext");
-            java.lang.reflect.Field field = findField(laB, "configuration3");
-            if (field == null) {
-                return;
-            }
-            field.setAccessible(true);
-            Object value = field.get(null);
-            Configuration cfg;
-            if (value instanceof Configuration) {
-                cfg = new Configuration((Configuration) value);
-            } else {
-                cfg = baseLaBConfig();
-            }
+            Configuration value =
+                    org.vekendian.nexus.ui.base.FixThemeThemeContext.getGlobalConfiguration();
+            Configuration cfg = value == null ? baseLaBConfig() : new Configuration(value);
             applyUiModeBits(cfg, mode);
-            if (!(value instanceof Configuration) || !cfg.equals(value)) {
-                field.set(null, cfg);
+            if (value == null || !cfg.equals(value)) {
+                org.vekendian.nexus.ui.base.FixThemeThemeContext.setGlobalConfiguration(cfg);
             }
         } catch (Throwable t) {
             log("syncLaBConfig failed: " + ModuleLoader.describe(t));
@@ -3996,16 +3709,15 @@ public final class NexusHost {
      * search variants (Searcher mode F == 0 number, 3 address); refine
      * and fuzzy variants keep the stock dialog untouched.
      */
-    public static void installSearchParallel(Object searcher) {
+    public static void installSearchParallel(SearchForm searcher) {
         try {
             if (searcher == null) {
                 return;
             }
-            Object rootObj = searcher.getClass().getMethod("getRootView").invoke(searcher);
-            if (!(rootObj instanceof View)) {
+            View root = searcher.nexusRootView();
+            if (root == null) {
                 return;
             }
-            View root = (View) rootObj;
             View modeRow = findByName(root, "nexus_search_mode_row");
             if (modeRow == null) {
                 return;
@@ -4015,7 +3727,7 @@ public final class NexusHost {
             searchParallelOn = false;
             searchWorkersView = textViewByName(root, "nexus_search_workers");
             searchProgressView = textViewByName(root, "nexus_search_progress");
-            int modeF = readIntField(searcher, "intValue2", -1);
+            int modeF = searcher.nexusMode();
             boolean initial = modeF == 0 || modeF == 3;
             modeRow.setVisibility(initial ? View.VISIBLE : View.GONE);
             searchSingleButton = findByName(root, "nexus_search_mode_single");
@@ -4065,21 +3777,15 @@ public final class NexusHost {
      * parallel coordinator took the search (dialog dismisses as usual;
      * completion is reported by toast + results in the Search tab).
      */
-    public static boolean tryRunParallelSearch(Object j2, int which) {
+    public static boolean tryRunParallelSearch(SearchForm searcher, int which) {
         try {
-            if (which != -1 || !searchParallelOn || j2 == null) {
+            if (which != -1 || !searchParallelOn || searcher == null) {
                 return false;
             }
-            java.lang.reflect.Field field = findField(j2.getClass(), "searcher3");
-            if (field == null) {
+            if (searcher != parallelSearcher) {
                 return false;
             }
-            field.setAccessible(true);
-            Object searcher = field.get(j2);
-            if (searcher == null || searcher != parallelSearcher) {
-                return false;
-            }
-            if (readIntField(searcher, "intValue2", -1) != 0) {
+            if (searcher.nexusMode() != 0) {
                 // v1: number search only (F == 0). Address mode (3) and
                 // every later variant keep the stock single path.
                 return false;
@@ -4208,7 +3914,7 @@ public final class NexusHost {
 
     // -------------------------------------------------------- coordinator ---
 
-    private static void startParallelSearch(final Object searcher) {
+    private static void startParallelSearch(final SearchForm searcher) {
         Thread thread = new Thread(new Runnable() {
             public void run() {
                 runParallelSearch(searcher);
@@ -4218,7 +3924,7 @@ public final class NexusHost {
         thread.start();
     }
 
-    private static void runParallelSearch(Object searcher) {
+    private static void runParallelSearch(SearchForm searcher) {
         Context context = app;
         if (context == null) {
             return;
@@ -4229,18 +3935,23 @@ public final class NexusHost {
         int workersTotal = 0;
         try {
             View root = searchRootView;
-            if (root == null) {
-                Object rootObj = searcher.getClass().getMethod("getRootView").invoke(searcher);
-                root = rootObj instanceof View ? (View) rootObj : null;
+            if (root == null && searcher != null) {
+                root = searcher.nexusRootView();
             }
             if (root == null) {
                 return;
             }
-            String numberText = editText(root, "number");
-            int type = spinnerSelected(root, "type");
-            int sign = spinnerSelected(root, "sign_spinner");
-            boolean encrypted = checkBoxChecked(root, "mode_hacking");
-            long limit = parseLongOr(editText(root, "limit"), 0L);
+            android.widget.EditText numberInput = root.findViewById(R.id.number);
+            android.widget.Spinner typeSpinner = root.findViewById(R.id.type);
+            android.widget.Spinner signSpinner = root.findViewById(R.id.sign_spinner);
+            android.widget.CheckBox hackCheck = root.findViewById(R.id.mode_hacking);
+            android.widget.EditText limitInput = root.findViewById(R.id.limit);
+            String numberText = numberInput == null ? "" : numberInput.getText().toString();
+            int type = typeSpinner == null ? 0 : typeSpinner.getSelectedItemPosition();
+            int sign = signSpinner == null ? 0 : signSpinner.getSelectedItemPosition();
+            boolean encrypted = hackCheck != null && hackCheck.isChecked();
+            long limit = limitInput == null ? 0L
+                    : parseLongOr(limitInput.getText().toString(), 0L);
             if (numberText.trim().length() == 0) {
                 NexusToast.show(context, text(context,
                         "nexus_str_search_no_workers", "No workers attached"),
@@ -4589,59 +4300,6 @@ public final class NexusHost {
     private static TextView textViewByName(View root, String name) {
         View view = findByName(root, name);
         return view instanceof TextView ? (TextView) view : null;
-    }
-
-    private static String editText(View root, String name) {
-        View view = findByName(root, name);
-        if (view instanceof android.widget.EditText) {
-            return String.valueOf(
-                    ((android.widget.EditText) view).getText());
-        }
-        return "";
-    }
-
-    private static int spinnerSelected(View root, String name) {
-        View view = findByName(root, name);
-        if (view == null) {
-            return 0;
-        }
-        try {
-            Object value = view.getClass().getMethod("getSelected")
-                    .invoke(view);
-            return value instanceof Number ? ((Number) value).intValue() : 0;
-        } catch (Throwable t) {
-            return 0;
-        }
-    }
-
-    private static boolean checkBoxChecked(View root, String name) {
-        View view = findByName(root, name);
-        return view instanceof android.widget.CompoundButton
-                && ((android.widget.CompoundButton) view).isChecked();
-    }
-
-    private static java.lang.reflect.Field findField(Class<?> type, String name) {
-        for (Class<?> cursor = type; cursor != null;
-             cursor = cursor.getSuperclass()) {
-            try {
-                return cursor.getDeclaredField(name);
-            } catch (NoSuchFieldException ignored) {
-            }
-        }
-        return null;
-    }
-
-    private static int readIntField(Object target, String name, int fallback) {
-        java.lang.reflect.Field field = findField(target.getClass(), name);
-        if (field == null) {
-            return fallback;
-        }
-        try {
-            field.setAccessible(true);
-            return field.getInt(target);
-        } catch (Throwable t) {
-            return fallback;
-        }
     }
 
 }

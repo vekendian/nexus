@@ -91,7 +91,7 @@ public abstract class ErrorClickListener extends ToolsClickListener implements D
 
     @Override
     public void onClick(DialogInterface dialog, int which) {
-        if (org.vekendian.nexus.modules.NexusHost.tryRunParallelSearch(this, which)) {
+        if (org.vekendian.nexus.modules.NexusHost.tryRunParallelSearch(this.searcher3, which)) {
             return;
         }
         if (which == -1 || which == -3) {

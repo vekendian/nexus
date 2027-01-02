@@ -33,6 +33,15 @@ public class FixThemeThemeContext extends ContextThemeWrapper {
 
     private static volatile boolean flag = true;
 
+    /** Nexus: direct access to the shared configuration (no reflection). */
+    public static Configuration getGlobalConfiguration() {
+        return configuration3;
+    }
+
+    public static void setGlobalConfiguration(Configuration configuration) {
+        configuration3 = configuration;
+    }
+
     private static Configuration configuration3;
 
     private static Locale locale2 = Locale.getDefault();

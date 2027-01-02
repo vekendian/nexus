@@ -20,6 +20,10 @@ public abstract class ConfigOption implements DialogInterface.OnClickListener {
 
     public int intValue6;
 
+    public boolean nexusPerProcess() {
+        return flag2;
+    }
+
     boolean isLong;
 
     boolean flag2;
