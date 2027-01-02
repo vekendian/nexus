@@ -1,5 +1,7 @@
 package org.vekendian.nexus.modules;
 
+import org.vekendian.nexus.R;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -3528,7 +3530,17 @@ public final class NexusHost {
                 wrapper.applyOverrideConfiguration(cfg);
                 return wrapper;
             }
-            return base.createConfigurationContext(cfg);
+            Context created = base.createConfigurationContext(cfg);
+            // Some custom ROMs return a context with framework-only Resources
+            // from createConfigurationContext; never hand that to inflation.
+            try {
+                if (!"Nexus".equals(created.getResources().getString(R.string.app_name))) {
+                    return base;
+                }
+            } catch (Throwable ignored) {
+                return base;
+            }
+            return created;
         } catch (Throwable t) {
             log("wrapUiMode failed: " + ModuleLoader.describe(t));
             return base;

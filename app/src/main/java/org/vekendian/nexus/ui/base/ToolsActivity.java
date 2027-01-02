@@ -1,5 +1,7 @@
 package org.vekendian.nexus.ui.base;
 
+import org.vekendian.nexus.R;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
@@ -66,7 +68,87 @@ public abstract class ToolsActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(org.vekendian.nexus.modules.NexusHost.wrapUiMode(FixThemeThemeContext.getContext3(newBase)));
+        Context base = FixThemeThemeContext.getContext3(newBase);
+        base = ensureAppResources(base);
+        super.attachBaseContext(org.vekendian.nexus.modules.NexusHost.wrapUiMode(base));
+    }
+
+    /**
+     * Some custom Android builds / virtual-space containers hand an Activity a
+     * Resources object that only contains framework assets (every 0x7f lookup
+     * throws Resources$NotFoundException, including the launcher icon and
+     * R.layout.main). Rebuild a Resources directly from our own APK as a
+     * last-resort fallback so the UI can still inflate.
+     */
+    private static Context ensureAppResources(Context base) {
+        if (base == null || hasAppResources(base.getResources())) {
+            return base;
+        }
+        final Resources fresh = freshAppResources(base);
+        if (fresh == null) {
+            return base;
+        }
+        return new android.content.ContextWrapper(base) {
+            @Override
+            public Resources getResources() {
+                return fresh;
+            }
+
+            @Override
+            public android.content.res.AssetManager getAssets() {
+                return fresh.getAssets();
+            }
+        };
+    }
+
+    private static boolean hasAppResources(Resources resources) {
+        try {
+            return resources != null && "Nexus".equals(resources.getString(R.string.app_name));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static Resources freshAppResources(Context context) {
+        try {
+            android.content.res.AssetManager assets =
+                    (android.content.res.AssetManager) android.content.res.AssetManager.class.newInstance();
+            java.lang.reflect.Method add = android.content.res.AssetManager.class
+                    .getMethod("addAssetPath", String.class);
+            Object cookie = add.invoke(assets, context.getPackageResourcePath());
+            if (cookie == null || ((Integer) cookie).intValue() == 0) {
+                return null;
+            }
+            Resources current = context.getResources();
+            Resources resources = new Resources(assets, current.getDisplayMetrics(),
+                    current.getConfiguration());
+            return hasAppResources(resources) ? resources : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private View inflateWithFreshResources(int layoutResID) {
+        final Resources fresh = freshAppResources(this);
+        if (fresh == null) {
+            return null;
+        }
+        Context resContext = new android.content.ContextWrapper(this) {
+            @Override
+            public Resources getResources() {
+                return fresh;
+            }
+
+            @Override
+            public android.content.res.AssetManager getAssets() {
+                return fresh.getAssets();
+            }
+        };
+        try {
+            return android.view.LayoutInflater.from(resContext).inflate(layoutResID, null);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     @Override
@@ -327,6 +409,11 @@ public abstract class ToolsActivity extends Activity {
                 }
             } else {
                 runtimeException = e;
+            }
+            View recovered = inflateWithFreshResources(layoutResID);
+            if (recovered != null) {
+                super.setContentView(recovered);
+                return;
             }
             try {
                 getWindow().setContentView(layoutResID);
