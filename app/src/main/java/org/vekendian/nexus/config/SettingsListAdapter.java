@@ -175,273 +175,53 @@ public class SettingsListAdapter extends BaseAdapter implements AdapterView.OnIt
     /* JADX WARN: Code duplicated, block: B:44:0x00eb  */
     /* JADX WARN: Unreachable blocks removed: 2, instructions: 4 */
     static void buildLanguageList() {
-/* gg-shared-throwable */ Throwable th = null;
-        String localeCode;
-        Locale locale;
-        String signature;
-        boolean isCurrentLanguage;
-        long savedProgressTime;
-        int savedCurrentIndex;
-        String numberSample;
-        MainService mainService = MainService.instance;
-        if (mainService == null) {
-            return;
-        }
-        ArrayList localeCodes = new ArrayList();
-        ArrayList localeLabels = new ArrayList();
-        HashMap seenSignatures = new HashMap();
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        mainService.windowManager.getDefaultDisplay().getMetrics(displayMetrics);
-        Resources resources = MainService.context.getResources();
-        Configuration configuration = resources.getConfiguration();
-        AssetManager assets = resources.getAssets();
-        String[] locales = ToolsHelper9.getContains();
-        Arrays.sort(locales, new ConfigListReplaceComparator_2());
-        String prefix = DHelper.getF(R.string.lang_code);
-        long lastProgressTime = System.currentTimeMillis();
-        int localeCount = locales.length;
-        int toastDuration = 0;
-        int processed = 0;
-        int index = 0;
-        int currentIndex = -1;
-        while (index < localeCount) {
-            String entry = locales[index];
-            int nextProcessed = processed + 1;
-            if (entry == null) {
-                locales = locales;
-            } else {
-                try {
-                    long now = System.currentTimeMillis();
-                    if (now - lastProgressTime > 2000) {
-                        try {
-                            Tools.handleK1(((nextProcessed * 100) / locales.length) + "%", toastDuration);
-                            lastProgressTime = now;
-                            try {
-                                if (entry.length() == 0) {
-                                    localeCode = "en_US";
-                                    try {
-                                        "en_US".replace('_', '-');
-                                    } catch (Throwable e) {
-                                        th = e;
-                                        seenSignatures = seenSignatures;
-                                        locales = locales;
-                                        prefix = prefix;
-                                        WriteHelper.getL("Failed check locale: " + localeCode, e);
-                                        index++;
-                                        seenSignatures = seenSignatures;
-                                        processed = nextProcessed;
-                                        locales = locales;
-                                        prefix = prefix;
-                                        toastDuration = 0;
-                                    }
-                                } else {
-                                    localeCode = entry;
-                                }
-                                try {
-                                    locale = ToolsHelper9.getSplit(localeCode);
-                                    locales = locales;
-                                    try {
-                                        signature = getLangCode(configuration, locale, assets, displayMetrics);
-                                        if (seenSignatures.get(signature) != null) {
-                                            isCurrentLanguage = signature.startsWith(prefix);
-                                            prefix = prefix;
-                                            savedProgressTime = lastProgressTime;
-                                            savedCurrentIndex = currentIndex;
-                                            if (isCurrentLanguage || savedCurrentIndex != -1) {
-                                                currentIndex = savedCurrentIndex;
-                                            } else {
-                                                try {
-                                                    currentIndex = localeCodes.size();
-                                                } catch (Throwable e) {
-                                                    th = e;
-                                                    seenSignatures = seenSignatures;
-                                                    currentIndex = savedCurrentIndex;
-                                                    lastProgressTime = savedProgressTime;
-                                                    WriteHelper.getL("Failed check locale: " + localeCode, th);
-                                                    index++;
-                                                    seenSignatures = seenSignatures;
-                                                    processed = nextProcessed;
-                                                    locales = locales;
-                                                    prefix = prefix;
-                                                    toastDuration = 0;
-                                                }
-                                            }
-                                            numberSample = "";
-                                            try {
-                                                numberSample = String.format(locale, "\n[%,.1f | %.2e]", Double.valueOf(-1234.0d), Double.valueOf(-4.56E-78d));
-                                            } catch (Throwable e) {
-                                                WriteHelper.getThrowable(e);
-                                            }
-                                            try {
-                                                seenSignatures.put(signature, localeCode);
-                                                localeCodes.add(localeCode);
-                                                try {
-                                                    SpannableStringBuilder label = new SpannableStringBuilder();
-                                                    label.append((CharSequence) locale.getDisplayName(locale));
-                                                    seenSignatures = seenSignatures;
-                                                    try {
-                                                        label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_NAME_COLOR), 0, label.length(), 33);
-                                                        int nameEnd = label.length();
-                                                        label.append((CharSequence) " (");
-                                                        label.append((CharSequence) localeCode);
-                                                        label.append(')');
-                                                        label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_PID_COLOR), nameEnd, label.length(), 33);
-                                                        int codeEnd = label.length();
-                                                        label.append((CharSequence) numberSample);
-                                                        label.setSpan(new RelativeSizeSpan(0.6f), codeEnd, label.length(), 33);
-                                                        label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_SIZE_COLOR), codeEnd, label.length(), 33);
-                                                        localeLabels.add(label);
-                                                    } catch (Throwable e) {
-                                                        th = e;
-                                                        try {
-                                                            WriteHelper.getThrowable(th);
-                                                            localeLabels.add(locale.getDisplayName(locale) + " (" + localeCode + ')' + numberSample);
-                                                        } catch (Throwable e2) {
-                                                            th = e2;
-                                                            lastProgressTime = savedProgressTime;
-                                                            WriteHelper.getL("Failed check locale: " + localeCode, th);
-                                                        }
-                                                    }
-                                                } catch (Throwable e) {
-                                                    th = e;
-                                                    seenSignatures = seenSignatures;
-                                                }
-                                                lastProgressTime = savedProgressTime;
-                                            } catch (Throwable e) {
-                                                th = e;
-                                                seenSignatures = seenSignatures;
-                                                lastProgressTime = savedProgressTime;
-                                                WriteHelper.getL("Failed check locale: " + localeCode, th);
-                                                index++;
-                                                seenSignatures = seenSignatures;
-                                                processed = nextProcessed;
-                                                locales = locales;
-                                                prefix = prefix;
-                                                toastDuration = 0;
-                                            }
-                                        }
-                                    } catch (Throwable e) {
-                                        th = e;
-                                        prefix = prefix;
-                                        WriteHelper.getL("Failed check locale: " + localeCode, th);
-                                        index++;
-                                        seenSignatures = seenSignatures;
-                                        processed = nextProcessed;
-                                        locales = locales;
-                                        prefix = prefix;
-                                        toastDuration = 0;
-                                    }
-                                } catch (Throwable e) {
-                                    th = e;
-                                    locales = locales;
-                                }
-                            } catch (Throwable e) {
-                                th = e;
-                                localeCode = entry;
-                                WriteHelper.getL("Failed check locale: " + localeCode, th);
-                                index++;
-                                seenSignatures = seenSignatures;
-                                processed = nextProcessed;
-                                locales = locales;
-                                prefix = prefix;
-                                toastDuration = 0;
-                            }
-                        } catch (Throwable e) {
-                            th = e;
-                            seenSignatures = seenSignatures;
-                            locales = locales;
-                            prefix = prefix;
-                            localeCode = entry;
-                            lastProgressTime = now;
-                            WriteHelper.getL("Failed check locale: " + localeCode, th);
-                            index++;
-                            seenSignatures = seenSignatures;
-                            processed = nextProcessed;
-                            locales = locales;
-                            prefix = prefix;
-                            toastDuration = 0;
-                        }
-                    } else {
-                        if (entry.length() == 0) {
-                            localeCode = "en_US";
-                            "en_US".replace('_', '-');
-                        } else {
-                            localeCode = entry;
-                        }
-                        locale = ToolsHelper9.getSplit(localeCode);
-                        locales = locales;
-                        signature = getLangCode(configuration, locale, assets, displayMetrics);
-                        if (seenSignatures.get(signature) != null) {
-                            isCurrentLanguage = signature.startsWith(prefix);
-                            prefix = prefix;
-                            savedProgressTime = lastProgressTime;
-                            savedCurrentIndex = currentIndex;
-                            if (isCurrentLanguage) {
-                                currentIndex = savedCurrentIndex;
-                                numberSample = "";
-                                numberSample = String.format(locale, "\n[%,.1f | %.2e]", Double.valueOf(-1234.0d), Double.valueOf(-4.56E-78d));
-                                seenSignatures.put(signature, localeCode);
-                                localeCodes.add(localeCode);
-                                SpannableStringBuilder label = new SpannableStringBuilder();
-                                label.append((CharSequence) locale.getDisplayName(locale));
-                                seenSignatures = seenSignatures;
-                                label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_NAME_COLOR), 0, label.length(), 33);
-                                int nameEnd = label.length();
-                                label.append((CharSequence) " (");
-                                label.append((CharSequence) localeCode);
-                                label.append(')');
-                                label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_PID_COLOR), nameEnd, label.length(), 33);
-                                int codeEnd = label.length();
-                                label.append((CharSequence) numberSample);
-                                label.setSpan(new RelativeSizeSpan(0.6f), codeEnd, label.length(), 33);
-                                label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_SIZE_COLOR), codeEnd, label.length(), 33);
-                                localeLabels.add(label);
-                                lastProgressTime = savedProgressTime;
-                            } else {
-                                currentIndex = savedCurrentIndex;
-                                numberSample = "";
-                                numberSample = String.format(locale, "\n[%,.1f | %.2e]", Double.valueOf(-1234.0d), Double.valueOf(-4.56E-78d));
-                                seenSignatures.put(signature, localeCode);
-                                localeCodes.add(localeCode);
-                                SpannableStringBuilder label = new SpannableStringBuilder();
-                                label.append((CharSequence) locale.getDisplayName(locale));
-                                seenSignatures = seenSignatures;
-                                label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_NAME_COLOR), 0, label.length(), 33);
-                                int nameEnd = label.length();
-                                label.append((CharSequence) " (");
-                                label.append((CharSequence) localeCode);
-                                label.append(')');
-                                label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_PID_COLOR), nameEnd, label.length(), 33);
-                                int codeEnd = label.length();
-                                label.append((CharSequence) numberSample);
-                                label.setSpan(new RelativeSizeSpan(0.6f), codeEnd, label.length(), 33);
-                                label.setSpan(new ForegroundColorSpan(ToolsHelperProcessName.PROCESS_SIZE_COLOR), codeEnd, label.length(), 33);
-                                localeLabels.add(label);
-                                lastProgressTime = savedProgressTime;
-                            }
-                        }
-                    }
-                } catch (Throwable e) {
-                    th = e;
-                }
-                index++;
-                seenSignatures = seenSignatures;
-                processed = nextProcessed;
-                locales = locales;
-                prefix = prefix;
-                toastDuration = 0;
+        try {
+            ArrayList<String> localeCodes = new ArrayList<String>();
+            ArrayList<CharSequence> localeLabels = new ArrayList<CharSequence>();
+            Locale currentLocale = ToolsHelper9.getSplit(ToolsHelper9.getDefault());
+            String currentKey = currentLocale.toString();
+            int currentIndex = -1;
+            String[] locales;
+            try {
+                locales = Tools.getContext2().getAssets().getLocales();
+            } catch (Throwable ignored) {
+                locales = ToolsHelper9.getContains();
             }
-            prefix = prefix;
-            index++;
-            seenSignatures = seenSignatures;
-            processed = nextProcessed;
-            locales = locales;
-            prefix = prefix;
-            toastDuration = 0;
+            Arrays.sort(locales, new ConfigListReplaceComparator_2());
+            // Always offer the default (system / English) first.
+            localeCodes.add("en_US");
+            localeLabels.add("Default / English (en_US)");
+            if (currentKey.equals("en_US") || currentKey.equals("en")) {
+                currentIndex = 0;
+            }
+            for (String entry : locales) {
+                if (entry == null || entry.length() == 0) {
+                    continue;
+                }
+                String displayCode = entry.replace('-', '_');
+                Locale locale = ToolsHelper9.getSplit(displayCode);
+                String key = locale.toString();
+                if (localeCodes.contains(displayCode)) {
+                    continue;
+                }
+                if (key.equals(currentKey)) {
+                    currentIndex = localeCodes.size();
+                }
+                localeCodes.add(displayCode);
+                localeLabels.add(locale.getDisplayName(locale) + " (" + displayCode + ")");
+            }
+            if (localeCodes.isEmpty()) {
+                localeCodes.add("en_US");
+                localeLabels.add("English (en_US)");
+                currentIndex = 0;
+            }
+            ToolsHelper9.runG();
+            LooperHelper.handleRunnable3(new ConfigListSelectLanguageTask_2(
+                    new IconArrayAdapter(MainService.context, localeLabels),
+                    Math.max(0, currentIndex), localeCodes));
+        } catch (Throwable t) {
+            WriteHelper.getThrowable(t);
         }
-        getLangCode(configuration, ToolsHelper9.getSplit(ToolsHelper9.getDefault()), assets, displayMetrics);
-        ToolsHelper9.runG();
-        LooperHelper.handleRunnable3(new ConfigListSelectLanguageTask_2(new IconArrayAdapter(MainService.context, localeLabels), currentIndex, localeCodes));
     }
 
     private static void runF() {
