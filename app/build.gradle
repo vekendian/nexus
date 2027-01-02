@@ -102,7 +102,7 @@ tasks.matching { it.name ==~ /mergeDex(Debug|Release)/ }.configureEach { t ->
         def cmd = [java, '-Xmx3g', '-cp', overlayLibs, new File(overlayDir, 'DexOverlay.java').absolutePath,
                    dex.absolutePath, new File(overlayDir, 'original/classes.dex').absolutePath,
                    rootProject.file('docs/remap').absolutePath, patched.absolutePath]
-        def proc = new ProcessBuilder(cmd).redirectErrorStream(true).start()
+        def proc = new ProcessBuilder(cmd as String[]).redirectErrorStream(true).start()
         def log = proc.inputStream.text
         if (proc.waitFor() != 0 || !patched.isFile()) throw new GradleException("DexOverlay failed:\n$log")
         def summary = log.readLines().findAll { it.startsWith('patched=') }
@@ -116,5 +116,102 @@ tasks.register("printReleaseCp") {
     doLast {
         println "CP-ENTRIES:"
         tasks.getByName("compileReleaseJavaWithJavac").classpath.files.each { println "  " + it }
+    }
+}
+
+// Some custom Android 16 ROMs (e.g. Transsion/Hios with OverrideResources)
+// cannot load resources.arsc when it sits near the end of a large APK or is
+// not page-aligned: every 0x7f lookup fails, including the launcher icon and
+// R.layout.main. Move resources.arsc to the front on a 4 KiB boundary,
+// zipalign, and re-sign so the APK loads identically everywhere.
+def repackApkForRomCompat = { File apk, String buildTypeName ->
+    if (apk == null || !apk.isFile()) {
+        return
+    }
+    def sc = android.signingConfigs.getByName(buildTypeName)
+    if (sc.storeFile == null || !sc.storeFile.isFile()) {
+        return
+    }
+    def toolsDir = new File(android.sdkDirectory, "build-tools/${android.buildToolsVersion}")
+    def zipalign = new File(toolsDir, "zipalign")
+    def apksigner = new File(toolsDir, "apksigner")
+    if (!zipalign.isFile() || !apksigner.isFile()) {
+        return
+    }
+    File tmp = new File(apk.parentFile, apk.name + ".repack.tmp")
+    File aligned = new File(apk.parentFile, apk.name + ".aligned.tmp")
+    File signed = new File(apk.parentFile, apk.name + ".signed.tmp")
+    try {
+        def priority = ['resources.arsc': 0, 'AndroidManifest.xml': 1, 'classes.dex': 2]
+        new java.util.zip.ZipOutputStream(new FileOutputStream(tmp)).withCloseable { zos ->
+            // 30+18 (pad header) + 30+14 (arsc header) + 4004 = 4096
+            byte[] padBytes = new byte[4004]
+            def pad = new java.util.zip.ZipEntry('META-INF/NEXUS_PAD')
+            pad.method = java.util.zip.ZipEntry.STORED
+            pad.size = padBytes.length
+            pad.compressedSize = padBytes.length
+            def padCrc = new java.util.zip.CRC32()
+            padCrc.update(padBytes)
+            pad.crc = padCrc.value
+            zos.putNextEntry(pad)
+            zos.write(padBytes)
+            zos.closeEntry()
+            new java.util.zip.ZipFile(apk).withCloseable { zf ->
+                def entries = zf.entries().toList().sort { a, b ->
+                    (priority.containsKey(a.name) ? priority[a.name] : 3) <=> (priority.containsKey(b.name) ? priority[b.name] : 3)
+                }
+                entries.each { e ->
+                    byte[] data = zf.getInputStream(e).bytes
+                    def out = new java.util.zip.ZipEntry(e.name)
+                    out.method = (e.name == 'resources.arsc')
+                            ? java.util.zip.ZipEntry.STORED
+                            : java.util.zip.ZipEntry.DEFLATED
+                    out.time = e.time
+                    if (out.method == java.util.zip.ZipEntry.STORED) {
+                        out.size = data.length
+                        out.compressedSize = data.length
+                        def crc = new java.util.zip.CRC32()
+                        crc.update(data)
+                        out.crc = crc.value
+                    }
+                    zos.putNextEntry(out)
+                    zos.write(data)
+                    zos.closeEntry()
+                }
+            }
+        }
+        def runTool = { List cmd ->
+            def proc = new ProcessBuilder(cmd as String[]).redirectErrorStream(true).start()
+            def output = proc.inputStream.text
+            if (proc.waitFor() != 0) {
+                throw new GradleException("APK compat repack failed (${cmd[0]}):\n$output")
+            }
+        }
+        runTool([zipalign.absolutePath, '-p', '-f', '4', tmp.absolutePath, aligned.absolutePath])
+        runTool([apksigner.absolutePath, 'sign',
+                 '--ks', sc.storeFile.absolutePath,
+                 '--ks-pass', "pass:${sc.storePassword}",
+                 '--key-pass', "pass:${sc.keyPassword}",
+                 '--ks-key-alias', sc.keyAlias.toString(),
+                 '--v1-signing-enabled', 'true',
+                 '--v2-signing-enabled', 'true',
+                 '--v3-signing-enabled', 'false',
+                 '--min-sdk-version', '21',
+                 '--out', signed.absolutePath, aligned.absolutePath])
+        if (!signed.renameTo(apk)) {
+            throw new GradleException("APK compat repack: could not replace $apk")
+        }
+        logger.lifecycle("APK compat repack: resources.arsc page-aligned at the front of $apk.name")
+    } finally {
+        tmp.delete()
+        aligned.delete()
+        signed.delete()
+    }
+}
+
+tasks.matching { it.name ==~ /assemble(Debug|Release)/ }.configureEach { t ->
+    def bt = t.name.endsWith('Debug') ? 'debug' : 'release'
+    t.doLast {
+        repackApkForRomCompat(new File("$buildDir/outputs/apk/${bt}/app-${bt}.apk"), bt)
     }
 }
